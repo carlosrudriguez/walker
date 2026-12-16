@@ -8,7 +8,7 @@ export const PAVE_H = 0.12; // pavements sit this far above the asphalt
 export const X_MIN = -60;
 export const X_MAX = COLS + 60;
 export const FAR_Z = -7.5; // where the painted sky wall stands
-export const NEAR_Z = ROWS + 9; // foreground pavement runs to here
+export const NEAR_Z = ROWS + 40; // foreground pavement runs to here
 
 export function rowHeight(game, row) {
   const r = game.rows[row];

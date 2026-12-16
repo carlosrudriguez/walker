@@ -443,7 +443,7 @@ class Decal {
   }
 }
 
-const WARM = [0.1, 0.075, 0.032, 0];
+const WARM = [0.11, 0.078, 0.024, 0];
 
 // Standard decal for a vehicle of a given footprint: a soft contact shadow
 // and, at night, one gentle pool of warm light from the front bumper forwards.
