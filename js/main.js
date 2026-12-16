@@ -53,11 +53,19 @@ let holdT = 0;
 
 const SCREENS = ['menu', 'intro', 'pause', 'clear', 'over', 'win'];
 
+// The button a screen leads with: Enter and Space press it.
+const PRIMARY = { menu: 'btn-play', clear: 'btn-next', over: 'btn-retry', win: 'btn-win-menu', pause: 'btn-resume' };
+
 function show(name) {
   for (const s of SCREENS) $(`screen-${s}`).classList.toggle('hidden', s !== name);
   document.body.classList.toggle('playing', mode === 'play' || mode === 'intro');
   document.body.classList.toggle('in-game', mode !== 'menu');
-  $('btn-pause').style.visibility = mode === 'play' || mode === 'pause' ? 'visible' : 'hidden';
+  document.body.dataset.mode = mode; // the stylesheet shows and hides HUD parts by mode
+  const pause = $('btn-pause');
+  pause.style.visibility = mode === 'play' || mode === 'pause' ? 'visible' : 'hidden';
+  pause.setAttribute('aria-label', mode === 'pause' ? 'Resume' : 'Pause');
+  // after a result or a pause, put the keyboard on the screen's main button
+  if (name && name !== 'menu' && PRIMARY[name]) $(PRIMARY[name]).focus({ preventScroll: true });
 }
 
 function setMode(m) {
@@ -67,22 +75,79 @@ function setMode(m) {
 
 // ---------- menu ----------
 
+// Three-letter city codes for stamps and the boarding pass.
+const CODES = {
+  copenhagen: 'CPH', paris: 'PAR', london: 'LON', barcelona: 'BCN', buenosaires: 'BUE',
+  mexico: 'MEX', rome: 'ROM', tbilisi: 'TBS', santiago: 'SCL', lima: 'LIM',
+};
+const codeOf = (city) => CODES[city.id] || city.name.replace(/\s/g, '').slice(0, 3).toUpperCase();
+const fmt = (n) => n.toLocaleString('en-GB');
+const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
+
+// Passport stamps are drawn as SVG: one of four frames, the city round the
+// rim, its code in the middle, all pressed through a worn-ink filter.
+const STAMP_TILT = [-8, 6, -4, 10, -11, 5, -6, 9, -3, 7];
+const OCTAGON = Array.from({ length: 8 }, (_, k) => {
+  const a = ((k + 0.5) * Math.PI) / 4;
+  return `${(60 + 58 * Math.cos(a)).toFixed(1)},${(60 + 58 * Math.sin(a)).toFixed(1)}`;
+}).join(' ');
+const STAMP_FRAMES = [
+  '<circle cx="60" cy="60" r="56" stroke-width="3.2"/><circle cx="60" cy="60" r="51.5" stroke-width="1"/>',
+  '<rect x="3.6" y="3.6" width="112.8" height="112.8" rx="23" stroke-width="3.2"/><circle cx="60" cy="60" r="51.5" stroke-width="1"/>',
+  `<polygon points="${OCTAGON}" stroke-width="3.2" stroke-linejoin="round"/><circle cx="60" cy="60" r="51.5" stroke-width="1"/>`,
+  '<circle cx="60" cy="60" r="56" stroke-width="3.6" stroke-dasharray="0.1 6.42" stroke-linecap="round"/><circle cx="60" cy="60" r="51" stroke-width="1.8"/>',
+];
+const tiltOf = (i) => `${STAMP_TILT[i % STAMP_TILT.length]}deg`;
+
+function stampSvg(city, i) {
+  const no = String(i + 1).padStart(2, '0');
+  return `<svg class="stamp-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g filter="url(#ink)">`
+    + `<g fill="none" stroke="currentColor">${STAMP_FRAMES[i % STAMP_FRAMES.length]}<circle class="ring-inner" cx="60" cy="60" r="35.5" stroke-width="1.3"/></g>`
+    + `<g fill="currentColor" text-anchor="middle">`
+    + `<text class="t-name"><textPath href="#arc-top" startOffset="50%">${city.name.toUpperCase()}</textPath></text>`
+    + `<text class="t-country"><textPath href="#arc-bot" startOffset="50%">${city.country.toUpperCase()}</textPath></text>`
+    + `<text class="t-small" x="60" y="44.5">No. ${no}</text>`
+    + `<text class="t-code" x="60" y="71">${codeOf(city)}</text>`
+    + `<text class="t-small" x="60" y="84">ARRIVED</text>`
+    + `</g></g></svg>`;
+}
+
 function buildPicker() {
   const picker = $('city-picker');
   picker.innerHTML = '';
+  let stamps = 0;
   CITIES.forEach((city, i) => {
-    const b = document.createElement('button');
-    b.className = 'chip';
     const open = i <= save.unlocked;
-    if (i < save.unlocked || save.finished) b.classList.add('done');
+    const done = i < save.unlocked || save.finished;
+    if (done) stamps += 1;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `dest ${done ? 'is-done' : open ? 'is-next' : 'is-locked'}`;
     b.disabled = !open;
-    b.innerHTML = `<span class="n">${open ? i + 1 : '🔒'}</span>${city.name}`;
-    b.setAttribute('aria-label', open ? `Start in ${city.name}` : `${city.name} (locked)`);
+    b.style.setProperty('--c', city.stamp);
+    b.style.setProperty('--r', tiltOf(i));
+    const mark = done ? stampSvg(city, i) : open ? `<span class="dest-code">${codeOf(city)}</span>` : icon('lock');
+    b.innerHTML = `<span class="dest-mark">${mark}</span><span class="dest-name">${city.name}</span>`;
+    b.setAttribute('aria-label', done ? `${city.name}, stamped. Play it again` : open ? `Start in ${city.name}` : `${city.name}, locked`);
     b.addEventListener('click', () => startCity(i, 0));
     picker.appendChild(b);
   });
-  $('menu-best').textContent = save.best ? `Best score: ${save.best.toLocaleString('en-GB')}` : '';
-  $('btn-play').textContent = save.unlocked > 0 ? `Continue in ${CITIES[save.unlocked].name}` : 'Start in Copenhagen';
+  $('menu-best').textContent = save.best ? fmt(save.best) : '\u2013';
+  $('menu-stamps').textContent = `${stamps} / ${CITIES.length}`;
+  $('route-note').textContent = stamps === CITIES.length ? 'Passport full. Replay any city'
+    : stamps ? 'Tap a stamped city to replay it' : 'Ten stamps to collect';
+  $('btn-play-label').textContent = save.unlocked > 0 ? `Continue in ${CITIES[save.unlocked].name}` : 'Start in Copenhagen';
+}
+
+// The how-to-play panel swaps places with the title panel.
+let howOpen = false;
+function setHow(open) {
+  if (open === howOpen) return;
+  howOpen = open;
+  $('screen-menu').classList.toggle('show-how', open);
+  $('how').hidden = !open;
+  $('btn-how').setAttribute('aria-expanded', String(open));
+  (open ? $('btn-how-close') : $('btn-how')).focus({ preventScroll: true });
 }
 
 function setGame(g) {
@@ -94,6 +159,12 @@ function setGame(g) {
 function toMenu() {
   setGame(new Game(CITIES[save.unlocked], { demo: true }));
   buildPicker();
+  if (howOpen) {
+    howOpen = false;
+    $('screen-menu').classList.remove('show-how');
+    $('how').hidden = true;
+    $('btn-how').setAttribute('aria-expanded', 'false');
+  }
   setMode('menu');
 }
 
@@ -111,19 +182,40 @@ function startCity(i, score) {
   $('intro-name').textContent = city.name;
   $('intro-country').textContent = city.country;
   $('intro-tip').textContent = city.tip;
+  $('intro-from').textContent = i > 0 ? codeOf(CITIES[i - 1]) : 'HOME';
+  $('intro-code').textContent = codeOf(city);
+  $('intro-souvenir').textContent = city.souvenir;
+  $('intro-name').style.setProperty('--len', Math.max(7, city.name.length)); // long names shrink to fit
   introT = 2.3;
   setMode('intro');
   // restart the entrance animation
   const card = document.querySelector('.intro-card');
+  card.style.setProperty('--c', city.stamp);
   card.style.animation = 'none';
   void card.offsetWidth;
   card.style.animation = '';
   sfx.play('start');
 }
 
-function stampHtml(city, small) {
-  return `<div class="stamp" style="--c:${city.stamp}"><div><small>${small}</small><b>${city.name}</b><small>${city.country}</small></div></div>`;
+// Roll a number up to its final value (the score on the result page).
+let countRaf = 0;
+function countUp(el, from, to, delay) {
+  cancelAnimationFrame(countRaf);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || from === to) {
+    el.textContent = fmt(to);
+    return;
+  }
+  el.textContent = fmt(from);
+  const t0 = performance.now() + delay;
+  const tick = (now) => {
+    const k = Math.max(0, Math.min(1, (now - t0) / 800));
+    el.textContent = fmt(Math.round(from + (to - from) * (1 - (1 - k) ** 3)));
+    if (k < 1) countRaf = requestAnimationFrame(tick);
+  };
+  countRaf = requestAnimationFrame(tick);
 }
+
+const field = (label, value) => `<div class="field"><span class="label">${label}</span><span class="value">${value}</span></div>`;
 
 function onClear() {
   const city = game.city;
@@ -132,11 +224,13 @@ function onClear() {
     save.finished = true;
     persist();
     sfx.play('win');
-    $('win-passport').innerHTML = CITIES.map((c, i) => {
-      const html = stampHtml(c, '✓');
-      return html.replace('class="stamp"', `class="stamp" data-i="${i}"`).replace('style="', `style="animation-delay:${0.1 + i * 0.09}s;`);
-    }).join('');
-    $('win-score').textContent = `Final score: ${game.score.toLocaleString('en-GB')}  ·  Best: ${save.best.toLocaleString('en-GB')}`;
+    // a passport spread: five stamps on each page
+    $('win-passport').innerHTML = [0, 5].map((first) => `<div class="pp-page">${
+      CITIES.slice(first, first + 5).map((c, k) => {
+        const i = first + k;
+        return `<div class="pp-stamp" style="--c:${c.stamp};--r:${tiltOf(i)};--i:${i}"><div class="mark">${stampSvg(c, i)}</div><span class="dest-name">${c.name}</span></div>`;
+      }).join('')}</div>`).join('');
+    $('win-score').innerHTML = field('Final score', fmt(game.score)) + field('Best', fmt(save.best));
     setMode('win');
     return;
   }
@@ -145,24 +239,31 @@ function onClear() {
   sfx.play('clear');
   const stamp = $('clear-stamp');
   stamp.style.setProperty('--c', city.stamp);
-  stamp.innerHTML = `<div><small>Arrived</small><b>${city.name}</b><small>${city.country}</small></div>`;
+  stamp.style.setProperty('--r', tiltOf(cityIndex));
+  stamp.innerHTML = stampSvg(city, cityIndex);
   stamp.style.animation = 'none';
   void stamp.offsetWidth;
   stamp.style.animation = '';
+  const lives = game.lives * 200;
+  const road = Math.max(0, game.score - startScore - 500 - lives);
+  $('clear-title').textContent = `${city.name}, stamped!`;
   $('clear-tally').innerHTML = `
-    <dt>City bonus</dt><dd>+500</dd>
-    <dt>Lives left (${game.lives} × 200)</dt><dd>+${game.lives * 200}</dd>
-    <dt class="total">Score</dt><dd class="total">${game.score.toLocaleString('en-GB')}</dd>`;
-  $('btn-next').textContent = `Next: ${CITIES[cityIndex + 1].name}`;
+    <dt style="--i:0">On the road</dt><dd style="--i:0">+${fmt(road)}</dd>
+    <dt style="--i:1">City bonus</dt><dd style="--i:1">+500</dd>
+    <dt style="--i:2">Lives left (${game.lives} × 200)</dt><dd style="--i:2">+${lives}</dd>
+    <dt class="total" style="--i:3">Score</dt><dd class="total" style="--i:3" id="clear-total">${fmt(game.score)}</dd>`;
+  $('btn-next-label').textContent = `Next: ${CITIES[cityIndex + 1].name}`;
   setMode('clear');
+  countUp($('clear-total'), startScore, game.score, 1400);
 }
 
 function onOver() {
   save.best = Math.max(save.best, game.score);
   persist();
   sfx.play('over');
+  $('over-stamp').innerHTML = `<span class="dest-code">${codeOf(game.city)}</span><small>Not stamped<br>yet</small>`;
   $('over-title').textContent = `${game.city.name} wins this round`;
-  $('over-text').textContent = `You scored ${game.score.toLocaleString('en-GB')}. Try the city again with fresh lives and the score you arrived with.`;
+  $('over-text').textContent = `You scored ${fmt(game.score)}. Try the city again with fresh lives and the score you arrived with.`;
   setMode('over');
 }
 
@@ -183,8 +284,9 @@ function toggleSound() {
 }
 
 function syncSoundButton() {
-  $('btn-sound').textContent = save.sound ? '🔊' : '🔇';
-  $('btn-sound').classList.toggle('off', !save.sound);
+  const b = $('btn-sound');
+  b.classList.toggle('off', !save.sound);
+  b.setAttribute('aria-pressed', String(save.sound));
 }
 
 // ---------- events from the simulation ----------
@@ -260,13 +362,15 @@ function setText(id, value) {
 function updateHud() {
   if (mode === 'menu') return;
   const city = game.city;
-  setText('hud-count', `${city.index + 1}/${CITIES.length}`);
+  setText('hud-count', `${String(city.index + 1).padStart(2, '0')}/${CITIES.length}`);
   setText('hud-city', city.name);
   setText('hud-score', String(game.score).padStart(5, '0'));
   if (hudCache.lives !== game.lives) {
     hudCache.lives = game.lives;
     [...$('hud-lives').children].forEach((el, i) => el.classList.toggle('lost', i >= game.lives));
+    $('hud-lives').setAttribute('aria-label', `Lives: ${game.lives} of 3`);
   }
+  setText('hud-time', String(Math.ceil(Math.max(0, game.timeLeft))));
   const frac = Math.max(0, game.timeLeft / city.time);
   const fill = $('hud-timer-fill');
   fill.style.transform = `scaleX(${frac.toFixed(4)})`;
@@ -274,6 +378,7 @@ function updateHud() {
   if (hudCache.level !== level) {
     hudCache.level = level;
     fill.dataset.level = level;
+    $('hud-clock').dataset.level = level;
   }
 }
 
@@ -290,9 +395,9 @@ function move(dir) {
 }
 
 function confirm() {
-  const map = { menu: 'btn-play', clear: 'btn-next', over: 'btn-retry', win: 'btn-win-menu', pause: 'btn-resume' };
   if (mode === 'intro') introT = 0;
-  else if (map[mode]) $(map[mode]).click();
+  else if (mode === 'menu' && howOpen) setHow(false);
+  else if (PRIMARY[mode]) $(PRIMARY[mode]).click();
 }
 
 window.addEventListener('keydown', (e) => {
@@ -311,6 +416,8 @@ window.addEventListener('keydown', (e) => {
     if (document.activeElement && document.activeElement.tagName === 'BUTTON' && mode !== 'play') return;
     e.preventDefault();
     if (!e.repeat) confirm();
+  } else if (e.key === 'Escape' && mode === 'menu') {
+    setHow(false);
   } else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
     togglePause();
   } else if (e.key === 'm' || e.key === 'M') {
@@ -385,6 +492,8 @@ $('btn-win-menu').addEventListener('click', toMenu);
 $('btn-resume').addEventListener('click', togglePause);
 $('btn-quit').addEventListener('click', toMenu);
 $('btn-pause').addEventListener('click', togglePause);
+$('btn-how').addEventListener('click', () => setHow(true));
+$('btn-how-close').addEventListener('click', () => setHow(false));
 $('btn-sound').addEventListener('click', () => {
   sfx.unlock();
   toggleSound();
@@ -467,7 +576,13 @@ function layout() {
   const touch = document.body.classList.contains('touch');
   const upright = w / h < 0.75;
   document.body.classList.toggle('upright', upright);
-  stage.resize(w, h, { top: 58, bottom: touch && upright ? 214 : 0 });
+  // Measured rather than fixed: the HUD is one row (56px) on wide screens and
+  // two (92px) on narrow ones, and the pad (200px plus its margin, 214px in
+  // all) moves up with the safe area on phones with a home indicator.
+  const top = $('hud').offsetHeight || 56;
+  const pad = $('dpad').getBoundingClientRect();
+  const bottom = touch && upright ? Math.max(214, Math.round(h - pad.top) + 4) : 0;
+  stage.resize(w, h, { top, bottom });
   const a = stage.toScreen(0, 0, 11);
   const b = stage.toScreen(1, 0, 11);
   fx.resize(w, h, b.x - a.x);

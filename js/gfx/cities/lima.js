@@ -1328,7 +1328,7 @@ function lightBeam() {
   const colr = new Float32Array(n * 6);
   for (let i = 0; i < n * 2; i++) {
     const k = Math.max(0, 1 - Math.abs(pos[i * 3]) / L);
-    const v = k * k * 0.3;
+    const v = k * k * 0.085;
     colr[i * 3] = v;
     colr[i * 3 + 1] = v * 0.92;
     colr[i * 3 + 2] = v * 0.7;

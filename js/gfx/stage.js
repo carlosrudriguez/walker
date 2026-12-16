@@ -104,6 +104,7 @@ export class Stage {
     this.visX = [-10, COLS + 10];
     this._v = new THREE.Vector3();
     this.viewOverride = null;
+    this.quality = 1; // lowered automatically on slow devices
   }
 
   // ---------- building a city ----------
@@ -255,9 +256,7 @@ export class Stage {
     this.width = Math.max(1, width);
     this.height = Math.max(1, height);
     if (insets) this.insets = insets;
-    const small = Math.min(width, height) < 700;
-    this.renderer.setPixelRatio(Math.min(small ? 2 : 1.75, window.devicePixelRatio || 1));
-    this.renderer.setSize(this.width, this.height, false);
+    this.applyPixelRatio();
     this.fit();
   }
 
@@ -420,6 +419,30 @@ export class Stage {
 
   render() {
     this.renderer.render(this.scene, this.camera);
+    this.watchFrameRate();
+  }
+
+  // If the device cannot keep up, render fewer pixels rather than drop frames.
+  watchFrameRate() {
+    const now = performance.now();
+    const gap = now - (this.lastFrame || now);
+    this.lastFrame = now;
+    if (gap <= 0 || gap > 250) return; // first frame, or the tab was in the background
+    this.frameAvg = this.frameAvg ? this.frameAvg * 0.95 + gap * 0.05 : gap;
+    this.frameCount = (this.frameCount || 0) + 1;
+    if (this.frameCount < 150) return;
+    this.frameCount = 0;
+    if (this.frameAvg > 25 && this.quality > 0.55) {
+      this.quality = Math.max(0.55, this.quality * 0.8);
+      this.applyPixelRatio();
+    }
+  }
+
+  applyPixelRatio() {
+    const small = Math.min(this.width, this.height) < 700;
+    const base = Math.min(small ? 2 : 1.75, window.devicePixelRatio || 1);
+    this.renderer.setPixelRatio(Math.max(0.6, base * this.quality));
+    this.renderer.setSize(this.width, this.height, false);
   }
 }
 

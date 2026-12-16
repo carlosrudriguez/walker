@@ -46,7 +46,7 @@ if (target.includes('dev/view.html')) {
   await page.waitForFunction(() => document.title === 'ready', null, { timeout: 240000 }).catch(() => console.log('viewer did not become ready'));
 }
 await page.waitForTimeout(+wait || 300);
-await page.screenshot({ path: out });
+await page.screenshot({ path: out, timeout: 180000 });
 await browser.close();
 server.close();
 console.log(failed ? 'done (with errors)' : 'ok', out);

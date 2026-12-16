@@ -65,8 +65,14 @@ function glowTex(color, ring) {
       c.fillStyle = g;
       c.fillRect(0, 0, w, w);
       if (ring) {
-        c.strokeStyle = rgba('#ffffff', 0.75);
-        c.lineWidth = w * 0.03;
+        // a soft bright ring: wide tinted stroke under a thin pale one
+        c.strokeStyle = rgba(color, 0.55);
+        c.lineWidth = w * 0.075;
+        c.beginPath();
+        c.arc(r, r, r * 0.6, 0, TAU);
+        c.stroke();
+        c.strokeStyle = rgba('#fff6dc', 0.6);
+        c.lineWidth = w * 0.022;
         c.beginPath();
         c.arc(r, r, r * 0.6, 0, TAU);
         c.stroke();
