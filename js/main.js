@@ -2,7 +2,10 @@
 
 import { CITIES } from './cities.js';
 import { Game, expressWarning } from './world.js';
-import { Renderer, Fx, T } from './render.js';
+import { Stage, loadParts } from './gfx/stage.js';
+import { loadCity } from './gfx/cities/index.js';
+import { rowHeight } from './gfx/ground.js';
+import { Fx } from './fx2d.js';
 import { Sfx } from './audio.js';
 
 const SAVE_KEY = 'walker.save.v1';
@@ -32,9 +35,8 @@ function persist() {
 
 const save = loadSave();
 const params = new URLSearchParams(location.search);
-const stage = $('stage');
-const renderer = new Renderer($('game'));
-const fx = new Fx();
+const stage = new Stage($('game'));
+const fx = new Fx($('fx'));
 const sfx = new Sfx();
 sfx.enabled = save.sound;
 
@@ -43,8 +45,6 @@ let game = null;
 let cityIndex = 0;
 let startScore = 0;
 let introT = 0;
-let demoT = 0;
-let demoIndex = 0;
 let clock = 0;
 let lastTick = 0;
 let sirenOn = false;
@@ -56,6 +56,7 @@ const SCREENS = ['menu', 'intro', 'pause', 'clear', 'over', 'win'];
 function show(name) {
   for (const s of SCREENS) $(`screen-${s}`).classList.toggle('hidden', s !== name);
   document.body.classList.toggle('playing', mode === 'play' || mode === 'intro');
+  document.body.classList.toggle('in-game', mode !== 'menu');
   $('btn-pause').style.visibility = mode === 'play' || mode === 'pause' ? 'visible' : 'hidden';
 }
 
@@ -84,10 +85,14 @@ function buildPicker() {
   $('btn-play').textContent = save.unlocked > 0 ? `Continue in ${CITIES[save.unlocked].name}` : 'Start in Copenhagen';
 }
 
+function setGame(g) {
+  game = g;
+  stage.setGame(g);
+  hudCache = {};
+}
+
 function toMenu() {
-  demoIndex = save.unlocked;
-  game = new Game(CITIES[demoIndex], { demo: true });
-  demoT = 0;
+  setGame(new Game(CITIES[save.unlocked], { demo: true }));
   buildPicker();
   setMode('menu');
 }
@@ -98,9 +103,8 @@ function startCity(i, score) {
   cityIndex = i;
   startScore = score;
   const city = CITIES[i];
-  game = new Game(city, { score });
-  fx.parts.length = 0;
-  fx.texts.length = 0;
+  setGame(new Game(city, { score }));
+  fx.clear();
   held = null;
   sirenOn = false;
   $('intro-count').textContent = `City ${i + 1} of ${CITIES.length}`;
@@ -185,11 +189,13 @@ function syncSoundButton() {
 
 // ---------- events from the simulation ----------
 
+// Screen position of the middle of a cell, for the 2D effects.
+function cellScreen(col, row, lift = 0.4) {
+  return stage.toScreen(col + 0.5, rowHeight(game, row) + lift, row + 0.5);
+}
+
 function handleEvents() {
   for (const e of game.events) {
-    const p = game.playerPos();
-    const px = p.x * T;
-    const py = p.y * T;
     switch (e.type) {
       case 'hop':
         sfx.play('hop');
@@ -197,38 +203,78 @@ function handleEvents() {
       case 'bump':
         sfx.play('bump');
         break;
-      case 'souvenir':
+      case 'souvenir': {
         sfx.play('souvenir');
-        fx.burst((e.col + 0.5) * T, (e.row + 0.5) * T, ['#ffd84a', '#fff', '#f2b632'], 12);
-        fx.text((e.col + 0.5) * T, (e.row + 0.5) * T - 10, '+100', '#ffd84a');
+        const s = cellScreen(e.col, e.row);
+        fx.burst(s.x, s.y, ['#ffd84a', '#fff', '#f2b632'], 12);
+        fx.text(s.x, s.y - 10, '+100', '#ffd84a');
         break;
-      case 'heart':
+      }
+      case 'heart': {
         sfx.play('heart');
-        fx.burst((e.col + 0.5) * T, (e.row + 0.5) * T, ['#ff4f64', '#fff', '#ff9aa8'], 16);
-        fx.text((e.col + 0.5) * T, (e.row + 0.5) * T - 10, 'EXTRA LIFE', '#ff8a98');
+        const s = cellScreen(e.col, e.row);
+        fx.burst(s.x, s.y, ['#ff4f64', '#fff', '#ff9aa8'], 16);
+        fx.text(s.x, s.y - 10, 'EXTRA LIFE', '#ff8a98');
         break;
-      case 'close':
+      }
+      case 'close': {
         sfx.play('close');
-        fx.text((e.col + 0.5) * T, (e.row + 0.5) * T - 6, 'CLOSE CALL +50', '#7fe3ff');
+        const s = cellScreen(e.col, e.row, 0.7);
+        fx.text(s.x, s.y, 'CLOSE CALL +50', '#7fe3ff');
         break;
+      }
       case 'die':
         if (e.cause === 'hit') {
           sfx.play('die');
           fx.shake = 1;
-          fx.burst(e.x * T, e.y * T, ['#fff', '#ffd84a', '#ff5a4a'], 18, 220);
+          const s = stage.toScreen(e.x, 0.4, e.y);
+          fx.burst(s.x, s.y, ['#fff', '#ffd84a', '#ff5a4a'], 18, 220);
         } else {
           sfx.play('timeout');
+          const s = stage.toScreen(e.x, 0.9, e.y);
+          fx.text(s.x, s.y, "TIME'S UP", '#fff');
         }
         break;
-      case 'photo':
+      case 'photo': {
         sfx.play('photo');
         fx.flash = 0.85;
-        fx.burst(px, py, ['#fff', '#ffd84a', '#7fe3ff'], 20, 200);
-        fx.text(px, py + 46, `PHOTO +${e.bonus}`, '#fff');
+        const s = cellScreen(e.col, 0, 0.9);
+        fx.burst(s.x, s.y, ['#fff', '#ffd84a', '#7fe3ff'], 20, 200);
+        fx.text(s.x, s.y + 10, `PHOTO +${e.bonus}`, '#fff');
         break;
+      }
     }
   }
   game.events.length = 0;
+}
+
+// ---------- HUD ----------
+
+let hudCache = {};
+function setText(id, value) {
+  if (hudCache[id] === value) return;
+  hudCache[id] = value;
+  $(id).textContent = value;
+}
+
+function updateHud() {
+  if (mode === 'menu') return;
+  const city = game.city;
+  setText('hud-count', `${city.index + 1}/${CITIES.length}`);
+  setText('hud-city', city.name);
+  setText('hud-score', String(game.score).padStart(5, '0'));
+  if (hudCache.lives !== game.lives) {
+    hudCache.lives = game.lives;
+    [...$('hud-lives').children].forEach((el, i) => el.classList.toggle('lost', i >= game.lives));
+  }
+  const frac = Math.max(0, game.timeLeft / city.time);
+  const fill = $('hud-timer-fill');
+  fill.style.transform = `scaleX(${frac.toFixed(4)})`;
+  const level = frac > 0.5 ? 'ok' : frac > 0.25 ? 'warn' : 'low';
+  if (hudCache.level !== level) {
+    hudCache.level = level;
+    fill.dataset.level = level;
+  }
 }
 
 // ---------- input ----------
@@ -282,7 +328,10 @@ const canvas = $('game');
 canvas.addEventListener('pointerdown', (e) => {
   sfx.unlock();
   if (e.pointerType === 'mouse') return;
-  document.body.classList.add('touch');
+  if (!document.body.classList.contains('touch')) {
+    document.body.classList.add('touch');
+    layout();
+  }
   swipe = { x: e.clientX, y: e.clientY, t: performance.now(), fired: false, id: e.pointerId };
   try {
     canvas.setPointerCapture(e.pointerId);
@@ -353,12 +402,6 @@ function step(dt) {
   fx.update(dt);
   if (mode === 'menu') {
     game.update(dt);
-    demoT += dt;
-    if (demoT > 7) {
-      demoT = 0;
-      demoIndex = (demoIndex + 1) % CITIES.length;
-      game = new Game(CITIES[demoIndex], { demo: true });
-    }
     return;
   }
   if (mode === 'pause') return;
@@ -408,14 +451,33 @@ function frame(now) {
   const dt = Math.min(0.05, (now - prev) / 1000);
   prev = now;
   step(dt);
-  renderer.draw(game, fx, clock, mode !== 'menu');
+  stage.shake = fx.shake;
+  stage.update(clock, mode === 'pause' ? 0 : dt);
+  stage.render();
+  fx.draw();
+  updateHud();
   requestAnimationFrame(frame);
 }
 
-new ResizeObserver(() => renderer.resize(stage.clientWidth)).observe(stage);
-renderer.resize(stage.clientWidth);
+// Space the scene must leave free: the HUD on top and, on a phone held
+// upright, the touch pad underneath.
+function layout() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const touch = document.body.classList.contains('touch');
+  const upright = w / h < 0.75;
+  document.body.classList.toggle('upright', upright);
+  stage.resize(w, h, { top: 58, bottom: touch && upright ? 214 : 0 });
+  const a = stage.toScreen(0, 0, 11);
+  const b = stage.toScreen(1, 0, 11);
+  fx.resize(w, h, b.x - a.x);
+}
+window.addEventListener('resize', layout);
+window.addEventListener('orientationchange', layout);
 syncSoundButton();
+await Promise.all([loadParts(), ...CITIES.map((c) => loadCity(c.id))]);
 toMenu();
+layout();
 if (params.has('city')) {
   // developer shortcut: ?city=7 jumps straight to the seventh city
   const i = Math.max(1, Math.min(CITIES.length, parseInt(params.get('city'), 10) || 1)) - 1;

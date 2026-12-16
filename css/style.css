@@ -26,56 +26,87 @@ html, body {
 }
 
 #app {
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
+  --u: min(1vw, 7.8px);
+  position: fixed;
+  inset: 0;
 }
 
 #stage {
-  position: relative;
-  width: var(--stage-w);
-  aspect-ratio: 780 / 970;
-  container-type: inline-size;
+  position: absolute;
+  inset: 0;
   background: #0d151d;
-  box-shadow: 0 0 60px rgba(0, 0, 0, 0.5);
-  flex: none;
 }
 
-@media (min-aspect-ratio: 780/970) {
-  #app { justify-content: center; }
-}
-
-#game {
+#game, #fx {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
 }
+#fx { pointer-events: none; }
 
-/* ---------- HUD buttons ---------- */
+/* ---------- HUD ---------- */
 
-#hud-buttons {
+#hud {
   position: absolute;
-  top: 0.9cqw;
-  right: 1.2cqw;
-  display: flex;
-  gap: 1cqw;
+  inset: 0 0 auto 0;
+  height: 58px;
+  padding: 0 14px 8px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #fff;
+  background: linear-gradient(rgba(10, 16, 24, 0.72), rgba(10, 16, 24, 0));
+  font-weight: 800;
+  pointer-events: none;
 }
+body.in-game #hud { display: flex; }
+.hud-left, .hud-right { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.hud-right { justify-content: flex-end; }
+#hud-count { color: #ffd84a; font-size: 14px; }
+#hud-city { font-size: clamp(15px, 2.4vw, 22px); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hud-score { font-size: clamp(16px, 2.4vw, 22px); font-variant-numeric: tabular-nums; }
+#hud-lives { display: flex; gap: 6px; }
+.heart {
+  width: 20px;
+  height: 18px;
+  background: #ff4f64;
+  clip-path: path('M10 18 C-6 7 2 -3 10 4 C18 -3 26 7 10 18 Z');
+  transition: opacity 0.2s, transform 0.2s;
+}
+.heart.lost { opacity: 0.22; transform: scale(0.8); }
+#hud-timer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 5px;
+  background: rgba(10, 16, 24, 0.5);
+}
+#hud-timer-fill {
+  height: 100%;
+  background: #5fd07a;
+  transform-origin: left center;
+}
+#hud-timer-fill[data-level='warn'] { background: #ffc23c; }
+#hud-timer-fill[data-level='low'] { background: #ff5a4a; }
 
 .icon-btn {
-  width: 6cqw;
-  height: 6cqw;
+  width: 34px;
+  height: 34px;
   border: 0;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.16);
   color: #fff;
-  font-size: 2.8cqw;
+  font-size: 15px;
   line-height: 1;
   cursor: pointer;
   display: grid;
   place-items: center;
   padding: 0;
+  pointer-events: auto;
 }
 .icon-btn:hover { background: rgba(255, 255, 255, 0.3); }
 .icon-btn.off { opacity: 0.45; }
@@ -87,7 +118,7 @@ html, body {
   inset: 0;
   display: grid;
   place-items: center;
-  padding: 4cqw;
+  padding: calc(4 * var(--u));
   background: rgba(13, 21, 29, 0.55);
   backdrop-filter: blur(2px);
   touch-action: manipulation;
@@ -99,7 +130,7 @@ html, body {
   backdrop-filter: none;
   pointer-events: none;
   align-items: start;
-  padding-top: 34cqw;
+  padding-top: 16vh;
 }
 
 .card {
@@ -110,7 +141,7 @@ html, body {
   border: 3px solid var(--ink);
   border-radius: 18px;
   box-shadow: 0 8px 0 var(--ink), 0 22px 40px rgba(0, 0, 0, 0.45);
-  padding: clamp(16px, 4.4cqw, 34px);
+  padding: clamp(16px, calc(4.4 * var(--u)), 34px);
   text-align: center;
   animation: pop 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
@@ -122,7 +153,7 @@ html, body {
 
 .eyebrow {
   margin: 0 0 6px;
-  font-size: clamp(11px, 2cqw, 14px);
+  font-size: clamp(11px, calc(2 * var(--u)), 14px);
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -131,7 +162,7 @@ html, body {
 
 .logo {
   margin: 0;
-  font-size: clamp(44px, 13cqw, 96px);
+  font-size: clamp(44px, calc(13 * var(--u)), 96px);
   font-weight: 900;
   letter-spacing: 0.06em;
   line-height: 1;
@@ -141,7 +172,7 @@ html, body {
 
 h2 {
   margin: 0 0 8px;
-  font-size: clamp(24px, 6cqw, 42px);
+  font-size: clamp(24px, calc(6 * var(--u)), 42px);
   font-weight: 900;
   line-height: 1.05;
 }
@@ -149,7 +180,7 @@ h2 {
 .lede {
   margin: 12px auto 16px;
   max-width: 34em;
-  font-size: clamp(13px, 2.5cqw, 17px);
+  font-size: clamp(13px, calc(2.5 * var(--u)), 17px);
   line-height: 1.45;
   color: #45525f;
 }
@@ -158,13 +189,13 @@ h2 {
   display: block;
   width: 100%;
   margin: 10px 0 0;
-  padding: clamp(10px, 2.2cqw, 15px) 18px;
+  padding: clamp(10px, calc(2.2 * var(--u)), 15px) 18px;
   border: 3px solid var(--ink);
   border-radius: 12px;
   background: #fff;
   color: var(--ink);
   font: inherit;
-  font-size: clamp(15px, 2.8cqw, 19px);
+  font-size: clamp(15px, calc(2.8 * var(--u)), 19px);
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 4px 0 var(--ink);
@@ -194,7 +225,7 @@ h2 {
   background: #fff;
   color: var(--ink);
   font: inherit;
-  font-size: clamp(7.5px, 1.9cqw, 12px);
+  font-size: clamp(7.5px, calc(1.9 * var(--u)), 12px);
   font-weight: 800;
   letter-spacing: -0.01em;
   line-height: 1.15;
@@ -217,7 +248,7 @@ h2 {
 
 .best {
   margin: 12px 0 0;
-  font-size: clamp(12px, 2.2cqw, 15px);
+  font-size: clamp(12px, calc(2.2 * var(--u)), 15px);
   font-weight: 800;
   color: #45525f;
   min-height: 1em;
@@ -226,7 +257,7 @@ h2 {
 .how {
   margin-top: 12px;
   text-align: left;
-  font-size: clamp(12px, 2.2cqw, 15px);
+  font-size: clamp(12px, calc(2.2 * var(--u)), 15px);
   line-height: 1.45;
   color: #45525f;
 }
@@ -246,13 +277,13 @@ h2 {
   border: 3px solid var(--ink);
   border-radius: 16px;
   box-shadow: 0 6px 0 var(--ink), 0 18px 32px rgba(0, 0, 0, 0.4);
-  padding: 2.6cqw 6cqw 3cqw;
+  padding: calc(2.6 * var(--u)) calc(6 * var(--u)) calc(3 * var(--u));
   text-align: center;
   max-width: 86%;
   animation: slide-in 0.35s cubic-bezier(0.2, 1.3, 0.4, 1);
 }
 .intro-card h2 {
-  font-size: clamp(30px, 9cqw, 68px);
+  font-size: clamp(30px, calc(9 * var(--u)), 68px);
   letter-spacing: 0.02em;
   margin: 0;
 }
@@ -261,12 +292,12 @@ h2 {
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  font-size: clamp(11px, 2.2cqw, 15px);
+  font-size: clamp(11px, calc(2.2 * var(--u)), 15px);
   color: #6b7782;
 }
 .intro-card .tip {
   margin: 0;
-  font-size: clamp(13px, 2.5cqw, 17px);
+  font-size: clamp(13px, calc(2.5 * var(--u)), 17px);
   color: #45525f;
 }
 @keyframes slide-in {
@@ -280,7 +311,7 @@ h2 {
   --c: #c8102e;
   display: inline-grid;
   place-items: center;
-  width: clamp(120px, 30cqw, 190px);
+  width: clamp(120px, calc(30 * var(--u)), 190px);
   aspect-ratio: 1;
   margin: 8px auto 6px;
   border: 5px double var(--c);
@@ -294,8 +325,8 @@ h2 {
   padding: 10px;
   animation: stamp-in 0.45s 0.15s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
-.stamp b { display: block; font-size: clamp(15px, 3.6cqw, 23px); }
-.stamp small { display: block; font-size: clamp(9px, 1.8cqw, 12px); letter-spacing: 0.2em; }
+.stamp b { display: block; font-size: clamp(15px, calc(3.6 * var(--u)), 23px); }
+.stamp small { display: block; font-size: clamp(9px, calc(1.8 * var(--u)), 12px); letter-spacing: 0.2em; }
 @keyframes stamp-in {
   from { transform: rotate(-9deg) scale(2.2); opacity: 0; }
   to { transform: rotate(-9deg) scale(1); opacity: 0.92; }
@@ -308,7 +339,7 @@ h2 {
   margin: 10px auto 6px;
   max-width: 320px;
   text-align: left;
-  font-size: clamp(13px, 2.6cqw, 17px);
+  font-size: clamp(13px, calc(2.6 * var(--u)), 17px);
 }
 .tally dt { color: #45525f; }
 .tally dd { margin: 0; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
@@ -327,26 +358,34 @@ h2 {
   padding: 2px;
   animation-name: stamp-in;
 }
-.passport .stamp b { font-size: clamp(7px, 1.55cqw, 11px); letter-spacing: 0; }
+.passport .stamp b { font-size: clamp(7px, calc(1.55 * var(--u)), 11px); letter-spacing: 0; }
 .passport .stamp small { display: none; }
 
 /* ---------- touch pad ---------- */
 
-/* On a tall phone the pad sits in the free space under the game. */
 #dpad {
   display: none;
-  flex: 1 1 0;
-  min-height: 0;
-  width: 100%;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: 168px;
+  height: 168px;
+  opacity: 0.9;
+  z-index: 5;
   touch-action: none;
 }
-body.touch.playing #dpad { display: flex; }
+body.touch.playing #dpad { display: block; }
+/* held upright, the pad is centred in the space the scene leaves under the road */
+body.upright #dpad {
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 196px;
+  height: 196px;
+}
 
 .pad-grid {
-  height: min(210px, 100%);
+  height: 100%;
   aspect-ratio: 1;
   display: grid;
   grid-template: repeat(3, 1fr) / repeat(3, 1fr);
@@ -356,33 +395,18 @@ body.touch.playing #dpad { display: flex; }
 .pad {
   border: 0;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.2);
-  color: rgba(255, 255, 255, 0.9);
+  background: rgba(20, 28, 38, 0.45);
+  color: rgba(255, 255, 255, 0.92);
   font-size: 20px;
   padding: 0;
   touch-action: none;
+  backdrop-filter: blur(4px);
 }
 .pad.active { background: rgba(255, 255, 255, 0.45); }
 .pad.up { grid-area: 1 / 2; }
 .pad.left { grid-area: 2 / 1; }
 .pad.right { grid-area: 2 / 3; }
 .pad.down { grid-area: 3 / 2; }
-
-/* When the game fills the height, float the pad over the bottom-right corner. */
-@media (min-aspect-ratio: 62/100) {
-  #dpad {
-    position: fixed;
-    right: max(12px, env(safe-area-inset-right));
-    bottom: max(12px, env(safe-area-inset-bottom));
-    width: 168px;
-    height: 168px;
-    flex: none;
-    padding: 0;
-    opacity: 0.85;
-    z-index: 5;
-  }
-  .pad-grid { height: 100%; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .card, .intro-card, .stamp { animation: none; }

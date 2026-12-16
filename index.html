@@ -8,16 +8,27 @@
 <title>Walker</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314202b'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23eccf7c'/%3E%3Ccircle cx='16' cy='16' r='6.5' fill='%23f8e9b4' stroke='%23c0392b' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
 <div id="app">
   <div id="stage">
     <canvas id="game" aria-label="Walker game"></canvas>
+    <canvas id="fx" aria-hidden="true"></canvas>
 
-    <div id="hud-buttons">
-      <button id="btn-sound" class="icon-btn" aria-label="Toggle sound" title="Sound (M)">🔊</button>
-      <button id="btn-pause" class="icon-btn" aria-label="Pause" title="Pause (P)">⏸</button>
-    </div>
+    <header id="hud">
+      <div class="hud-left">
+        <span id="hud-count"></span>
+        <span id="hud-city"></span>
+      </div>
+      <div id="hud-lives" aria-label="Lives"><span class="heart"></span><span class="heart"></span><span class="heart"></span></div>
+      <div class="hud-right">
+        <span id="hud-score">00000</span>
+        <button id="btn-sound" class="icon-btn" aria-label="Toggle sound" title="Sound (M)">🔊</button>
+        <button id="btn-pause" class="icon-btn" aria-label="Pause" title="Pause (P)">⏸</button>
+      </div>
+      <div id="hud-timer"><div id="hud-timer-fill"></div></div>
+    </header>
 
     <section id="screen-menu" class="screen">
       <div class="card menu-card">
