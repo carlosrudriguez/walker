@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Walker animation sheet</title>
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style>
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.min.js" } }</script>
+</head><body><canvas id="c"></canvas>
+<script type="module">
+// Contact sheet for the walker and the props: several walkers side by side,
+// each frozen at a different moment of one animation.
+//   anim=idle | hop | photo | hit | time | faces      n=6   row=10   gap=1.6
+//   city=, pos=, look=, t= as in view.html;  warn=0..1 forces the warning sign strength
+//   props=1 puts a row of props (spot, taken spot, coin, heart, warning) on the same row
+import { CITIES } from '../js/cities.js';
+import { Game } from '../js/world.js';
+import { Stage, loadParts } from '../js/gfx/stage.js';
+import { loadCity } from '../js/gfx/cities/index.js';
+import { rowHeight } from '../js/gfx/ground.js';
+import { createWalker } from '../js/gfx/walker.js';
+import { createSpot, createItem, createWarning } from '../js/gfx/props.js';
+const q = new URLSearchParams(location.search);
+const city = CITIES.find((c) => c.id === (q.get('city') || 'copenhagen')) || CITIES[0];
+const game = new Game(city, { demo: true });
+await loadParts();
+await loadCity(city.id);
+const stage = new Stage(document.getElementById('c'));
+const anim = q.get('anim') || 'idle';
+const n = +(q.get('n') || 6);
+const row = +(q.get('row') || 10);
+const gap = +(q.get('gap') || 1.6);
+const x0 = 6.5 - ((n - 1) * gap) / 2;
+if (q.get('pos')) stage.viewOverride = { pos: q.get('pos').split(',').map(Number), look: (q.get('look') || '6.5,0.4,10.5').split(',').map(Number) };
+else if (!q.has('game')) stage.viewOverride = { pos: [6.5, 2.6 + n * 0.25, row + 3.2 + n * 0.3], look: [6.5, 0.45, row + 0.5] };
+stage.setGame(game);
+const y = rowHeight(game, row);
+const t0 = +(q.get('t') || 6);
+const walkers = [];
+const FACES = ['up', 'right', 'down', 'left'];
+for (let i = 0; i < n; i++) {
+  const w = createWalker();
+  stage.world.add(w.object);
+  const f = n > 1 ? i / (n - 1) : 0.5;
+  const s = {
+    t: t0, dt: 0, x: x0 + i * gap, y, z: row + 0.5, k: 1, hopping: false, face: q.get('face') || 'up',
+    state: 'idle', stateT: 0, cause: null, knock: +(q.get('knock') || 1), deadX: x0 + i * gap, deadY: y, deadZ: row + 0.5,
+  };
+  if (anim === 'idle') s.t = t0 + i * 0.55;
+  if (anim === 'faces') s.face = FACES[i % 4];
+  if (anim === 'hop') { s.state = 'hop'; s.hopping = true; s.k = 0.04 + f * 0.92; s.z = row + 0.5 + (1 - s.k) * 0; }
+  if (anim === 'photo') { s.state = 'photo'; s.stateT = 1 - (0.03 + f * 0.94); }
+  if (anim === 'hit') { s.state = 'dead'; s.cause = 'hit'; s.stateT = 1.15 * (1 - (0.02 + f * 0.86)); s.t = t0 + i * 0.137; }
+  if (anim === 'time') { s.state = 'dead'; s.cause = 'time'; s.stateT = 1.15 * (1 - (0.03 + f * 0.9)); }
+  walkers.push({ w, s });
+}
+const props = [];
+if (q.has('props')) {
+  const px = (i) => 2.5 + i * 2;
+  const mk = (p, i, upd) => { p.object.position.set(px(i), y, row + 0.5); stage.world.add(p.object); props.push(() => upd(p)); };
+  mk(createSpot(city), 0, (p) => p.update(t0, false));
+  mk(createSpot(city), 1, (p) => p.update(t0, true));
+  mk(createItem('souvenir', city), 2, (p) => p.update(t0));
+  mk(createItem('heart', city), 3, (p) => p.update(t0));
+  mk(createWarning(), 4, (p) => p.update(t0, +(q.get('warn') || 1)));
+}
+const size = () => stage.resize(innerWidth, innerHeight, { top: 0, bottom: 0 });
+addEventListener('resize', size);
+size();
+game.t = t0;
+let frames = 0;
+function frame() {
+  stage.update(t0, 0);
+  for (const { w, s } of walkers) w.update(s);
+  for (const p of props) p();
+  stage.render();
+  if (++frames === 3) document.title = 'ready';
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.stage = stage;
+</script></body></html>

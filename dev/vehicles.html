@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Walker vehicle showroom</title>
+<style>html,body{margin:0;height:100%;background:#111;overflow:hidden}canvas{display:block;width:100vw;height:100vh}
+#s{position:fixed;left:6px;top:6px;margin:0;font:11px/1.25 monospace;color:#fff;background:rgba(0,0,0,.55);padding:6px;white-space:pre}</style>
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.min.js" } }</script>
+</head><body><canvas id="c"></canvas><pre id="s" hidden></pre>
+<script type="module">
+// Vehicle showroom: every type and livery lined up on a strip of road.
+//   types=car,taxi     only these types (default: all twelve)
+//   night=0.8          dusk/night lighting; vehicles switch their lamps on above 0.4
+//   n=10               how many variants of the variant-driven types
+//   cam=iso|game|side|top|front|rear     camera preset (default iso), dist=1.2 zooms out, el=35 elevation
+//   pos=x,y,z&look=x,y,z                 custom camera
+//   t=3                clock for animation, live=1 to run in real time
+//   stats=1            triangles and draw calls per type
+// To screenshot: node dev/shot.mjs "dev/vehicles.html?wait=dev/view.html&types=car" out.png 1280 800
+import * as THREE from 'three';
+import { CITIES } from '../js/cities.js';
+import { VTYPES } from '../js/world.js';
+import { createVehicle } from '../js/gfx/vehicles.js';
+import { canvasTex } from '../js/gfx/kit.js';
+
+const q = new URLSearchParams(location.search);
+const night = +(q.get('night') || 0);
+const env = { night };
+const ALL = ['car', 'taxi', 'beetle', 'van', 'bus', 'artic', 'truck', 'express', 'bike', 'cargo', 'moto', 'mototaxi'];
+const types = q.get('types') ? q.get('types').split(',') : ALL;
+const N = +(q.get('n') || 10);
+const WRAP = +(q.get('wrap') || 9);
+const byId = Object.fromEntries(CITIES.map((c) => [c.id, c]));
+const uniq = (field) => {
+  const seen = new Set();
+  return CITIES.filter((c) => {
+    const k = JSON.stringify(c.theme[field]);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  }).map((c) => c.theme);
+};
+const variants = (n) => Array.from({ length: n }, (_, i) => (i + 0.5) / n);
+
+function entries(type) {
+  const base = byId.copenhagen.theme;
+  if (type === 'taxi') return uniq('taxi').map((theme) => ({ theme, variant: 0.3 }));
+  if (type === 'bus') return uniq('bus').map((theme) => ({ theme, variant: 0.3 }));
+  if (type === 'artic') return [byId.buenosaires, byId.mexico, byId.santiago, byId.lima].map((c) => ({ theme: c.theme, variant: 0.6 }));
+  if (type === 'van') return uniq('van').map((theme, i) => ({ theme, variant: (i + 0.5) / 8 }));
+  if (type === 'beetle') return variants(4).map((variant) => ({ theme: byId.mexico.theme, variant }));
+  if (type === 'express') return [{ theme: base, variant: 0.5 }];
+  if (type === 'truck') return variants(Math.min(N, 6)).map((variant) => ({ theme: base, variant }));
+  return variants(N).map((variant) => ({ theme: base, variant }));
+}
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const mixc = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
+const skyTop = mixc('#4f9be0', '#141b3a', night);
+const skyBottom = mixc('#d4e9f6', '#c98a6a', Math.min(1, night * 1.2));
+const groundC = mixc('#9a8f80', '#3a3540', night);
+scene.background = new THREE.Color(mixc(skyBottom, skyTop, 0.5));
+const hemi = new THREE.HemisphereLight(mixc('#d6e8ff', '#5a6a9a', night), groundC, 1.1 - night * 0.55);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(mixc('#fff3dc', '#ff9a6a', night), 3 - night * 2.3);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 14, bottom: -14, near: 1, far: 120 });
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.03;
+sun.shadow.radius = 2.5;
+scene.add(sun, sun.target);
+const envTex = canvasTex(64, 32, (c, w, h) => {
+  const g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, skyTop);
+  g.addColorStop(0.48, skyBottom);
+  g.addColorStop(0.52, groundC);
+  g.addColorStop(1, groundC);
+  c.fillStyle = g;
+  c.fillRect(0, 0, w, h);
+});
+envTex.mapping = THREE.EquirectangularReflectionMapping;
+scene.environment = new THREE.PMREMGenerator(renderer).fromEquirectangular(envTex).texture;
+scene.environmentIntensity = 0.55;
+
+// layout: one row per type
+const stats = [];
+let z = 0;
+let maxX = 0;
+const all = [];
+for (const type of types) {
+  const list = entries(type);
+  const len = VTYPES[type].len;
+  const gap = len < 1 ? 0.45 : 0.4;
+  let x = 0;
+  let tris = 0;
+  let calls = 0;
+  for (const e of list) {
+    const v = { type, len, variant: e.variant };
+    const o = createVehicle(v, e.theme, env);
+    o.position.set(x + len / 2, 0, z);
+    if (q.has('flip')) o.rotation.y = Math.PI;
+    scene.add(o);
+    all.push(o);
+    let t = 0;
+    let n = 0;
+    o.traverse((m) => {
+      if (m.isMesh && m.visible) {
+        n++;
+        if (m.material && m.material.transparent) return;
+        t += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3;
+      }
+    });
+    tris = Math.max(tris, t);
+    calls = Math.max(calls, n);
+    x += len + gap;
+    maxX = Math.max(maxX, x - gap);
+    if (x > WRAP && e !== list[list.length - 1]) {
+      x = 0;
+      z += 1.15;
+    }
+  }
+  stats.push(`${type.padEnd(9)} ${String(Math.round(tris)).padStart(5)} tris  ${calls} meshes  x${list.length}`);
+  z += 1.15;
+}
+const depth = z - 1.15;
+const road = new THREE.Mesh(new THREE.PlaneGeometry(maxX + 40, depth + 40), new THREE.MeshStandardMaterial({ color: '#474b52', roughness: 0.92 }));
+road.rotation.x = -Math.PI / 2;
+road.position.set(maxX / 2, 0, depth / 2);
+road.receiveShadow = true;
+scene.add(road);
+const d = new THREE.Vector3(-0.55, 1, 0.45).normalize();
+sun.target.position.set(maxX / 2, 0, depth / 2);
+sun.position.copy(sun.target.position).addScaledVector(d, 60);
+if (q.has('stats')) {
+  const s = document.getElementById('s');
+  s.hidden = false;
+  s.textContent = stats.join('\n');
+}
+
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400);
+const centre = new THREE.Vector3(maxX / 2, 0.25, depth / 2);
+function place() {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  if (q.get('pos')) {
+    camera.position.set(...q.get('pos').split(',').map(Number));
+    camera.lookAt(...(q.get('look') || `${centre.x},0.2,${centre.z}`).split(',').map(Number));
+    return;
+  }
+  const cam = q.get('cam') || 'iso';
+  const el = ((+(q.get('el') || { iso: 32, game: 47, side: 8, top: 89, front: 22, rear: 22 }[cam] || 32)) * Math.PI) / 180;
+  const az = ((+(q.get('az') || { iso: 0, game: 0, side: 0, top: 0, front: 62, rear: -62 }[cam] || 0)) * Math.PI) / 180;
+  const half = (15 * Math.PI) / 180;
+  const needW = (maxX / 2 + 0.6) / Math.tan(half) / camera.aspect;
+  const needH = (depth / 2 + 1) / Math.tan(half);
+  const dist = Math.max(needW, needH * Math.max(0.35, Math.sin(el)), 4) * +(q.get('dist') || 1);
+  camera.position.set(centre.x + Math.sin(az) * Math.cos(el) * dist, centre.y + Math.sin(el) * dist, centre.z + Math.cos(az) * Math.cos(el) * dist);
+  camera.lookAt(centre);
+}
+function size() {
+  renderer.setPixelRatio(1);
+  renderer.setSize(innerWidth, innerHeight, false);
+  place();
+}
+addEventListener('resize', size);
+size();
+const t0 = +(q.get('t') || 3);
+const start = performance.now();
+let frames = 0;
+function frame(now) {
+  const t = q.has('live') ? t0 + (now - start) / 1000 : t0;
+  for (const o of all) if (o.userData.update) o.userData.update(t, 3);
+  renderer.render(scene, camera);
+  if (++frames === 3) document.title = 'ready';
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.info = renderer.info;
+</script></body></html>
