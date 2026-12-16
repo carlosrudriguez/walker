@@ -47,10 +47,10 @@ The world is rendered in real 3D with [three.js](https://threejs.org) (vendored 
 | `js/gfx/cities/*.js` | One file per city: landmarks, light, weather, street dressing |
 | `js/gfx/vehicles.js`, `walker.js`, `props.js` | Vehicles, the walker, photo spots and pick-ups |
 | `js/fx2d.js`, `js/audio.js` | Screen effects and sound |
-| `tools/verify.mjs` | Checks that every city can be beaten |
+| `tools/verify.mjs`, `tools/playthrough.mjs` | Check that every city can be beaten, and that the real game plays end to end |
 | `dev/` | Viewer and screenshot helpers for working on the art |
 
-The art conventions (scale, camera, style rules, performance budget) are in [`js/gfx/README.md`](js/gfx/README.md).
+Developer documentation lives in [`documentation/`](documentation/); agents and contributors should start from [`AGENTS.md`](AGENTS.md).
 
 ## Tuning the difficulty
 

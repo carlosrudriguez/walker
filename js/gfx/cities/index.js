@@ -1,5 +1,5 @@
 // Per-city 3D art: environment (light, sky, weather), painted far backdrop,
-// landmarks and street dressing. See js/gfx/README.md for the contract.
+// landmarks and street dressing. See documentation/art-guide.md for the contract.
 //
 // Cities are loaded one by one so that a fault in one file cannot stop the
 // others from loading.

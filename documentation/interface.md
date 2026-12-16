@@ -1,0 +1,59 @@
+# Interface (`index.html`, `css/style.css`, UI parts of `js/main.js`)
+
+Everything the player reads or presses that is not the 3D world: title screen, city picker, how-to-play, HUD, arrival card, pause, results, touch pad.
+
+## Design idea
+
+The trip as travel documents. Live information sits on dark **departure-board glass** (HUD, title panel, pause, how-to). Things the traveller holds are **cream paper** (the boarding pass on arrival, passport pages for results, ink stamps for cities). Keep new screens inside this idea.
+
+- **Fonts** (self-hosted in `assets/fonts/`, both SIL Open Font Licence 1.1, licence texts alongside): Bricolage Grotesque Condensed for display, Figtree for text. Latin subset, loaded with `@font-face` and `font-display: swap`. No runtime requests to other sites.
+- **Icons** are inline SVG symbols at the top of `index.html` (`#i-sound`, `#i-pause`, `#i-lock`, and so on), used via `<use>`. Do not use emoji for interface icons; the city souvenir emoji is content and is fine.
+- **Colour and type tokens** are CSS custom properties on `:root` at the top of `style.css` (`--ink`, `--paper`, `--accent`, `--amber`, `--display`, `--text`, `--hud-h`, easing curves).
+- All text is British English.
+
+## Page structure
+
+```
+#app > #stage
+  canvas#game            the 3D scene (WebGL). Receives swipes and taps.
+  canvas#fx              2D effects. pointer-events: none. Must stay that way.
+  header#hud             city count and name, lives, clock, score, sound and pause buttons
+  section#screen-menu    title panel, city picker (#city-picker), how-to panel (#how)
+  section#screen-intro   arrival boarding pass (pointer-events: none)
+  section#screen-pause
+  section#screen-clear   passport page with the stamp, score tally
+  section#screen-over
+  section#screen-win     two-page passport spread
+#dpad                    four .pad buttons with data-dir
+```
+
+Only one `.screen` is visible at a time; `show()` in `main.js` toggles the `hidden` class. The stylesheet also reads `body.playing`, `body.in-game`, `body[data-mode]`, `body.touch` and `body.upright`.
+
+## The HUD
+
+`updateHud()` runs every frame but writes to the DOM only when a value changed (`hudCache`). Elements: `#hud-count`, `#hud-city`, `#hud-lives` (three hearts; class `lost`), `#hud-timer-fill` (scaled with a transform; `data-level` is `ok`, `warn` or `low`), `#hud-time`, `#hud-score`.
+
+The HUD is one row (56 px; 66 px on large desktops) or two rows on narrow screens (92 px).
+
+## Layout and the 3D scene
+
+`layout()` in `main.js` measures the HUD height and, on an upright touch device, the pad, and passes them to `stage.resize(w, h, { top, bottom })` so the camera keeps landmarks out from under the HUD and the road above the pad. **If you change the size or position of the HUD or the pad, check that `layout()` still measures the right thing.**
+
+## Screens
+
+- **Title**: logo, pitch, primary button ("Start in Copenhagen" or "Continue in <city>"), best score, stamps collected, how-to. `buildPicker()` draws the route of ink stamps: stamped (completed), next (pulsing) and locked. The how-to panel swaps places with the title panel (`setHow`).
+- **Arrival** (`intro`): a boarding pass with "City 3 of 10", city, country, tip, three-letter code and souvenir. Shown for 2.3 s; it must stay compact and must not cover the walker at the bottom.
+- **City complete**: the stamp slams down (`stampSvg`), the score counts up (`countUp`).
+- **Game over** and **victory**: passport pages; the victory spread shows all ten stamps.
+
+Each result screen has a primary button (`PRIMARY` in `main.js`) that Enter and Space press, and that receives focus when the screen appears.
+
+## Element ids are a contract
+
+`main.js` looks elements up by id. Before renaming or removing one, search `main.js` for it. Tools and tests also rely on `#btn-play`, `.pad[data-dir]` and the `?debug` hook.
+
+## Sizes to check
+
+1920×1080, 1280×800, 1024×768, 390×844 (phone upright) and 844×390 (phone landscape). No overflow or clipped text; touch targets at least 40 px; long names ("Buenos Aires", "México City") must fit. Respect `prefers-reduced-motion` (handled at the end of `style.css`).
+
+Recipes for forcing each screen in a test are in [tooling.md](tooling.md).

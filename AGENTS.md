@@ -1,0 +1,100 @@
+# AGENTS.md
+
+Start here if you are an agent (or a person) about to work on this repository.
+
+## What this is
+
+**Walker** is an original road-crossing arcade game for the browser. A tourist crosses ever busier roads in ten cities, from Copenhagen to Lima, photographing landmarks and collecting passport stamps. The world is a 3D low-poly diorama rendered with three.js; everything in it is built in code.
+
+- Live: https://carlosrudriguez.github.io/walker/
+- Plain HTML, CSS and JavaScript modules. No build step, no framework, nothing to install to run it.
+- Player-facing overview: [README.md](README.md)
+
+## First five minutes
+
+1. Read [documentation/COLLABORATION.md](documentation/COLLABORATION.md): the owner's brief, open items, past decisions and notes from other agents.
+2. Read [documentation/architecture.md](documentation/architecture.md) for the shape of the code.
+3. Run the checks to confirm the repository is healthy before you change it:
+
+   ```bash
+   node tools/verify.mjs
+   ```
+
+   ```bash
+   node tools/playthrough.mjs 1
+   ```
+
+4. Look at the game as the player sees it:
+
+   ```bash
+   node dev/shot.mjs "index.html?city=3" /tmp/walker.png 1280 800 4000
+   ```
+
+   Then open the image. To play it yourself, serve the folder (`python3 -m http.server 8000`) and open http://localhost:8000.
+
+## Documentation map
+
+Everything lives in [`documentation/`](documentation/).
+
+### Working together
+
+| Page | Read it when |
+| --- | --- |
+| [COLLABORATION.md](documentation/COLLABORATION.md) | Always, first. Leave a note there before you stop. |
+| [deployment.md](documentation/deployment.md) | You are about to push or publish. |
+| [tooling.md](documentation/tooling.md) | You need to test, take screenshots or force a game state. |
+
+### How the game works (features)
+
+| Page | Covers |
+| --- | --- |
+| [architecture.md](documentation/architecture.md) | The three layers, one frame of data flow, file map, coordinates |
+| [gameplay.md](documentation/gameplay.md) | Rules: field, traffic, the walker, lives, clock, pick-ups, scoring, events |
+| [levels.md](documentation/levels.md) | The ten cities as levels, how difficulty rises, how to tune and verify |
+| [controls.md](documentation/controls.md) | Keyboard, swipe, tap and touch pad |
+| [interface.md](documentation/interface.md) | Title, city picker, HUD, arrival card, result screens, fonts, layout |
+| [art-guide.md](documentation/art-guide.md) | The look, scale, what the camera sees, the city art contract, the modelling toolkit, performance budget |
+
+### Modules
+
+| Module | Page |
+| --- | --- |
+| `js/world.js` | [gameplay.md](documentation/gameplay.md) |
+| `js/cities.js` | [levels.md](documentation/levels.md) |
+| `js/main.js` | [game-loop.md](documentation/game-loop.md), [controls.md](documentation/controls.md), [interface.md](documentation/interface.md) |
+| `index.html`, `css/style.css`, `assets/fonts/` | [interface.md](documentation/interface.md) |
+| `js/gfx/stage.js`, `js/gfx/ground.js`, `js/gfx/fallback.js` | [rendering.md](documentation/rendering.md) |
+| `js/gfx/kit.js` | [art-guide.md](documentation/art-guide.md) |
+| `js/gfx/cities/*.js` | [city-art.md](documentation/city-art.md), [art-guide.md](documentation/art-guide.md) |
+| `js/gfx/vehicles.js` | [vehicles.md](documentation/vehicles.md) |
+| `js/gfx/walker.js`, `js/gfx/props.js` | [walker-and-props.md](documentation/walker-and-props.md) |
+| `js/audio.js` | [audio.md](documentation/audio.md) |
+| `js/fx2d.js` | [effects.md](documentation/effects.md) |
+| `tools/`, `dev/` | [tooling.md](documentation/tooling.md) |
+| Branches, GitHub Pages | [deployment.md](documentation/deployment.md) |
+
+## Ground rules
+
+1. **The simulation stays pure.** `js/world.js` and `js/cities.js` contain no browser code and import nothing from graphics, sound or the shell. Presentation reads the game; it never changes it.
+2. **Traffic stays deterministic.** It is what makes the levels provably beatable.
+3. **No build step, no runtime dependencies on other sites.** Third-party code is vendored; fonts are self-hosted; art and sound are generated in code.
+4. **Look at what you make.** For anything visual, take screenshots at desktop and phone sizes and judge them honestly before calling it done. The owner's bar for graphics is high.
+5. **Nothing may hide the road.** The player must always see every lane, every vehicle and the walker.
+6. **Respect the contracts**: the art module contract, the vehicle, walker and prop factories, and the element ids `main.js` relies on. They are documented on the pages above.
+7. **Stay inside the performance budget** in [art-guide.md](documentation/art-guide.md) and [rendering.md](documentation/rendering.md).
+8. **British English** in all game text, comments and documents.
+9. **Say what you verified and what you did not.** Much of this game has only ever run in an emulated browser. Do not claim a real-device or human test that did not happen.
+10. **Publishing is outward-facing.** Unfinished work goes to a working branch. Only checked work goes to `main` and `gh-pages`, and only if your session is allowed to push there. See [deployment.md](documentation/deployment.md).
+
+## Definition of done
+
+- [ ] `node tools/verify.mjs` passes (if you touched rules or levels).
+- [ ] `node tools/playthrough.mjs 1,10` passes (if you touched `main.js`, `world.js` or the stage).
+- [ ] No `PAGE ERROR` or console errors in `dev/shot.mjs` output for what you changed.
+- [ ] You looked at screenshots at 1280×800 and at a phone size.
+- [ ] The relevant page in `documentation/` is updated if behaviour or a contract changed.
+- [ ] You left a dated note in [COLLABORATION.md](documentation/COLLABORATION.md) and updated its open items.
+
+## Keeping these documents true
+
+If you change how something works, change its page in the same commit. A new module or feature gets its own page in `documentation/` and a row in the map above. When a page and the code disagree, the code is right: fix the page.

@@ -1,0 +1,63 @@
+# Architecture
+
+Walker is a static website: plain HTML, CSS and JavaScript modules, with no build step and no server. GitHub Pages serves the repository root as it is.
+
+## The three layers
+
+| Layer | Files | Knows about |
+| --- | --- | --- |
+| **Simulation** | `js/world.js`, `js/cities.js` | Rules, lanes, traffic, scoring. No browser code at all, so it also runs in Node. |
+| **Presentation** | `js/gfx/*`, `js/fx2d.js`, `js/audio.js` | How things look and sound. Reads the simulation, never changes it. |
+| **Shell** | `js/main.js`, `index.html`, `css/style.css` | Game loop, input, menus, HUD, saved progress. Owns the simulation and drives the presentation. |
+
+The rule that keeps this healthy: **the simulation never imports from the other two layers.** Graphics can be replaced wholesale (this has already happened once, from 2D canvas to 3D) without touching the rules, and the level verifier can run the rules without a browser.
+
+## Data flow in one frame
+
+```
+main.js frame()
+  ├─ step(dt)              input repeat, game.update(dt) in 1/120 s sub-steps
+  │    └─ handleEvents()   game.events → sounds (audio.js) and screen effects (fx2d.js)
+  ├─ stage.update(t, dt)   mirror the game state into the 3D scene
+  ├─ stage.render()        draw the 3D scene (WebGL canvas #game)
+  ├─ fx.draw()             draw particles, score text and flash (2D canvas #fx)
+  └─ updateHud()           write changed values into the HUD (DOM)
+```
+
+The simulation reports what happened by pushing plain objects onto `game.events` (`hop`, `photo`, `die`, and so on). The shell drains that list every frame. Presentation code never calls back into the simulation.
+
+## File map
+
+```
+index.html              page, menus, HUD, inline SVG icons, import map for three.js
+css/style.css           all styling
+assets/fonts/           self-hosted fonts and their licences
+js/main.js              game loop, input, menus, HUD, saved progress
+js/cities.js            the ten levels and each city's colours
+js/world.js             rules and simulation (browser-free)
+js/audio.js             synthesised sound effects
+js/fx2d.js              screen-space effects on the #fx canvas
+js/gfx/stage.js         3D stage: renderer, camera, light, sky, traffic, per-frame sync
+js/gfx/ground.js        roads, pavements, kerbs, markings, hedges
+js/gfx/kit.js           shared modelling toolkit and materials
+js/gfx/vehicles.js      the twelve vehicle models
+js/gfx/walker.js        the player character and its animation
+js/gfx/props.js         photo spots, souvenirs, hearts, warning signs
+js/gfx/fallback.js      plain stand-in models used if a real one fails
+js/gfx/cities/*.js      one file of 3D art per city, plus index.js (loader)
+vendor/                 three.js r170 and two of its add-ons (MIT)
+tools/                  Node scripts: level verifier, play-through bot
+dev/                    viewer pages and a screenshot script for working on the art
+documentation/          these pages
+```
+
+## Third-party code
+
+Only three.js, vendored in `vendor/` so the game has no runtime dependency on any other site. It is imported as `three` through the import map in `index.html` (and in each `dev/*.html` page). There is no package to install to run the game; `package.json` exists only to mark the folder as ES modules for Node and to name the two tool scripts.
+
+## Coordinates
+
+One unit is one grid cell everywhere.
+
+- Simulation: columns `0..12` (x), rows `0..11` (y). Row 0 is the far pavement (the goal), row 11 the near pavement (the start).
+- 3D scene: `x` = column, `z` = row, `y` = up. So a simulation position `(col, row)` is the 3D point `(col + 0.5, height, row + 0.5)`.

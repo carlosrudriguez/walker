@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "verify": "node tools/verify.mjs"
+    "verify": "node tools/verify.mjs",
+    "playthrough": "node tools/playthrough.mjs"
   }
 }

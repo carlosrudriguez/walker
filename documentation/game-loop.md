@@ -1,0 +1,55 @@
+# Game loop, modes and saved progress (`js/main.js`)
+
+`main.js` is the shell: it owns the current `Game`, runs the frame loop, handles input, switches screens and keeps the save. Input is covered in [controls.md](controls.md); the screens and HUD in [interface.md](interface.md).
+
+## Start-up
+
+1. Create the `Stage` (3D), `Fx` (2D effects) and `Sfx` (sound).
+2. `await` the model modules (`loadParts()`) and all ten city art modules (`loadCity`). Each loads defensively: a broken file logs an error and falls back, it does not stop the game.
+3. `toMenu()`, `layout()`, then start `requestAnimationFrame(frame)`.
+
+## Modes
+
+`mode` is one of:
+
+| Mode | What runs | Screen |
+| --- | --- | --- |
+| `menu` | A demo game (traffic only, no walker) behind the title | `#screen-menu` |
+| `intro` | Traffic flows, the arrival card shows for 2.3 s (any move or Enter skips it) | `#screen-intro` |
+| `play` | The game | none |
+| `pause` | Nothing | `#screen-pause` |
+| `clear` | Traffic flows behind the result | `#screen-clear` |
+| `over` | Traffic flows behind the result | `#screen-over` |
+| `win` | Traffic flows behind the result | `#screen-win` |
+
+`setMode(m)` switches. `show()` toggles the screens and sets three hooks the stylesheet uses: `body.playing` (intro or play), `body.in-game` (anything but menu) and `body[data-mode]`.
+
+## Flow
+
+- `startCity(i, score)` builds a `Game`, hands it to the stage (`setGame`), fills the arrival card and enters `intro`.
+- When `game.done === 'clear'`: `onClear()` updates the save, then shows the city-complete screen, or the victory screen after city 10. "Next" calls `startCity(i + 1, game.score)`.
+- When `game.done === 'over'`: `onOver()`. "Try again" restarts the same city with the score the player arrived with (`startScore`) and fresh lives.
+
+## The frame
+
+See the diagram in [architecture.md](architecture.md). Details worth knowing:
+
+- `dt` is clamped to 0.05 s, so a slow device plays in slow motion rather than skipping collisions.
+- In `play`, the simulation advances in sub-steps of at most 1/120 s.
+- `handleEvents()` turns `game.events` into sounds and effects. Effects are placed with `stage.toScreen(x, y, z)`, which converts a 3D point to CSS pixels.
+- The express-lane siren and the last-eight-seconds tick are driven from the state of the game each frame, not from events.
+
+## Saved progress
+
+`localStorage` key `walker.save.v1`:
+
+```js
+{ unlocked: 0..9, finished: boolean, best: number, sound: boolean }
+```
+
+`unlocked` is the highest city index the player may start; `finished` is set after Lima. Reading and writing are wrapped in `try` so private browsing just plays without saving. If you change the shape, bump the key or migrate in `loadSave()`.
+
+## Developer parameters
+
+- `?city=N` (1 to 10) starts straight in that city, ignoring locks.
+- `?debug` exposes `window.walker = { game, mode, save }` for tests. See [tooling.md](tooling.md) for recipes to force each screen.
