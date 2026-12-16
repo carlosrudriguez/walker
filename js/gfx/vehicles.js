@@ -438,20 +438,18 @@ class Decal {
   }
 }
 
-const WARM = [0.5, 0.43, 0.27, 0];
-const RED = [0.3, 0.03, 0.02, 0];
+const WARM = [0.17, 0.145, 0.09, 0];
 
-// Standard decal for a vehicle of a given footprint.
+// Standard decal for a vehicle of a given footprint: a soft contact shadow
+// and, at night, one gentle pool of warm light from the front bumper forwards.
 function groundDecal(len, width, night, o = {}) {
   const d = new Decal();
   const e = o.edge || 0.16;
   d.soft(-len / 2 - e * 0.55, len / 2 + e * 0.55, -width / 2 - e * 0.6, width / 2 + e * 0.6, e, [0, 0, 0, o.dark || 0.5]);
   if (night && !o.noLamps) {
     const k = o.beam || 1;
-    const hw = width / 2;
-    d.quad(len / 2 - 0.35, len / 2 + 1.9 * k, -hw - 0.3, hw + 0.3, WARM, 0.2, 1);
-    d.quad(len / 2 - 0.1, len / 2 + 0.75 * k, -hw - 0.05, hw + 0.05, [0.32, 0.29, 0.2, 0], 0.3, 1);
-    d.quad(-len / 2 - 0.5, -len / 2 + 0.15, -hw - 0.1, hw + 0.1, RED, 0, 0.75);
+    const hw = width / 2 + 0.1 * k;
+    d.quad(len / 2 - 0.02, len / 2 + 1.2 * k, -hw, hw, WARM, 0.3, 1);
   }
   return d.build();
 }
@@ -496,7 +494,7 @@ function carTagger(st, o = {}) {
   return (i, j) => {
     if (j === 0) return 'under';
     if (j === 1) return 'sill';
-    if (i < 0) return j >= 5 ? 'boot' : 'body';
+    if (i < 0) return o.rearCab ? (j <= 5 ? 'body' : j === 6 ? o.rearCab : 'roof') : j >= 5 ? 'boot' : 'body';
     if (i >= st.length - 1) return j >= 5 ? 'hood' : 'body';
     const s = st[i];
     const xm = (s.x + st[i + 1].x) / 2;
@@ -530,7 +528,7 @@ function tip(x, dir, hw, yb, yh, o = {}) {
   const r = o.r || 0.075;
   const rows = [0, 0.6, 0.9, 1].map((u) => {
     const ins = 1 - Math.sqrt(1 - u * u);
-    return [x - dir * r * (1 - u), hw - (o.pin || 0.062) * ins, yb + (o.lift || 0.045) * ins, yh - (o.drop === undefined ? 0.032 : o.drop) * ins - (o.slope || 0) * u, 0, 'body', o.top];
+    return [x - dir * r * (1 - u), hw - (o.pin || 0.062) * ins, yb + (o.lift || 0.045) * ins, yh - (o.drop === undefined ? 0.032 : o.drop) * ins - (o.slope || 0) * u, o.yr ? o.yr - (o.roofDrop || 0) * ins : 0, 'body', o.top];
   });
   if (dir < 0) {
     rows.reverse();
@@ -610,6 +608,7 @@ function buildCar(look, night) {
   const rows = S.rows;
   const b = new Bake();
   const st = carStations(rows, S.ring);
+  for (const x of S.splits || []) splitAt(st, x);
   if (S.doors) {
     splitAt(st, S.doors[0]);
     splitAt(st, S.doors[1]);
@@ -629,7 +628,7 @@ function buildCar(look, night) {
     glass: [GLASS, 'glass', GLASS_TOP],
     screen: [GLASS, 'glass', GLASS_TOP],
   };
-  addLoft(b, st, carTagger(st, { doors: look.doors ? S.doors : null }), pal);
+  addLoft(b, st, carTagger(st, { doors: look.doors ? S.doors : null, rearCab: S.rearCab }), pal);
 
   const xf = rows[rows.length - 1][0];
   const xr = rows[0][0];
@@ -641,8 +640,8 @@ function buildCar(look, night) {
   for (const x of S.axles) {
     const yb = rowAt(rows, x)[1];
     for (const s of [1, -1]) {
-      wheel(b, x, s * (hw + 0.016), s, S.R, 0.09, { rim: look.rim || SILVER, gap: look.rimGap, cap: look.cap, style: S.wheel });
-      arch(b, x, S.R, s * (hw + 0.003), s, S.R + (S.cladding ? 0.032 : 0.022), yb + 0.02, S.cladding ? TRIM : RUBBER);
+      wheel(b, x, s * (hw + (S.wheelOut || 0.016)), s, S.R, 0.09, { rim: look.rim || SILVER, gap: look.rimGap, cap: look.cap, style: S.wheel });
+      if (!S.noArch) arch(b, x, S.R, s * (hw + 0.003), s, S.R + (S.cladding ? 0.032 : 0.022), yb + 0.02, S.cladding ? TRIM : RUBBER);
     }
   }
 
@@ -650,25 +649,25 @@ function buildCar(look, night) {
   // also show from above
   const nose = rows[rows.length - 1];
   const tail = rows[0];
-  for (const s of [1, -1]) {
+  for (const s of S.noLamps ? [] : [1, -1]) {
     if (S.roundLamps) {
       b.add(ball(8, 5), CHROME, { at: [xf - 0.02, nose[3] - 0.03, s * (nose[1] - 0.05)], scale: [0.03, 0.046, 0.046], mat: 'chrome' });
       b.add(ball(8, 5), HEAD, { at: [xf - 0.012, nose[3] - 0.03, s * (nose[1] - 0.05)], scale: [0.026, 0.038, 0.038], mat: lamp });
     } else {
-      b.add(ball(), HEAD, { at: [xf - 0.04, nose[3] - 0.02, s * (nose[1] - 0.014)], scale: [0.05, 0.03, 0.064], mat: lamp });
+      b.add(ball(), HEAD, { at: [xf - 0.03, nose[3] - 0.014, s * (nose[1] + 0.002)], scale: [0.045, 0.03, 0.06], mat: lamp });
     }
-    b.add(ball(), TAIL, { at: [xr + 0.034, tail[3] - 0.024, s * (tail[1] - 0.012)], scale: [0.042, 0.031, 0.062], mat: lamp });
+    b.add(ball(), TAIL, { at: [xr + 0.03, tail[3] - (S.tailDrop || 0.016), s * (tail[1] + 0.002)], scale: [0.042, 0.031, 0.06], mat: lamp });
   }
   // grille, number plates
   const fh = nose[3] - nose[2];
   if (!S.noGrille) b.add(G.box(0.012, fh * 0.4, nose[1] * 1.2), TRIM, { at: [xf, nose[2] + fh * 0.62, 0], mat: 'plastic' });
-  b.add(G.box(0.008, 0.028, 0.1), '#f4f4f0', { at: [xf + 0.004, nose[2] + fh * 0.2, 0], mat: 'plastic' });
-  b.add(G.box(0.008, 0.028, 0.1), look.plate || '#f4f4f0', { at: [xr - 0.004, tail[2] + (tail[3] - tail[2]) * 0.35, 0], mat: 'plastic' });
+  if (!S.noPlates) b.add(G.box(0.008, 0.028, 0.1), '#f4f4f0', { at: [xf + 0.004, nose[2] + fh * 0.2, 0], mat: 'plastic' });
+  if (!S.noPlates) b.add(G.box(0.008, 0.028, 0.1), look.plate || '#f4f4f0', { at: [xr - 0.004, tail[2] + (tail[3] - tail[2]) * 0.35, 0], mat: 'plastic' });
 
   // door mirrors and shut lines
   const [mhw, , myh] = rowAt(rows, S.mirror);
   for (const s of [1, -1]) {
-    b.add(G.box(0.03, 0.024, 0.04), look.mirror || body, { at: [S.mirror, myh + 0.016, s * (mhw - 0.004)], mat: 'paint' });
+    if (!S.noMirrors) b.add(G.box(0.03, 0.024, 0.04), look.mirror || body, { at: [S.mirror, myh + 0.016, s * (mhw - 0.004)], mat: 'paint' });
     for (const x of S.seams || []) {
       const [shw, syb, syh] = rowAt(rows, x);
       sidePanel(b, x, (syb + syh) / 2 + 0.014, s * (shw + 0.0015), 0.005, syh - syb - 0.07, darken(look.doors || body, 0.5));
@@ -686,6 +685,7 @@ function buildCar(look, night) {
     b.add(G.box(0.055, 0.05, 0.18), look.sign, { at: [sx, top + 0.042, 0], mat: night ? 'glow' : 'lens' });
   }
   if (S.extra) S.extra(b, look, night, { rows, hw, xf, xr, top });
+  if (look.extra) look.extra(b, look, night, { rows, hw, xf, xr, top });
   return { geo: finish(b), decal: groundDecal(xf - xr, hw * 2, night) };
 }
 

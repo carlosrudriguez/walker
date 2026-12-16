@@ -31,17 +31,26 @@ Each city has its own skyline, its own traffic (bicycles in Copenhagen, double-d
 
 ## How it is built
 
-Plain HTML, CSS and JavaScript modules. There is no build step and nothing to install: GitHub Pages serves the repository root as it is. All artwork is drawn in code on a canvas and all sounds are synthesised, so there are no image or audio files.
+Plain HTML, CSS and JavaScript modules. There is no build step and nothing to install: GitHub Pages serves the repository root as it is.
+
+The world is rendered in real 3D with [three.js](https://threejs.org) (vendored in `vendor/`, MIT licence). Every model, from the Eiffel Tower to the mototaxis, is built in code, and all sounds are synthesised, so there are no model, image or audio files.
 
 | File | Purpose |
 | --- | --- |
-| `index.html`, `css/style.css` | Page, menus and layout |
+| `index.html`, `css/style.css` | Page, menus, HUD and layout |
+| `js/main.js` | Game loop, input, menus, saved progress |
 | `js/cities.js` | The ten levels: lanes, speeds, traffic mix, colours |
 | `js/world.js` | Game rules and simulation (no browser code) |
-| `js/render.js`, `js/vehicles.js`, `js/skyline.js` | Drawing: playfield, vehicles, city backdrops |
-| `js/audio.js` | Sound effects |
-| `js/main.js` | Game loop, input, menus, saved progress |
+| `js/gfx/stage.js` | The 3D stage: camera, light, sky, and everything that moves |
+| `js/gfx/ground.js` | Roads, pavements, kerbs and lane markings |
+| `js/gfx/kit.js` | Shared modelling toolkit and materials |
+| `js/gfx/cities/*.js` | One file per city: landmarks, light, weather, street dressing |
+| `js/gfx/vehicles.js`, `walker.js`, `props.js` | Vehicles, the walker, photo spots and pick-ups |
+| `js/fx2d.js`, `js/audio.js` | Screen effects and sound |
 | `tools/verify.mjs` | Checks that every city can be beaten |
+| `dev/` | Viewer and screenshot helpers for working on the art |
+
+The art conventions (scale, camera, style rules, performance budget) are in [`js/gfx/README.md`](js/gfx/README.md).
 
 ## Tuning the difficulty
 
