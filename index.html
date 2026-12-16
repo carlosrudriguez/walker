@@ -2,19 +2,99 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#14202b">
+<meta name="description" content="Walker: cross the busiest roads of ten cities, from Copenhagen to Lima.">
 <title>Walker</title>
-<style>
-  html,body{height:100%;margin:0}
-  body{display:grid;place-items:center;background:#12202e;color:#f4efe4;font-family:system-ui,sans-serif;text-align:center}
-  h1{font-size:3rem;margin:0 0 .5rem}
-  p{opacity:.75;margin:0}
-</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314202b'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23eccf7c'/%3E%3Ccircle cx='16' cy='16' r='6.5' fill='%23f8e9b4' stroke='%23c0392b' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<main>
-  <h1>Walker</h1>
-  <p>Ten cities, ten busy roads. Under construction.</p>
-</main>
+<div id="app">
+  <div id="stage">
+    <canvas id="game" aria-label="Walker game"></canvas>
+
+    <div id="hud-buttons">
+      <button id="btn-sound" class="icon-btn" aria-label="Toggle sound" title="Sound (M)">🔊</button>
+      <button id="btn-pause" class="icon-btn" aria-label="Pause" title="Pause (P)">⏸</button>
+    </div>
+
+    <section id="screen-menu" class="screen">
+      <div class="card menu-card">
+        <p class="eyebrow">Ten cities · ten busy roads</p>
+        <h1 class="logo">WALKER</h1>
+        <p class="lede">Get your tourist across the road, snap every landmark, and collect all ten passport stamps.</p>
+        <button id="btn-play" class="btn primary">Start in Copenhagen</button>
+        <div id="city-picker" class="picker" aria-label="Choose a city"></div>
+        <p class="best" id="menu-best"></p>
+        <details class="how">
+          <summary>How to play</summary>
+          <ul>
+            <li><b>Move</b> with the arrow keys or WASD. On a phone, swipe, tap to step forward, or use the pad.</li>
+            <li>Reach every glowing <b>camera spot</b> on the far pavement to finish a city.</li>
+            <li>Grab <b>souvenirs</b> for points, and step away from a bumper at the last moment for a <b>close-call</b> bonus.</li>
+            <li>You have <b>three lives</b> per city and a clock on every crossing.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section id="screen-intro" class="screen hidden">
+      <div class="intro-card">
+        <p class="eyebrow" id="intro-count"></p>
+        <h2 id="intro-name"></h2>
+        <p class="country" id="intro-country"></p>
+        <p class="tip" id="intro-tip"></p>
+      </div>
+    </section>
+
+    <section id="screen-pause" class="screen hidden">
+      <div class="card">
+        <h2>Paused</h2>
+        <button id="btn-resume" class="btn primary">Resume</button>
+        <button id="btn-quit" class="btn">Back to menu</button>
+      </div>
+    </section>
+
+    <section id="screen-clear" class="screen hidden">
+      <div class="card">
+        <p class="eyebrow">City complete</p>
+        <div class="stamp" id="clear-stamp"></div>
+        <dl class="tally" id="clear-tally"></dl>
+        <button id="btn-next" class="btn primary">Next city</button>
+      </div>
+    </section>
+
+    <section id="screen-over" class="screen hidden">
+      <div class="card">
+        <p class="eyebrow">Out of lives</p>
+        <h2 id="over-title"></h2>
+        <p class="lede" id="over-text"></p>
+        <button id="btn-retry" class="btn primary">Try again</button>
+        <button id="btn-over-menu" class="btn">Back to menu</button>
+      </div>
+    </section>
+
+    <section id="screen-win" class="screen hidden">
+      <div class="card win-card">
+        <p class="eyebrow">Passport full</p>
+        <h2>You crossed them all!</h2>
+        <div class="passport" id="win-passport"></div>
+        <p class="lede" id="win-score"></p>
+        <button id="btn-win-menu" class="btn primary">Play again</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="dpad" aria-hidden="true">
+    <div class="pad-grid">
+      <button data-dir="up" class="pad up" tabindex="-1">▲</button>
+      <button data-dir="left" class="pad left" tabindex="-1">◀</button>
+      <button data-dir="down" class="pad down" tabindex="-1">▼</button>
+      <button data-dir="right" class="pad right" tabindex="-1">▶</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -1,5 +1,66 @@
 # Walker
 
-A web game about crossing busy roads in ten cities, from Copenhagen to Lima.
+A road-crossing arcade game set in ten cities. Guide a tourist across ever busier roads, photograph the landmarks, and fill your passport with stamps.
 
-The game is a static site with no build step, served by GitHub Pages from the root of this repository.
+**Play it:** https://carlosrudriguez.github.io/walker/
+
+## The cities
+
+From easiest to hardest:
+
+1. Copenhagen
+2. Paris
+3. London
+4. Barcelona
+5. Buenos Aires
+6. México City
+7. Rome
+8. Tbilisi
+9. Santiago
+10. Lima
+
+Each city has its own skyline, its own traffic (bicycles in Copenhagen, double-deckers in London, mototaxis in Lima) and something new to learn: left-hand traffic, stop-and-go waves, and express lanes with a warning light.
+
+## How to play
+
+- **Move** with the arrow keys or WASD. On a phone, swipe, tap to step forward, or use the on-screen pad.
+- Reach every glowing **camera spot** on the far pavement to finish a city.
+- Collect **souvenirs** for points. Stepping out of a lane just ahead of a bumper earns a **close-call** bonus.
+- You get **three lives** per city and a clock on every crossing. Run out of lives and you retry that city.
+- **P** or **Esc** pauses, **M** mutes. Progress and best score are saved in your browser.
+
+## How it is built
+
+Plain HTML, CSS and JavaScript modules. There is no build step and nothing to install: GitHub Pages serves the repository root as it is. All artwork is drawn in code on a canvas and all sounds are synthesised, so there are no image or audio files.
+
+| File | Purpose |
+| --- | --- |
+| `index.html`, `css/style.css` | Page, menus and layout |
+| `js/cities.js` | The ten levels: lanes, speeds, traffic mix, colours |
+| `js/world.js` | Game rules and simulation (no browser code) |
+| `js/render.js`, `js/vehicles.js`, `js/skyline.js` | Drawing: playfield, vehicles, city backdrops |
+| `js/audio.js` | Sound effects |
+| `js/main.js` | Game loop, input, menus, saved progress |
+| `tools/verify.mjs` | Checks that every city can be beaten |
+
+## Tuning the difficulty
+
+Levels live in `js/cities.js`. After changing one, run:
+
+```bash
+node tools/verify.mjs
+```
+
+It searches for a safe route to every camera spot from a spread of starting moments, using a deliberately slow player with a safety margin, and fails if any city has become too tight for human play.
+
+To try a city directly, add `?city=7` (any number from 1 to 10) to the address.
+
+## Running locally
+
+Browsers do not load JavaScript modules from `file://`, so serve the folder:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
