@@ -135,7 +135,7 @@ function buildPicker() {
   $('menu-best').textContent = save.best ? fmt(save.best) : '\u2013';
   $('menu-stamps').textContent = `${stamps} / ${CITIES.length}`;
   $('route-note').textContent = stamps === CITIES.length ? 'Passport full. Replay any city'
-    : stamps ? 'Tap a stamped city to replay it' : 'Ten stamps to collect';
+    : stamps ? 'Choose a stamped city to replay it' : 'Ten stamps to collect';
   $('btn-play-label').textContent = save.unlocked > 0 ? `Continue in ${CITIES[save.unlocked].name}` : 'Start in Copenhagen';
 }
 
