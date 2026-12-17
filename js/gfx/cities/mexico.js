@@ -1033,12 +1033,12 @@ function arcBand(r0, r1, n = 14) {
 
 // one of the four groups of figures on the corners of the attic
 function cornerGroup(b, x, y, z, ry, rng) {
-  const st = '#d9c39a';
-  const hi = '#fbe8c0';
+  const st = '#c9c6bf';
+  const hi = '#ebe9e3';
   const c = Math.cos(ry);
   const s = Math.sin(ry);
   const P = (dx, dy, dz) => [x + dx * c + dz * s, y + dy, z - dx * s + dz * c];
-  b.add(G.box(0.34, 0.08, 0.34, { base: true }), '#b39572', { at: P(0, 0, 0), rot: [0, ry, 0], to: st });
+  b.add(G.box(0.34, 0.08, 0.34, { base: true }), '#a9a59d', { at: P(0, 0, 0), rot: [0, ry, 0], to: st });
   // a standing figure in the middle with an arm raised, two seated ones either side
   b.add(G.lathe([[0.001, 0], [0.055, 0], [0.05, 0.1], [0.04, 0.2], [0.03, 0.24], [0.001, 0.25]], 7), st, { at: P(0, 0.08, 0), to: hi });
   b.add(G.sphere(0.03, 7, 5), hi, { at: P(0, 0.36, 0) });
@@ -1051,9 +1051,10 @@ function cornerGroup(b, x, y, z, ry, rng) {
 }
 
 // The Monumento a la Revolucion on the Plaza de la Republica: four great piers of
-// dark volcanic stone joined by arches, the attic with its corner groups, and the
-// copper dome with its bronze ribs and lantern. Floodlit gold at dusk, glowing
-// red-orange inside. Built a little larger than the rest of the band so that it
+// pale grey chiluca stone joined by arches, with black volcanic stone at their
+// feet and on their corners, the attic with its corner groups, and the
+// copper dome, green with patina, with its dark bronze ribs and lantern. Lit
+// red-orange inside at dusk. Built a little larger than the rest of the band so that it
 // reads from the game camera. Returns its top and pools of floodlight.
 function revolucion(b, x, z, rng, k = 1.15) {
   let out = null;
@@ -1073,14 +1074,16 @@ function monumentBody(b, x, z, rng) {
   const a = (S - 2 * p) / 2; // arch radius
   const hs = 1.0; // springing of the arches
   const H1 = 1.86; // top of the arch block
-  const stone = '#4a3d36'; // dark volcanic stone
-  const stoneHi = '#a87e52'; // warmed by the floodlights higher up
-  const band = '#efd6a6';
-  const inner = ['#9c2c18', '#f07a30'];
+  const stone = '#9a9b98'; // chiluca, the pale grey quarried stone of the cladding
+  const stoneHi = '#bcbcb8';
+  const band = '#d3d3cf'; // its lighter courses and mouldings
+  const black = '#2c2b2a'; // piedra negra, the black volcanic stone
+  const blackHi = '#44413e';
+  const inner = ['#c8562a', '#3a2420']; // floodlight from the floor, fading upwards
 
-  // the plinth: two low steps of grey stone
-  b.add(G.box(S + 0.36, 0.04, S + 0.36, { base: true }), '#9a8c7a', { at: [x, y, z] });
-  b.add(G.box(S + 0.18, 0.05, S + 0.18, { base: true }), '#b5a68f', { at: [x, y + 0.04, z] });
+  // the plinth: two low steps of black volcanic stone
+  b.add(G.box(S + 0.36, 0.04, S + 0.36, { base: true }), black, { at: [x, y, z] });
+  b.add(G.box(S + 0.18, 0.05, S + 0.18, { base: true }), blackHi, { at: [x, y + 0.04, z] });
   const by = y + 0.09;
   // the floor between the piers, lit from within
   b.add(G.box(2 * a + 0.02, 0.004, 2 * a + 0.02, { base: true }), '#5e2014', { at: [x, by, z], mat: 'glow' });
@@ -1093,12 +1096,16 @@ function monumentBody(b, x, z, rng) {
     for (const sz of [-1, 1]) {
       const px = x + sx * (S / 2 - p / 2);
       const pz = z + sz * (S / 2 - p / 2);
-      b.add(G.box(p + 0.06, 0.16, p + 0.06, { base: true }), '#5a483c', { at: [px, by, pz], to: stone });
+      b.add(G.box(p + 0.06, 0.18, p + 0.06, { base: true }), black, { at: [px, by, pz], to: blackHi });
       b.add(G.box(p, hs, p, { base: true }), stone, { at: [px, by, pz], to: stoneHi });
-      // lighter bands across the stone, and a deep vertical panel on the outer faces
-      for (const yy of [0.16, 0.36, 0.56, 0.76]) b.add(G.box(p + 0.016, 0.035, p + 0.016, { base: true }), band, { at: [px, by + yy, pz] });
-      b.add(G.box(p * 0.42, hs - 0.36, 0.012, { base: true }), '#4a3a30', { at: [px, by + 0.22, pz + sz * (p / 2 + 0.004)], to: '#8a6a48' });
-      b.add(G.box(0.012, hs - 0.36, p * 0.42, { base: true }), '#4a3a30', { at: [px + sx * (p / 2 + 0.004), by + 0.22, pz], to: '#8a6a48' });
+      // the black stone on the outer corner, from the foot to the springing
+      const kx = px + sx * (p / 2 - 0.035);
+      const kz = pz + sz * (p / 2 - 0.035);
+      b.add(G.box(0.085, hs, 0.085, { base: true }), black, { at: [kx, by, kz], to: blackHi });
+      // lighter courses across the stone, and a recessed panel on the outer faces
+      for (const yy of [0.36, 0.56, 0.76]) b.add(G.box(p + 0.012, 0.025, p + 0.012, { base: true }), band, { at: [px, by + yy, pz] });
+      b.add(G.box(p * 0.42, hs - 0.36, 0.012, { base: true }), '#8f8c86', { at: [px - sx * 0.03, by + 0.24, pz + sz * (p / 2 + 0.004)], to: '#b3b0aa' });
+      b.add(G.box(0.012, hs - 0.36, p * 0.42, { base: true }), '#8f8c86', { at: [px + sx * (p / 2 + 0.004), by + 0.24, pz - sz * 0.03], to: '#b3b0aa' });
       // the impost at the springing
       b.add(G.box(p + 0.05, 0.05, p + 0.05, { base: true }), band, { at: [px, by + hs - 0.05, pz] });
       // the inner faces glow red: the monument is lit so at night
@@ -1124,14 +1131,14 @@ function monumentBody(b, x, z, rng) {
     const ox = Math.sin(ry);
     const oz = Math.cos(ry);
     b.add(ring, band, { at: [x + ox * (S / 2 + 0.012), by + hs, z + oz * (S / 2 + 0.012)], rot: [0, ry, 0] });
-    b.add(glowRing, '#ff8a3c', { at: [x + ox * (S / 2 - p / 2), by + hs, z + oz * (S / 2 - p / 2)], rot: [0, ry, 0], mat: 'glow' });
+    b.add(glowRing, '#8e4228', { at: [x + ox * (S / 2 - p / 2), by + hs, z + oz * (S / 2 - p / 2)], rot: [0, ry, 0], mat: 'glow' });
     // the keystone
     b.add(G.box(0.1, 0.14, 0.04), band, { at: [x + ox * (S / 2 + 0.02), by + hs + a + 0.04, z + oz * (S / 2 + 0.02)], rot: [0, ry, 0] });
   }
   // the frieze over the arches and the heavy cornice
   for (const yy of [hs + a + 0.13]) b.add(G.box(S + 0.02, 0.035, S + 0.02, { base: true }), band, { at: [x, by + yy, z] });
-  b.add(G.box(S + 0.1, 0.06, S + 0.1, { base: true }), band, { at: [x, by + H1, z], to: '#fff0c8' });
-  b.add(G.box(S + 0.04, 0.04, S + 0.04, { base: true }), '#8a6c4c', { at: [x, by + H1 + 0.06, z] });
+  b.add(G.box(S + 0.1, 0.06, S + 0.1, { base: true }), band, { at: [x, by + H1, z], to: '#f0eee8' });
+  b.add(G.box(S + 0.04, 0.04, S + 0.04, { base: true }), '#8a8a86', { at: [x, by + H1 + 0.06, z], to: stoneHi });
   const ty = by + H1 + 0.1;
 
   // the corner groups
@@ -1153,25 +1160,25 @@ function monumentBody(b, x, z, rng) {
   // the double dome: the inner shell shows as a band, the copper outer one above
   const oy = dy + 0.17;
   const prof = [[0.62, 0], [0.615, 0.1], [0.59, 0.22], [0.54, 0.36], [0.46, 0.5], [0.35, 0.62], [0.22, 0.71], [0.1, 0.76], [0.001, 0.775]];
-  b.add(G.lathe(prof, 20), '#2f574c', { at: [x, oy, z], to: '#7aa88e', mat: 'paint' });
+  b.add(G.lathe(prof, 20), '#3a7a6c', { at: [x, oy, z], to: '#90c8b4', mat: 'paint' });
   // bronze ribs following the curve
   for (let i = 0; i < 8; i++) {
     const t = (i / 8) * TAU + Math.PI / 8;
     const pts = prof.slice(0, 8).map(([r, h]) => [x + Math.sin(t) * (r + 0.012), oy + h, z + Math.cos(t) * (r + 0.012)]);
-    b.add(G.tube(pts, 0.016, 10, 4), '#9a6a2c', { mat: 'metal', to: '#e0b060' });
+    b.add(G.tube(pts, 0.016, 10, 4), '#3e3020', { mat: 'metal', to: '#6a5232' });
   }
-  b.add(G.torus(0.6, 0.016, 4, 20), '#9a6a2c', { at: [x, oy + 0.16, z], rot: [Math.PI / 2, 0, 0], mat: 'metal' });
+  b.add(G.torus(0.6, 0.016, 4, 20), '#4a3a26', { at: [x, oy + 0.16, z], rot: [Math.PI / 2, 0, 0], mat: 'metal' });
 
   // the lantern, the mirador at the top
   const ly = oy + 0.75;
-  b.add(G.cyl(0.14, 0.16, 0.04, 12, { base: true }), '#9a6a2c', { at: [x, ly, z], mat: 'metal' });
+  b.add(G.cyl(0.14, 0.16, 0.04, 12, { base: true }), '#4a3a26', { at: [x, ly, z], mat: 'metal' });
   b.add(G.cyl(0.11, 0.11, 0.16, 12, { base: true }), '#ffd27a', { at: [x, ly + 0.04, z], mat: 'glow' });
   for (let i = 0; i < 8; i++) {
     const t = (i / 8) * TAU;
     b.add(G.box(0.022, 0.16, 0.022, { base: true }), '#5a4630', { at: [x + Math.sin(t) * 0.115, ly + 0.04, z + Math.cos(t) * 0.115], mat: 'metal' });
   }
-  b.add(G.cyl(0.15, 0.15, 0.03, 12, { base: true }), '#9a6a2c', { at: [x, ly + 0.2, z], mat: 'metal' });
-  b.add(G.dome(0.12, 12, 4), '#3a6858', { at: [x, ly + 0.23, z], scale: [1, 0.8, 1], to: '#7aa88e', mat: 'paint' });
+  b.add(G.cyl(0.15, 0.15, 0.03, 12, { base: true }), '#4a3a26', { at: [x, ly + 0.2, z], mat: 'metal' });
+  b.add(G.dome(0.12, 12, 4), '#3f7c68', { at: [x, ly + 0.23, z], scale: [1, 0.8, 1], to: '#8cc4ac', mat: 'paint' });
   b.add(G.cyl(0.006, 0.014, 0.16, 5, { base: true }), '#e0b060', { at: [x, ly + 0.32, z], mat: 'metal' });
   b.add(G.sphere(0.025, 8, 6), GOLD, { at: [x, ly + 0.38, z], mat: 'metal' });
   return { top: ly + 0.48, pools: [[x, z, y + 0.09, 0.62], [x - 0.6, z + S / 2 + 0.25, y + 0.09, 0.42], [x + 0.6, z + S / 2 + 0.25, y + 0.09, 0.42]] };
