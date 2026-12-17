@@ -238,8 +238,10 @@ function arrowGeo(x, z, dir, y) {
 // ---------- the ground ----------
 
 // `skip` is a set of feature ids whose plain version should not be drawn,
-// because the city's art supplies its own.
-export function buildGround(game, env, view, skip = new Set()) {
+// because the city's art supplies its own. `plain` can switch off the plain
+// version of a whole kind of thing: { hedge: false, planter: false,
+// palazzo: false, fountain: false, monument: false }.
+export function buildGround(game, env, view, skip = new Set(), plain = {}) {
   const city = game.city;
   const th = city.theme;
   const d = view.d || 1;
@@ -349,6 +351,10 @@ export function buildGround(game, env, view, skip = new Set()) {
     let run = null;
     const flush = (c) => {
       if (!run) return;
+      if (plain[run.style] === false) {
+        run = null;
+        return;
+      }
       const x0 = sceneX(run.c);
       const x1 = sceneX(c);
       const w = x1 - x0 - 0.16;
@@ -385,14 +391,14 @@ export function buildGround(game, env, view, skip = new Set()) {
 
     for (let c = 0; c < GRID_W; c++) {
       const cell = row[c];
-      if (cell.style === 'fountain' && drawn(cell)) {
+      if (cell.style === 'fountain' && drawn(cell) && plain.fountain !== false) {
         const fx = sceneX(c) + 0.5;
         const fz = (z0 + z1) / 2;
         b.add(G.cyl(0.4, 0.42, 0.14, 16, { base: true }), '#e2d6bc', { at: [fx, 0.06, fz] });
         b.add(G.cyl(0.33, 0.33, 0.02, 16, { base: true }), '#5fb0d6', { at: [fx, 0.19, fz], mat: 'glass' });
         b.add(G.cyl(0.05, 0.08, 0.34, 8, { base: true }), '#e2d6bc', { at: [fx, 0.2, fz] });
       }
-      if (cell.style === 'monument' && drawn(cell)) {
+      if (cell.style === 'monument' && drawn(cell) && plain.monument !== false) {
         b.add(G.cyl(0.3, 0.36, 0.3, 12, { base: true }), '#d9cdb3', { at: [sceneX(c) + 0.5, PAVE_H, (z0 + z1) / 2] });
         b.add(G.cyl(0.07, 0.09, 1.2, 8, { base: true }), '#e6dbc2', { at: [sceneX(c) + 0.5, PAVE_H + 0.3, (z0 + z1) / 2] });
       }

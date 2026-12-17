@@ -4,14 +4,14 @@ The stage is the bridge between the simulation and three.js. `main.js` gives it 
 
 ## What `setGame` builds
 
-For each new game the whole city is torn down and rebuilt:
+The sky wall, the light and the city's landmark band (`build`) are made once per city (`buildBand`) and kept while the window changes shape. Everything else, the field, is torn down and rebuilt for each new game, which includes every change of window shape:
 
 1. **Environment** from the city's art module (`env`, merged over `DEFAULT_ENV`): sky colours, sun, hemisphere light, fog, exposure, plus `night`, `wet` and `rain`.
 2. **Sky wall**: a 96 by 24 unit plane at `z = -7.5` (`FAR_Z`) carrying a 4096 by 1024 canvas texture. It is filled with the sky gradient, then the city's `backdrop()` paints distant scenery on it.
 3. **Reflections**: a tiny sky-gradient environment map, so paint, glass and wet roads reflect the right colours.
 4. **Features**: for each named feature of the level the city's art module may return its own model (`feature(f, box, ctx)`); otherwise `ground.js` draws a plain one.
 5. **Ground** (`buildGround` in `ground.js`), cell by cell from `game.cells`: asphalt at `y = 0`; pavements and medians at `PAVE_H = 0.12`; water at `WATER_H`; kerbs wherever a cell meets a lower one; lane markings; hedges, planters and Rome's blocks; plain bridges, islands, crossings, decks and fountains.
-6. **City art**: the module's `build(ctx)` result (landmark band and field detail).
+6. **City field art**: the module's `field(ctx)` result (flat detail and things on cells the walker cannot use).
 7. **Traffic**: enough copies of every vehicle model to carry its stream across the whole view. The pattern is periodic, so copies sit one period apart along the stream's path.
 8. **Props**: one photo spot per spot, warning signs for express lanes, the walker. Souvenirs and hearts are created and removed as `game.items` changes.
 9. **Rain** particles when `env.rain > 0`.

@@ -90,8 +90,12 @@ export class Stage {
     this.scene.add(this.sun);
     this.scene.add(this.sun.target);
 
-    this.world = new THREE.Group(); // everything that belongs to the current city
+    this.band = new THREE.Group(); // sky wall and landmark band of the current city
+    this.scene.add(this.band);
+    this.world = new THREE.Group(); // the playing field and everything on it; rebuilt when the screen changes shape
     this.scene.add(this.world);
+    this.bandCity = null;
+    this.sunDir = new THREE.Vector3(-0.5, 1, 0.4).normalize();
     this.game = null;
     this.env = DEFAULT_ENV;
     this.width = 1;
@@ -116,58 +120,15 @@ export class Stage {
     this.game = game;
     this.disposeWorld();
     const gfx = CITY_GFX[game.city.id] || {};
-    const env = (this.env = mergeEnv(DEFAULT_ENV, gfx.env || {}));
     this.gfx = gfx;
     this.featureParts = null;
     const view0 = game.view.d ? game.view : { ...game.view, d: 1, R: game.R };
-
-    // sky wall, lights, fog, reflections
-    this.scene.background = new THREE.Color(env.skyTop);
-    const skyTex = canvasTex(SKY_PX_W, SKY_PX_H, (c, w, h) => {
-      const g = c.createLinearGradient(0, h, 0, 0);
-      g.addColorStop(0, env.skyBottom);
-      g.addColorStop(0.62, env.skyTop);
-      g.addColorStop(1, env.skyTop);
-      c.fillStyle = g;
-      c.fillRect(0, 0, w, h);
-      if (gfx.backdrop) {
-        const sx = (x) => ((x - (CX - WALL_W / 2)) / WALL_W) * w;
-        const sy = (y) => h - (y / WALL_H) * h;
-        gfx.backdrop(c, { w, h, sx, sy, unit: w / WALL_W, env });
-      }
-    });
-    const wall = new THREE.Mesh(
-      new THREE.PlaneGeometry(WALL_W, WALL_H),
-      new THREE.MeshBasicMaterial({ map: skyTex, fog: false, toneMapped: false }),
-    );
-    wall.position.set(CX, WALL_H / 2, FAR_Z);
-    this.world.add(wall);
-
-    this.hemi.color.set(env.hemi.sky);
-    this.hemi.groundColor.set(env.hemi.ground);
-    this.hemi.intensity = env.hemi.intensity;
-    this.sun.color.set(env.sun.color);
-    this.sun.intensity = env.sun.intensity;
-    const sunDir = new THREE.Vector3(...env.sun.dir).normalize();
+    // The sky, the light and the landmark band belong to the city, not to the
+    // shape of the field, so they are built once and kept while the city stays.
+    if (this.bandCity !== game.city.id) this.buildBand(game, gfx);
+    const env = this.env;
     this.sun.target.position.set(CX, 0, (view0.R * view0.d) / 2);
-    this.sun.position.copy(this.sun.target.position).addScaledVector(sunDir, 60);
-    this.renderer.toneMappingExposure = env.exposure;
-
-    const envTex = canvasTex(64, 32, (c, w, h) => {
-      const g = c.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, env.skyTop);
-      g.addColorStop(0.48, env.skyBottom);
-      g.addColorStop(0.52, env.hemi.ground);
-      g.addColorStop(1, env.hemi.ground);
-      c.fillStyle = g;
-      c.fillRect(0, 0, w, h);
-    });
-    envTex.mapping = THREE.EquirectangularReflectionMapping;
-    if (this.envRT) this.envRT.dispose();
-    this.envRT = this.pmrem.fromEquirectangular(envTex);
-    envTex.dispose();
-    this.scene.environment = this.envRT.texture;
-    this.scene.environmentIntensity = 0.55;
+    this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunDir, 60);
 
     const view = (this.view = game.view.d ? game.view : { ...game.view, d: 1, R: game.R });
     const d = view.d;
@@ -202,17 +163,17 @@ export class Stage {
         }
       }
     }
-    this.world.add(buildGround(game, env, view, skip));
+    this.world.add(buildGround(game, env, view, skip, gfx.plain || {}));
 
-    // the city's landmarks and street dressing
-    this.cityPart = null;
-    if (gfx.build) {
+    // the city's own detail for the field (paint, manholes, things on cells the walker cannot use)
+    this.fieldPart = null;
+    if (gfx.field) {
       try {
-        this.cityPart = gfx.build(ctx);
-        if (this.cityPart && this.cityPart.object) this.world.add(this.cityPart.object);
+        this.fieldPart = gfx.field(ctx);
+        if (this.fieldPart && this.fieldPart.object) this.world.add(this.fieldPart.object);
       } catch (err) {
-        console.error(`Building ${game.city.id} failed`, err);
-        this.cityPart = null;
+        console.error(`Field art for ${game.city.id} failed`, err);
+        this.fieldPart = null;
       }
     }
 
@@ -264,16 +225,71 @@ export class Stage {
     if (env.rain > 0) this.makeRain(env.rain);
   }
 
-  disposeWorld() {
-    this.world.traverse((o) => {
-      if (o.geometry) o.geometry.dispose();
-      const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
-      for (const m of mats) {
-        if (Object.values(MAT).includes(m)) continue;
-        for (const k of ['map', 'emissiveMap', 'alphaMap', 'roughnessMap']) if (m[k]) m[k].dispose();
-        m.dispose();
+  // Sky wall, light, fog, reflections and the city's landmark band.
+  buildBand(game, gfx) {
+    disposeTree(this.band);
+    this.band.clear();
+    this.bandCity = game.city.id;
+    const env = (this.env = mergeEnv(DEFAULT_ENV, gfx.env || {}));
+    this.scene.background = new THREE.Color(env.skyTop);
+    const skyTex = canvasTex(SKY_PX_W, SKY_PX_H, (c, w, h) => {
+      const g = c.createLinearGradient(0, h, 0, 0);
+      g.addColorStop(0, env.skyBottom);
+      g.addColorStop(0.62, env.skyTop);
+      g.addColorStop(1, env.skyTop);
+      c.fillStyle = g;
+      c.fillRect(0, 0, w, h);
+      if (gfx.backdrop) {
+        const sx = (x) => ((x - (CX - WALL_W / 2)) / WALL_W) * w;
+        const sy = (y) => h - (y / WALL_H) * h;
+        gfx.backdrop(c, { w, h, sx, sy, unit: w / WALL_W, env });
       }
     });
+    const wall = new THREE.Mesh(
+      new THREE.PlaneGeometry(WALL_W, WALL_H),
+      new THREE.MeshBasicMaterial({ map: skyTex, fog: false, toneMapped: false }),
+    );
+    wall.position.set(CX, WALL_H / 2, FAR_Z);
+    this.band.add(wall);
+
+    this.hemi.color.set(env.hemi.sky);
+    this.hemi.groundColor.set(env.hemi.ground);
+    this.hemi.intensity = env.hemi.intensity;
+    this.sun.color.set(env.sun.color);
+    this.sun.intensity = env.sun.intensity;
+    this.sunDir = new THREE.Vector3(...env.sun.dir).normalize();
+    this.renderer.toneMappingExposure = env.exposure;
+
+    const envTex = canvasTex(64, 32, (c, w, h) => {
+      const g = c.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, env.skyTop);
+      g.addColorStop(0.48, env.skyBottom);
+      g.addColorStop(0.52, env.hemi.ground);
+      g.addColorStop(1, env.hemi.ground);
+      c.fillStyle = g;
+      c.fillRect(0, 0, w, h);
+    });
+    envTex.mapping = THREE.EquirectangularReflectionMapping;
+    if (this.envRT) this.envRT.dispose();
+    this.envRT = this.pmrem.fromEquirectangular(envTex);
+    envTex.dispose();
+    this.scene.environment = this.envRT.texture;
+    this.scene.environmentIntensity = 0.55;
+
+    this.cityPart = null;
+    if (gfx.build) {
+      try {
+        this.cityPart = gfx.build({ game, env, city: game.city, theme: game.city.theme });
+        if (this.cityPart && this.cityPart.object) this.band.add(this.cityPart.object);
+      } catch (err) {
+        console.error(`Building ${game.city.id} failed`, err);
+        this.cityPart = null;
+      }
+    }
+  }
+
+  disposeWorld() {
+    disposeTree(this.world);
     this.world.clear();
     this.rain = null;
   }
@@ -555,6 +571,7 @@ export class Stage {
     }
 
     if (this.cityPart && this.cityPart.update) this.cityPart.update(t, dt);
+    if (this.fieldPart && this.fieldPart.update) this.fieldPart.update(t, dt);
     if (this.featureParts) for (const f of this.featureParts) f.update(t, dt);
 
     if (this.rain) {
@@ -604,6 +621,18 @@ export class Stage {
     this.renderer.setPixelRatio(Math.max(0.6, base * this.quality));
     this.renderer.setSize(this.width, this.height, false);
   }
+}
+
+function disposeTree(root) {
+  root.traverse((o) => {
+    if (o.geometry) o.geometry.dispose();
+    const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+    for (const m of mats) {
+      if (Object.values(MAT).includes(m)) continue;
+      for (const k of ['map', 'emissiveMap', 'alphaMap', 'roughnessMap']) if (m[k]) m[k].dispose();
+      m.dispose();
+    }
+  });
 }
 
 function mergeEnv(base, over) {

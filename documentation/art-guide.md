@@ -85,7 +85,10 @@ export default {
   // o.sx(sceneX) and o.sy(sceneY) convert scene units at the wall to pixels; o.unit is px per unit.
   backdrop(c, o) {},
 
-  // Build the landmark band and any detail for the field. Return { object, update(t, dt) }.
+  // Build the LANDMARK BAND: everything behind the far pavement (scene z < -0.5).
+  // Called once when the city is entered and kept while the window changes shape,
+  // so it must not depend on the field. ctx here is { game, env, city, theme }.
+  // Return { object, update(t, dt) }.
   build(ctx) {
     const b = new Bake();
     // ...
@@ -94,15 +97,25 @@ export default {
     return { object, update(t, dt) {} };
   },
 
+  // Build the city's own detail for the PLAYING FIELD. Called again every time the
+  // field is rebuilt for a new window shape, so keep it light, and place everything
+  // from ctx.field and ctx.game. Return { object, update(t, dt) }.
+  field(ctx) {},
+
   // Optional. Supply your own model for a named feature of the field (a bridge,
   // a roundabout island, a piazza). Return an Object3D, or { object, update(t, dt) },
   // and the plain version drawn by ground.js is left out; return nothing to keep
   // the plain one. `box` is the feature's footprint in scene units: { x0, x1, z0, z1 }.
   feature(f, box, ctx) {},
+
+  // Optional. Switch off the plain version of a whole kind of thing that ground.js
+  // would draw, because field() draws its own: hedge (round the photo spots),
+  // planter (barrier rows), palazzo (Rome's blocks), fountain, monument.
+  plain: { hedge: false },
 };
 ```
 
-### `ctx`
+### `ctx` (as passed to `field` and `feature`)
 
 ```js
 ctx.game    // the simulation: game.cells[row][col], game.rows[row], game.features, game.spots
@@ -135,7 +148,7 @@ ctx.field = {
 
 The walkable surface of a feature must stay where the plain version puts it, at the same height, because the walker and the traffic are drawn there by the stage. Model around and under it.
 
-The field is rebuilt whenever the window changes shape, so `build` and `feature` are called again with a different `ctx.field`. Everything in the field must be placed from `ctx.field` and the feature boxes, never from fixed numbers.
+The field is rebuilt whenever the window changes shape, so `field` and `feature` are called again with a different `ctx.field`. Everything in the field must be placed from `ctx.field`, `ctx.game` and the feature boxes, never from fixed numbers. The band (`build`) is not rebuilt, which is why it must not reach into the field.
 
 `update(t, dt)` runs every frame; `t` is seconds. Use it only for cheap animation.
 
