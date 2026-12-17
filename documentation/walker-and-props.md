@@ -2,7 +2,7 @@
 
 ## The walker
 
-A cheerful tourist: straw sun hat with a red band, red jacket, blue backpack, camera round the neck. About 0.77 units tall, built from nine rigid parts (legs, torso, arms, head, hat, camera) posed in code every frame, about ten draw calls.
+A cheerful tourist: straw sun hat with a red band and a dark under-brim, red jacket, blue backpack with a water bottle and a map, camera round the neck. About 0.77 units tall, built from rigid parts posed in code every frame: about 10 draw calls (12 at most) and 6,000 triangles. He has a face, drawn as six swappable expressions: cheerful, blinking, wide-eyed mid-hop, delighted, dizzy spirals when hit, and sad.
 
 ```js
 createWalker() // returns { object, update(s) }
@@ -20,7 +20,7 @@ createWalker() // returns { object, update(s) }
 | `cause`, `knock` | For `dead`: `'hit'` or `'time'`, and the x direction (-1, 0, 1) of the vehicle |
 | `deadX`, `deadY`, `deadZ` | Where it happened |
 
-Animations: idle (breathing, the odd look around), hop (squash, stretch, limb swing, smooth turn), photo (flash, then a cheer), hit (tumbles away in the knock direction, hat flies off), time (shrugs and sits down). A contact shadow and a faint light ring under the feet keep the figure readable on any surface.
+Animations: idle (breathing, blinking, the odd look around), hop (squash, stretch, limb swing, smooth turn), photo (a selfie facing the player: camera held out at arm's length, flash, a little jump), hit (tumbles away in the knock direction, hat flies off, ends in a puff of dust and stars), time (shrugs and sits down). A contact shadow and a double light ring under the feet keep the figure readable on any surface; the ring follows the ground height at kerbs and tilts on ramps.
 
 The pavement is 0.12 higher than the road; the stage interpolates `y` across a hop, so the walker steps up and down kerbs.
 
@@ -32,8 +32,8 @@ createItem(kind, city)  // { object, update(t) }      kind: 'souvenir' | 'heart'
 createWarning()         // { object, update(t, strength) }   strength 0..1
 ```
 
-- **Photo spot**: a pulsing pad with a floating camera in viewfinder brackets. Once taken it becomes a small easel with a snapshot and a green tick. Origin is the cell centre on the ground.
-- **Souvenir**: a spinning gold coin showing the city's emoji (`city.souvenir`), drawn on a canvas texture; a star is drawn underneath in case the device has no emoji font.
+- **Photo spot**: a pulsing pad with a small tripod camera in the city's accent colour. Once taken it becomes a little easel holding a Polaroid-style snapshot with a green tick. Origin is the cell centre on the ground; the stage sets it at the height of that cell (Rome's spots stand on piazza paving in the middle of the field).
+- **Souvenir**: a spinning gold coin with a milled rim, embossed with the city's emoji (`city.souvenir`) drawn on a canvas texture, and a shine that sweeps across it; a star is drawn underneath in case the device has no emoji font.
 - **Heart**: a glossy red heart, pulsing.
 - **Warning**: a striped post with a warning triangle and an amber beacon beside an express lane. Hidden at strength 0, faster and brighter towards 1.
 
