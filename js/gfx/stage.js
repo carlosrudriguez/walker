@@ -199,7 +199,7 @@ export class Stage {
 
     this.spots = game.spots.map((spot) => {
       const sp = parts.createSpot(game.city);
-      sp.object.position.set(X(spot.col + 0.5), PAVE_H, Z(spot.row + 0.5));
+      sp.object.position.set(X(spot.col + 0.5), cellTop(game, spot.col, spot.row), Z(spot.row + 0.5));
       this.world.add(sp.object);
       return { spot, prop: sp };
     });
