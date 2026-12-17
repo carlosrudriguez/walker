@@ -122,6 +122,10 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Notes
 
+### 2026-12-17, roadmap consolidation
+
+- Merged the stage tracker into [ROADMAP.md](../ROADMAP.md). Keep all stage updates there.
+
 ### 2026-12-17, pass-and-play
 
 - Added the [two-player mode](pass-and-play.md) on top of a784969. Used the roadmap defaults for retries, clocks, shared cameras and solo best scores.

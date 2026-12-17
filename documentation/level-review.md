@@ -2,7 +2,7 @@
 
 On 17 December 2026 the owner reviewed the 3D build level by level. This page records what was asked for and what was agreed, so that every agent builds the same thing. Where a line says **agreed**, the owner confirmed it explicitly; where it says **proposed**, an agent suggested it and the owner did not object.
 
-Status of this stage is tracked in [roadmap.md](roadmap.md) and in the open items of [COLLABORATION.md](COLLABORATION.md).
+Status of this stage is tracked in [ROADMAP.md](../ROADMAP.md) and in the open items of [COLLABORATION.md](COLLABORATION.md).
 
 ## General guidance (applies to every city)
 

@@ -1,12 +1,23 @@
 # Walker roadmap
 
-This is the development plan from the original planning session. See the [current stage tracker](documentation/roadmap.md) and [owner’s review](documentation/level-review.md) for subsequent progress and corrections. Those records take precedence over the original proposals below. Gameplay defaults are recommendations.
+The owner sets the roadmap. Keep the plan and progress together in this file.
+
+| Stage | Feature | Status |
+| --- | --- | --- |
+| 0 | First build and 3D rebuild | Published 16 December 2026 |
+| 1 | Level review | Completed 17 December 2026 |
+| 2 | Mobile controls | Completed 17 December 2026 |
+| 3 | Two-player pass-and-play | Completed and published 17 December 2026 |
+| 4 | Collect one city star per level | **Next** |
+| 5 | Expand the itinerary | Planned after city stars |
+
+The [collaboration notes](documentation/COLLABORATION.md) cover verification, real-device testing and remaining art feedback. The original task descriptions below provide context for the completed stages.
 
 > **One branch only: `main`.** Every worker, Astra and Fable alike, pulls `main`, works on `main` and pushes to `main`. Names such as `input/drag`, `art/<city-id>` or `coop/rules` below are **task labels, not branches**: do not create them. See [deployment.md](documentation/deployment.md).
 
 ## 1. Review every city
 
-**Completed 17 December 2026.** See the [stage tracker](documentation/roadmap.md) for the work delivered and verification coverage.
+All ten cities were reworked following the [owner’s review](documentation/level-review.md) and passed route verification. Collision boxes now match vehicles on Rome’s streets and Lima’s bridge on tall screens.
 
 **Claude Fable 5.2** leads the artistic review. **6.3 Astra** owns reproducible captures and the review index (task `review/city-baseline`). **Claude Fable 5.2** reviews composition and visual consistency alongside the owner's notes. Keep the owner's feedback distinct from model suggestions.
 
@@ -32,7 +43,7 @@ The last column uses existing safe rows in [cities.js](js/cities.js), counting f
 
 ## 2. Settle mobile controls and revise the art
 
-**Mobile controls completed 17 December 2026.** The collision fixes and continuous drag controls are in place. Real-device testing and further art feedback remain separate follow-up items.
+Continuous drag replaced the directional pad and tap-to-step. Keyboard controls remain available. Real-device testing and further art feedback remain separate follow-up items.
 
 After sharing the baseline, start the following two tasks in parallel. Land mobile first because removing the pad changes the visible playfield.
 
@@ -43,7 +54,7 @@ After sharing the baseline, start the following two tasks in parallel. Land mobi
 
 ## 3. Add two-player pass-and-play
 
-**Completed 17 December 2026.** See [pass-and-play](documentation/pass-and-play.md) for the current handoff rows, first-version defaults and tests. The proposed rows above predate the final layouts.
+Both starting orders cleared all ten cities in simulation. See [pass-and-play](documentation/pass-and-play.md) for the current handoff rows, first-version defaults and tests. The proposed rows above predate the final layouts.
 
 Keep one device, one screen and one active walker. Choose two-player mode, let each player pick **man, woman or non-binary**, then let them choose who goes first. Label the chosen starter A and the other player B for the sequence below.
 
