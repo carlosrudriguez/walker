@@ -13,6 +13,7 @@
 //   pos=x,y,z&look=x,y,z                 custom camera
 //   t=3                clock for animation, live=1 to run in real time
 //   stats=1            triangles and draw calls per type
+//   city=london        theme for the variant-driven types (London drives on the left)
 // To screenshot: node dev/shot.mjs "dev/vehicles.html?wait=dev/view.html&types=car" out.png 1280 800
 import * as THREE from 'three';
 import { CITIES } from '../js/cities.js';
@@ -41,7 +42,7 @@ const uniq = (field) => {
 const variants = (n) => Array.from({ length: n }, (_, i) => (i + 0.5) / n);
 
 function entries(type) {
-  const base = byId.copenhagen.theme;
+  const base = (byId[q.get('city')] || byId.copenhagen).theme;
   if (type === 'taxi') return uniq('taxi').map((theme) => ({ theme, variant: 0.3 }));
   if (type === 'bus') return uniq('bus').map((theme) => ({ theme, variant: 0.3 }));
   if (type === 'artic') return [byId.buenosaires, byId.mexico, byId.santiago, byId.lima].map((c) => ({ theme: c.theme, variant: 0.6 }));

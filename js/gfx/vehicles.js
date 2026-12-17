@@ -2211,7 +2211,7 @@ function smallFigure(b, x, y, z, k, c, helmet) {
 function cycleWheel(b, x, R, z = 0, o = {}) {
   const t = o.t || 0.017;
   const seg = o.seg || 12;
-  b.add(G.torus(R - t, t, 4, seg), TYRE, { at: [x, R, z], mat: 'tyre' });
+  b.add(G.torus(R - t, t, 4, seg), TYRE, { at: [x, R, z], scale: [1, 1, o.fat || 1.5], mat: 'tyre' });
   if (o.rim === false) b.add(G.cyl(R - t * 2 + 0.002, R - t * 2 + 0.002, 0.012, seg), '#c9ced6', { at: [x, R, z], rot: [Math.PI / 2, 0, 0], mat: 'metal' });
   else b.add(G.torus(R - t * 2 - 0.003, 0.006, 3, seg), '#c9ced6', { at: [x, R, z], mat: 'metal' });
   const n = o.spokes === undefined ? 3 : o.spokes;
@@ -2220,7 +2220,7 @@ function cycleWheel(b, x, R, z = 0, o = {}) {
 }
 
 // a mudguard hugging a wheel: an arc from angle a0 over `arc` radians
-function mudguard(b, x, R, color, a0, arc, z = 0, w = 1.6) {
+function mudguard(b, x, R, color, a0, arc, z = 0, w = 2.6) {
   b.add(G.torus(R + 0.012, 0.009, 3, 7, arc), color, { at: [x, R, z], rot: [0, 0, a0], scale: [1, 1, w], mat: 'paint' });
 }
 
@@ -2306,7 +2306,7 @@ function buildBike(look, night) {
   b.add(G.box(0.014, 0.026, 0.03), TAIL, { at: [rear[0] - 0.14, rear[1] + 0.09, 0], mat: lamp });
   // what the bike carries: front basket, panniers, a child seat, or nothing
   const kind = look.i % 4;
-  const p = { hip: [-0.135, 0.455], sh: [0.022, 0.628], head: [0.064, 0.712], hands: [head[0] - 0.01, head[1] + 0.08, 0.1], helmet: ['bike', 'bike', 'bike', null, 'cap', 'bike', null, 'bike'][look.i % 8], leg: 0.192, k: 1.25 };
+  const p = { hip: [-0.135, 0.457], sh: [0.024, 0.632], head: [0.068, 0.722], hands: [head[0] - 0.01, head[1] + 0.08, 0.104], helmet: ['bike', 'bike', 'bike', null, 'cap', 'bike', null, 'bike'][look.i % 8], leg: 0.192, k: 1.34 };
   if (look.i % 8 === 6) c.bun = true;
   if (kind === 0) {
     b.add(G.box(0.12, 0.08, 0.17), '#b98a55', { at: [head[0] + 0.1, head[1] + 0.02, 0], to: '#d2a86f' });
@@ -2330,7 +2330,7 @@ function buildBike(look, night) {
     c.pack = PACKS[look.i % PACKS.length];
   }
   riderTop(b, p, c);
-  const model = { frames: pedalFrames(finish(b), (bk, a) => pedalling(bk, bb, p, c, a)), decal: groundDecal(0.8, 0.16, night, { beam: 0.5, edge: 0.1, dark: 0.45 }) };
+  const model = { frames: pedalFrames(finish(b), (bk, a) => pedalling(bk, bb, p, c, a)), decal: groundDecal(0.8, 0.2, night, { beam: 0.5, edge: 0.1, dark: 0.52 }) };
   model.geo = model.frames[0];
   model.animate = pedalAnimate(model);
   return model;
@@ -2391,7 +2391,7 @@ function buildCargo(look, night) {
     limb(b, [0.36, 0.42, 0.06], [0.44, 0.54, 0.02], 0.016, 0.014, '#d9a55a');
     b.add(ball(), '#d9534f', { at: [0.42, 0.455, -0.05], scale: 0.03 });
   }
-  const p = { hip: [-0.305, 0.455], sh: [-0.17, 0.632], head: [-0.128, 0.716], hands: [0.0, 0.478, 0.135], helmet: ['bike', null, 'bike', 'cap', 'bike', 'bike'][look.i % 6], leg: 0.192, k: 1.25 };
+  const p = { hip: [-0.305, 0.457], sh: [-0.168, 0.634], head: [-0.124, 0.724], hands: [0.0, 0.478, 0.135], helmet: ['bike', null, 'bike', 'cap', 'bike', 'bike'][look.i % 6], leg: 0.192, k: 1.34 };
   if (look.i % 6 === 1) c.bun = true;
   if (look.i % 3 === 1) c.vest = look.i % 2 ? '#ff8a2a' : '#d8f02a';
   riderTop(b, p, c);
@@ -2442,7 +2442,7 @@ function buildMoto(look, night) {
   limb(b, [-0.36, 0.13, -0.085], [-0.14, 0.12, -0.085], 0.024, 0.02, '#aab1ba', 'metal', 5); // silencer
   const kind = look.i % 3;
   const fwd = kind === 2 ? 0.045 : 0;
-  const p = { hip: [-0.13 + fwd, 0.35], sh: [-0.08 + fwd, 0.558], head: [-0.052 + fwd, 0.648], hands: [0.16, 0.482, 0.11], helmet: 'full', leg: 0.165, k: kind === 2 ? 1.14 : 1.22 };
+  const p = { hip: [-0.13 + fwd, 0.35], sh: [-0.08 + fwd, 0.558], head: [-0.05 + fwd, 0.654], hands: [0.16, 0.482, 0.11], helmet: 'full', leg: 0.165, k: kind === 2 ? 1.16 : 1.28 };
   if (kind === 0) {
     // a courier's box on the rack
     const cc = COURIERS[Math.floor(look.i / 3) % COURIERS.length];
@@ -2467,7 +2467,7 @@ function buildMoto(look, night) {
   }
   riderTop(b, p, c);
   riderLegs(b, p, c, [[0.06, 0.14], [0.06, 0.14]], 0.056);
-  return { geo: finish(b), decal: groundDecal(0.85, 0.18, night, { beam: 0.75, edge: 0.1, dark: 0.45 }) };
+  return { geo: finish(b), decal: groundDecal(0.85, 0.22, night, { beam: 0.75, edge: 0.1, dark: 0.52 }) };
 }
 
 function buildMototaxi(look, night) {
