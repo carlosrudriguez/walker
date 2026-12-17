@@ -43,6 +43,7 @@ The scene is too much "Nyhavn with extras". Nyhavn becomes one district among se
 ### 5. Buenos Aires
 - Add **the Biblioteca Nacional**, **Puerto Madero** (dock, brick warehouses, cranes, towers), **the Palacio de Aguas Corrientes** and **Floralis Genérica**. Give **the Casa Rosada** more prominence and detail.
 - **Twist (agreed): the Puerto Madero dock lies across the field and the Puente de la Mujer is the way over.** It is a **plain fixed bridge**: the owner turned down the idea of it swinging open.
+- **Corrections after review (owner)**: only one canal, and it is Puerto Madero: the dock is the top row of the field, right in front of the dock district, with the bridge on the right (adapted on phones). Jacarandas are trees, not petal spots, planted only where they hide nothing.
 - Keep: the Obelisco, Caminito, the jacarandas.
 
 ### 6. México City
@@ -50,6 +51,7 @@ The scene is too much "Nyhavn with extras". Nyhavn becomes one district among se
 - **Twist (agreed): Paseo de la Reforma lies across the field as it does in life**, with side roads, **bike lanes on both sides** (the owner insisted on these), tree-lined walkways and the main carriageway. The middle of the avenue can only be crossed at its three roundabouts, **the Ángel, the Diana Cazadora and the Palma**, each a safe island in the traffic.
 - **The Palma keeps its original palm** (agreed), not the ahuehuete that replaced it in 2022.
 - Keep: Bellas Artes, the Torre Latinoamericana, the volcanoes.
+- **Corrections after review (owner)**: the church on the right of the band is replaced by the Monumento a la Revolución, in its real colours (pale chiluca stone, black volcanic stone, green copper dome). Jacarandas as in Buenos Aires.
 
 ### 7. Rome
 The owner's words: Rome is an intricate labyrinth, has no straight roads and is full of famous squares, buildings and fountains; make those characteristics the twist.

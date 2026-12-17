@@ -120,6 +120,10 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Notes
 
+### 2026-12-17, lead session (owner's fixes after reviewing the ten cities)
+- Did, at the owner's request: London's Tower Bridge rebuilt the right way round (towers fade while the walker crosses) and Westminster recoloured to honey limestone; Buenos Aires reduced to one canal, Puerto Madero's dock at the top of the field with the Puente de la Mujer on the right; México City's church replaced by the Monumento a la Revolución in its real colours; jacaranda petal spots replaced by trees where they hide nothing (the owner chose this over trees on pavements).
+- The owner approved these changes and they are published.
+
 ### 2026-12-17, lead session (stage 1 art and tuning)
 - Did: ran the art phase in batches: road surface, vehicles, walker and props, then all ten cities to the owner's brief (Paris as the pilot; its findings improved the contract: shared `ctx.bake`, `ctx.box`, `Bake.sub`, open bridge arches). Tuned difficulty by solver. Rewrote the arrival tips so each teaches its city's twist.
 - Checked: verifier passes on four screen shapes; the bot clears Copenhagen, Rome and Lima; all ten cities load in the real game at 1280×800 with no page errors; four cities checked at phone size.
