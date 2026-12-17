@@ -351,7 +351,7 @@ function buildLayout(game, city, view) {
   }
   for (const s of spots) cells[s.row][s.col] = makeCell('walk', 'spot', { spot: s });
 
-  if (city.build) city.build({ cells, rows, streams, features, spots, near, last, rng, CENTER, makeCell, buildStream, rowPath, colPath, polyPath });
+  if (city.build) city.build({ cells, rows, streams, features, spots, near, last, half: view.half, rng, CENTER, makeCell, buildStream, rowPath, colPath, polyPath });
   return { R, last, near, cells, rows, streams, features, spots };
 }
 
@@ -448,6 +448,7 @@ export class Game {
   // Would a walker centred on (x, z) be hit at time t? `deck` says whether they are up on a deck.
   hazard(t, x, z, deck, half = PLAYER_HALF) {
     for (const st of this.streams) {
+      if (st.path.kind === 'row' && Math.abs(z - st.path.z) >= LANE_HALF) continue;
       const p = pathProject(st.path, x, z);
       if (p.d >= LANE_HALF) continue;
       if (st.deck) {
@@ -464,21 +465,22 @@ export class Game {
 
   spawnItems() {
     this.items = [];
-    const used = new Set();
-    const rows = this.rows.filter((r) => r.kind === 'lane' && !r.lane.express).map((r) => r.row);
-    const place = (kind) => {
-      if (!rows.length) return;
-      for (let tries = 0; tries < 40; tries++) {
-        const row = rows[(this.rand() * rows.length) | 0];
-        const span = Math.max(1, Math.min(this.near, this.half[row]) - 1);
-        const col = CENTER + Math.round((this.rand() * 2 - 1) * span);
-        const cell = this.cells[row][col];
-        const key = row * 100 + col;
-        if (used.has(key) || cell.k !== 'road' || cell.zebra || cell.deck || cell.ramp) continue;
-        used.add(key);
-        this.items.push({ kind, col, row, born: this.t });
-        return;
+    // anywhere on an ordinary road inside the narrowest part of the field
+    const places = [];
+    for (let r = 1; r < this.last; r++) {
+      const info = this.rows[r];
+      if (info.lane && info.lane.express) continue;
+      const span = Math.max(1, Math.min(this.near, this.half[r]) - 1);
+      for (let c = CENTER - span; c <= CENTER + span; c++) {
+        const cell = this.cells[r][c];
+        if (cell.k === 'road' && !cell.zebra && !cell.deck && !cell.ramp) places.push([c, r]);
       }
+    }
+    const place = (kind) => {
+      if (!places.length) return;
+      const i = (this.rand() * places.length) | 0;
+      const [col, row] = places.splice(i, 1)[0];
+      this.items.push({ kind, col, row, born: this.t });
     };
     for (let i = 0; i < 3; i++) place('souvenir');
     if (!this.heartGiven && this.lives < this.maxLives && this.crossing > 0) {

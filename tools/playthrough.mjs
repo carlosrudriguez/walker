@@ -50,38 +50,39 @@ for (const n of cities) {
   await page.goto(`http://localhost:${port}/index.html?city=${n}&debug`);
   await page.waitForFunction(() => window.walker && window.walker.game, null, { timeout: 240000 });
   const result = await page.evaluate(async ({ margin, stepT }) => {
-    const { COLS, ROWS, HOP_TIME, PLAYER_HALF, laneHit } = await import('/js/world.js');
+    const { GRID_W, HOP_TIME, PLAYER_HALF } = await import('/js/world.js');
     const MOVES = [[0, 0, null], [0, -1, 'up'], [0, 1, 'down'], [-1, 0, 'left'], [1, 0, 'right']];
     const KEYS = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
-    const safe = (g, t, c, nc, nr) => {
-      const lane = g.laneAt(nr);
-      if (!lane) return true;
+    const safe = (g, t, c, r, nc, nr) => {
+      const deckHop = g.onDeck(c, r) || g.onDeck(nc, nr);
+      const deckEnd = g.onDeck(nc, nr);
       for (let tau = 0; tau <= stepT + 1e-9; tau += 0.02) {
         const k = Math.min(1, tau / HOP_TIME);
-        if (laneHit(lane, t + tau, c + (nc - c) * k + 0.5, PLAYER_HALF + margin)) return false;
+        if (g.hazard(t + tau, c + (nc - c) * k + 0.5, r + (nr - r) * k + 0.5, k < 1 ? deckHop : deckEnd, PLAYER_HALF + margin)) return false;
       }
       return true;
     };
-    // breadth-first search over (column, row, time step) to any open photo spot
+    // breadth-first search over (cell, time step) to any open photo spot,
+    // keeping off crossings where traffic would react to the walker
     const plan = (g, t0) => {
-      const targets = new Set(g.spots.filter((s) => !s.taken).map((s) => s.col));
-      let frontier = new Map([[g.player.row * COLS + g.player.col, null]]);
+      let frontier = new Map([[g.player.row * GRID_W + g.player.col, null]]);
       const layers = [];
       for (let k = 0; k < 220; k++) {
         const t = t0 + k * stepT;
         const next = new Map();
         for (const [s] of frontier) {
-          const c = s % COLS;
-          const r = (s / COLS) | 0;
+          const c = s % GRID_W;
+          const r = (s / GRID_W) | 0;
           for (const [dc, dr, name] of MOVES) {
             const nc = c + dc;
             const nr = r + dr;
-            if (nc < 0 || nc >= COLS || nr >= ROWS || nr < 0) continue;
-            if (nr === 0 && !targets.has(nc)) continue;
-            if (nr !== 0 && !safe(g, t, c, nc, nr)) continue;
-            const ns = nr * COLS + nc;
+            if (name && !g.canMove(c, r, nc, nr)) continue;
+            const cell = g.cells[nr][nc];
+            if (cell.zebra || cell.zebraKerb) continue;
+            if (!safe(g, t, c, r, nc, nr)) continue;
+            const ns = nr * GRID_W + nc;
             if (!next.has(ns)) next.set(ns, { from: s, name });
-            if (nr === 0) {
+            if (cell.spot) {
               layers.push(next);
               const acts = [];
               let cur = ns;

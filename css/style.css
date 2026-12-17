@@ -987,13 +987,12 @@ kbd {
   transition: opacity 0.25s;
 }
 body.touch.playing #dpad { visibility: visible; opacity: 1; }
-/* held upright, the pad is centred in the space the scene leaves under the road */
+/* The pad floats over the bottom-right of the playing field: the field runs to
+   the bottom of the screen, and the walker starts in the middle, clear of it. */
 body.upright #dpad {
-  right: auto;
-  left: 50%;
-  margin-left: -100px;
-  width: 200px;
-  height: 200px;
+  width: 164px;
+  height: 164px;
+  right: max(10px, env(safe-area-inset-right));
   bottom: max(10px, env(safe-area-inset-bottom));
 }
 
@@ -1011,9 +1010,9 @@ body.upright #dpad {
   padding: 0;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(13, 22, 42, 0.5);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: rgba(13, 22, 42, 0.42);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   box-shadow: 0 6px 14px -6px rgba(3, 8, 20, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   color: rgba(255, 255, 255, 0.95);
   touch-action: none;

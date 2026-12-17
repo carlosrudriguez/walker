@@ -4,25 +4,42 @@
 
 ## The field
 
-- 13 columns by 12 rows (`COLS`, `ROWS`). Row 0 is the far pavement, row 11 the near pavement; the walker starts at column 6, row 11.
-- The ten rows between come from the city definition (see [levels.md](levels.md)). Each is either a **lane** or a **safe** row (pavement or grass).
-- Row 0 can only be entered at a **photo spot** that has not been used yet. Three spots sit at columns 2, 6, 10; four at 1, 4, 8, 11.
+- A grid of cells. Columns are numbered across a wide strip (`GRID_W = 61`) with `CENTER` in the middle. Rows run from 0 (the far pavement) to `game.last` (the near pavement); the walker starts at `(CENTER, game.last)`. The number of rows depends on the city.
+- **How much of the grid is playable depends on the screen.** The shell passes a `view` to the game: `view.half[row]` is the number of columns either side of the centre that are on screen, and so playable, in that row. The narrowest field is nine columns (`MIN_HALF = 4`). Without a view (tools) the field is 13 columns.
+- Each cell has a kind `k`: `'walk'` (safe ground), `'road'` (walkable, with traffic) or `'block'` (cannot be entered: water, barriers, hedges, buildings, a used photo spot).
+- Positions are in cells: the centre of cell `(col, row)` is `x = col + 0.5`, `z = row + 0.5`.
+- A city's rows come from its definition (see [levels.md](levels.md)). Features are then laid over them and may change cells: a bridge makes water walkable, an island opens a barrier, and so on.
+- **Photo spots** are cells. Most cities have them on the far pavement, which is hedged off everywhere else; Rome has them inside its piazzas.
 
 ## Traffic
 
-A lane is a fixed pattern of vehicles that loops forever (`buildLane`). Every vehicle in a lane shares one offset function of time (`laneOffset`), so:
+Traffic runs in **streams**. A stream is a fixed pattern of vehicles that loops for ever along a **path**, and every vehicle in it shares one offset function of time (`streamOffset`), so:
 
 - the road is a pure function of the clock: no randomness after the level is built, which is what makes the verifier and the play-through bot possible;
-- vehicles in a lane can never bunch up or collide with each other.
+- vehicles in a stream can never bunch up or collide with each other.
 
-Lane options: `dir` (+1 right, -1 left), `speed` (cells per second), a weighted mix of vehicle `types`, a `gap` range between vehicles, `wave` (the whole lane pulses between fast and slow) and `express` (one very fast vehicle that comes round rarely, announced by a warning: `expressWarning`).
+Paths come in three kinds (`rowPath`, `colPath`, `polyPath`): straight along a row (ordinary lanes), straight along a column (the cyclists on Lima's bridge), or through a list of points with bends (Rome's streets). `pathProject` and `pathPoint` convert between positions and distance along a path.
 
-Vehicle lengths live in `VTYPES`. Collision is a 1D overlap test along the lane (`laneHit`): the walker is 0.54 cells wide (`PLAYER_HALF = 0.27`) and each vehicle's box is shrunk by 0.07 at both ends, so near misses are forgiving.
+Stream options: `dir`, `speed` (cells per second), a weighted mix of vehicle `types`, a `gap` range, `wave` (the whole stream pulses between fast and slow), `express` (one very fast vehicle that comes round rarely, announced by `expressWarning`) and `twoWay` on a lane row (a second stream the other way on the same strip, as on Santiago's cycle track).
+
+Collision (`game.hazard(t, x, z, deck)`): the walker is on a road if within half a cell of its centre line, and is hit if a vehicle covers that point. The walker is 0.54 cells wide (`PLAYER_HALF = 0.27`) and vehicles are shrunk by 0.07 at both ends, so near misses are forgiving.
+
+## Features that change the rules
+
+| Feature | What it does |
+| --- | --- |
+| `bridge` | Walkable cells across rows of water. The only way over. |
+| `island` | Walkable cells in a barrier row, with the monument's own cell blocked. |
+| `zebra` | Traffic on those lanes gives way: once the walker stands at either kerb or on the stripes, each lane rolls on until a gap sits over the crossing and then waits (`updateZebras`). The lane resumes when the walker leaves. Stepping out before the cars have stopped is still dangerous. |
+| `deck` | A raised bridge along the walker's way, over several lanes. It can only be joined or left at its ends. While on it the walker is clear of the traffic below but in the way of cyclists riding along it, one stream per column, in opposite directions. Their path carries on across both pavements. |
+| `piazza` | Rome: an open square with a blocked fountain cell and a photo spot in front of it. |
+
+Rome is laid out by `js/rome.js` (hooked in as `city.build`): it generates winding streets, blocks, alleys and piazzas for whatever width the view gives, and checks that every piazza can be reached on foot.
 
 ## The walker
 
-- Moves one cell per hop; a hop takes 0.11 s (`HOP_TIME`). One further input is buffered during a hop.
-- The logical cell changes when the hop starts; collision uses the interpolated position, tested against the destination row.
+- Moves one cell per hop; a hop takes 0.11 s (`HOP_TIME`). One further input is buffered during a hop. `game.canMove` decides whether a step is allowed.
+- The logical cell changes when the hop starts; collision uses the interpolated position.
 - States: `idle`, `hop`, `photo` (1.0 s after reaching a spot), `dead` (1.15 s after being hit or timing out).
 
 ## A crossing, a city
@@ -34,7 +51,7 @@ Vehicle lengths live in `VTYPES`. Collision is a 1D overlap test along the lane 
 
 ## Pick-ups
 
-- Three **souvenirs** are placed on ordinary lanes at the start of each crossing (never on express lanes).
+- Three **souvenirs** are placed on ordinary road cells at the start of each crossing (never on express lanes, crossings or decks).
 - One **heart** per city can appear from the second crossing on, if a life has been lost. It restores a life.
 
 ## Scoring
@@ -54,5 +71,6 @@ Vehicle lengths live in `VTYPES`. Collision is a 1D overlap test along the lane 
 ## Changing the rules safely
 
 - Keep `world.js` free of browser code and of imports from other layers.
-- Keep traffic deterministic. If you add randomness to gameplay, the verifier and bot stop being proofs.
+- Keep traffic deterministic. If you add randomness to gameplay, the verifier and bot stop being proofs. The one place traffic reacts to the player is the zebra crossing; the verifier and the bot stay off it, so the proof never depends on it.
+- When the window changes shape the shell builds a new `Game` for the new view and carries progress over with `snapshot()` / `carry`.
 - After any rule or level change run `node tools/verify.mjs` (see [tooling.md](tooling.md)).

@@ -19,15 +19,29 @@ export const X_SHIFT = 6 - CENTER; // game x (in cells) + X_SHIFT = scene x; the
 export const sceneX = (x) => x + X_SHIFT;
 export const sceneZ = (z, d) => z * d;
 
+// Surface material and height for each kind of cell.
+function surfaceOf(cell) {
+  const s = cell.style;
+  if (cell.k === 'road') return { mat: s === 'bike' ? 'bike' : s === 'bus' ? 'bus' : s === 'cobble' ? 'cobble' : 'road', y: 0 };
+  if (s === 'river' || s === 'dock') return { mat: 'water', y: WATER_H };
+  if (s === 'grass') return { mat: 'grass', y: PAVE_H };
+  if (s === 'rambla') return { mat: 'rambla', y: PAVE_H };
+  if (s === 'alley') return { mat: 'alley', y: 0.03 };
+  if (s === 'piazza' || s === 'fountain') return { mat: 'piazza', y: 0.06 };
+  if (s === 'palazzo') return { mat: 'alley', y: 0.03 };
+  if (s === 'hedge' || s === 'plaza') return { mat: 'plaza', y: PAVE_H };
+  if (s === 'spot') return cell.feature ? { mat: 'piazza', y: 0.06 } : { mat: 'plaza', y: PAVE_H };
+  if (s === 'bridge') return { mat: 'bridge', y: PAVE_H };
+  return { mat: 'pave', y: PAVE_H };
+}
+
 // Height of the surface the walker stands on in a cell.
 export function cellTop(game, col, row) {
   const c = game.cellAt(col, row);
   if (!c) return PAVE_H;
   if (c.deck) return DECK_H;
   if (c.ramp) return (PAVE_H + DECK_H) / 2;
-  if (c.k === 'road') return 0;
-  if (c.style === 'river' || c.style === 'dock') return WATER_H;
-  return PAVE_H;
+  return surfaceOf(c).y;
 }
 
 // Height of a raised deck's surface at game z: level over the road, sloping
@@ -223,18 +237,6 @@ function arrowGeo(x, z, dir, y) {
 
 // ---------- the ground ----------
 
-// Which surface material a cell uses, and how high it sits.
-function surfaceOf(cell) {
-  const s = cell.style;
-  if (cell.k === 'road') return { mat: s === 'bike' ? 'bike' : s === 'bus' ? 'bus' : 'road', y: 0 };
-  if (s === 'river' || s === 'dock') return { mat: 'water', y: WATER_H };
-  if (s === 'grass') return { mat: 'grass', y: PAVE_H };
-  if (s === 'rambla') return { mat: 'rambla', y: PAVE_H };
-  if (s === 'hedge' || s === 'spot' || s === 'plaza') return { mat: 'plaza', y: PAVE_H };
-  if (s === 'bridge') return { mat: 'bridge', y: PAVE_H };
-  return { mat: 'pave', y: PAVE_H };
-}
-
 // `skip` is a set of feature ids whose plain version should not be drawn,
 // because the city's art supplies its own.
 export function buildGround(game, env, view, skip = new Set()) {
@@ -359,6 +361,13 @@ export function buildGround(game, env, view, skip = new Set()) {
           const fc = rng() > 0.6 ? city.stamp : rng() > 0.5 ? '#fff6c8' : '#ffffff';
           b.add(G.ico(0.035, 0), fc, { at: [cx - w / 2 + 0.15 + rng() * (w - 0.3), PAVE_H + 0.44 + rng() * 0.03, zc - 0.24 + rng() * 0.48], mat: 'flat' });
         }
+      } else if (run.style === 'palazzo') {
+        // a low block of houses: plain walls under a tiled roof
+        const rng = mulberry(city.seed + run.c * 7 + r * 131);
+        const hgt = 0.3 + rng() * 0.12;
+        const wall = ['#e6b98a', '#edc9a0', '#d99f78', '#f0d5a8'][(rng() * 4) | 0];
+        b.add(G.box(x1 - x0 - 0.04, hgt, d - 0.04, { base: true }), wall, { at: [cx, 0.03, zc], to: shade(wall, 1.08) });
+        b.add(G.box(x1 - x0 - 0.12, 0.05, d - 0.12, { base: true }), '#b5603f', { at: [cx, 0.03 + hgt, zc], to: '#c9734d' });
       } else if (run.style === 'planter') {
         b.add(G.rbox(w, 0.2, d * 0.5, 0.06, { base: true }), '#b9b1a1', { at: [cx, PAVE_H, zc] });
         b.add(G.rbox(w - 0.1, 0.22, d * 0.36, 0.1, { base: true }), '#2f6a36', { at: [cx, PAVE_H + 0.18, zc], to: '#5fa850' });
@@ -367,15 +376,22 @@ export function buildGround(game, env, view, skip = new Set()) {
     };
     for (let c = 0; c <= GRID_W; c++) {
       const cell = c < GRID_W ? row[c] : null;
-      const style = cell && (cell.style === 'hedge' || cell.style === 'planter') ? cell.style : null;
-      // hedges are cut into lengths so that they look planted, not extruded
-      if (run && (style !== run.style || c - run.c >= 6)) flush(c);
+      const style = cell && (cell.style === 'hedge' || cell.style === 'planter' || cell.style === 'palazzo') ? cell.style : null;
+      // hedges and blocks are cut into lengths so that they look built, not extruded
+      if (run && (style !== run.style || c - run.c >= (style === 'palazzo' ? 3 : 6))) flush(c);
       if (style && !run) run = { c, style };
     }
     flush(GRID_W);
 
     for (let c = 0; c < GRID_W; c++) {
       const cell = row[c];
+      if (cell.style === 'fountain' && drawn(cell)) {
+        const fx = sceneX(c) + 0.5;
+        const fz = (z0 + z1) / 2;
+        b.add(G.cyl(0.4, 0.42, 0.14, 16, { base: true }), '#e2d6bc', { at: [fx, 0.06, fz] });
+        b.add(G.cyl(0.33, 0.33, 0.02, 16, { base: true }), '#5fb0d6', { at: [fx, 0.19, fz], mat: 'glass' });
+        b.add(G.cyl(0.05, 0.08, 0.34, 8, { base: true }), '#e2d6bc', { at: [fx, 0.2, fz] });
+      }
       if (cell.style === 'monument' && drawn(cell)) {
         b.add(G.cyl(0.3, 0.36, 0.3, 12, { base: true }), '#d9cdb3', { at: [sceneX(c) + 0.5, PAVE_H, (z0 + z1) / 2] });
         b.add(G.cyl(0.07, 0.09, 1.2, 8, { base: true }), '#e6dbc2', { at: [sceneX(c) + 0.5, PAVE_H + 0.3, (z0 + z1) / 2] });
@@ -442,6 +458,9 @@ export function buildGround(game, env, view, skip = new Set()) {
     rambla: () => paving(shade(th.plaza, 1.04), 8),
     bridge: () => paving(shade(th.pave, 0.94), 6),
     grass: () => new THREE.MeshStandardMaterial({ map: grassTex(th.grass), roughness: 1 }),
+    cobble: () => paving('#5d5a5c', 10),
+    alley: () => paving('#8f877e', 9),
+    piazza: () => paving('#dccfb6', 5),
     water: () => new THREE.MeshStandardMaterial({ map: waterTex(env.water || '#3f7fa8'), roughness: 0.18, metalness: 0.35 }),
   };
   for (const [name, list] of Object.entries(surfaces)) {

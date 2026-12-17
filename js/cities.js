@@ -23,6 +23,8 @@
 // Right-hand traffic puts the left-moving lanes on the far side of each road;
 // London does the opposite.
 
+import { buildRome, ROME_ROWS } from './rome.js';
+
 const lane = (dir, speed, types, gap, extra = {}) => ({ kind: 'lane', dir, speed, types, gap, ...extra });
 const safe = (style = 'pave') => ({ kind: 'safe', style });
 const water = (style = 'river') => ({ kind: 'water', style });
@@ -214,21 +216,13 @@ export const CITIES = [
   },
   {
     id: 'rome', name: 'Rome', country: 'Italy', seed: 707,
-    tip: 'Swarms of scooters. Gaps are short, so commit.',
+    tip: 'No street runs straight. Find your way to every piazza.',
     souvenir: '🍕', stamp: '#008c45',
-    time: 50, spots: 4,
-    rows: [
-      lane(-1, 3.4, { car: 3, taxi: 1 }, [2.9, 5]),
-      lane(-1, 4.6, { moto: 5, car: 1 }, [2.8, 5.2]),
-      lane(1, 3.6, { car: 2, moto: 2, taxi: 1 }, [2.9, 5]),
-      safe('pave'),
-      lane(-1, 4.8, { moto: 4 }, [3, 5.6]),
-      lane(-1, 3.2, { car: 3, bus: 1, taxi: 1 }, [3, 5]),
-      lane(1, 3.8, { car: 2, moto: 2, van: 1 }, [2.9, 5]),
-      lane(1, 4.4, { moto: 3, car: 2 }, [2.9, 5.2]),
-      safe('grass'),
-      lane(1, 3.5, { car: 3, taxi: 1, moto: 1 }, [2.9, 5]),
-    ],
+    time: 60, spots: 4,
+    // Rome is not rows of lanes: js/rome.js lays out a labyrinth of winding
+    // streets, alleys and piazzas over these blank rows.
+    rows: Array.from({ length: ROME_ROWS }, () => safe('maze')),
+    build: buildRome,
     theme: {
       pave: '#cfc3ad', paveLine: '#b7aa92', grass: '#7fa858', road: '#494a4e', plaza: '#dccfb6',
       cars: CAR_COLORS,

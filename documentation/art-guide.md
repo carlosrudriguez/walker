@@ -20,15 +20,21 @@ Quality rules:
 
 ## Coordinates and scale
 
-- 1 unit = 1 grid cell. `+x` is right, `+y` is up, `+z` points towards the camera.
-- The crossing is `x` in `[0, 13]`, `z` in `[0, 12]`. Row 0 (`z` 0 to 1) is the far pavement with the photo spots; row 11 is the near pavement where the walker starts.
-- Asphalt is at `y = 0`. Pavements, medians and the ground behind the far pavement are at `y = PAVE_H = 0.12` (exported from `ground.js`).
-- Scale references: a car is 1.5 long, 0.62 wide, 0.5 high. The walker is 0.75 tall. A street lamp is about 1.2 tall, a tree 1.2 to 2.
-- The camera looks from the near side, 47° above the horizon, towards `-z`. It is a fixed camera; see `Stage.fit()` in `stage.js`.
+- Scene units: `+x` is right, `+y` is up, `+z` points towards the camera. One unit is one grid cell across.
+- **The playing field fills the screen** below the landmark band, edge to edge and down to the bottom. Its size depends on the screen:
+  - how many columns are playable in each row (more on a wide screen, as few as nine on an upright phone, and more in the far rows than the near ones because the camera sees more further away);
+  - how deep a row is: `d` scene units. `d` is 1 on wide screens and up to 1.7 on tall ones, where rows are stretched so the field fills the height.
+- The middle column of the field spans scene `x` 6 to 7, so the field is centred on `x = 6.5`. Row `r` spans scene `z` from `r * d` to `(r + 1) * d`. Row 0 is the far pavement; the last row is the near pavement where the walker starts, and its near edge is the bottom of the screen.
+- **Never hard-code where a row or column is.** Use the helpers in `ctx.field` (below).
+- Asphalt is at `y = 0`. Pavements, medians and the ground behind the far pavement are at `y = PAVE_H = 0.12`; water is at `WATER_H = -0.28`; a raised deck is at `DECK_H = 1.12` (all exported from `ground.js`).
+- Scale references: a car is 1.5 long, 0.62 wide, 0.5 high. The walker is 0.77 tall. A street lamp is about 1.2 tall, a tree 1.2 to 2.
+- The camera is fixed, 47° above the horizon, looking towards `-z`. See `Stage.viewFor()` and `Stage.fit()` in `stage.js`.
 
-## What the camera sees (the envelope)
+## What the camera sees
 
-The **landmark zone** is the strip behind the far pavement: `x` from `-9` to `22`, `z` from `-7.2` to `-0.5`. A painted **sky wall** stands at `z = -7.5`.
+### The landmark band
+
+The strip behind the far pavement: scene `z` from `-7.2` to `-0.5`, with a painted **sky wall** at `z = -7.5`. This is the only part of the screen that is not playable, and it is where the city's landmarks live.
 
 On a landscape screen the top of the picture cuts through the scene, so the visible height depends on depth:
 
@@ -37,11 +43,19 @@ max visible height at depth z  ≈  6.8 + 0.62 * z      (z is negative)
 z = -1.0 → 6.2      z = -2.6 → 5.2      z = -4.5 → 4.0      z = -7.0 → 2.5
 ```
 
-So hero landmarks go near the front (`z` about `-1.2` to `-3.5`) and are at most about 5 units tall; mid-depth buildings stay under about 3.5; things at the back stay under about 2.5. Keep heroes clear of each other, and spread them across `x` 0 to 13 so they are all on screen on a phone held upright (which only shows `x` from about `-0.5` to `13.5`). Wide desktop screens show `x` from about `-6` to `19`, so dress the whole width.
+So hero landmarks go near the front (`z` about `-1.2` to `-3.5`) and are at most about 5 units tall; mid-depth buildings stay under about 3.5; things at the back under about 2.5. Wide desktop screens show `x` from about `-8` to `21` in the band; an upright phone only about `1.5` to `11.5`. Spread the heroes so that the most important ones sit within `x` 2 to 11 and all are on screen on a phone, and dress the whole width for desktops.
 
-On a phone held upright there is much more room above, and more of the sky wall shows. Nothing may look unfinished there: tall elements are fine, they just get cropped on landscape.
+On a phone held upright the band is taller (up to 36 % of the screen) and more of the sky wall shows. Nothing may look unfinished there.
 
-Things that would **hide the game** are forbidden: nothing taller than 0.5 inside `x` `[-0.5, 13.5]` for `z > -0.4` except what the ground builder already makes. Street dressing on medians and pavements must stay outside `x` `[-1, 14]` and under 1.4 tall, and anything on the near pavement (`z` > 12.8) must be outside `x` `[-2, 15]` or under 0.45 tall.
+### The playing field: nothing may hide the road
+
+Everything below the band is where the game is played. The player must always see every lane, every vehicle and the walker. So inside the field:
+
+- **Nothing may stand on a cell the walker can use** (roads, pavements, medians, bridges, alleys, piazzas) except flat or very low detail: paint, manhole covers, drains, cracks, tram rails, leaves, kerb stones, tiles, puddles. Under 0.06 high.
+- **On cells the walker cannot use** (water, barriers, hedges, building blocks, monument cells) you may model, but keep it low: anything there hides the row behind it. As a rule nothing over 0.5 high, and nothing over 0.35 directly in front of a road. Boats on water, planters, low walls, fountains and roof-top detail are fine.
+- **Slender exceptions**: a thin post, mast or column (under 0.12 wide) may be taller, because it hides almost nothing: lamp posts on barrier or hedge cells, the column of a monument on its island, bridge pylons and cables.
+- **Bridges and decks** must leave the walker and anything riding on them fully visible: open railings, no roofs, no solid parapets over 0.2.
+- The old rule that street dressing could stand "outside the play area" at the sides is gone: there is no outside any more.
 
 ## The city module contract
 
@@ -49,7 +63,7 @@ Each city is one file, `js/gfx/cities/<id>.js`, with a default export:
 
 ```js
 import { THREE, Bake, G, MAT, PROPS, canvasTex, facadeTex, building, flag, mulberry } from '../kit.js';
-import { PAVE_H } from '../ground.js';
+import { PAVE_H, WATER_H, DECK_H, deckY } from '../ground.js';
 
 export default {
   // Light, sky and weather. Every field is optional; see DEFAULT_ENV in stage.js.
@@ -62,29 +76,68 @@ export default {
     night: 0,      // 0 day .. 1 night. Vehicles switch on headlights above 0.4.
     wet: 0,        // 0 dry .. 1 soaked (glossy road)
     rain: 0,       // 0 none .. 1 heavy
-    ground: '#cfc8ba', // colour of the ground in the landmark zone
+    ground: '#cfc8ba', // colour of the ground in the landmark band
+    water: '#3f7fa8',  // colour of rivers and docks in the field
   },
 
   // Paint distant scenery on the sky wall (already filled with the sky gradient).
-  // c is a 2D canvas context, 4096 x 1024 px, covering 96 x 24 world units.
-  // o.sx(worldX) and o.sy(worldY) convert world units at the wall to pixels; o.unit is px per unit.
-  // Paint clouds, sun, far mountains, haze, a distant skyline silhouette. Keep it soft: it is far away.
+  // c is a 2D canvas context, 4096 x 1024 px, covering 96 x 24 scene units.
+  // o.sx(sceneX) and o.sy(sceneY) convert scene units at the wall to pixels; o.unit is px per unit.
   backdrop(c, o) {},
 
-  // Build the 3D scenery. Return { object, update(t, dt) }.
-  // ctx: { game, env, city, theme }. game.rows[row].kind is 'lane' | 'safe' | 'goal' | 'start';
-  // safe rows have .style 'pave' | 'grass'.
+  // Build the landmark band and any detail for the field. Return { object, update(t, dt) }.
   build(ctx) {
     const b = new Bake();
-    // ... b.add(...) lots of geometry ...
+    // ...
     const object = new THREE.Group();
     object.add(b.build());
     return { object, update(t, dt) {} };
   },
+
+  // Optional. Supply your own model for a named feature of the field (a bridge,
+  // a roundabout island, a piazza). Return an Object3D, or { object, update(t, dt) },
+  // and the plain version drawn by ground.js is left out; return nothing to keep
+  // the plain one. `box` is the feature's footprint in scene units: { x0, x1, z0, z1 }.
+  feature(f, box, ctx) {},
 };
 ```
 
-`update(t, dt)` runs every frame; `t` is seconds. Use it only for cheap animation (rotate a group, ripple a flag via `flag().userData.update(t)`).
+### `ctx`
+
+```js
+ctx.game    // the simulation: game.cells[row][col], game.rows[row], game.features, game.spots
+ctx.city, ctx.theme, ctx.env
+ctx.field = {
+  d,            // depth of one row in scene units
+  rows,         // number of rows, far pavement and near pavement included
+  half,         // half[row]: playable columns either side of the centre in that row
+  near,         // the same for the narrowest (nearest) row
+  x(col),       // scene x of the centre of a column (use CENTER from world.js for the middle one)
+  z(row),       // scene z of the centre of a row
+  x0, x1,       // scene x of the left and right edges of the field at the near row
+  z1,           // scene z of the bottom edge of the field
+}
+```
+
+`game.rows[row].kind` is `'goal'`, `'lane'`, `'safe'`, `'water'`, `'barrier'`, `'start'` (or `'maze'` / `'wall'` in Rome); safe rows carry `.style` (`'pave'`, `'grass'`, `'quay'`, `'rambla'`, ...). `game.cells[row][col]` has `.k` (`'walk'`, `'road'`, `'block'`), `.style` and, inside a feature, `.feature`.
+
+### Features
+
+`game.features` lists the named features of the level, each with `type`, `id`, the columns `c0..c1` and rows `r0..r1` it covers. Types so far:
+
+| Type | Where | Plain version drawn by `ground.js` |
+| --- | --- | --- |
+| `bridge` | Paris, London, Buenos Aires | A flat stone walkway with low parapets over the water |
+| `island` | México City | Paving in a gap in the barrier, a plain column on the middle cell |
+| `zebra` | London | Stripes and four beacons |
+| `deck` | Lima | A raised slab with ramps, railings and piers; cyclists ride along it. Use `deckY(f, z)` for its height. |
+| `piazza` | Rome | Light paving, a plain basin on the fountain cell (`f.fountain`) |
+
+The walkable surface of a feature must stay where the plain version puts it, at the same height, because the walker and the traffic are drawn there by the stage. Model around and under it.
+
+The field is rebuilt whenever the window changes shape, so `build` and `feature` are called again with a different `ctx.field`. Everything in the field must be placed from `ctx.field` and the feature boxes, never from fixed numbers.
+
+`update(t, dt)` runs every frame; `t` is seconds. Use it only for cheap animation.
 
 ## The toolkit (`kit.js`)
 
@@ -109,13 +162,15 @@ You must look at your own renders and keep improving until they are genuinely go
 
 ```bash
 node dev/shot.mjs "dev/view.html?city=<id>" /path/out.png 1280 800          # the game camera, desktop
-node dev/shot.mjs "dev/view.html?city=<id>" /path/out.png 420 860           # the game camera, phone upright
+node dev/shot.mjs "dev/view.html?city=<id>" /path/out.png 390 844           # the game camera, phone upright
 node dev/shot.mjs "dev/view.html?city=<id>&view=landmarks" /path/out.png    # closer look at the landmark zone
 node dev/shot.mjs "dev/view.html?city=<id>&view=close" /path/out.png        # closer still
 node dev/shot.mjs "dev/view.html?city=<id>&view=left" /path/out.png         # also: right, side, top, street, traffic
 node dev/shot.mjs "dev/view.html?city=<id>&pos=3,2,1&look=3,1.5,-3" out.png # any camera you like
 ```
 
-Other viewer options: `t=12` (clock, for animation poses), `player=1&col=6&row=5` (show the walker), `items=1`, `spots=1`. The script prints `PAGE ERROR` lines if your code throws. Then open the PNG with the Read tool and judge it honestly against the quality rules above.
+Other viewer options: `t=12` (clock, for animation poses), `player=1&col=-2&row=5` (show the walker; `col` is counted from the middle column), `items=1`, `spots=1`. The script prints `PAGE ERROR` lines if your code throws. Then open the PNG with the Read tool and judge it honestly against the quality rules above.
+
+Always check at least three screen shapes, because the field is different on each: `1280 800`, `1920 1080` and `390 844`.
 
 Screenshots are rendered in software, so each takes several seconds. Write your images to the scratch directory you are given, never into the repository.
