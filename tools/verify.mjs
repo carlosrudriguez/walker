@@ -20,7 +20,7 @@ import { Game, GRID_W, CENTER, HOP_TIME, PLAYER_HALF } from '../js/world.js';
 const MOVES = [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0]];
 const STEP = 0.2;
 const STARTS = Array.from({ length: 12 }, (_, i) => i * 1.37);
-const MARGINS = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.3];
+const MARGINS = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.15, 1.3, 1.5, 1.75, 2.0, 2.5];
 
 // Screen shapes to prove: the half-width of the field at the near row and how
 // much wider it gets towards the far row (the camera sees more further away).

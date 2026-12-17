@@ -18,9 +18,9 @@ const PIAZZAS = [
 // for a few cells to the next alley, which would be a death trap with traffic
 // coming both ways.
 const STREETS = [
-  { band: [3, 5], dir: -1, speed: 4.3, types: { moto: 4, car: 2, taxi: 1 }, gap: [2.3, 4.2] },
-  { band: [8, 10], dir: 1, speed: 4.8, types: { moto: 3, car: 3, van: 1 }, gap: [2.4, 4.4] },
-  { band: [11, 12], dir: -1, speed: 3.9, types: { car: 3, moto: 2, taxi: 1 }, gap: [2.4, 4.4] },
+  { band: [3, 5], dir: -1, speed: 4.9, types: { moto: 4, car: 2, taxi: 1 }, gap: [1.95, 3.6] },
+  { band: [8, 10], dir: 1, speed: 5.4, types: { moto: 3, car: 3, van: 1 }, gap: [2.05, 3.8] },
+  { band: [11, 12], dir: -1, speed: 4.5, types: { car: 3, moto: 2, taxi: 1 }, gap: [2.05, 3.8] },
 ];
 
 export const ROME_ROWS = 12; // rows between the far wall and the start pavement
