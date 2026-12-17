@@ -2,9 +2,11 @@
 // bloom. The landmark band: the Obelisco in the Plaza de la Republica, the Casa
 // Rosada on the Plaza de Mayo, the painted tin houses of Caminito, the
 // Biblioteca Nacional on its four legs, Floralis Generica in its pool, the
-// Palacio de Aguas Corrientes, and Puerto Madero's dock, frigate, cranes,
-// brick warehouses and glass towers. In the field, the dock of Puerto Madero
-// crosses the avenue and the Puente de la Mujer is the way over.
+// Palacio de Aguas Corrientes, and the far bank of Puerto Madero: its yellow
+// cranes, red-brick warehouses and glass towers. In the field, the dock of
+// Puerto Madero itself crosses the avenue, walled in brick and granite, with
+// the frigate Sarmiento moored by the Puente de la Mujer, the way over.
+// Jacarandas stand in the hedges of the far pavement and in the band.
 
 import { THREE, Bake, G, PROPS, canvasTex, flag, mulberry, col } from '../kit.js';
 import { PAVE_H, WATER_H } from '../ground.js';
@@ -570,9 +572,10 @@ function jacaranda(b, x, z, s, rng, o = {}) {
   }
   const cy = y + h + 0.32 * s;
   const flat = o.flat || 0.6;
+  // o.lo: the outer clumps are plainer (for trees in the playing field)
   const add = (dx, dy, dz, r, i) => {
     const p = pal[i % pal.length];
-    b.add(G.ico(r * s, 1), p[0], {
+    b.add(G.ico(r * s, o.lo && i > 1 ? 0 : 1), p[0], {
       at: [tx + dx * s, cy + dy * s, z + dz * s],
       scale: [1.12, flat, 1.12],
       rot: [0, rng() * 3, 0],
@@ -614,13 +617,21 @@ const PETAL = (() => {
   return g;
 })();
 const PETAL_COLS = ['#9a79d9', '#b79df0', '#8660cc', '#c7b3f4'];
+// a little clump of fallen blossom (8 triangles)
+const BLOSSOM = new THREE.OctahedronGeometry(0.03, 0);
+// a joint between coping stones (2 triangles)
+const JOINT = (() => {
+  const g = new THREE.PlaneGeometry(0.008, 0.2);
+  g.rotateX(-PI / 2);
+  return g;
+})();
 
 // The classic three-lantern Buenos Aires street lamp.
 function lamp(b, x, z, y = Y) {
   const c = PAL.iron;
   b.add(G.cyl(0.04, 0.056, 0.1, 8, { base: true }), c, { at: [x, y, z], mat: 'metal' });
   b.add(G.cyl(0.015, 0.022, 0.9, 6, { base: true }), c, { at: [x, y + 0.1, z], mat: 'metal' });
-  b.add(G.sphere(0.03, 8, 6), c, { at: [x, y + 0.99, z], mat: 'metal' });
+  b.add(G.sphere(0.03, 6, 4), c, { at: [x, y + 0.99, z], mat: 'metal' });
   for (const s of [-1, 1]) {
     b.add(G.box(0.17, 0.014, 0.014), c, { at: [x + s * 0.085, y + 0.975, z], mat: 'metal' });
     b.add(G.cyl(0.032, 0.022, 0.07, 6, { base: true }), '#fff6da', { at: [x + s * 0.17, y + 0.885, z], mat: 'glow' });
@@ -664,6 +675,9 @@ function balustrade(b, x0, z0, x1, z1, y, c, h = 0.09) {
 }
 
 // ---------- the Obelisco and the Plaza de la Republica ----------
+
+// scene x of the Obelisco in the band (the axis no field tree may stand on)
+const OBX = 6.5;
 
 function obelisco(b, x, z, rng) {
   const sc = [1, 1, 0.8];
@@ -1688,6 +1702,11 @@ function floralis(b, cx, cz) {
 
 // ---------- Puerto Madero ----------
 
+// The far bank of the dock, in the band: the crane rails (centred on QZ) run
+// along the dockside, and the warehouse fronts stand at WZ.
+const QZ = -1.08;
+const WZ = -1.85;
+
 // One red-brick dock warehouse, its long front facing the water (+z).
 function warehouse(b, f, x0, x1, zf, dd, o = {}) {
   const w = x1 - x0;
@@ -1794,9 +1813,11 @@ function crane(b, x, z, rot) {
   });
 }
 
-// The training frigate Sarmiento, now a museum ship, moored in the dock.
-function frigate(b, x, z) {
-  b.sub({ at: [x, Y - 0.05, z] }, (p) => {
+// The training frigate Presidente Sarmiento, now a museum ship, moored in the
+// dock with her gangway to the quay at -z. Her keel is at y; she is drawn low,
+// so that only the masts and rigging rise above the quay.
+function frigate(b, x, y, z, s = 1) {
+  b.sub({ at: [x, y, z], scale: s }, (p) => {
     const L = 3.0;
     const B = 0.42;
     const H = 0.3;
@@ -1807,12 +1828,13 @@ function frigate(b, x, z) {
       const gx = -1.12 + i * 0.2;
       for (const s of [-1, 1]) p.add(G.box(0.05, 0.03, 0.006), '#1e2329', { at: [gx, 0.225, s * 0.217] });
     }
-    p.add(G.box(L * 0.72, 0.015, B * 0.86), '#c8ad84', { at: [-0.08, 0.29, 0] });
+    p.add(G.box(L * 0.74, 0.02, B * 0.84), '#c8ad84', { at: [-0.06, 0.305, 0] });
+    for (const s of [-1, 1]) p.add(G.box(L * 0.8, 0.03, 0.012), '#f2efe6', { at: [-0.04, 0.315, s * B * 0.43] });
     // deck houses and the funnel
     p.add(G.box(0.4, 0.1, 0.26, { base: true }), '#efe9dc', { at: [-0.95, 0.29, 0] });
     p.add(G.box(0.28, 0.08, 0.22, { base: true }), '#efe9dc', { at: [0.3, 0.29, 0] });
-    p.add(G.cyl(0.055, 0.06, 0.34, 10, { base: true }), '#d9a441', { at: [-0.32, 0.29, 0] });
-    p.add(G.cyl(0.058, 0.058, 0.06, 10, { base: true }), '#1e2329', { at: [-0.32, 0.6, 0] });
+    p.add(G.cyl(0.045, 0.05, 0.28, 10, { base: true }), '#d9a441', { at: [-0.32, 0.29, 0] });
+    p.add(G.cyl(0.048, 0.048, 0.05, 10, { base: true }), '#1e2329', { at: [-0.32, 0.55, 0] });
     // three masts with their yards and furled sails
     const masts = [[0.82, 1.7], [0.0, 1.86], [-0.74, 1.6]];
     for (const [mx, mh] of masts) {
@@ -1839,7 +1861,8 @@ function frigate(b, x, z) {
     p.add(G.cyl(0.006, 0.006, 0.36, 4, { base: true }), '#d8d8d8', { at: [-1.42, 0.3, 0], rot: [0, 0, 0.5] });
     for (let k = 0; k < 3; k++) p.add(G.box(0.16, 0.035, 0.005), k === 1 ? '#ffffff' : '#74acdf', { at: [-1.62, 0.6 - k * 0.035, 0] });
     // the gangway to the quay
-    p.add(G.box(0.08, 0.012, 0.5), '#8b8f94', { at: [0.1, 0.27, -0.42], rot: [0.25, 0, 0], mat: 'metal' });
+    p.add(G.box(0.08, 0.012, 0.3), '#8b8f94', { at: [0.1, 0.35, -0.25], rot: [0.55, 0, 0], mat: 'metal' });
+    for (const dx of [-0.04, 0.04]) p.add(G.box(0.006, 0.04, 0.3), '#c9ced2', { at: [0.1 + dx, 0.38, -0.25], rot: [0.55, 0, 0], mat: 'metal' });
   });
 }
 
@@ -2083,7 +2106,6 @@ function groundTex(data) {
         rect(x0, x1, rz - 0.012, rz + 0.012, '#555a60');
         rect(x0, x1, rz - 0.004, rz + 0.004, '#a8adb2');
       }
-      rect(data.dock[0] - 0.08, data.dock[1], data.dock[2] - 0.08, data.dock[3] + 0.08, '#c9c2b4');
     }
 
     // soft contact shadows around every building
@@ -2132,7 +2154,7 @@ function hull(key, L, B, H, o) {
 function yacht(p, k) {
   const cols = ['#f4f3ee', '#f4f3ee', '#1f3550', '#f4f3ee', '#8a2f2c'];
   const hc = cols[k % cols.length];
-  p.add(hull('yacht', 0.92, 0.26, 0.13, { bow: 0.35, stern: 0.06, sheer: 0.15, transom: 0.25 }), hc, { at: [0, -0.04, 0], mat: 'paint' });
+  p.add(hull('yacht', 0.92, 0.26, 0.13, { bow: 0.35, stern: 0.06, sheer: 0.15, transom: 0.25, seg: 6 }), hc, { at: [0, -0.04, 0], mat: 'paint' });
   p.add(G.box(0.62, 0.012, 0.18), '#c09566', { at: [-0.04, 0.095, 0] });
   p.add(G.box(0.3, 0.06, 0.15, { base: true }), '#f1ede2', { at: [0.02, 0.09, 0] });
   p.add(G.box(0.2, 0.025, 0.152), '#2c3a48', { at: [0.02, 0.125, 0] });
@@ -2180,6 +2202,87 @@ function buoy(b, x, y, z, red) {
   b.add(G.cyl(0.045, 0.05, 0.06, 8, { base: true }), red ? '#d9433f' : '#f0bd2a', { at: [x, y - 0.02, z], mat: 'paint' });
   b.add(G.cone(0.035, 0.08, 8, { base: true }), red ? '#d9433f' : '#f0bd2a', { at: [x, y + 0.04, z], mat: 'paint' });
   b.add(G.box(0.07, 0.015, 0.07), '#f4f3ee', { at: [x, y + 0.03, z] });
+}
+
+// The face of a Puerto Madero dock wall, two units wide and as tall as the
+// drop from the quay to below the water: courses of old red brick between
+// granite piers, a granite plinth stained green at the waterline, and an iron
+// mooring ring on a plate with its rust streak.
+let DOCK_WALL = null;
+function dockWallTex() {
+  if (DOCK_WALL) return DOCK_WALL;
+  DOCK_WALL = canvasTex(512, 128, (c, w, h) => {
+    const rng = mulberry(77);
+    c.fillStyle = '#d6cfc4';
+    c.fillRect(0, 0, w, h);
+    // brick, English bond, darker and damper towards the water
+    const top = 6;
+    const plinth = 96;
+    const ch = 9;
+    for (let j = 0; top + j * ch < plinth; j++) {
+      const y = top + j * ch;
+      const bw = j % 2 ? 22 : 11;
+      for (let x = -(j % 3) * 4; x < w; x += bw) {
+        const v = rng();
+        const damp = (y / plinth) * 0.25;
+        const r = 168 - v * 40 - damp * 120;
+        const g = 76 - v * 22 - damp * 50;
+        const bl = 52 - v * 16 - damp * 30;
+        c.fillStyle = `rgb(${r | 0},${g | 0},${bl | 0})`;
+        c.fillRect(x + 1, y + 1, bw - 2, ch - 2);
+        if (rng() < 0.15) {
+          c.fillStyle = 'rgba(40,15,10,0.25)';
+          c.fillRect(x + 1, y + 1, bw - 2, 2);
+        }
+      }
+    }
+    // granite piers every two units, and a capping course under the coping
+    const granite = (x, y, gw, gh, k) => {
+      const v = 150 + rng() * 30 - k;
+      c.fillStyle = `rgb(${v | 0},${(v - 3) | 0},${(v - 8) | 0})`;
+      c.fillRect(x + 1, y + 1, gw - 2, gh - 2);
+      c.fillStyle = 'rgba(255,255,255,0.12)';
+      c.fillRect(x + 1, y + 1, gw - 2, 2);
+    };
+    for (let i = 0; i < 6; i++) granite(-12, top + i * 15, 24 + (i % 2) * 8, 15, 0);
+    for (let i = 0; i < 6; i++) granite(500 - (i % 2) * 8, top + i * 15, 24, 15, 0);
+    for (let x = 0; x < w; x += 32) granite(x, 0, 32, top + 2, -10);
+    // the granite plinth, wet and weedy at the waterline
+    for (let x = -10; x < w; x += 40) granite(x, plinth, 40, 16, 20);
+    for (let x = 6; x < w; x += 40) granite(x, plinth + 16, 40, 16, 50);
+    const g = c.createLinearGradient(0, plinth + 6, 0, h);
+    g.addColorStop(0, 'rgba(40,70,50,0)');
+    g.addColorStop(0.45, 'rgba(46,82,52,0.55)');
+    g.addColorStop(1, 'rgba(20,40,36,0.85)');
+    c.fillStyle = g;
+    c.fillRect(0, plinth, w, h - plinth);
+    // weep holes with their stains
+    for (const x of [140, 380]) {
+      c.fillStyle = 'rgba(30,20,15,0.8)';
+      c.fillRect(x, 70, 8, 6);
+      c.fillStyle = 'rgba(60,70,50,0.25)';
+      c.fillRect(x + 1, 76, 6, 20);
+    }
+    // mooring rings: an iron plate, the ring hanging from its eye, and rust below
+    for (const x of [64, 320]) {
+      c.fillStyle = 'rgba(120,60,30,0.3)';
+      c.fillRect(x - 4, 30, 8, 60);
+      c.fillStyle = '#2a2d31';
+      c.fillRect(x - 9, 14, 18, 14);
+      c.strokeStyle = '#1d2024';
+      c.lineWidth = 3.5;
+      c.beginPath();
+      c.arc(x, 38, 11, 0, PI * 2);
+      c.stroke();
+      c.strokeStyle = 'rgba(200,200,200,0.35)';
+      c.lineWidth = 1;
+      c.beginPath();
+      c.arc(x, 38, 11, PI * 1.1, PI * 1.6);
+      c.stroke();
+    }
+  });
+  DOCK_WALL.wrapS = THREE.RepeatWrapping;
+  return DOCK_WALL;
 }
 
 // petals drifted in a long heap along x
@@ -2404,8 +2507,9 @@ export default {
   // The landmark band. Front row, left to right: the Casa Rosada on the Plaza
   // de Mayo, the Obelisco, Caminito. Behind them the Biblioteca Nacional,
   // Floralis Generica and the Palacio de Aguas Corrientes; Puerto Madero's
-  // dock, frigate, cranes and warehouses fill the east wing and its glass
-  // towers the skyline; Belle Epoque blocks dress the west wing.
+  // cranes and warehouses, the far bank of the dock in the field, fill the
+  // east wing and its glass towers the skyline; Belle Epoque blocks dress the
+  // west wing.
   build() {
     const b = new Bake();
     const f = new Facades();
@@ -2414,7 +2518,7 @@ export default {
     object.name = 'buenosaires-band';
     const foot = [];
     const trees = [];
-    const OB = [6.5, -2.4];
+    const OB = [OBX, -2.4];
 
     const jac = (x, z, s, o) => {
       jacaranda(b, x, z, s, rng, { spray: '#d5c5f9', ...o });
@@ -2439,23 +2543,16 @@ export default {
     foot.push(aguasCorrientes(b, f, 10.25, -4.85));
 
     // ----- Puerto Madero -----
-    // the dock, with the frigate moored in it
-    const DK = [12.75, 23, -2.02, -0.62];
-    b.add(G.box(DK[1] - DK[0], 0.012, DK[3] - DK[2], { base: true }), '#346f7e', { at: [(DK[0] + DK[1]) / 2, Y - 0.006, (DK[2] + DK[3]) / 2], mat: 'paint' });
-    for (const zz of [DK[2] - 0.03, DK[3] + 0.03]) b.add(G.box(DK[1] - DK[0] + 0.06, 0.05, 0.06, { base: true }), '#c9c2b4', { at: [(DK[0] + DK[1]) / 2, Y, zz] });
-    b.add(G.box(0.06, 0.05, DK[3] - DK[2] + 0.12, { base: true }), '#c9c2b4', { at: [DK[0] - 0.03, Y, (DK[2] + DK[3]) / 2] });
-    for (let x = DK[0] + 0.4; x < DK[1]; x += 0.8) {
-      b.add(G.cyl(0.03, 0.035, 0.08, 6, { base: true }), '#2d3238', { at: [x, Y, DK[2] - 0.1], mat: 'metal' });
-      b.add(G.cyl(0.04, 0.04, 0.015, 6, { base: true }), '#2d3238', { at: [x, Y + 0.08, DK[2] - 0.1], mat: 'metal' });
-    }
-    for (let x = DK[0] + 0.3; x < DK[1]; x += 0.62) b.add(G.box(0.3, 0.006, 0.012), '#8fc1cf', { at: [x + rng() * 0.2, Y + 0.002, lerp(DK[2], DK[3], 0.2 + rng() * 0.6)], mat: 'paint' });
-    frigate(b, 16.2, -1.3);
-    crane(b, 13.15, -2.38, -2.16);
-    crane(b, 19.4, -2.38, -1.0);
-    crane(b, 21.9, -2.38, -2.3);
-    foot.push(warehouse(b, f, 12.85, 15.45, -2.75, 1.0, {}));
-    foot.push(warehouse(b, f, 15.75, 18.65, -2.75, 1.0, { towerLeft: true, awning: '#7a2f2a' }));
-    foot.push(warehouse(b, f, 18.95, 22.6, -2.75, 1.0, { awning: '#1f4a6b' }));
+    // The dock itself is the water in the playing field; here is its far bank:
+    // the brick-paved dockside with the yellow cranes on their rails, and the
+    // row of red-brick warehouses looking out over the avenue to the water.
+    crane(b, 13.2, QZ, -2.5);
+    crane(b, 16.9, QZ, -0.62);
+    crane(b, 19.75, QZ, -2.62);
+    crane(b, 22.5, QZ, -0.5);
+    foot.push(warehouse(b, f, 12.85, 15.45, WZ, 1.0, {}));
+    foot.push(warehouse(b, f, 15.75, 18.65, WZ, 1.0, { towerLeft: true, awning: '#7a2f2a' }));
+    foot.push(warehouse(b, f, 18.95, 22.6, WZ, 1.0, { awning: '#1f4a6b' }));
     // the glass towers on the skyline
     foot.push(tower(b, 8.9, -6.6, 0.8, 0.6, 2.3, { crown: 'slant' }));
     foot.push(tower(b, 10.2, -6.4, 0.8, 0.8, 2.45, { round: true, tint: '#2f6f86', tint2: '#86c3cf' }));
@@ -2514,7 +2611,7 @@ export default {
       const a = rng() * PI * 2;
       folk(b, OB[0] + Math.cos(a) * (0.75 + rng() * 0.5), OB[1] + Math.sin(a) * (0.6 + rng() * 0.4), rng, Y + 0.05);
     }
-    for (let i = 0; i < 14; i++) folk(b, 12.9 + rng() * 9.5, -2.12 - rng() * 0.5, rng);
+    for (let i = 0; i < 16; i++) folk(b, 12.9 + rng() * 9.6, -0.62 - rng() * (-0.75 - WZ), rng);
     for (let i = 0; i < 6; i++) {
       const a = rng() * PI * 2;
       folk(b, FL[0] + Math.cos(a) * 1.05, FL[1] + Math.sin(a) * 1.05, rng);
@@ -2531,9 +2628,8 @@ export default {
       boca: [8.2, 12.62, -2.75, -0.6],
       aguas: [8.45, 12.05, -6.0, -2.95],
       flor: [FL[0], FL[1], 1.15],
-      quay: [12.6, GX1, -2.75, -0.5],
-      rails: [-2.2, -2.56],
-      dock: DK,
+      quay: [12.6, GX1, WZ - 0.1, -0.5],
+      rails: [QZ - 0.18, QZ + 0.18],
       foot,
       trees,
     });
@@ -2596,9 +2692,12 @@ export default {
     return true;
   },
 
-  // Detail for the playing field. On cells the walker can use there is only
-  // flat detail: fallen jacaranda petals, tram rails in the quays, Metrobus
-  // studs. Boats lie low in the dock; lamp posts stand in the hedge.
+  // Detail for the playing field. The dock is Puerto Madero: red-brick walls
+  // with granite coping, iron bollards and mooring rings, the frigate
+  // Sarmiento and the yachts moored in it, and the Puente de la Mujer across.
+  // On cells the walker can use there is only flat detail: crane rails in the
+  // quays, Metrobus studs. Jacarandas and lamp posts stand in the hedges of
+  // the far pavement, where they hide nothing but the band behind.
   field(ctx) {
     const { game, field: F } = ctx;
     const d = F.d;
@@ -2608,73 +2707,76 @@ export default {
     object.name = 'buenosaires-field';
     const anim = [];
     const R = game.rows.length;
-    const shift = F.x(CENTER) - 0.5 - CENTER;
-    const colAt = (x) => Math.floor(x - shift);
     const span = (r, m) => [F.x(CENTER - game.half[Math.min(r, game.half.length - 1)]) - 0.5 - m, F.x(CENTER + game.half[Math.min(r, game.half.length - 1)]) + 0.5 + m];
     const mujer = game.features.find((f) => f.id === 'mujer');
     const bb = mujer ? ctx.box(mujer) : null;
 
-    // lamp posts in the hedge either side of the photo spots
+    // jacarandas in bloom and lamp posts in the hedges of the far pavement.
+    // A tree beside a photo spot leans its trunk away from it, so the crown
+    // frames the spot without covering it; none stands on the axis of the
+    // Obelisco, whose plaza it would hide.
     const far = game.cells[0];
-    for (let c = CENTER - game.half[0] - 2; c <= CENTER + game.half[0] + 2; c++) {
-      const cell = far[c];
-      const l = far[c - 1];
-      const r = far[c + 1];
-      if (!cell || !l || !r || cell.style !== 'hedge' || l.style !== 'hedge' || r.style !== 'hedge') continue;
-      if ((((c - CENTER) % 3) + 3) % 3 !== 1) continue;
-      lamp(b, F.x(c), F.z(0), PAVE_H);
+    const hedge = (c) => far[c] && far[c].style === 'hedge';
+    const zH = F.z(0);
+    const dep = Math.min(0.62, d * 0.62);
+    const cA = CENTER - game.half[0] - 1;
+    const cB = CENTER + game.half[0] + 1;
+    const treeAt = [];
+    let last = -99;
+    for (let c = cA; c <= cB; c++) {
+      if (!hedge(c) || (!hedge(c - 1) && !hedge(c + 1))) continue;
+      if (Math.abs(F.x(c) - OBX) < 1.3 || c - last < 4) continue;
+      last = c;
+      treeAt.push(c);
+      const x = F.x(c) + (hedge(c - 1) ? 0 : 0.22) - (hedge(c + 1) ? 0 : 0.22);
+      const tz = zH - dep * 0.15;
+      jacaranda(b, x, tz, 0.98 + rng() * 0.08, rng, { trunk: 0.52, blobs: 5, spread: 0.32, lo: true });
+      // fallen blossom on the hedge top and on the paving either side of the bed
+      for (let i = 0; i < 10; i++) {
+        b.add(BLOSSOM, PETAL_COLS[(rng() * 4) | 0], {
+          scale: 0.8 + rng() * 0.5,
+          at: [x + (rng() - 0.5) * 1.1, PAVE_H + 0.45 + rng() * 0.02, zH + (rng() - 0.5) * dep * 0.6],
+          mat: 'flat',
+        });
+      }
+      const bed = dep / 2 + 0.06;
+      const keep = (px, pz) => pz > 0.02 && pz < d - 0.02 && Math.abs(pz - zH) > bed && hedge(c + Math.round(px - F.x(c)));
+      drift(b, x, zH - bed - 0.05, 0.6, 0.05, 12, rng, PAVE_H, keep);
+      drift(b, x, zH + bed + 0.05, 0.6, 0.05, 12, rng, PAVE_H, keep);
+    }
+    last = -99;
+    for (let c = cA; c <= cB; c++) {
+      if (!hedge(c) || !hedge(c - 1) || !hedge(c + 1) || c - last < 3) continue;
+      if (treeAt.some((t) => Math.abs(t - c) < 2)) continue;
+      last = c;
+      lamp(b, F.x(c), zH, PAVE_H);
     }
 
+    // crane rails set in the setts of the quays
     for (let r = 0; r < R; r++) {
       const row = game.rows[r];
       const cells = game.cells[r];
       const z0 = r * d;
       const z1 = z0 + d;
       const [xa, xb] = span(r, 1.5);
-      const inRow = (m) => (px, pz) => pz > z0 + m && pz < z1 - m;
-      if (row.kind === 'goal' || row.kind === 'safe' || row.kind === 'start') {
-        const keep = (px, pz) => {
-          if (pz < z0 + 0.05 || pz > z1 - 0.05) return false;
-          const cell = cells[colAt(px)];
-          return !cell || cell.style !== 'hedge';
-        };
-        // drifts gather along the kerbs; a light scatter everywhere else
-        const nd = Math.round((xb - xa) / 1.9);
-        for (let i = 0; i < nd; i++) {
-          const x = xa + rng() * (xb - xa);
-          const z = rng() < 0.5 ? z0 + 0.13 + rng() * 0.1 : z1 - 0.13 - rng() * 0.1;
-          drift(b, x, z, 0.3 + rng() * 0.35, 0.09 + rng() * 0.05, 14, rng, PAVE_H, keep);
+      if (row.kind === 'safe' && row.style === 'quay') {
+        const zc = F.z(r);
+        for (const s of [-1, 1]) {
+          const rz = zc + s * 0.15;
+          b.add(G.box(xb - xa, 0.008, 0.026, { base: true }), '#8f959b', { at: [(xa + xb) / 2, PAVE_H, rz], mat: 'metal' });
+          b.add(G.box(xb - xa, 0.003, 0.01, { base: true }), '#3b3d40', { at: [(xa + xb) / 2, PAVE_H + 0.008, rz - s * 0.022] });
         }
-        const ns = Math.round((xb - xa) * d * 3);
-        for (let i = 0; i < ns; i++) drift(b, xa + rng() * (xb - xa), z0 + rng() * d, 0.01, 0.01, 1, rng, PAVE_H, keep);
-        // tram rails set in the quay cobbles
-        if (row.style === 'quay') {
-          const zc = F.z(r);
-          for (const s of [-1, 1]) {
-            const rz = zc + s * 0.15;
-            b.add(G.box(xb - xa, 0.008, 0.026, { base: true }), '#8f959b', { at: [(xa + xb) / 2, PAVE_H, rz], mat: 'metal' });
-            b.add(G.box(xb - xa, 0.003, 0.01, { base: true }), '#3b3d40', { at: [(xa + xb) / 2, PAVE_H + 0.008, rz - s * 0.022] });
-          }
-        }
-      } else if (row.kind === 'lane') {
-        // a few petals blown into the gutters
-        const keep = inRow(0.02);
-        for (let i = 0; i < (xb - xa) / 3.5; i++) {
-          const z = rng() < 0.5 ? z0 + 0.06 : z1 - 0.06;
-          drift(b, xa + rng() * (xb - xa), z, 0.22, 0.035, 4, rng, 0, keep);
-        }
+      } else if (row.kind === 'lane' && cells[CENTER] && cells[CENTER].style === 'bus') {
         // Metrobus: yellow studs along the outside of the bus lanes
-        if (cells[CENTER] && cells[CENTER].style === 'bus') {
-          const bus = (rr) => game.cells[rr] && game.cells[rr][CENTER] && game.cells[rr][CENTER].style === 'bus';
-          for (const [edge, s] of [[z0, 1], [z1, -1]]) {
-            if (bus(r - s)) continue;
-            for (let x = xa; x < xb; x += 0.7) b.add(G.box(0.09, 0.022, 0.045, { base: true }), '#f2c12e', { at: [x, 0, edge + s * 0.07], mat: 'paint' });
-          }
+        const bus = (rr) => game.cells[rr] && game.cells[rr][CENTER] && game.cells[rr][CENTER].style === 'bus';
+        for (const [edge, s] of [[z0, 1], [z1, -1]]) {
+          if (bus(r - s)) continue;
+          for (let x = xa; x < xb; x += 0.7) b.add(G.box(0.09, 0.022, 0.045, { base: true }), '#f2c12e', { at: [x, 0, edge + s * 0.07], mat: 'paint' });
         }
       }
     }
 
-    // the dock: moored yachts, buoys, and boats under way
+    // ----- the dock of Puerto Madero -----
     let w0 = -1;
     let w1 = -1;
     game.rows.forEach((row, i) => {
@@ -2688,19 +2790,67 @@ export default {
       const len = zB - zA;
       const [xa, xb] = span(w0, 2.5);
       const WY = WATER_H;
-      const clear = (x) => !bb || x < bb.x0 - 0.8 || x > bb.x1 + 2.9;
-      // yachts moored in little groups along both quay walls
+      const xm = (xa + xb) / 2;
+
+      // the far dock wall, the one the camera sees: old red brick on a granite
+      // plinth, with iron mooring rings; one textured face over the plain wall
+      const wallH = PAVE_H - (WATER_H - 0.05);
+      const wg = new THREE.PlaneGeometry(xb - xa, wallH);
+      const uv = wg.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * ((xb - xa) / 2) + xa / 2);
+      const wall = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ map: dockWallTex(), roughness: 0.92 }));
+      wall.position.set(xm, WATER_H - 0.05 + wallH / 2, zA + 0.004);
+      wall.receiveShadow = true;
+      wall.name = 'buenosaires-dock-wall';
+      object.add(wall);
+
+      // granite coping on both quay edges, jointed, with squat iron bollards
+      // standing on its outer edge over the water
+      const bollards = [[], []];
+      for (const [ze, s, side] of [[zA, 1, 0], [zB, -1, 1]]) {
+        b.add(G.box(xb - xa, 0.03, 0.2, { base: true }), '#8d8b86', { at: [xm, PAVE_H, ze - s * 0.03], to: '#b6b2aa' });
+        for (let x = Math.ceil(xa / 0.55) * 0.55; x < xb; x += 0.55) b.add(JOINT, '#6a6762', { at: [x, PAVE_H + 0.031, ze - s * 0.03] });
+        for (let x = Math.ceil(xa / 2) * 2 + 0.35; x < xb; x += 2) {
+          if (bb && x > bb.x0 - 0.2 && x < bb.x1 + 0.75) continue;
+          const bz = ze + s * 0.02;
+          b.add(G.cyl(0.028, 0.034, 0.055, 6, { base: true }), '#262a2e', { at: [x, PAVE_H + 0.03, bz], mat: 'metal' });
+          b.add(G.cyl(0.03, 0.042, 0.024, 6, { base: true }), '#30353a', { at: [x, PAVE_H + 0.085, bz], mat: 'metal' });
+          bollards[side].push([x, PAVE_H + 0.075, bz]);
+        }
+      }
+      const line = (p, q) => rod(b, p, q, 0.004, 0.004, '#e3dccb', 'matte', 3);
+      const nearest = (side, x) => bollards[side].reduce((a, q) => (!a || Math.abs(q[0] - x) < Math.abs(a[0] - x) ? q : a), null);
+
+      // the frigate Presidente Sarmiento, moored along the far wall beside the bridge
+      const FS = 1.22;
+      const fz = zA + 0.06 + 0.22 * FS;
+      const fx = bb ? bb.x0 - 0.35 - 1.95 * FS : xm - 3;
+      frigate(b, fx, WY - 0.06, fz, FS);
+      for (const [px, side] of [[fx + 1.35 * FS, 1], [fx - 1.4 * FS, -1]]) {
+        const q = nearest(0, px + side * 0.6);
+        if (q) line([px, WY + 0.28, fz - 0.15], q);
+      }
+      const clear = (x, far) => {
+        if (bb && x > bb.x0 - 0.8 && x < bb.x1 + 2.9) return false;
+        if (far && x > fx - 2.4 && x < fx + 2.7) return false;
+        return true;
+      };
+
+      // yachts moored in little groups along both walls, with lines ashore
       let k = 0;
-      for (const [zz, rot, off] of [[zA + 0.19, 0, 0], [zB - 0.19, PI, 3.2]]) {
+      for (const [zz, rot, off, side] of [[zA + 0.19, 0, 0, 0], [zB - 0.19, PI, 3.2, 1]]) {
         for (let g0 = xa + off; g0 < xb; g0 += 7.5) {
           const n = 2 + ((rng() * 2) | 0);
           for (let i = 0; i < n; i++) {
             const x = g0 + i * 1.08;
-            if (!clear(x) || x > xb) continue;
+            if (!clear(x, !side) || x > xb) continue;
             boatAt(b, x, WY, zz, rot + (rng() - 0.5) * 0.08, 1, (p) => yacht(p, k++));
+            const bow = x + (side ? -0.36 : 0.36);
+            const q = nearest(side, bow);
+            if (q && Math.abs(q[0] - bow) < 0.9) line([bow, WY + 0.1, zz + (side ? 0.06 : -0.06)], q);
           }
           const bx = g0 + n * 1.08 + 0.6;
-          if (clear(bx)) buoy(b, bx, WY, zz + (rot ? -0.15 : 0.15), k % 2 === 0);
+          if (clear(bx, !side)) buoy(b, bx, WY, zz + (rot ? -0.15 : 0.15), k % 2 === 0);
         }
       }
       // boats under way: launches one way, a rowing eight and a launch the other.
@@ -2709,8 +2859,8 @@ export default {
       const n = Math.ceil((xb - xa) / period) + 1;
       const laneA = new Bake();
       const laneB = new Bake();
-      const zLA = zA + len * 0.4;
-      const zLB = zA + len * 0.63;
+      const zLA = zA + Math.max(len * 0.42, 0.06 + 0.44 * FS + 0.25);
+      const zLB = zA + len * 0.66;
       for (let i = 0; i < n; i++) {
         const x0 = xa + i * period;
         boatAt(laneA, x0 + 2, WY, zLA, 0, 1, (p) => launch(p, i));
