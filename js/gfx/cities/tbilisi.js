@@ -4,6 +4,7 @@
 
 import { THREE, Bake, G, PROPS, canvasTex, flag, mulberry } from '../kit.js';
 import { PAVE_H } from '../ground.js';
+import { CENTER } from '../../world.js';
 import { mergeGeometries } from '../../../vendor/BufferGeometryUtils.js';
 
 const ss = (a, b, x) => {
@@ -25,8 +26,14 @@ const RIV_HALF = 1.0;
 const rivX = (z) => 9.35 + 0.4 * Math.sin((z + 1.2) * 0.6);
 
 const KD = { x: 0.8, z: -3.6 }; // Kartlis Deda
-const SAM = { x: 11.95, z: -3.5 }; // Sameba
-const MET = { x: 16.4, z: -2.3 }; // Metekhi church on its rock
+const SAM = { x: 12.3, z: -4.3 }; // Sameba
+const MET = { x: 10.72, z: -2.68 }; // Metekhi church on its cliff over the river
+const VAK = { x: 10.42, z: -2.2 }; // King Vakhtang Gorgasali on horseback
+const FS = { x: 2.6, z: -1.18 }; // Freedom Square and the St George column
+const OPERA = { x: -1.15, z: -1.27 }; // Opera and Ballet Theatre on Rustaveli Avenue
+const PARL = { x: 0.86, z: -1.2 }; // the Parliament's colonnade
+const CLK = { x: 7.72, z: -2.12 }; // the leaning clock tower of the puppet theatre
+const BATHS = { x: 6.6, z: -1.08 }; // Abanotubani
 const BR = { x0: 7.5, x1: 11.1, z: -1.5 }; // Bridge of Peace
 const CAB_A = { x: 11.3, z: -1.8 }; // cable car, riverside station
 const CAB_B = { x: 2.05, z: -3.95 }; // cable car, ridge station
@@ -54,8 +61,8 @@ function height(x, z) {
   }
   let h = BASE;
   h += 0.7 * ss(-3.9, -6.7, z) * ss(10.4, 12.6, x);
-  h += 0.4 * ss(2.0, 1.25, Math.hypot(x - SAM.x, (z - SAM.z) * 1.15));
-  h += 0.8 * ss(1.3, 0.72, Math.hypot(x - MET.x, z - MET.z));
+  h += 0.3 * ss(2.0, 1.25, Math.hypot(x - SAM.x, (z - SAM.z) * 1.15));
+  h += 0.82 * ss(1.15, 0.72, Math.hypot(x - MET.x, (z - MET.z) * 0.85));
   h += 0.45 * ss(18.2, 20.5, x) * ss(-1.6, -1.85, z);
   return BASE + (h - BASE) * ss(0, 0.5, x - rx - RIV_HALF);
 }
@@ -90,6 +97,22 @@ function bakeWith(b, material) {
   return g;
 }
 
+let GLOW_TEX = null;
+function glowTex() {
+  if (!GLOW_TEX) {
+    GLOW_TEX = canvasTex(64, 64, (c) => {
+      const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(255,255,255,1)');
+      gr.addColorStop(0.22, 'rgba(255,255,255,0.42)');
+      gr.addColorStop(0.55, 'rgba(255,255,255,0.1)');
+      gr.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = gr;
+      c.fillRect(0, 0, 64, 64);
+    });
+  }
+  return GLOW_TEX;
+}
+
 // Additive light quads: soft halos round lamps and pools of light on the ground.
 class Lights {
   constructor() {
@@ -97,6 +120,7 @@ class Lights {
     this.uv = [];
     this.col = [];
     this.c = new THREE.Color();
+    this.zmax = Infinity;
   }
 
   push(p, color, k) {
@@ -118,6 +142,13 @@ class Lights {
 
   // a pool of light lying on the ground
   pool(x, y, z, s, color = '#ffb866', k = 0.3, sz = s) {
+    // squeeze a pool that would spill past the near edge (the band stops at z = -0.5)
+    if (z + sz > this.zmax) {
+      const z0 = z - sz;
+      if (z0 >= this.zmax) return;
+      sz = (this.zmax - z0) / 2;
+      z = this.zmax - sz;
+    }
     this.push([[x - s, y, z + sz], [x + s, y, z + sz], [x + s, y, z - sz], [x - s, y, z - sz]], color, k);
   }
 
@@ -126,15 +157,7 @@ class Lights {
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
-    const tex = canvasTex(64, 64, (c) => {
-      const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32);
-      gr.addColorStop(0, 'rgba(255,255,255,1)');
-      gr.addColorStop(0.22, 'rgba(255,255,255,0.42)');
-      gr.addColorStop(0.55, 'rgba(255,255,255,0.1)');
-      gr.addColorStop(1, 'rgba(255,255,255,0)');
-      c.fillStyle = gr;
-      c.fillRect(0, 0, 64, 64);
-    });
+    const tex = glowTex();
     const mesh = new THREE.Mesh(
       g,
       new THREE.MeshBasicMaterial({
@@ -662,11 +685,11 @@ function kartlisDeda(bm, b, lights, floods) {
   b.add(G.box(0.06, 0.05, 0.06), '#20242e', { at: [x + 0.5, y + 0.06, z + 0.45] });
 }
 
-function sameba(bm, b, lights, floods) {
+function sameba(bm, b, lights, floods, gold) {
   const x = SAM.x;
   const z = SAM.z;
   const y = height(x, z) - 0.03;
-  const S = 0.84;
+  const S = 0.78;
   const st1 = '#ffe2a6';
   const st2 = '#c79c5a';
   const g1 = '#d99a32';
@@ -731,8 +754,8 @@ function sameba(bm, b, lights, floods) {
     A(G.box(0.035, 0.96, 0.035), st1, Math.sin(a2) * 0.392, yd + 0.48, Math.cos(a2) * 0.392, { ry: a2 });
   }
   A(G.cyl(0.45, 0.4, 0.07, 12, { base: true }), st1, 0, yd + 0.94, 0);
-  A(G.cone(0.47, 0.86, 12, { base: true }), g1, 0, yd + 1.0, 0, { to: g2 });
-  A(G.sphere(0.05, 8, 6), g2, 0, yd + 1.88, 0);
+  gold.add(G.cone(0.47, 0.86, 12, { base: true }), '#d8a03a', { at: [x, y + (yd + 1.0) * S, z], scale: S, to: '#ffe08a' });
+  gold.add(G.sphere(0.05, 8, 6), '#ffe08a', { at: [x, y + (yd + 1.88) * S, z], scale: S });
   b.add(G.box(0.03 * S, 0.3 * S, 0.03 * S), '#fff0b0', { at: [x, y + (yd + 2.06) * S, z], mat: 'glow' });
   b.add(G.box(0.15 * S, 0.03 * S, 0.03 * S), '#fff0b0', { at: [x, y + (yd + 2.1) * S, z], mat: 'glow' });
   floods.push({ x, z: z + 0.5, r: 2.4, k: 0.42 });
@@ -741,8 +764,8 @@ function sameba(bm, b, lights, floods) {
     b.add(G.box(0.07, 0.05, 0.07), '#20242e', { at: [x + hx, y + 0.05, z + hz] });
   }
   // free-standing bell tower
-  const bx = x - 1.55;
-  const bz = z + 1.25;
+  const bx = x + 1.6;
+  const bz = z + 1.3;
   const by = height(bx, bz) - 0.03;
   bm.add(G.box(0.3, 0.75, 0.3), st1, { at: [bx, by + 0.3, bz], to: st2 });
   bm.add(G.box(0.36, 0.04, 0.36), st1, { at: [bx, by + 0.69, bz] });
@@ -752,7 +775,7 @@ function sameba(bm, b, lights, floods) {
   b.add(G.box(0.07, 0.2, 0.012), lit, { at: [bx, by + 0.3, bz + 0.151], mat: 'glow' });
 }
 
-function bridgeOfPeace(group, b, bm, lights) {
+function bridgeOfPeace(group, b, bm, lights, extra = []) {
   const { x0, x1, z: zc } = BR;
   const NU = 30;
   const NV = 8;
@@ -813,7 +836,7 @@ function bridgeOfPeace(group, b, bm, lights) {
     emissive: new THREE.Color('#ffffff'), emissiveIntensity: 1.5,
     transparent: true, side: THREE.DoubleSide, depthWrite: false, roughness: 0.25, metalness: 0.3,
   });
-  const canopy = new THREE.Mesh(g, mat);
+  const canopy = new THREE.Mesh(extra.length ? mergeGeometries([g, ...extra], false) : g, mat);
   canopy.renderOrder = 3;
   group.add(canopy);
 
@@ -1001,6 +1024,858 @@ function makeFlag(h, w) {
   return f;
 }
 
+// ---------- more materials ----------
+
+// Gilding that gleams in the floodlights: metal, plus a little of its own colour.
+function goldMat() {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.24, metalness: 0.88 });
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * 0.42;',
+    );
+  };
+  m.customProgramCacheKey = () => 'tbilisi-gold';
+  return m;
+}
+
+// Glossy paint whose pale parts (lit windows) shine: lets a cable car cabin be one draw call.
+function cabinMat() {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.3 });
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * smoothstep(0.62, 0.74, diffuseColor.g) * 1.6;',
+    );
+  };
+  m.customProgramCacheKey = () => 'tbilisi-cabin';
+  return m;
+}
+
+// ---------- the landmark atlas: Opera, Parliament, Orbeliani bath, the clock tower ----------
+
+const AW = 1024;
+const AH = 512;
+const AR = {
+  opF: [0, 0, 512, 256], // Opera: the arcaded front
+  opP: [512, 0, 256, 256], // Opera: the entrance portal
+  bath: [768, 0, 256, 256], // Chreli-Abano: the blue-tiled facade
+  parl: [0, 256, 512, 256], // Parliament: the wall behind the colonnade
+  side: [512, 256, 256, 256], // side walls in striped stone
+  clk: [768, 256, 248, 256], // patchwork of stones and ceramics for the clock tower
+  roof: [1018, 262, 4, 4],
+  tile: [800, 150, 30, 40], // plain blue tiles
+};
+
+function horseshoePath(c, cx, cy, r, yb, th = 0.5) {
+  const jx = r * Math.sin(th);
+  c.beginPath();
+  c.moveTo(cx - jx, yb);
+  c.lineTo(cx - jx, cy + r * Math.cos(th));
+  c.arc(cx, cy, r, Math.PI / 2 + th, Math.PI / 2 - th);
+  c.lineTo(cx + jx, yb);
+  c.closePath();
+}
+
+function voussoirs(c, cx, cy, r, ring, th, n, c1, c2) {
+  const a0 = Math.PI / 2 + th;
+  const a1 = Math.PI / 2 - th + Math.PI * 2;
+  for (let i = 0; i < n; i++) {
+    c.fillStyle = i % 2 ? c1 : c2;
+    c.beginPath();
+    c.moveTo(cx, cy);
+    c.arc(cx, cy, r + ring, a0 + ((a1 - a0) * i) / n, a0 + ((a1 - a0) * (i + 1)) / n);
+    c.closePath();
+    c.fill();
+  }
+}
+
+function pointedPath(c, x, y, w, ys, yb) {
+  c.beginPath();
+  c.moveTo(x, yb);
+  c.lineTo(x, ys);
+  c.quadraticCurveTo(x, y + (ys - y) * 0.2, x + w / 2, y);
+  c.quadraticCurveTo(x + w, y + (ys - y) * 0.2, x + w, ys);
+  c.lineTo(x + w, yb);
+  c.closePath();
+}
+
+function warmFill(c, y0, y1, k = 0) {
+  const g = c.createLinearGradient(0, y0, 0, y1);
+  g.addColorStop(0, k ? '#ffd27e' : '#fff0c0');
+  g.addColorStop(1, k ? '#e8782e' : '#ffa448');
+  return g;
+}
+
+// Each painter draws the wall, then (for the glow map) darkens it to a floodlit
+// dimness, then draws the lit openings at full strength.
+function paintOpera(c, [X, Y, W, H], em) {
+  const terra = '#a3432b';
+  const cream = '#f4dcae';
+  const g = c.createLinearGradient(0, Y, 0, Y + H);
+  g.addColorStop(0, '#e6bf84');
+  g.addColorStop(1, '#bf8f55');
+  c.fillStyle = g;
+  c.fillRect(X, Y, W, H);
+  // striped courses on the ground floor
+  c.fillStyle = 'rgba(180,86,58,0.32)';
+  for (let y = Y + H * 0.52; y < Y + H - 10; y += 13) c.fillRect(X, y, W, 5);
+  // frieze of diamonds along the top
+  c.fillStyle = terra;
+  c.fillRect(X, Y, W, H * 0.1);
+  c.fillStyle = cream;
+  for (let x = X + 8; x < X + W; x += 16) {
+    c.beginPath();
+    c.moveTo(x, Y + 3);
+    c.lineTo(x + 6, Y + H * 0.05);
+    c.lineTo(x, Y + H * 0.1 - 3);
+    c.lineTo(x - 6, Y + H * 0.05);
+    c.fill();
+  }
+  // string course
+  c.fillStyle = terra;
+  c.fillRect(X, Y + H * 0.5 - 4, W, 7);
+  c.fillStyle = cream;
+  c.fillRect(X, Y + H * 0.5 + 3, W, 3);
+  c.fillStyle = '#8e7558';
+  c.fillRect(X, Y + H - 9, W, 9);
+  const n = 5;
+  const bw = W / n;
+  for (let i = 0; i <= n; i++) {
+    c.fillStyle = cream;
+    c.fillRect(X + i * bw - 4, Y + H * 0.1, 8, H * 0.9 - 9);
+  }
+  const arches = [];
+  const wins = [];
+  for (let i = 0; i < n; i++) {
+    const cx = X + (i + 0.5) * bw;
+    const r = bw * 0.3;
+    const cy = Y + H * 0.7;
+    voussoirs(c, cx, cy, r, r * 0.34, 0.5, 15, terra, cream);
+    arches.push([cx, cy, r]);
+    for (const s of [-1, 1]) {
+      const wx = cx + s * bw * 0.15 - bw * 0.08;
+      c.fillStyle = terra;
+      pointedPath(c, wx - 3, Y + H * 0.17 - 3, bw * 0.16 + 6, Y + H * 0.26, Y + H * 0.45 + 3);
+      c.fill();
+      wins.push(wx);
+    }
+    c.fillStyle = terra;
+    c.beginPath();
+    c.arc(cx, Y + H * 0.2, 5, 0, Math.PI * 2);
+    c.fill();
+  }
+  if (em) {
+    c.fillStyle = 'rgba(0,0,0,0.84)';
+    c.fillRect(X, Y, W, H);
+  }
+  for (const [cx, cy, r] of arches) {
+    c.fillStyle = warmFill(c, cy - r, Y + H);
+    horseshoePath(c, cx, cy, r, Y + H - 9, 0.5);
+    c.fill();
+    c.fillStyle = 'rgba(70,30,20,0.55)';
+    c.fillRect(cx - 1.5, cy - r * 0.2, 3, Y + H - cy);
+    c.fillRect(cx - r * 0.5, Y + H - 40, r, 3);
+  }
+  for (const wx of wins) {
+    c.fillStyle = warmFill(c, Y + H * 0.17, Y + H * 0.45, 1);
+    pointedPath(c, wx, Y + H * 0.17, bw * 0.16, Y + H * 0.26, Y + H * 0.45);
+    c.fill();
+  }
+}
+
+function paintPortal(c, [X, Y, W, H], em) {
+  const terra = '#a3432b';
+  const cream = '#f4dcae';
+  const g = c.createLinearGradient(0, Y, 0, Y + H);
+  g.addColorStop(0, '#e6bf84');
+  g.addColorStop(1, '#bf8f55');
+  c.fillStyle = g;
+  c.fillRect(X, Y, W, H);
+  c.fillStyle = 'rgba(180,86,58,0.32)';
+  for (let y = Y + 30; y < Y + H; y += 13) c.fillRect(X, y, W, 5);
+  c.fillStyle = terra;
+  c.fillRect(X, Y, W, 18);
+  // the alfiz: a frame round the great arch
+  c.strokeStyle = terra;
+  c.lineWidth = 7;
+  c.strokeRect(X + 22, Y + 34, W - 44, H - 40);
+  c.strokeStyle = cream;
+  c.lineWidth = 3;
+  c.strokeRect(X + 30, Y + 42, W - 60, H - 52);
+  const cx = X + W / 2;
+  const r = W * 0.27;
+  const cy = Y + H * 0.52;
+  voussoirs(c, cx, cy, r, r * 0.32, 0.45, 21, terra, cream);
+  if (em) {
+    c.fillStyle = 'rgba(0,0,0,0.84)';
+    c.fillRect(X, Y, W, H);
+  }
+  c.fillStyle = warmFill(c, cy - r, Y + H);
+  horseshoePath(c, cx, cy, r, Y + H - 6, 0.45);
+  c.fill();
+  c.fillStyle = 'rgba(70,30,20,0.6)';
+  for (const dx of [-r * 0.45, 0, r * 0.45]) c.fillRect(cx + dx - 2, cy, 4, Y + H - cy);
+  c.fillRect(cx - r, cy + 6, r * 2, 3);
+  for (const dx of [-60, 0, 60]) {
+    c.fillStyle = warmFill(c, Y + 18, Y + 32, 1);
+    c.fillRect(cx + dx - 8, Y + 20, 16, 10);
+  }
+}
+
+function paintBath(c, [X, Y, W, H], em) {
+  c.fillStyle = '#1d5a92';
+  c.fillRect(X, Y, W, H);
+  // mosaic: eight-pointed stars on a blue ground
+  for (let y = Y + 30; y < Y + H; y += 16) {
+    for (let x = X + ((y / 16) % 2) * 8; x < X + W; x += 16) {
+      c.fillStyle = '#37b2c4';
+      c.fillRect(x - 3.5, y - 3.5, 7, 7);
+      c.save();
+      c.translate(x, y);
+      c.rotate(Math.PI / 4);
+      c.fillRect(-3.5, -3.5, 7, 7);
+      c.restore();
+      c.fillStyle = '#e8f2ee';
+      c.fillRect(x + 6, y + 6, 2, 2);
+    }
+  }
+  // a band of white tiles with blue script along the top
+  c.fillStyle = '#efe7d3';
+  c.fillRect(X, Y, W, 26);
+  c.strokeStyle = '#1d5a92';
+  c.lineWidth = 2;
+  for (let x = X + 6; x < X + W - 8; x += 9) {
+    c.beginPath();
+    c.arc(x, Y + 15, 3 + ((x * 7) % 3), Math.PI, 0);
+    c.stroke();
+  }
+  c.fillStyle = '#e9a83a';
+  c.fillRect(X, Y + 26, W, 3);
+  // the iwan: a tall pointed arch framed in white and turquoise
+  const ix = X + 58;
+  const iw = W - 116;
+  c.fillStyle = '#f1e9d6';
+  pointedPath(c, ix - 10, Y + 34, iw + 20, Y + 96, Y + H);
+  c.fill();
+  c.fillStyle = '#45c6cc';
+  pointedPath(c, ix - 3, Y + 42, iw + 6, Y + 98, Y + H);
+  c.fill();
+  c.fillStyle = '#143d72';
+  pointedPath(c, ix + 3, Y + 50, iw - 6, Y + 100, Y + H);
+  c.fill();
+  // stalactite niches in the head of the arch
+  c.strokeStyle = '#5fb7d6';
+  c.lineWidth = 2;
+  for (let row = 0; row < 3; row++) {
+    const yy = Y + 84 + row * 14;
+    const span = 18 + row * 22;
+    for (let x = X + W / 2 - span; x <= X + W / 2 + span; x += 14) {
+      c.beginPath();
+      c.arc(x, yy, 6, Math.PI, 0);
+      c.stroke();
+    }
+  }
+  c.fillStyle = '#c9bda4';
+  c.fillRect(X, Y + H - 8, W, 8);
+  if (em) {
+    c.fillStyle = 'rgba(0,0,0,0.7)';
+    c.fillRect(X, Y, W, H);
+  }
+  // lit door and lattice window
+  c.fillStyle = warmFill(c, Y + 160, Y + H);
+  pointedPath(c, X + W / 2 - 24, Y + 158, 48, Y + 182, Y + H - 8);
+  c.fill();
+  c.fillStyle = warmFill(c, Y + 112, Y + 146, 1);
+  c.fillRect(X + W / 2 - 22, Y + 114, 44, 32);
+  c.strokeStyle = 'rgba(20,40,80,0.8)';
+  c.lineWidth = 2;
+  for (let k = 1; k < 4; k++) {
+    c.beginPath();
+    c.moveTo(X + W / 2 - 22 + k * 11, Y + 114);
+    c.lineTo(X + W / 2 - 22 + k * 11, Y + 146);
+    c.moveTo(X + W / 2 - 22, Y + 114 + k * 8);
+    c.lineTo(X + W / 2 + 22, Y + 114 + k * 8);
+    c.stroke();
+  }
+  for (const wx of [X + 14, X + W - 40]) {
+    c.fillStyle = '#f1e9d6';
+    pointedPath(c, wx - 3, Y + 115, 32, Y + 132, Y + 182);
+    c.fill();
+    c.fillStyle = warmFill(c, Y + 118, Y + 180, 1);
+    pointedPath(c, wx, Y + 118, 26, Y + 134, Y + 179);
+    c.fill();
+  }
+}
+
+function paintParliament(c, [X, Y, W, H], em) {
+  const g = c.createLinearGradient(0, Y, 0, Y + H);
+  g.addColorStop(0, '#a29280');
+  g.addColorStop(1, '#7c6e5e');
+  c.fillStyle = g;
+  c.fillRect(X, Y, W, H);
+  c.fillStyle = 'rgba(255,240,220,0.25)';
+  c.fillRect(X, Y + H * 0.48, W, 5);
+  const n = 9;
+  const bw = W / n;
+  const wins = [];
+  for (let i = 0; i < n; i++) {
+    const cx = X + (i + 0.5) * bw;
+    c.fillStyle = '#c9bba5';
+    c.fillRect(cx - 16, Y + 26, 32, 84);
+    c.fillRect(cx - 18, Y + 136, 36, 112);
+    wins.push(cx);
+  }
+  if (em) {
+    c.fillStyle = 'rgba(0,0,0,0.75)';
+    c.fillRect(X, Y, W, H);
+  }
+  for (const cx of wins) {
+    c.fillStyle = warmFill(c, Y + 30, Y + 106, 1);
+    c.fillRect(cx - 12, Y + 30, 24, 76);
+    c.fillStyle = warmFill(c, Y + 140, Y + H - 8);
+    c.beginPath();
+    c.moveTo(cx - 14, Y + H - 8);
+    c.lineTo(cx - 14, Y + 154);
+    c.arc(cx, Y + 154, 14, Math.PI, 0);
+    c.lineTo(cx + 14, Y + H - 8);
+    c.fill();
+    c.fillStyle = 'rgba(60,40,30,0.6)';
+    c.fillRect(cx - 1.5, Y + 30, 3, 76);
+    c.fillRect(cx - 12, Y + 66, 24, 3);
+    c.fillRect(cx - 1.5, Y + 154, 3, H - 162);
+  }
+}
+
+function paintSide(c, [X, Y, W, H], em) {
+  const g = c.createLinearGradient(0, Y, 0, Y + H);
+  g.addColorStop(0, '#e6bf84');
+  g.addColorStop(1, '#bf8f55');
+  c.fillStyle = g;
+  c.fillRect(X, Y, W, H);
+  c.fillStyle = 'rgba(180,86,58,0.3)';
+  for (let y = Y + 12; y < Y + H; y += 13) c.fillRect(X, y, W, 5);
+  c.fillStyle = '#b4563a';
+  c.fillRect(X, Y, W, 14);
+  c.fillRect(X, Y + H * 0.5, W, 6);
+  if (em) {
+    c.fillStyle = 'rgba(0,0,0,0.84)';
+    c.fillRect(X, Y, W, H);
+  }
+  const rng = mulberry(55);
+  for (let f = 0; f < 2; f++) {
+    for (let k = 0; k < 3; k++) {
+      const x = X + 26 + k * 78;
+      const y = Y + 34 + f * 112;
+      c.fillStyle = rng() < 0.7 ? warmFill(c, y, y + 70, f) : '#2e3550';
+      pointedPath(c, x, y, 32, y + 18, y + 72);
+      c.fill();
+    }
+  }
+}
+
+function paintPatchwork(c, [X, Y, W, H], em) {
+  const rng = mulberry(1981);
+  c.fillStyle = '#cbb592';
+  c.fillRect(X, Y, W, H);
+  const cols = ['#dcc7a2', '#b9a58a', '#a8644c', '#c98a6c', '#8f8a84', '#e8dfca', '#3f8f9a', '#5aa7b5', '#2f6f8a', '#d9b26a'];
+  for (let i = 0; i < 160; i++) {
+    const w = 10 + rng() * 34;
+    const h = 7 + rng() * 22;
+    const x = X + rng() * (W - w);
+    const y = Y + rng() * (H - h);
+    c.fillStyle = cols[(rng() * cols.length) | 0];
+    c.fillRect(x, y, w, h);
+    c.strokeStyle = 'rgba(60,40,30,0.45)';
+    c.lineWidth = 1.5;
+    c.strokeRect(x, y, w, h);
+    if (rng() < 0.2) {
+      // a little painted ceramic
+      c.fillStyle = '#f4efe2';
+      c.beginPath();
+      c.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.32, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#2f6f8a';
+      c.beginPath();
+      c.arc(x + w / 2, y + h / 2, Math.min(w, h) * 0.16, 0, Math.PI * 2);
+      c.fill();
+    }
+  }
+  if (em) {
+    c.fillStyle = 'rgba(0,0,0,0.68)';
+    c.fillRect(X, Y, W, H);
+  }
+}
+
+let ATLAS = null;
+let ARM = null; // one arm of a Bolnisi cross, flat on the ground
+function landmarkAtlas() {
+  if (ATLAS) return ATLAS;
+  const paint = (em) => (c) => {
+    c.fillStyle = '#000';
+    c.fillRect(0, 0, AW, AH);
+    paintOpera(c, AR.opF, em);
+    paintPortal(c, AR.opP, em);
+    paintBath(c, AR.bath, em);
+    paintParliament(c, AR.parl, em);
+    paintSide(c, AR.side, em);
+    paintPatchwork(c, AR.clk, em);
+    c.fillStyle = em ? '#0c0b0e' : '#6d6676';
+    c.fillRect(1016, 256, 8, 256);
+  };
+  ATLAS = { map: canvasTex(AW, AH, paint(false)), emissiveMap: canvasTex(AW, AH, paint(true)) };
+  return ATLAS;
+}
+
+// A box on y = 0 whose faces show rectangles of the atlas: { front, back, side, top }.
+function atlasBox(w, h, d, faces) {
+  const g = new THREE.BoxGeometry(w, h, d);
+  g.translate(0, h / 2, 0);
+  const uv = g.attributes.uv;
+  const order = ['side', 'side', 'top', 'top', 'front', 'back'];
+  for (let f = 0; f < 6; f++) {
+    const r = faces[order[f]] || faces.side || AR.roof;
+    for (let k = 0; k < 4; k++) {
+      const i = f * 4 + k;
+      uv.setXY(i, (r[0] + uv.getX(i) * r[2]) / AW, 1 - (r[1] + (1 - uv.getY(i)) * r[3]) / AH);
+    }
+  }
+  return g;
+}
+
+function placeGeo(list, g, x, y, z, ry = 0, m = null) {
+  if (ry) g.rotateY(ry);
+  g.translate(x, y, z);
+  if (m) g.applyMatrix4(m);
+  list.push(g);
+  return g;
+}
+
+// ---------- horsemen ----------
+
+// A horse facing +x in its own frame, about 1.3 long and 1.3 tall to the ears,
+// rearing by `rear` radians about its hind quarters. o.rider(T, seat) adds a rider.
+function horse(B, at, ry, s, o) {
+  const c = o.color;
+  const to = o.to;
+  const mat = o.mat;
+  const rear = o.rear || 0;
+  const add = (bk, geo, e = {}) => bk.add(geo, c, { at: e.at, rot: e.rot, scale: e.scale, mat, to: e.flat ? undefined : to });
+  B.sub({ at, rot: [0, ry, 0], scale: s }, (H) => {
+    for (const sz of [-0.09, 0.09]) {
+      add(H, G.tube([[-0.3, 0.56, sz], [-0.42, 0.3, sz], [-0.36, 0.03, sz]], 0.045, 6, 5));
+      add(H, G.cyl(0.05, 0.055, 0.05, 6, { base: true }), { at: [-0.36, 0, sz] });
+    }
+    H.sub({ at: [-0.3, 0.56, 0], rot: [0, 0, rear] }, (T) => {
+      add(T, G.sphere(0.5, 12, 8), { at: [0.36, 0.12, 0], scale: [0.98, 0.42, 0.34] });
+      add(T, G.sphere(0.2, 10, 8), { at: [0.02, 0.13, 0], scale: [1.1, 1, 0.9] });
+      add(T, G.tube([[0.66, 0.2, 0], [0.8, 0.42, 0], [0.86, 0.6, 0]], 0.1, 6, 6));
+      add(T, G.cyl(0.05, 0.08, 0.32, 6), { at: [0.99, 0.5, 0], rot: [0, 0, -2.16] });
+      for (const sz of [-0.03, 0.03]) add(T, G.cone(0.025, 0.09, 4), { at: [0.86, 0.7, sz], rot: [0, 0, -0.3] });
+      add(T, G.box(0.36, 0.05, 0.035), { at: [0.74, 0.5, 0], rot: [0, 0, 0.95] });
+      add(T, G.tube([[-0.14, 0.2, 0], [-0.3, 0.1, 0], [-0.32, -0.22, 0]], 0.045, 6, 5));
+      for (const sz of [-0.09, 0.09]) {
+        if (rear > 0.2) add(T, G.tube([[0.62, 0.02, sz], [0.82, -0.06, sz], [0.74, -0.3, sz]], 0.04, 6, 5));
+        else add(T, G.tube([[0.62, 0, sz], [0.66, -0.28, sz], [0.64, -0.55, sz]], 0.04, 6, 5));
+      }
+      if (o.rider) {
+        T.sub({ at: [0.34, 0.33, 0], rot: [0, 0, -rear * 0.75] }, (Rr) => {
+          for (const sz of [-0.13, 0.13]) add(Rr, G.tube([[0, 0.02, sz * 0.7], [0.1, -0.12, sz], [0.04, -0.3, sz]], 0.035, 5, 5));
+          add(Rr, G.cyl(0.07, 0.095, 0.27, 8, { base: true }), { at: [0, -0.02, 0] });
+          add(Rr, G.sphere(0.065, 8, 6), { at: [0.01, 0.33, 0] });
+          o.rider(Rr, add);
+        });
+      }
+    });
+  });
+}
+
+// ---------- new landmarks ----------
+
+function freedomSquare(K) {
+  const { b, bm, gold, lights, floods } = K;
+  const { x, z } = FS;
+  const y = BASE;
+  // the round square: a ring of road round a stone island and a ring of flowers
+  b.add(G.cyl(0.62, 0.62, 0.012, 36, { base: true }), '#4b4853', { at: [x, y, z] });
+  for (let i = 0; i < 20; i++) {
+    const a = (i / 20) * Math.PI * 2;
+    b.add(G.box(0.08, 0.006, 0.018), '#e4dccb', { at: [x + Math.cos(a) * 0.5, y + 0.012, z + Math.sin(a) * 0.5], rot: [0, -a + Math.PI / 2, 0] });
+  }
+  b.add(G.cyl(0.4, 0.41, 0.045, 28, { base: true }), '#d8cfbd', { at: [x, y, z] });
+  b.add(G.cyl(0.36, 0.36, 0.05, 28, { base: true }), '#35603f', { at: [x, y, z] });
+  const rng = mulberry(26);
+  for (let i = 0; i < 40; i++) {
+    const a = (i / 40) * Math.PI * 2 + rng() * 0.1;
+    const r = 0.27 + rng() * 0.06;
+    b.add(G.ico(0.024, 0), rng() < 0.5 ? '#e0443c' : '#f6f1e6', { at: [x + Math.cos(a) * r, y + 0.07, z + Math.sin(a) * r], mat: 'flat' });
+  }
+  b.add(G.cyl(0.21, 0.22, 0.055, 16, { base: true }), '#cfc4b0', { at: [x, y, z] });
+  // the column: stepped base, red granite pedestal, pale shaft, gilded capital
+  bm.add(G.cyl(0.17, 0.18, 0.05, 8, { base: true }), '#cdbfa6', { at: [x, y + 0.05, z], rot: [0, Math.PI / 8, 0] });
+  bm.add(G.cyl(0.14, 0.15, 0.05, 8, { base: true }), '#d9ccb2', { at: [x, y + 0.1, z], rot: [0, Math.PI / 8, 0] });
+  bm.add(G.rbox(0.2, 0.3, 0.2, 0.015, { base: true }), '#8f5a50', { at: [x, y + 0.15, z], to: '#b27c6c' });
+  bm.add(G.box(0.24, 0.035, 0.24, { base: true }), '#d9ccb2', { at: [x, y + 0.45, z] });
+  const y1 = y + 0.485;
+  const SH = 1.9;
+  gold.add(G.cyl(0.085, 0.09, 0.05, 14, { base: true }), '#c8902e', { at: [x, y1, z], to: '#f0c862' });
+  bm.add(G.cyl(0.054, 0.068, SH, 14, { base: true }), '#e4dac6', { at: [x, y1 + 0.05, z], to: '#fff6e4' });
+  gold.add(G.torus(0.064, 0.008, 6, 16), '#e0b04a', { at: [x, y1 + 0.05 + SH * 0.33, z], rot: [Math.PI / 2, 0, 0] });
+  const yc = y1 + 0.05 + SH;
+  gold.add(G.torus(0.058, 0.01, 5, 14), '#d9a640', { at: [x, yc + 0.005, z], rot: [Math.PI / 2, 0, 0] });
+  gold.add(G.lathe([[0.056, 0], [0.064, 0.03], [0.085, 0.07], [0.1, 0.09], [0, 0.09]], 14), '#c8902e', { at: [x, yc, z], to: '#ffd978' });
+  gold.add(G.box(0.2, 0.025, 0.2, { base: true }), '#d9a640', { at: [x, yc + 0.09, z], rot: [0, Math.PI / 4 - 0.35, 0] });
+  // a gilded plinth along the horse
+  gold.add(G.rbox(0.3, 0.03, 0.12, 0.01, { base: true }), '#c8902e', { at: [x, yc + 0.115, z], rot: [0, -0.35, 0], to: '#f0c862' });
+  // St George on his horse, lancing the dragon
+  const ys = yc + 0.145;
+  const gcol = { color: '#d8a03a', to: '#ffe08a' };
+  const gx = x - 0.94 * 0.085;
+  const gz = z - 0.34 * 0.085;
+  horse(gold, [gx, ys, gz], -0.35, 0.29, {
+    ...gcol,
+    rear: 0.26,
+    rider(Rr, add) {
+      add(Rr, G.tube([[0.02, 0.22, 0.09], [0.16, 0.16, 0.14], [0.26, 0.2, 0.12]], 0.03, 6, 5));
+      add(Rr, G.tube([[0.02, 0.22, -0.09], [0.12, 0.13, -0.1], [0.24, 0.1, -0.06]], 0.03, 6, 5));
+      add(Rr, G.cone(0.07, 0.11, 8, { base: true }), { at: [0.01, 0.37, 0] });
+      // the cloak streaming behind
+      add(Rr, G.cone(0.1, 0.36, 6), { at: [-0.14, 0.2, 0], rot: [0, 0, 1.1], scale: [1, 1, 0.45] });
+      // the lance, thrust down into the dragon
+      add(Rr, G.cyl(0.012, 0.012, 1.2, 5), { at: [0.53, -0.16, 0.12], rot: [0, 0, 0.63] });
+    },
+  });
+  gold.sub({ at: [gx, ys, gz], rot: [0, -0.35, 0], scale: 0.29 }, (D) => {
+    D.add(G.tube([[0.1, 0.05, -0.2], [0.5, 0.04, -0.24], [0.85, 0.06, -0.08], [0.82, 0.1, 0.14], [1.02, 0.26, 0.12]], 0.07, 16, 6), '#c8902e', { to: '#ffd978' });
+    D.add(G.cone(0.07, 0.2, 6), '#d9a640', { at: [1.08, 0.36, 0.12], rot: [0, 0, -0.6] });
+    D.add(G.extrude([[0, 0], [0.34, 0.32], [0.16, 0.02]], 0.02), '#e0b04a', { at: [0.6, 0.08, -0.22], rot: [0.5, 0, 0] });
+    D.add(G.tube([[0.1, 0.05, -0.2], [-0.2, 0.04, -0.1], [-0.36, 0.06, 0.12]], 0.04, 8, 5), '#c8902e');
+  });
+  lights.halo(x, ys + 0.2, z + 0.05, 0.42, '#ffd27a', 0.6);
+  lights.halo(x, yc - 0.6, z + 0.05, 0.3, '#ffe0a0', 0.25);
+  for (const [hx, hz] of [[-0.16, 0.16], [0.16, 0.16]]) lights.halo(x + hx, y + 0.12, z + hz, 0.2, '#ffd9a0', 0.5);
+  lights.pool(x, y + 0.06, z, 0.5, '#ffc070', 0.3);
+  floods.push({ x, z: z + 0.2, r: 0.9, k: 0.25 });
+  // ornate lamps round the square
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI * 0.08 + (i / 5) * Math.PI * 0.84;
+    K.lamp(x + Math.cos(a) * 0.72, z - Math.sin(a) * 0.62, 0.62, y);
+  }
+}
+
+function opera(K) {
+  const { bm, gold, ta, lights, floods, glow } = K;
+  const { x, z } = OPERA;
+  const y = BASE + 0.02;
+  const W = 1.5;
+  const D = 0.8;
+  const H = 0.56;
+  const zf = z + D / 2;
+  bm.add(G.box(W + 0.08, 0.6, D + 0.08), '#8a6f4c', { at: [x, y - 0.28, z], to: '#b89366' });
+  placeGeo(ta, atlasBox(W, H, D, { front: AR.opF, side: AR.side, back: AR.side, top: AR.roof }), x, y, z);
+  bm.add(G.box(W + 0.05, 0.03, D + 0.05), '#e9c68c', { at: [x, y + H + 0.015, z] });
+  // Moorish stepped merlons along the front and sides
+  const merlon = (mx, mz, ry = 0) => {
+    bm.add(G.box(0.055, 0.035, 0.03, { base: true }), '#e2b878', { at: [mx, y + H + 0.03, mz], rot: [0, ry, 0] });
+    bm.add(G.box(0.03, 0.03, 0.03, { base: true }), '#e2b878', { at: [mx, y + H + 0.065, mz], rot: [0, ry, 0] });
+  };
+  for (let i = 0; i < 15; i++) merlon(x - W / 2 + (i + 0.5) * (W / 15), zf - 0.01);
+  for (let i = 0; i < 7; i++) for (const sx of [-1, 1]) merlon(x + sx * (W / 2 - 0.01), zf - 0.06 - i * 0.1, Math.PI / 2);
+  // the projecting portal
+  const PW = 0.52;
+  const PH = 0.74;
+  placeGeo(ta, atlasBox(PW, PH, 0.12, { front: AR.opP, side: AR.side, top: AR.roof }), x, y, zf + 0.055);
+  bm.add(G.box(PW + 0.04, 0.03, 0.16), '#e9c68c', { at: [x, y + PH + 0.015, zf + 0.055] });
+  for (let i = 0; i < 5; i++) {
+    const mx = x - PW / 2 + (i + 0.5) * (PW / 5);
+    bm.add(G.box(0.05, 0.04, 0.03, { base: true }), '#e2b878', { at: [mx, y + PH + 0.03, zf + 0.11] });
+    bm.add(G.box(0.026, 0.03, 0.03, { base: true }), '#e2b878', { at: [mx, y + PH + 0.07, zf + 0.11] });
+  }
+  // slim turrets either side of the portal and towers at the corners
+  const kiosk = (kx, kz, r, h) => {
+    bm.add(G.cyl(r, r * 1.08, h, 8, { base: true }), '#c98d4c', { at: [kx, y, kz], to: '#e2b070' });
+    for (const k of [0.3, 0.6]) bm.add(G.cyl(r * 1.05, r * 1.05, 0.02, 8, { base: true }), '#a3432b', { at: [kx, y + h * k, kz] });
+    bm.add(G.cyl(r * 1.35, r * 1.1, 0.03, 8, { base: true }), '#e9c68c', { at: [kx, y + h, kz] });
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      bm.add(G.box(r * 0.3, r * 1.4, r * 0.3, { base: true }), '#dcae6e', { at: [kx + Math.cos(a) * r * 0.8, y + h + 0.03, kz + Math.sin(a) * r * 0.8] });
+    }
+    glow.add(G.cyl(r * 0.7, r * 0.7, r * 1.3, 8, { base: true }), '#ffc870', { at: [kx, y + h + 0.03, kz], mat: 'glow' });
+    bm.add(G.lathe([[r * 1.2, 0], [r * 1.35, r * 0.6], [r * 1.1, r * 1.3], [r * 0.5, r * 1.9], [r * 0.12, r * 2.3], [0, r * 2.4]], 10), '#2b5f66', { at: [kx, y + h + 0.03 + r * 1.4, kz], to: '#5f9e98' });
+    gold.add(G.cone(r * 0.18, r * 1.2, 6, { base: true }), '#e0b04a', { at: [kx, y + h + 0.03 + r * 3.8, kz] });
+  };
+  kiosk(x - PW / 2 - 0.04, zf + 0.08, 0.04, 0.82);
+  kiosk(x + PW / 2 + 0.04, zf + 0.08, 0.04, 0.82);
+  for (const sx of [-1, 1]) {
+    kiosk(x + sx * (W / 2 + 0.02), zf + 0.02, 0.085, 0.68);
+    kiosk(x + sx * (W / 2 + 0.02), z - D / 2 + 0.02, 0.075, 0.62);
+  }
+  // the auditorium's ribbed dome on its windowed drum
+  const yd = y + H + 0.02;
+  const zd = z - 0.08;
+  bm.add(G.cyl(0.27, 0.28, 0.11, 16, { base: true }), '#dcae6e', { at: [x, yd, zd] });
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    glow.add(G.box(0.05, 0.06, 0.01), '#ffcf80', { at: [x + Math.sin(a) * 0.282, yd + 0.055, zd + Math.cos(a) * 0.282], rot: [0, a, 0], mat: 'glow' });
+  }
+  bm.add(G.lathe([[0.31, 0], [0.3, 0.07], [0.26, 0.15], [0.18, 0.22], [0.08, 0.26], [0, 0.27]], 16), '#3f646a', { at: [x, yd + 0.11, zd], to: '#7fa8a2' });
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const pts = [[0.31, 0], [0.3, 0.07], [0.26, 0.15], [0.18, 0.22], [0.08, 0.26]].map(([r, h]) => [x + Math.sin(a) * (r + 0.008), yd + 0.11 + h, zd + Math.cos(a) * (r + 0.008)]);
+    bm.add(G.tube(pts, 0.008, 8, 4), '#e2b878');
+  }
+  bm.add(G.cyl(0.05, 0.06, 0.08, 8, { base: true }), '#dcae6e', { at: [x, yd + 0.37, zd] });
+  gold.add(G.lathe([[0.05, 0], [0.06, 0.03], [0.03, 0.07], [0.008, 0.12], [0, 0.13]], 8), '#e0b04a', { at: [x, yd + 0.45, zd] });
+  lights.pool(x, BASE + 0.02, zf + 0.25, 0.9, '#ffb866', 0.3, 0.28);
+  for (const hx of [-0.55, 0, 0.55]) lights.halo(x + hx, y + 0.1, zf + 0.2, 0.28, '#ffcf8a', 0.42);
+  floods.push({ x, z: zf, r: 1.2, k: 0.3 });
+}
+
+function parliament(K) {
+  const { b, bm, ta, lights, floods } = K;
+  const { x, z } = PARL;
+  const y = BASE + 0.02;
+  const W = 1.46;
+  const D = 0.66;
+  const H = 0.62;
+  const zf = z + D / 2;
+  bm.add(G.box(W + 0.1, 0.6, D + 0.2), '#8f8272', { at: [x, y - 0.27, z + 0.04], to: '#c2b49e' });
+  for (let i = 0; i < 3; i++) b.add(G.box(W * 0.62 - i * 0.04, 0.025, 0.05), '#9a8870', { at: [x, y + 0.0125 + i * 0.025, zf + 0.13 - i * 0.045] });
+  b.add(G.box(W + 0.06, 0.08, D + 0.12), '#7c6c58', { at: [x, y + 0.04, z + 0.02] });
+  placeGeo(ta, atlasBox(W, H, D - 0.16, { front: AR.parl, side: AR.side, back: AR.side, top: AR.roof }), x, y + 0.08, z - 0.08);
+  // the great colonnade of square piers
+  const n = 10;
+  for (let i = 0; i < n; i++) {
+    const px = x - W / 2 + 0.03 + (i * (W - 0.06)) / (n - 1);
+    b.add(G.box(0.07, 0.03, 0.07, { base: true }), '#6f604f', { at: [px, y + 0.08, zf - 0.035] });
+    b.add(G.box(0.055, 0.5, 0.055, { base: true }), '#7e6d5a', { at: [px, y + 0.11, zf - 0.035], to: '#a89379' });
+  }
+  b.add(G.box(W + 0.04, 0.09, 0.2), '#8c7a63', { at: [x, y + 0.65, zf - 0.08], to: '#ae9a7e' });
+  b.add(G.box(W + 0.08, 0.025, 0.24), '#b8a486', { at: [x, y + 0.705, zf - 0.08] });
+  b.add(G.box(W - 0.02, 0.06, D - 0.1), '#7e6d5a', { at: [x, y + 0.73, z - 0.02] });
+  for (let i = 0; i < 24; i++) b.add(G.box(0.02, 0.04, 0.02, { base: true }), '#a89379', { at: [x - W / 2 + 0.04 + (i * (W - 0.08)) / 23, y + 0.72, zf - 0.02] });
+  b.add(G.box(W + 0.02, 0.015, 0.025), '#a89379', { at: [x, y + 0.765, zf - 0.02] });
+  lights.pool(x, BASE + 0.02, zf + 0.22, 0.9, '#ffc070', 0.26, 0.26);
+  for (const hx of [-0.6, 0, 0.6]) lights.halo(x + hx, y + 0.1, zf + 0.16, 0.2, '#ffd9a0', 0.25);
+  floods.push({ x, z: zf, r: 1.1, k: 0.28 });
+  return [x + 0.45, y + 0.79, z - 0.15];
+}
+
+function abanotubani(K) {
+  const { b, bm, gold, ta, lights, floods, glow } = K;
+  const by = BASE;
+  // the square sunk round the bath domes, with low brick domes rising out of the paving
+  b.add(G.rbox(1.9, 0.06, 0.95, 0.02, { base: true }), '#7a6a66', { at: [BATHS.x + 0.15, by - 0.03, BATHS.z - 0.05] });
+  const domes = [[6.05, -1.25, 0.2], [6.4, -0.95, 0.17], [6.72, -1.28, 0.25], [7.08, -0.97, 0.2], [7.36, -1.3, 0.17], [6.08, -0.84, 0.12], [7.5, -0.82, 0.12], [6.38, -1.42, 0.12]];
+  for (const [dx, dz, r] of domes) {
+    b.add(G.cyl(r * 1.06, r * 1.12, 0.07, 12, { base: true }), '#a9654a', { at: [dx, by, dz], to: '#c88563' });
+    b.add(G.dome(r, 12, 6), '#9a583f', { at: [dx, by + 0.06, dz], scale: [1, 0.7, 1], to: '#d08a62' });
+    // brick courses
+    b.add(G.torus(r * 0.82, 0.008, 4, 14), '#c9846a', { at: [dx, by + 0.06 + r * 0.38, dz], rot: [Math.PI / 2, 0, 0] });
+    // the glass lantern on top, lit from the steam room below
+    b.add(G.cyl(0.04, 0.045, 0.012, 6, { base: true }), '#d9c7a8', { at: [dx, by + 0.06 + r * 0.68, dz] });
+    glow.add(G.cyl(0.032, 0.035, 0.05, 6, { base: true }), '#ffd28a', { at: [dx, by + 0.07 + r * 0.68, dz], mat: 'glow' });
+    b.add(G.cone(0.045, 0.04, 6, { base: true }), '#6a3a2c', { at: [dx, by + 0.12 + r * 0.68, dz] });
+    lights.halo(dx, by + 0.1 + r * 0.7, dz, 0.18, '#ffb45a', 0.5);
+  }
+  floods.push({ x: 6.75, z: -1.0, r: 1.1, k: 0.22 });
+  // Chreli-Abano: the blue mosaic facade, its tall pointed iwan and two minaret-like towers
+  const fx = 5.45;
+  const fz = -1.08;
+  const FW = 0.84;
+  const FH = 0.66;
+  bm.add(G.box(FW + 0.04, 0.5, 0.48), '#4d6f86', { at: [fx, by - 0.24, fz] });
+  placeGeo(ta, atlasBox(FW, FH, 0.44, { front: AR.bath, side: AR.tile, back: AR.tile, top: AR.roof }), fx, by, fz);
+  // the raised head of the iwan
+  const crest = [[-0.22, 0], [0.22, 0], [0.22, 0.06], [0.1, 0.12], [0, 0.2], [-0.1, 0.12], [-0.22, 0.06]];
+  bm.add(G.extrude(crest, 0.06), '#2d7fae', { at: [fx, by + FH, fz + 0.2], to: '#7fd6dc' });
+  bm.add(G.box(FW + 0.03, 0.025, 0.46), '#efe6d2', { at: [fx, by + FH + 0.012, fz] });
+  for (const sx of [-1, 1]) {
+    const tx = fx + sx * 0.26;
+    const tz = fz + 0.2;
+    bm.add(G.cyl(0.042, 0.05, 0.96, 10, { base: true }), '#2a7fae', { at: [tx, by, tz], to: '#8fe0e0' });
+    for (const k of [0.25, 0.5]) bm.add(G.cyl(0.052, 0.052, 0.02, 10, { base: true }), '#efe6d2', { at: [tx, by + k * 0.96, tz] });
+    bm.add(G.cyl(0.07, 0.05, 0.035, 10, { base: true }), '#efe6d2', { at: [tx, by + 0.8, tz] });
+    glow.add(G.cyl(0.034, 0.034, 0.08, 8, { base: true }), '#ffd08a', { at: [tx, by + 0.835, tz], mat: 'glow' });
+    bm.add(G.cyl(0.05, 0.05, 0.02, 10, { base: true }), '#efe6d2', { at: [tx, by + 0.915, tz] });
+    bm.add(G.lathe([[0.048, 0], [0.05, 0.03], [0.035, 0.08], [0.01, 0.14], [0, 0.15]], 10), '#3aa8bc', { at: [tx, by + 0.935, tz], to: '#9fe6e0' });
+    gold.add(G.cone(0.008, 0.06, 5, { base: true }), '#e0b04a', { at: [tx, by + 1.08, tz] });
+  }
+  lights.pool(fx, by + 0.02, fz + 0.45, 0.55, '#ffb45a', 0.32, 0.28);
+  lights.halo(fx, by + 0.2, fz + 0.3, 0.42, '#7fd0ff', 0.22);
+  floods.push({ x: fx, z: fz + 0.3, r: 0.7, k: 0.2, c: '#7fbfff' });
+}
+
+function clockTower(K) {
+  const { b, bm, gold, ta, lights, floods, glow } = K;
+  const { x, z } = CLK;
+  const y0 = Math.min(height(x - 0.15, z), height(x + 0.15, z)) - 0.03;
+  const lean = -0.075;
+  const tilt = 0.03;
+  const M = new THREE.Matrix4().compose(new THREE.Vector3(x, y0, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, 0, lean)), new THREE.Vector3(1, 1, 1));
+  const rng = mulberry(1010);
+  const segs = [[0.3, 0.27], [0.2, 0.25], [0.18, 0.24], [0.22, 0.23], [0.16, 0.22], [0.22, 0.21], [0.14, 0.2]];
+  let yy = 0;
+  let jog = 0;
+  const tops = [];
+  for (let i = 0; i < segs.length; i++) {
+    const [h, w] = segs[i];
+    const r1 = [AR.clk[0] + ((rng() * 170) | 0), AR.clk[1] + ((rng() * 140) | 0), 70, 110];
+    const r2 = [AR.clk[0] + ((rng() * 170) | 0), AR.clk[1] + ((rng() * 140) | 0), 70, 110];
+    jog += (rng() - 0.5) * 0.025;
+    placeGeo(ta, atlasBox(w, h, w, { front: r1, back: r2, side: r2, top: AR.roof }), jog, yy, 0, (rng() - 0.5) * 0.14, M);
+    tops.push([jog, yy + h, w]);
+    yy += h;
+  }
+  b.sub({ at: [x, y0, z], rot: [tilt, 0, lean] }, (T) => {
+    // ledges between the stages
+    for (let i = 0; i < tops.length - 1; i++) {
+      const [jx, ty, w] = tops[i];
+      T.add(G.box(w + 0.05, 0.022, w + 0.05), i % 2 ? '#e6dcc6' : '#b9714f', { at: [jx, ty, 0], rot: [0, (i - 3) * 0.05, 0] });
+    }
+    // the door, a balcony and little arched windows
+    T.add(G.box(0.1, 0.17, 0.012), '#4a2e24', { at: [0, 0.085, 0.137] });
+    const [cx, cy] = [tops[4][0], tops[4][1]];
+    T.add(G.cyl(0.085, 0.085, 0.02, 20), '#2c3e5a', { at: [cx, cy + 0.11, 0.115], rot: [Math.PI / 2, 0, 0] });
+    T.add(G.box(0.006, 0.055, 0.006), '#1c1c24', { at: [cx + 0.008, cy + 0.13, 0.136], rot: [0, 0, -0.5] });
+    T.add(G.box(0.006, 0.04, 0.006), '#1c1c24', { at: [cx - 0.01, cy + 0.1, 0.136], rot: [0, 0, -2.4] });
+    T.add(G.box(0.17, 0.015, 0.07), '#5b3a2a', { at: [tops[3][0], tops[3][1] + 0.005, 0.15] });
+    for (let i = 0; i < 6; i++) T.add(G.box(0.006, 0.05, 0.006), '#2a2a30', { at: [tops[3][0] - 0.075 + i * 0.03, tops[3][1] + 0.035, 0.18] });
+    T.add(G.box(0.17, 0.008, 0.008), '#2a2a30', { at: [tops[3][0], tops[3][1] + 0.06, 0.18] });
+    // the belfry and its little pointed roof, set askew
+    const [tx, ty, tw] = tops[tops.length - 1];
+    for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) T.add(G.box(0.025, 0.16, 0.025, { base: true }), '#e6dcc6', { at: [tx + px * tw * 0.42, ty, pz * tw * 0.42] });
+    T.add(G.box(tw + 0.04, 0.03, tw + 0.04, { base: true }), '#b9714f', { at: [tx, ty + 0.16, 0] });
+    T.add(G.pyramid(tw + 0.08, 0.26), '#a0503a', { at: [tx + 0.01, ty + 0.19, 0], rot: [0.05, 0.3, -0.06], to: '#d98a62', mat: 'flat' });
+  });
+  // the clock face glowing, the bell and the angel in gold
+  const [cx, cy] = [tops[4][0], tops[4][1]];
+  glow.sub({ at: [x, y0, z], rot: [tilt, 0, lean] }, (T) => {
+    T.add(G.cyl(0.068, 0.068, 0.012, 20), '#fff4d8', { at: [cx, cy + 0.11, 0.122], rot: [Math.PI / 2, 0, 0], mat: 'glow' });
+    for (const [wx, wy, wz] of [[tops[1][0], tops[1][1] - 0.1, 0.127], [tops[2][0], tops[2][1] - 0.09, 0.122], [tops[5][0], tops[5][1] - 0.08, 0.107]]) {
+      T.add(G.box(0.04, 0.07, 0.01), '#ffc670', { at: [wx, wy, wz], mat: 'glow' });
+    }
+    const [tx, ty] = tops[tops.length - 1];
+    T.add(G.sphere(0.035, 8, 6), '#ffd890', { at: [tx, ty + 0.09, 0], mat: 'glow' });
+  });
+  gold.sub({ at: [x, y0, z], rot: [tilt, 0, lean] }, (T) => {
+    const [tx, ty] = tops[tops.length - 1];
+    T.add(G.torus(0.07, 0.007, 5, 20), '#d9a640', { at: [cx, cy + 0.11, 0.128] });
+    T.add(G.cyl(0.006, 0.006, 0.12, 5, { base: true }), '#d9a640', { at: [tx + 0.025, ty + 0.42, 0] });
+    T.add(G.sphere(0.02, 8, 6), '#ffd978', { at: [tx + 0.025, ty + 0.55, 0] });
+    // the angel who comes out to strike the bell
+    T.add(G.cone(0.03, 0.08, 6, { base: true }), '#e0b04a', { at: [tops[3][0] + 0.05, tops[3][1] + 0.012, 0.15] });
+    T.add(G.sphere(0.014, 6, 5), '#ffd978', { at: [tops[3][0] + 0.05, tops[3][1] + 0.105, 0.15] });
+    T.add(G.box(0.08, 0.04, 0.006), '#ffd978', { at: [tops[3][0] + 0.05, tops[3][1] + 0.075, 0.14], rot: [0, 0, 0.3] });
+  });
+  // the puppet theatre's café at its foot
+  bm.add(G.box(0.36, 0.26, 0.3, { base: true }), '#e6d4b4', { at: [x - 0.3, y0, z + 0.02], to: '#f3e6cc' });
+  b.add(hipRoof(0.42, 0.36, 0.1), '#7c3a32', { at: [x - 0.3, y0 + 0.26, z + 0.02], to: '#b55a44', mat: 'flat' });
+  glow.add(G.box(0.2, 0.1, 0.01), '#ffc670', { at: [x - 0.3, y0 + 0.1, z + 0.175], mat: 'glow' });
+  b.add(G.box(0.26, 0.02, 0.08), '#2f8c8a', { at: [x - 0.3, y0 + 0.19, z + 0.2], rot: [0.35, 0, 0] });
+  lights.halo(x, y0 + 0.2, z + 0.25, 0.32, '#ffbe70', 0.45);
+  lights.halo(x - 0.05, y0 + 1.0, z + 0.15, 0.22, '#fff0c8', 0.35);
+  floods.push({ x, z: z + 0.25, r: 0.75, k: 0.3 });
+}
+
+function metekhi(K) {
+  const { b, bm, lights, floods } = K;
+  const y = height(MET.x, MET.z);
+  church(bm, b, MET.x + 0.05, y + 0.01, MET.z - 0.05, 0.62, { rot: -0.12, wall: '#f6d595', wall2: '#b98b55', roof: '#7f5a46', roof2: '#b08466' });
+  // the cliff: crags falling to the river
+  const rng = mulberry(311);
+  for (let i = 0; i < 16; i++) {
+    const zz = -1.95 - rng() * 1.55;
+    const bank = rivX(zz) + RIV_HALF;
+    const xx = bank + 0.02 + rng() * 0.3;
+    const top = height(xx + 0.15, zz);
+    const s = 0.14 + rng() * 0.12;
+    b.add(G.ico(1, 0), rng() < 0.5 ? '#4a4352' : '#564a52', { at: [xx, WATER_Y + (top - WATER_Y) * (0.25 + rng() * 0.55), zz], scale: [s * 0.8, s * 1.6, s * 1.1], rot: [rng(), rng() * 3, rng()], to: '#857682', mat: 'flat' });
+  }
+  // the old fortress wall along the brink
+  const wallPts = [[10.12, -2.05], [10.14, -2.5], [10.1, -2.95], [10.18, -3.35]];
+  for (let i = 0; i < wallPts.length - 1; i++) {
+    const [x0, z0] = wallPts[i];
+    const [x1, z1] = wallPts[i + 1];
+    const xm = (x0 + x1) / 2 + 0.12;
+    const zm = (z0 + z1) / 2;
+    const hy = Math.min(height(xm, zm), height(xm + 0.1, zm));
+    const L = Math.hypot(x1 - x0, z1 - z0);
+    const ang = Math.atan2(-(z1 - z0), x1 - x0);
+    bm.add(G.box(L + 0.02, 0.28, 0.07), '#e3c28c', { at: [xm, hy + 0.02, zm], rot: [0, ang, 0], to: '#f2d9a6' });
+    for (let k = 0; k < 4; k++) {
+      const t = (k + 0.5) / 4;
+      bm.add(G.box(0.045, 0.05, 0.07, { base: true }), '#f2d9a6', { at: [lerp(x0, x1, t) + 0.12, hy + 0.16, lerp(z0, z1, t)], rot: [0, ang, 0] });
+    }
+  }
+  floods.push({ x: MET.x, z: MET.z + 0.3, r: 1.2, k: 0.42 });
+  lights.halo(MET.x - 0.3, y + 0.1, MET.z + 0.45, 0.26, '#ffb860', 0.35);
+  // King Vakhtang Gorgasali on his rearing horse, on a tall plinth at the brink
+  const vy = height(VAK.x, VAK.z) - 0.02;
+  bm.add(G.box(0.3, 0.06, 0.38, { base: true }), '#8a8076', { at: [VAK.x, vy, VAK.z] });
+  bm.add(G.rbox(0.15, 0.36, 0.26, 0.012, { base: true }), '#5e5750', { at: [VAK.x, vy + 0.06, VAK.z], to: '#8c8278' });
+  bm.add(G.box(0.18, 0.025, 0.29, { base: true }), '#9a9086', { at: [VAK.x, vy + 0.42, VAK.z] });
+  horse(bm, [VAK.x - 0.02, vy + 0.445, VAK.z + 0.03], -2.75, 0.24, {
+    color: '#3b3226',
+    to: '#8c7350',
+    rear: 0.55,
+    rider(Rr, add) {
+      add(Rr, G.tube([[0.02, 0.22, 0.09], [0.06, 0.4, 0.14], [0.12, 0.58, 0.12]], 0.03, 6, 5));
+      add(Rr, G.tube([[0.02, 0.22, -0.09], [0.16, 0.16, -0.1], [0.3, 0.16, -0.05]], 0.03, 6, 5));
+      add(Rr, G.cone(0.075, 0.14, 6, { base: true }), { at: [0.01, 0.37, 0] });
+      add(Rr, G.box(0.05, 0.28, 0.2), { at: [-0.1, 0.16, 0], rot: [0, 0, 0.3] });
+    },
+  });
+  lights.halo(VAK.x + 0.05, vy + 0.12, VAK.z + 0.2, 0.18, '#ffd9a0', 0.3);
+  floods.push({ x: VAK.x, z: VAK.z + 0.2, r: 0.5, k: 0.3 });
+}
+
+// The two steel-and-glass tubes of the Rike concert hall. The glass skin shares the
+// Bridge of Peace's lattice material; returns its geometries for merging.
+function rikeTubes(K) {
+  const { bm, glow, lights } = K;
+  const prof = [[0.2, 0], [0.22, 0.12], [0.215, 0.45], [0.22, 0.85], [0.26, 1.15], [0.32, 1.4], [0.35, 1.5]];
+  const out = [];
+  const tube = (x, z, yaw, tilt, s) => {
+    const y = BASE + 0.27 * s;
+    const phi = -(Math.PI / 2 - tilt);
+    const g = G.lathe(prof, 18);
+    const uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 10, uv.getY(i) * 9);
+    g.scale(s, s, s);
+    g.rotateZ(phi);
+    g.rotateY(yaw);
+    g.translate(x, y, z);
+    out.push(g);
+    const rot = [0, yaw, phi];
+    bm.add(G.lathe(prof.map(([r, h]) => [r * 0.9, h]), 14), '#46557a', { at: [x, y, z], rot, scale: s, to: '#9aa8cc' });
+    bm.sub({ at: [x, y, z], rot, scale: s }, (T) => {
+      for (const [k, r] of [[0.02, 0.205], [0.5, 0.222], [1.0, 0.235], [1.48, 0.35]]) {
+        T.add(G.torus(r * 1.03, 0.014, 4, 18), '#eef3fb', { at: [0, k, 0], rot: [Math.PI / 2, 0, 0] });
+      }
+    });
+    // the open, flared end glows warm; the narrow end is a dark glass disc
+    const ax = Math.cos(tilt) * Math.cos(yaw);
+    const ay = Math.sin(tilt);
+    const az = -Math.cos(tilt) * Math.sin(yaw);
+    const L = 1.48 * s;
+    glow.add(G.cyl(0.33, 0.33, 0.01, 18), '#ffd9a0', { at: [x + ax * L, y + ay * L, z + az * L], rot, scale: s, mat: 'glow' });
+    glow.add(G.cyl(0.19, 0.19, 0.01, 18), '#9fc6ff', { at: [x, y, z], rot, scale: s, mat: 'glow' });
+    // legs
+    for (const k of [0.25, 0.9]) {
+      const px = x + ax * k * s;
+      const pz = z + az * k * s;
+      const py = y + ay * k * s;
+      bm.add(G.cyl(0.018, 0.022, py - BASE, 6, { base: true }), '#cfd6e2', { at: [px, BASE, pz] });
+    }
+    lights.halo(x + ax * L, y + ay * L, z + az * L + 0.1, 0.5, '#ffcf8a', 0.3);
+    lights.pool(x + ax * L * 0.5, BASE + 0.02, z + az * L * 0.5 + 0.25, 0.8, '#bcd8ff', 0.18, 0.35);
+  };
+  tube(11.58, -0.86, 0.2, 0.16, 0.95);
+  tube(13.98, -1.98, Math.PI + 0.22, 0.2, 1.0);
+  return out;
+}
+
 // ---------- the city ----------
 
 export default {
@@ -1108,12 +1983,66 @@ export default {
       c.fillStyle = `rgba(${rng() > 0.25 ? '255,196,120' : '255,236,200'},${0.35 + rng() * 0.6})`;
       c.fillRect(sx(x), sy(yy), rng() > 0.8 ? 3 : 2, 2);
     }
-    // funicular: a string of lights up the hill
-    for (let i = 0; i <= 14; i++) {
-      const x = TX - 2.6 + i * 0.14;
-      c.fillStyle = 'rgba(255,230,180,0.9)';
-      c.fillRect(sx(x), sy(0.35 + (mt(TX - 0.7) - 0.4) * (i / 14)), 2.5, 2.5);
+    // the funicular climbing to its palace of a station by the summit
+    const FX = TX - 0.75;
+    const ftop = mt(FX) - 0.02;
+    const track = (k) => [lerp(FX - 0.05, FX - 2.3, k), lerp(ftop, 0.45, k)];
+    c.save();
+    c.strokeStyle = 'rgba(30,22,50,0.9)';
+    c.lineWidth = 4;
+    c.beginPath();
+    c.moveTo(sx(track(0)[0]), sy(track(0)[1]));
+    c.lineTo(sx(track(1)[0]), sy(track(1)[1]));
+    c.stroke();
+    c.shadowColor = 'rgba(255,220,160,0.9)';
+    c.shadowBlur = 6;
+    for (let i = 0; i <= 26; i++) {
+      const [px, py] = track(i / 26);
+      c.fillStyle = 'rgba(255,232,190,0.95)';
+      c.fillRect(sx(px) - 4, sy(py) - 1, 2.5, 2.5);
+      c.fillRect(sx(px) + 3, sy(py) - 1, 2.5, 2.5);
     }
+    const ang = Math.atan2(-(track(1)[1] - track(0)[1]) * u, (track(1)[0] - track(0)[0]) * u);
+    for (const k of [0.22, 0.6]) {
+      const [px, py] = track(k);
+      c.save();
+      c.translate(sx(px), sy(py) - u * 0.05);
+      c.rotate(ang);
+      c.fillStyle = '#d8423a';
+      c.fillRect(-u * 0.11, -u * 0.05, u * 0.22, u * 0.09);
+      c.fillStyle = '#ffe2ae';
+      c.fillRect(-u * 0.08, -u * 0.035, u * 0.16, u * 0.035);
+      c.restore();
+    }
+    // the station: an arcaded palace with a little tower, lit for the evening
+    const sw = 0.95;
+    const sh = 0.26;
+    c.shadowColor = 'rgba(255,200,120,0.8)';
+    c.shadowBlur = 14;
+    c.fillStyle = '#f2d39c';
+    c.fillRect(sx(FX - sw / 2), sy(ftop + sh), sw * u, sh * u + 6);
+    c.fillRect(sx(FX - 0.12), sy(ftop + sh + 0.16), 0.24 * u, 0.16 * u);
+    c.beginPath();
+    c.ellipse(sx(FX), sy(ftop + sh + 0.16), 0.1 * u, 0.09 * u, 0, Math.PI, 0);
+    c.fill();
+    c.shadowBlur = 0;
+    c.fillStyle = '#c99a62';
+    c.fillRect(sx(FX - sw / 2 - 0.03), sy(ftop + sh + 0.02), (sw + 0.06) * u, 0.035 * u);
+    for (let i = 0; i < 9; i++) {
+      const ax = FX - sw / 2 + 0.06 + (i * (sw - 0.12)) / 8;
+      c.fillStyle = '#ffb04a';
+      c.beginPath();
+      c.moveTo(sx(ax - 0.035), sy(ftop + 0.02));
+      c.lineTo(sx(ax - 0.035), sy(ftop + 0.13));
+      c.arc(sx(ax), sy(ftop + 0.13), 0.035 * u, Math.PI, 0);
+      c.lineTo(sx(ax + 0.035), sy(ftop + 0.02));
+      c.fill();
+      c.fillStyle = '#ffe0a0';
+      c.fillRect(sx(ax - 0.02), sy(ftop + 0.235), 0.04 * u, 0.045 * u);
+    }
+    c.fillStyle = '#ffd890';
+    c.fillRect(sx(FX - 0.03), sy(ftop + sh + 0.12), 0.06 * u, 0.08 * u);
+    c.restore();
     // the TV tower, lit red and white
     const tb = mt(TX) - 0.03;
     const tt = tb + 1.12;
@@ -1161,22 +2090,55 @@ export default {
       c.fill();
     }
     c.restore();
-    // the ferris wheel in Mtatsminda park
-    const wx = sx(TX - 1.25);
-    const wy = sy(mt(TX - 1.25) + 0.2);
+    // the Ferris wheel in Mtatsminda park, rim and gondolas lit
+    const WX = TX - 2.25;
+    const WR = 0.44;
+    const wb = mt(WX) - 0.03;
+    const wx = sx(WX);
+    const wy = sy(wb + WR + 0.1);
+    const R = WR * u;
     c.save();
-    c.shadowColor = 'rgba(160,220,255,0.9)';
-    c.shadowBlur = 8;
-    c.strokeStyle = 'rgba(190,225,255,0.9)';
-    c.lineWidth = 1.5;
+    c.strokeStyle = 'rgba(40,34,70,0.95)';
+    c.lineWidth = 3;
     c.beginPath();
-    c.arc(wx, wy, u * 0.2, 0, Math.PI * 2);
+    c.moveTo(sx(WX - 0.24), sy(wb));
+    c.lineTo(wx, wy);
+    c.lineTo(sx(WX + 0.24), sy(wb));
     c.stroke();
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2;
-      c.fillStyle = i % 2 ? '#ffd27a' : '#bfe6ff';
-      c.fillRect(wx + Math.cos(a) * u * 0.2 - 1.5, wy + Math.sin(a) * u * 0.2 - 1.5, 3, 3);
+    c.shadowColor = 'rgba(150,215,255,0.95)';
+    c.shadowBlur = 10;
+    c.strokeStyle = 'rgba(200,232,255,0.95)';
+    c.lineWidth = 2.2;
+    c.beginPath();
+    c.arc(wx, wy, R, 0, Math.PI * 2);
+    c.stroke();
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.arc(wx, wy, R * 0.9, 0, Math.PI * 2);
+    c.stroke();
+    c.strokeStyle = 'rgba(200,232,255,0.55)';
+    c.lineWidth = 1;
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2;
+      c.beginPath();
+      c.moveTo(wx, wy);
+      c.lineTo(wx + Math.cos(a) * R * 0.9, wy + Math.sin(a) * R * 0.9);
+      c.stroke();
     }
+    c.shadowBlur = 6;
+    const gcols = ['#ffd27a', '#ff8fb0', '#9fe6ff'];
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2 + 0.1;
+      const gx = wx + Math.cos(a) * R;
+      const gy = wy + Math.sin(a) * R;
+      c.shadowColor = gcols[i % 3];
+      c.fillStyle = gcols[i % 3];
+      c.fillRect(gx - u * 0.035, gy + 1, u * 0.07, u * 0.06);
+    }
+    c.fillStyle = '#fff4d8';
+    c.beginPath();
+    c.arc(wx, wy, 3, 0, Math.PI * 2);
+    c.fill();
     c.restore();
     // haze where the hills meet the town
     const hz = c.createLinearGradient(0, sy(1.3), 0, sy(0));
@@ -1190,56 +2152,49 @@ export default {
     const b = new Bake(); // ordinary materials
     const bm = new Bake(); // floodlit stone and steel
     const lights = new Lights();
+    lights.zmax = Z1 - 0.01;
     const floods = [];
     const tb = []; // textured house walls
     const rng = mulberry(808);
     const object = new THREE.Group();
 
+    const gold = new Bake(); // gilding
+    const ta = []; // walls textured from the landmark atlas
+    const lampC = { color: '#262a36', light: '#ffe0a6' };
+    const lamp = (x, z, hgt = 0.9, y = height(x, z)) => {
+      PROPS.lamp(b, x, z, { y, h: hgt, ...lampC });
+      lights.halo(x, y + hgt + 0.1, z, 0.3, '#ffc070', 0.55);
+      lights.pool(x, y + 0.02, z + 0.05, 0.75, '#ffab55', 0.26);
+    };
+    const K = { b, bm, gold, ta, tb, lights, floods, glow: b, rng, lamp };
+
     // ----- heroes -----
     narikala(bm, b, lights, floods);
     kartlisDeda(bm, b, lights, floods);
-    sameba(bm, b, lights, floods);
-    const canopyMat = bridgeOfPeace(object, b, bm, lights);
+    sameba(bm, b, lights, floods, gold);
+    const tubes = rikeTubes(K);
+    const canopyMat = bridgeOfPeace(object, b, bm, lights, tubes);
     const glintTex = river(object);
+    freedomSquare(K);
+    opera(K);
+    const flagAt = parliament(K);
+    abanotubani(K);
+    clockTower(K);
+    metekhi(K);
 
-    // Metekhi church on its rock above the river bend
-    church(bm, b, MET.x, height(MET.x, MET.z) + 0.02, MET.z, 0.72, { rot: -0.2 });
-    floods.push({ x: MET.x, z: MET.z + 0.3, r: 1.5, k: 0.45 });
-    lights.halo(MET.x - 0.6, height(MET.x, MET.z) + 0.1, MET.z + 0.6, 0.36, '#ffb860', 0.45);
-
-    // ----- sulphur baths: brick domes and the blue-tiled bath house -----
     {
       const by = BASE;
-      b.add(G.rbox(1.42, 0.2, 0.72, 0.03, { base: true }), '#8b4f3c', { at: [6.72, by - 0.02, -1.1], to: '#b87454' });
-      const domes = [[6.2, -1.22, 0.2], [6.55, -0.95, 0.16], [6.82, -1.24, 0.24], [7.15, -0.98, 0.19], [7.3, -1.3, 0.14], [6.3, -0.9, 0.11]];
-      for (const [dx, dz, r] of domes) {
-        b.add(G.cyl(r * 1.02, r * 1.06, 0.06, 12, { base: true }), '#a9654a', { at: [dx, by + 0.17, dz] });
-        b.add(G.dome(r, 12, 6), '#9a583f', { at: [dx, by + 0.22, dz], scale: [1, 0.72, 1], to: '#d08a62' });
-        b.add(G.cyl(0.035, 0.04, 0.05, 6, { base: true }), '#d9c7a8', { at: [dx, by + 0.22 + r * 0.7, dz] });
-        b.add(G.sphere(0.03, 6, 5), '#ffd28a', { at: [dx, by + 0.29 + r * 0.7, dz], mat: 'glow' });
-        lights.halo(dx, by + 0.3 + r * 0.7, dz, 0.2, '#ffb45a', 0.5);
-      }
-      floods.push({ x: 6.7, z: -1.0, r: 1.2, k: 0.25 });
-      // Chreli-Abano: the blue mosaic facade with its pointed arch and two little minarets
-      const fx = 5.55;
-      const fz = -1.1;
-      bm.add(G.box(0.62, 0.62, 0.36, { base: true }), '#2d86a8', { at: [fx, by, fz], to: '#6fd0d6' });
-      bm.add(G.box(0.68, 0.05, 0.42, { base: true }), '#e7dcc0', { at: [fx, by + 0.62, fz] });
-      bm.add(G.box(0.3, 0.74, 0.1, { base: true }), '#3a9cc0', { at: [fx, by, fz + 0.16], to: '#8fe0e0' });
-      const archPts = [[-0.1, 0], [0.1, 0], [0.1, 0.3], [0.06, 0.4], [0, 0.47], [-0.06, 0.4], [-0.1, 0.3]];
-      b.add(G.extrude(archPts, 0.02), '#ffc874', { at: [fx, by + 0.03, fz + 0.212], mat: 'glow' });
-      b.add(G.box(0.012, 0.44, 0.024), '#2d6e8c', { at: [fx, by + 0.25, fz + 0.214] });
-      for (const sx of [-1, 1]) {
-        bm.add(G.cyl(0.045, 0.05, 0.86, 8, { base: true }), '#3a9cc0', { at: [fx + sx * 0.27, by, fz + 0.15], to: '#9be6e2' });
-        bm.add(G.cyl(0.065, 0.05, 0.03, 8, { base: true }), '#e7dcc0', { at: [fx + sx * 0.27, by + 0.74, fz + 0.15] });
-        bm.add(G.cone(0.055, 0.13, 8, { base: true }), '#49b8c8', { at: [fx + sx * 0.27, by + 0.86, fz + 0.15] });
-      }
-      lights.pool(fx, by + 0.02, fz + 0.5, 0.5, '#ffb45a', 0.3, 0.3);
       // the brick minaret of the Juma mosque behind the baths
       const mx = 7.05;
       const mz = -2.12;
       const my = height(mx, mz);
       b.add(G.box(0.5, 0.4, 0.4, { base: true }), '#a8644c', { at: [mx - 0.3, my, mz], to: '#c98a6c' });
+      b.add(G.box(0.54, 0.03, 0.44, { base: true }), '#e2d3b8', { at: [mx - 0.3, my + 0.37, mz] });
+      for (const wx of [-0.16, 0, 0.16]) {
+        b.add(G.box(0.07, 0.15, 0.01), '#ffcf80', { at: [mx - 0.3 + wx, my + 0.2, mz + 0.201], mat: 'glow' });
+        b.add(G.cyl(0.035, 0.035, 0.01, 8, { base: true }), '#ffcf80', { at: [mx - 0.3 + wx, my + 0.275, mz + 0.201], rot: [Math.PI / 2, 0, 0], mat: 'glow' });
+        b.add(G.box(0.1, 0.012, 0.03), '#e2d3b8', { at: [mx - 0.3 + wx, my + 0.12, mz + 0.21] });
+      }
       b.add(hipRoof(0.56, 0.46, 0.1), '#7c3a32', { at: [mx - 0.3, my + 0.4, mz], to: '#b55a44', mat: 'flat' });
       b.add(G.cyl(0.07, 0.085, 0.8, 8, { base: true }), '#a8644c', { at: [mx, my, mz], to: '#d09674' });
       b.add(G.cyl(0.11, 0.08, 0.05, 8, { base: true }), '#e2d3b8', { at: [mx, my + 0.8, mz] });
@@ -1258,8 +2213,9 @@ export default {
     // ----- houses -----
     const keepOut = (x, z, w) => {
       for (const [cx, cz, s] of churches) if (Math.abs(x - cx) < 0.62 * s + w / 2 + 0.06 && Math.abs(z - cz) < 0.75) return true;
-      if (x > 5.0 && x < 7.9 && z > -1.5) return true; // baths
-      if (x > 6.3 && x < 7.4 && z < -1.7 && z > -2.5) return true; // minaret
+      if (x > -2.1 && x < 3.4 && z > -1.75) return true; // Rustaveli: the Opera, the Parliament, Freedom Square
+      if (x > 4.95 && x < 7.9 && z > -1.6) return true; // baths
+      if (x > 6.3 && x < 8.2 && z < -1.7 && z > -2.55) return true; // minaret and clock tower
       if (Math.hypot(x - SAM.x, (z - SAM.z) * 1.1) < 2.4) return true;
       if (Math.hypot(x - MET.x, z - MET.z) < 1.45) return true;
       if (x > rivX(z) && x < 13.8 && z > -2.4) return true; // Rike park
@@ -1328,7 +2284,7 @@ export default {
     // ----- greenery -----
     const leafA = '#27503f';
     const leafB = '#5c9468';
-    for (const [tx, tz] of trees) PROPS.tree(b, tx, tz, { y: height(tx, tz), scale: 0.5 + rng() * 0.2, leaf: leafA, leaf2: leafB });
+    for (const [tx, tz] of trees) if (!keepOut(tx, tz, 0.3)) PROPS.tree(b, tx, tz, { y: height(tx, tz), scale: 0.5 + rng() * 0.2, leaf: leafA, leaf2: leafB });
     // cypresses and pines on the rocky slope
     for (let i = 0; i < 150; i++) {
       const x = -10.5 + rng() * 18.4;
@@ -1373,33 +2329,15 @@ export default {
       PROPS.tree(b, x, z, { kind: 'cypress', y: height(x, z) - 0.03, scale: 0.36 + rng() * 0.14, leaf: '#1f4038', leaf2: '#4f8060' });
     }
 
-    // ----- Rike park by the bridge: plane trees, paths, the concert hall tubes -----
-    const lampC = { color: '#262a36', light: '#ffe0a6' };
-    const lamp = (x, z, hgt = 0.9, y = height(x, z)) => {
-      PROPS.lamp(b, x, z, { y, h: hgt, ...lampC });
-      lights.halo(x, y + hgt + 0.1, z, 0.3, '#ffc070', 0.55);
-      lights.pool(x, y + 0.02, z + 0.05, 0.75, '#ffab55', 0.26);
-    };
-    b.add(G.box(2.6, 0.012, 0.22), '#8d8799', { at: [12.2, BASE + 0.008, -1.5] });
-    b.add(G.box(0.22, 0.012, 1.3), '#8d8799', { at: [12.05, BASE + 0.008, -1.25] });
-    for (const [tx, tz, s] of [[11.25, -0.95, 0.62], [12.75, -2.05, 0.7], [13.35, -1.05, 0.66], [11.9, -2.15, 0.55], [10.75, -1.0, 0.5], [13.5, -1.85, 0.5]]) {
+    // ----- Rike park by the bridge: plane trees and paths round the concert hall -----
+    b.add(G.box(2.4, 0.012, 0.2), '#8d8799', { at: [12.5, BASE + 0.008, -1.42], rot: [0, 0.25, 0] });
+    b.add(G.box(0.2, 0.012, 1.2), '#8d8799', { at: [11.95, BASE + 0.008, -1.55] });
+    for (const [tx, tz, s] of [[10.7, -0.95, 0.5], [13.6, -0.8, 0.62], [11.85, -2.2, 0.5], [13.15, -2.3, 0.55], [14.4, -1.1, 0.6]]) {
       PROPS.tree(b, tx, tz, { y: BASE, scale: s, leaf: leafA, leaf2: leafB });
     }
-    {
-      // two steel tubes of the Rike concert hall
-      const tube = (x, z, ry, s) => {
-        const prof = [[0.2, 0], [0.16, 0.18], [0.13, 0.42], [0.13, 0.62], [0.18, 0.8]];
-        bm.add(G.lathe(prof, 12), '#8f9bb4', { at: [x, BASE + 0.2 * s, z], rot: [Math.PI / 2, 0, ry], scale: s, to: '#dfe7f5' });
-        b.add(G.cyl(0.19 * s, 0.19 * s, 0.01, 12), '#ffd9a0', { at: [x - Math.sin(ry) * 0.004, BASE + 0.2 * s, z + 0.005], rot: [Math.PI / 2, 0, ry], mat: 'glow' });
-      };
-      tube(12.45, -0.92, 0.5, 0.8);
-      tube(12.95, -0.86, -0.35, 0.7);
-      lights.pool(12.7, BASE + 0.02, -0.7, 0.6, '#ffb866', 0.28, 0.3);
-    }
-    PROPS.bench(b, 11.7, -1.3, { y: BASE, rot: 0 });
-    PROPS.bench(b, 12.7, -1.3, { y: BASE, rot: 0 });
-    lamp(11.2, -1.36);
-    lamp(13.25, -1.36);
+    PROPS.bench(b, 12.35, -1.5, { y: BASE, rot: 0.25 });
+    lamp(11.3, -1.2);
+    lamp(13.4, -1.45);
 
     // ----- cable car -----
     const yA = height(CAB_A.x, CAB_A.z);
@@ -1431,15 +2369,16 @@ export default {
       b.add(G.sphere(0.022, 6, 5), '#ff4a3a', { at: [px, top + 0.05, pz], mat: 'glow' });
     }
     const cabins = [];
+    const cabMat = cabinMat();
     for (const sd of [-1, 1]) {
       const cb = new Bake();
-      cb.add(G.cyl(0.008, 0.008, 0.16, 5, { base: true }), '#2a2d3a', { at: [0, -0.16, 0], mat: 'paint' });
-      cb.add(G.box(0.08, 0.025, 0.03), '#2a2d3a', { at: [0, 0, 0], mat: 'paint' });
-      cb.add(G.rbox(0.22, 0.2, 0.17, 0.045), '#d8322a', { at: [0, -0.25, 0], mat: 'paint' });
-      cb.add(G.box(0.225, 0.085, 0.13), '#ffe2ae', { at: [0, -0.215, 0], mat: 'glow' });
-      cb.add(G.box(0.16, 0.085, 0.175), '#ffe2ae', { at: [0, -0.215, 0], mat: 'glow' });
-      cb.add(G.rbox(0.2, 0.03, 0.15, 0.012), '#f2f2f2', { at: [0, -0.15, 0], mat: 'paint' });
-      const grp = cb.build();
+      cb.add(G.cyl(0.008, 0.008, 0.16, 5, { base: true }), '#2a2d3a', { at: [0, -0.16, 0] });
+      cb.add(G.box(0.08, 0.025, 0.03), '#2a2d3a', { at: [0, 0, 0] });
+      cb.add(G.rbox(0.22, 0.2, 0.17, 0.045), '#d8322a', { at: [0, -0.25, 0] });
+      cb.add(G.box(0.225, 0.085, 0.13), '#ffe2ae', { at: [0, -0.215, 0] });
+      cb.add(G.box(0.16, 0.085, 0.175), '#ffe2ae', { at: [0, -0.215, 0] });
+      cb.add(G.rbox(0.2, 0.03, 0.15, 0.012), '#c9c9c9', { at: [0, -0.15, 0] });
+      const grp = bakeWith(cb, cabMat);
       grp.rotation.y = cabAng;
       object.add(grp);
       cabins.push({ grp, sd });
@@ -1471,90 +2410,60 @@ export default {
     }
     // terrace edge towards the pavement, with steps
     const edge = (xa, xb) => {
-      b.add(G.box(xb - xa, BASE - PAVE_H + 0.3, 0.08), '#7a7389', { at: [(xa + xb) / 2, (BASE + PAVE_H) / 2 - 0.15, Z1 + 0.02], to: '#a9a2b6' });
-      b.add(G.box(xb - xa, 0.03, 0.13), '#c2bccd', { at: [(xa + xb) / 2, BASE + 0.012, Z1 + 0.015] });
+      b.add(G.box(xb - xa, BASE - PAVE_H + 0.3, 0.08), '#7a7389', { at: [(xa + xb) / 2, (BASE + PAVE_H) / 2 - 0.15, Z1 - 0.045], to: '#a9a2b6' });
+      b.add(G.box(xb - xa, 0.03, 0.1), '#c2bccd', { at: [(xa + xb) / 2, BASE + 0.012, Z1 - 0.05] });
     };
     const rl = rivX(Z1) - RIV_HALF;
     const rr = rivX(Z1) + RIV_HALF;
     edge(X0, rl - 0.05);
     edge(rr + 0.05, X1);
     // the embankment road crosses the river on a low stone bridge
-    b.add(G.box(rr - rl + 0.3, 0.42, 0.12), '#7a7389', { at: [(rl + rr) / 2, PAVE_H + 0.13, Z1 + 0.02], to: '#b5aec2' });
-    b.add(G.box(rr - rl + 0.36, 0.035, 0.16), '#cdc7d8', { at: [(rl + rr) / 2, PAVE_H + 0.35, Z1 + 0.02] });
+    b.add(G.box(rr - rl + 0.3, 0.42, 0.1), '#7a7389', { at: [(rl + rr) / 2, PAVE_H + 0.13, Z1 - 0.06], to: '#b5aec2' });
+    b.add(G.box(rr - rl + 0.36, 0.035, 0.12), '#cdc7d8', { at: [(rl + rr) / 2, PAVE_H + 0.35, Z1 - 0.06] });
     for (const px of [rl - 0.08, (rl + rr) / 2, rr + 0.08]) {
-      b.add(G.box(0.14, 0.5, 0.16), '#8a8399', { at: [px, PAVE_H + 0.17, Z1 + 0.02], to: '#c2bccd' });
-      b.add(G.sphere(0.04, 8, 6), '#ffe0a6', { at: [px, PAVE_H + 0.47, Z1 + 0.02], mat: 'glow' });
-      lights.halo(px, PAVE_H + 0.47, Z1 + 0.02, 0.22, '#ffc070', 0.5);
-    }
-    for (const sx of [1.5, 4.5, 7.6, 11.5, -2.5, 16.5]) {
-      for (let i = 0; i < 3; i++) b.add(G.box(0.7, 0.06, 0.1), '#b9b2c4', { at: [sx, PAVE_H + 0.03 + i * 0.06, Z1 + 0.2 - i * 0.08] });
+      b.add(G.box(0.14, 0.5, 0.12), '#8a8399', { at: [px, PAVE_H + 0.17, Z1 - 0.07], to: '#c2bccd' });
+      b.add(G.sphere(0.04, 8, 6), '#ffe0a6', { at: [px, PAVE_H + 0.47, Z1 - 0.07], mat: 'glow' });
+      lights.halo(px, PAVE_H + 0.47, Z1 - 0.07, 0.22, '#ffc070', 0.5);
     }
 
     // ----- street lamps of the old town -----
     for (let x = -9.8; x < 23; x += 1.56) {
       if (Math.abs(x - rivX(-0.7)) < RIV_HALF + 0.3) continue;
+      if (x > -2.2 && x < 3.5) continue;
       lamp(x, -0.64, 0.8, BASE);
     }
-    for (const [lx, lz] of [[-6.5, -1.62], [-2.2, -1.62], [0.9, -1.62], [3.3, -1.62], [5.6, -1.66], [-4.6, -2.66], [-0.6, -2.66], [2.6, -2.66], [5.3, -2.66], [15.2, -1.66], [18.4, -1.66], [21.2, -1.66]]) {
+    for (const [lx, lz] of [[-6.5, -1.62], [-2.5, -1.75], [3.6, -1.62], [5.6, -1.66], [-4.6, -2.66], [-0.6, -2.66], [2.6, -2.66], [5.3, -2.66], [15.9, -1.66], [18.4, -1.66], [21.2, -1.66]]) {
       lamp(lx, lz, 0.6, height(lx, lz + 0.12));
     }
 
-    // ----- dressing on pavements and medians, clear of the crossing -----
-    const game = arguments[0] && arguments[0].game;
-    const dress = [];
-    if (game && game.rows) {
-      game.rows.forEach((r, i) => {
-        if (r.kind === 'safe') dress.push(i + 0.5);
-      });
-    }
-    let nearZ = 11.6;
-    if (game && game.rows) nearZ = game.rows.length - 0.45;
-    for (const z of dress) {
-      if (z > nearZ - 1.2) continue;
-      for (const sd of [-1, 1]) {
-        for (let k = 0; k < 5; k++) {
-          const x = sd < 0 ? -1.75 - k * 1.7 : 14.75 + k * 1.7;
-          if (k % 2 === 0) {
-            PROPS.lamp(b, x, z, { y: PAVE_H, h: 1.05, ...lampC });
-            lights.halo(x, PAVE_H + 1.15, z, 0.34, '#ffc070', 0.55);
-            lights.pool(x, PAVE_H + 0.012, z, 0.8, '#ffab55', 0.26, 0.5);
-          } else {
-            PROPS.tree(b, x, z, { y: PAVE_H, scale: 0.82, leaf: leafA, leaf2: leafB });
-          }
-        }
-      }
-    }
-    // near pavement
-    for (const sd of [-1, 1]) {
-      for (let k = 0; k < 4; k++) {
-        const x = sd < 0 ? -2.6 - k * 2.2 : 15.6 + k * 2.2;
-        const z = nearZ - 0.6;
-        if (k % 2 === 0) {
-          PROPS.tree(b, x, z, { y: PAVE_H, scale: 0.9, leaf: leafA, leaf2: leafB });
-          b.add(G.cyl(0.2, 0.2, 0.02, 10, { base: true }), '#4a4458', { at: [x, PAVE_H, z] });
-        } else {
-          PROPS.lamp(b, x, z, { y: PAVE_H, h: 1.1, ...lampC });
-          lights.halo(x, PAVE_H + 1.2, z, 0.36, '#ffc070', 0.55);
-          lights.pool(x, PAVE_H + 0.012, z, 0.9, '#ffab55', 0.28);
-          PROPS.bench(b, x + sd * 0.75, z + 0.15, { y: PAVE_H, rot: 0 });
-        }
-      }
-    }
+    for (const lx of [-1.95, -0.1, 1.75]) lamp(lx, -0.66, 0.78, BASE);
+    for (const tx of [-2.4, -0.15]) PROPS.tree(b, tx, -1.05, { y: BASE, scale: 0.55, leaf: leafA, leaf2: leafB });
 
     // ----- flags -----
     const flagTower = makeFlag(0.7, 0.46);
     flagTower.position.set(6.5, height(6.5, -3.72) + 0.74, -3.72);
     object.add(flagTower);
-    const flagStreet = makeFlag(1.28, 0.62);
-    flagStreet.position.set(14.75, PAVE_H, nearZ - 0.75);
-    object.add(flagStreet);
-    b.add(G.cyl(0.07, 0.09, 0.06, 8, { base: true }), '#6a6478', { at: [14.75, PAVE_H, nearZ - 0.75] });
+    const flagParl = makeFlag(0.55, 0.36);
+    flagParl.position.set(flagAt[0], flagAt[1], flagAt[2]);
+    object.add(flagParl);
 
     // ----- assemble -----
     const terrain = terrainMesh(floods, lumMat(0.2, true));
     object.add(terrain);
     object.add(bakeWith(bm, lumMat(0.62, false)));
+    object.add(bakeWith(gold, goldMat()));
     object.add(b.build());
+    const lmAtlas = landmarkAtlas();
+    const marks = new THREE.Mesh(
+      mergeGeometries(ta, false),
+      new THREE.MeshStandardMaterial({
+        map: lmAtlas.map, emissiveMap: lmAtlas.emissiveMap, emissive: new THREE.Color('#ffffff'), emissiveIntensity: 1.5, roughness: 0.88,
+      }),
+    );
+    for (const g of ta) g.dispose();
+    marks.castShadow = true;
+    marks.receiveShadow = true;
+    object.add(marks);
     object.add(lights.build());
 
     const p = new THREE.Vector3();
@@ -1569,10 +2478,100 @@ export default {
           cab.grp.rotation.z = Math.sin(t * 1.3 + cab.sd) * 0.03;
         }
         flagTower.userData.update(t);
-        flagStreet.userData.update(t + 1.7);
+        flagParl.userData.update(t + 1.7);
         glintTex.offset.y = (t * 0.03) % 1;
         canopyMat.emissiveIntensity = 1.45 + 0.35 * Math.sin(t * 2.4);
       },
     };
+  },
+
+  // Detail for the playing field. Everything the walker can step on gets only
+  // flat paint: pools of lamplight, fallen plane leaves and the odd inlaid
+  // Georgian cross. Slender lamp posts rise out of the hedges by the photo spots.
+  field(ctx) {
+    const { game, field: F } = ctx;
+    const B = ctx.bake;
+    const d = F.d;
+    const lights = new Lights();
+    const rng = mulberry(2024);
+    const object = new THREE.Group();
+    object.name = 'tbilisi-field';
+    const R = game.rows.length;
+    const span = (r) => [Math.max(0, CENTER - F.half[r] - 3), Math.min(game.cells[r].length - 1, CENTER + F.half[r] + 3)];
+    const y = PAVE_H;
+
+    // lamp posts standing in the hedge either side of each photo spot
+    const far = game.cells[0];
+    const posts = [];
+    for (const sp of game.spots) {
+      if (sp.row !== 0) continue;
+      for (const sd of [-1, 1]) {
+        const c = sp.col + sd;
+        if (far[c] && far[c].style === 'hedge') posts.push(F.x(c) - sd * 0.3);
+      }
+    }
+    const z0 = F.z(0);
+    for (const x of posts) {
+      B.add(G.cyl(0.05, 0.06, 0.1, 8, { base: true }), '#1f232c', { at: [x, y, z0], mat: 'metal' });
+      B.add(G.cyl(0.018, 0.026, 1.0, 6, { base: true }), '#262a36', { at: [x, y, z0], mat: 'metal' });
+      B.add(G.cyl(0.03, 0.03, 0.03, 6, { base: true }), '#262a36', { at: [x, y + 0.98, z0], mat: 'metal' });
+      B.add(G.box(0.07, 0.1, 0.07, { base: true }), '#ffe2a6', { at: [x, y + 1.01, z0], mat: 'glow' });
+      for (const [ex, ez] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) B.add(G.box(0.01, 0.1, 0.01, { base: true }), '#262a36', { at: [x + ex * 0.037, y + 1.01, z0 + ez * 0.037], mat: 'metal' });
+      B.add(G.pyramid(0.11, 0.06), '#262a36', { at: [x, y + 1.11, z0], mat: 'metal' });
+      B.add(G.sphere(0.014, 6, 5), '#262a36', { at: [x, y + 1.18, z0], mat: 'metal' });
+      lights.halo(x, y + 1.06, z0, 0.34, '#ffc070', 0.55);
+      lights.pool(x, 0.006, F.z(1) - d * 0.22, 0.85, '#ffab55', 0.2, 0.42 * d);
+    }
+
+    // pools of warm lamplight along the pavements, as if from lamps just out of view
+    for (let r = 1; r < R; r++) {
+      const kind = game.rows[r].kind;
+      if (kind !== 'safe' && kind !== 'start') continue;
+      const [cA, cB] = span(r);
+      const phase = (r * 1.37) % 2.6;
+      for (let x = F.x(cA) + phase; x < F.x(cB); x += 2.6) {
+        const big = rng();
+        lights.pool(x, y + 0.004, F.z(r) - d * 0.1 + (rng() - 0.5) * d * 0.16, 1.0 + big * 0.35, '#ffa24a', 0.24 + big * 0.08, (0.46 + big * 0.08) * d);
+      }
+    }
+
+    // fallen plane leaves and the odd Georgian cross set into the paving
+    const leafCols = ['#c98a3a', '#d9a441', '#a8602c', '#8a5a2a', '#b77a36'];
+    const leaf = G.plane(0.07, 0.045).rotateX(-Math.PI / 2);
+    const arm = ARM || (ARM = G.extrude([[-0.06, 0], [0.06, 0], [0.16, 0.44], [-0.16, 0.44]], 0.003).rotateX(-Math.PI / 2));
+    for (let r = 0; r < R; r++) {
+      const row = game.cells[r];
+      const [cA, cB] = span(r);
+      const pave = game.rows[r].kind === 'safe' || game.rows[r].kind === 'start';
+      for (let c = cA; c <= cB; c++) {
+        const cell = row[c];
+        if (!cell || cell.k !== 'walk') continue;
+        if (rng() < 0.22) {
+          const lx = F.x(c) + (rng() - 0.5) * 0.7;
+          const lz = F.z(r) + (rng() - 0.5) * d * 0.7;
+          const n = 2 + ((rng() * 5) | 0);
+          for (let i = 0; i < n; i++) {
+            B.add(leaf, leafCols[(rng() * leafCols.length) | 0], { at: [lx + (rng() - 0.5) * 0.3, y + 0.003 + i * 0.0004, lz + (rng() - 0.5) * 0.24], rot: [0, rng() * 6.3, 0], scale: 0.7 + rng() * 0.6 });
+          }
+        }
+      }
+      if (!pave) continue;
+      // a cross every few metres, away from the middle column
+      for (let c = cA + 2; c <= cB - 2; c++) {
+        if (((c - CENTER + r * 5) % 11 + 11) % 11 !== 0 || c === CENTER) continue;
+        const cx = F.x(c);
+        const cz = F.z(r);
+        // a worn painted Bolnisi cross: four flared arms in a ring
+        const S = 0.34;
+        B.add(G.cyl(S * 0.6, S * 0.6, 0.003, 20, { base: true }), '#b7ab98', { at: [cx, y + 0.001, cz] });
+        B.add(G.cyl(S * 0.54, S * 0.54, 0.004, 20, { base: true }), '#ddd3c2', { at: [cx, y + 0.0012, cz] });
+        for (let k = 0; k < 4; k++) {
+          B.add(arm, '#a9463c', { at: [cx, y + 0.0045, cz], rot: [0, (k * Math.PI) / 2, 0], scale: S });
+        }
+      }
+    }
+
+    object.add(lights.build());
+    return { object };
   },
 };
