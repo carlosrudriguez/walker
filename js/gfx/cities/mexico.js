@@ -2,10 +2,11 @@
 // The band, west to east as in the city: Chapultepec Castle on its wooded hill
 // above the lake, Torre Reforma and Torre BBVA, the Palacio de Bellas Artes,
 // the Torre Latinoamericana and the Zocalo with its giant flag, the Cathedral
-// and the Palacio Nacional; the volcanoes behind.
-// The field is Paseo de la Reforma: green cycle lanes, garden walks, the
-// Metrobus lane and the planted central reservation, crossed only at the
-// glorietas of the Diana, the Angel and the Palma.
+// and the Palacio Nacional, then the Monumento a la Revolucion on the Plaza de
+// la Republica; the volcanoes behind.
+// The field is Paseo de la Reforma: jacarandas in bloom along the far pavement,
+// green cycle lanes, garden walks, the Metrobus lane and the planted central
+// reservation, crossed only at the glorietas of the Diana, the Angel and the Palma.
 
 import { THREE, Bake, G, PROPS, canvasTex, flag, mulberry } from '../kit.js';
 import { PAVE_H } from '../ground.js';
@@ -531,7 +532,9 @@ function glassTower(b, W, rng, o) {
   return top;
 }
 
-function jacaranda(b, x, z, s, rng, y = Y0) {
+// A jacaranda in bloom. `fall` keeps the fallen blossom to a bed:
+// { rx, rz, y } is the half size of the bed and the height of its top.
+function jacaranda(b, x, z, s, rng, y = Y0, fall = null) {
   const trunk = '#4b3a31';
   b.add(G.cyl(0.04 * s, 0.065 * s, 0.6 * s, 6, { base: true }), trunk, { at: [x, y, z], rot: [0, 0, 0.05] });
   b.add(G.cyl(0.02 * s, 0.035 * s, 0.4 * s, 5, { base: true }), trunk, { at: [x, y + 0.42 * s, z], rot: [0, 0, 0.75] });
@@ -558,8 +561,35 @@ function jacaranda(b, x, z, s, rng, y = Y0) {
   // fallen blossom
   for (let i = 0; i < 9; i++) {
     const a = rng() * TAU;
+    if (fall) {
+      const k = 0.2 + rng() * 0.8;
+      b.add(G.cyl(0.03, 0.03, 0.006, 4, { base: true }), i % 2 ? '#b58ae6' : '#9a6fd4', { at: [x + Math.cos(a) * k * fall.rx, fall.y, z + Math.sin(a) * k * fall.rz] });
+      continue;
+    }
     const r = (0.15 + rng() * 0.5) * s;
     b.add(G.cyl(0.035, 0.035, 0.006, 5, { base: true }), i % 2 ? '#b58ae6' : '#9a6fd4', { at: [x + Math.cos(a) * r, y + 0.002, z + Math.sin(a) * r * 0.8] });
+  }
+}
+
+// A young jacaranda of the central reservation, its crown kept low and round
+// so that the lanes behind stay in view: none of it is more than 0.4 above the
+// pavement. A few of its petals lie on the bed.
+function youngJacaranda(b, x, y, z, rng, fall) {
+  const top = PAVE_H + 0.4;
+  const cy = Math.min(y + 0.25, top - 0.1);
+  b.add(G.cyl(0.014, 0.022, cy - y, 5, { base: true }), '#4b3a31', { at: [x, y, z], rot: [0, 0, 0.04] });
+  // a wide, flat crown that spreads over the hedges either side
+  const blobs = [[0, 0.01, 0, 0.17, 0], [-0.16, -0.02, 0.03, 0.12, 1], [0.16, -0.01, -0.03, 0.12, 2], [0.04, -0.02, 0.12, 0.11, 1], [-0.04, -0.02, -0.12, 0.11, 2]];
+  const lo = ['#5f3c9e', '#6c45ad', '#5a3a96'];
+  const hi = ['#bb93ee', '#c9a2f4', '#ab84e0'];
+  for (const [dx, dy, dz, r, c] of blobs) {
+    // turned about the upright only, so that the squashed crown stays low
+    b.add(G.ico(r, 0), lo[c], { at: [x + dx, cy + dy, z + dz], rot: [0, rng() * 3, 0], scale: [1, 0.52, 1], to: hi[c], mat: 'flat' });
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = rng() * TAU;
+    const k = 0.3 + rng() * 0.7;
+    b.add(G.cyl(0.025, 0.025, 0.005, 4, { base: true }), i % 2 ? '#b58ae6' : '#9a6fd4', { at: [x + Math.cos(a) * k * fall.rx, fall.y, z + Math.sin(a) * k * fall.rz] });
   }
 }
 
@@ -971,45 +1001,216 @@ function torreLatino(b, W, rng, x, z, floors = [10, 10, 7], topY = 5.3) {
   return { top: my + mh };
 }
 
-// ---------------------------------------------------------------- a colonial church
+// ---------------------------------------------------------------- the Monumento a la Revolucion
 
-function church(b, x, z, rng) {
+// One face of the arch block above the springing: the spandrels and the attic
+// over a round arch of radius a, hw wide either side of the centre, h tall.
+function archFace(hw, a, h, n = 14) {
+  const pts = hw > a + 1e-4 ? [[-hw, 0], [-a, 0]] : [[-a, 0]];
+  for (let i = 1; i < n; i++) {
+    const t = Math.PI - (i / n) * Math.PI;
+    pts.push([Math.cos(t) * a, Math.sin(t) * a]);
+  }
+  pts.push([a, 0]);
+  if (hw > a + 1e-4) pts.push([hw, 0]);
+  pts.push([hw, h], [-hw, h]);
+  return pts;
+}
+
+// a thin band following a round arch, from radius r0 to r1
+function arcBand(r0, r1, n = 14) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const t = Math.PI - (i / n) * Math.PI;
+    pts.push([Math.cos(t) * r1, Math.sin(t) * r1]);
+  }
+  for (let i = n; i >= 0; i--) {
+    const t = Math.PI - (i / n) * Math.PI;
+    pts.push([Math.cos(t) * r0, Math.sin(t) * r0]);
+  }
+  return pts;
+}
+
+// one of the four groups of figures on the corners of the attic
+function cornerGroup(b, x, y, z, ry, rng) {
+  const st = '#d9c39a';
+  const hi = '#fbe8c0';
+  const c = Math.cos(ry);
+  const s = Math.sin(ry);
+  const P = (dx, dy, dz) => [x + dx * c + dz * s, y + dy, z - dx * s + dz * c];
+  b.add(G.box(0.34, 0.08, 0.34, { base: true }), '#b39572', { at: P(0, 0, 0), rot: [0, ry, 0], to: st });
+  // a standing figure in the middle with an arm raised, two seated ones either side
+  b.add(G.lathe([[0.001, 0], [0.055, 0], [0.05, 0.1], [0.04, 0.2], [0.03, 0.24], [0.001, 0.25]], 7), st, { at: P(0, 0.08, 0), to: hi });
+  b.add(G.sphere(0.03, 7, 5), hi, { at: P(0, 0.36, 0) });
+  aim(b, G.cyl(0.012, 0.014, 1, 4), P(0.02, 0.3, 0), P(0.06 + rng() * 0.03, 0.44, 0.02), st, { to: hi });
+  for (const sd of [-1, 1]) {
+    b.add(G.box(0.085, 0.11, 0.08, { base: true }), st, { at: P(sd * 0.11, 0.08, 0.04), rot: [0, ry + sd * 0.4, 0], to: hi });
+    b.add(G.box(0.085, 0.05, 0.11, { base: true }), st, { at: P(sd * 0.11, 0.08, 0.08), rot: [0, ry + sd * 0.4, 0] });
+    b.add(G.sphere(0.026, 7, 5), hi, { at: P(sd * 0.115, 0.215, 0.045) });
+  }
+}
+
+// The Monumento a la Revolucion on the Plaza de la Republica: four great piers of
+// dark volcanic stone joined by arches, the attic with its corner groups, and the
+// copper dome with its bronze ribs and lantern. Floodlit gold at dusk, glowing
+// red-orange inside. Built a little larger than the rest of the band so that it
+// reads from the game camera. Returns its top and pools of floodlight.
+function revolucion(b, x, z, rng, k = 1.15) {
+  let out = null;
+  b.sub({ at: [x, Y0 * (1 - k), z], scale: k }, (q) => {
+    out = monumentBody(q, 0, 0, rng);
+  });
+  return {
+    top: Y0 + (out.top - Y0) * k,
+    pools: out.pools.map(([px, pz, py, r]) => [x + px * k, z + pz * k, py, r * k]),
+  };
+}
+
+function monumentBody(b, x, z, rng) {
   const y = Y0;
-  const st = '#b99f7c';
-  const hi = '#e9d6b0';
-  // nave
-  b.add(G.box(1.5, 1.2, 2.0, { base: true }), TEZONTLE, { at: [x, y, z], to: '#b8614c' });
-  b.add(G.box(1.58, 0.05, 2.08, { base: true }), hi, { at: [x, y + 1.2, z] });
-  // carved stone front
-  b.add(G.extrude([[-0.42, 0], [0.42, 0], [0.42, 1.25], [0.2, 1.45], [0, 1.62], [-0.2, 1.45], [-0.42, 1.25]], 0.1), st, { at: [x, y, z + 1.02], to: hi });
-  b.add(G.extrude([[-0.14, 0], [0.14, 0], [0.14, 0.36], [0, 0.5], [-0.14, 0.36]], 0.03), '#4a3324', { at: [x, y, z + 1.08] });
-  b.add(G.cyl(0.1, 0.1, 0.03, 10), '#ffc470', { at: [x, y + 0.95, z + 1.075], rot: [Math.PI / 2, 0, 0], mat: 'glow' });
-  for (const dx of [-0.26, 0.26]) b.add(G.cyl(0.035, 0.04, 1.1, 8, { base: true }), hi, { at: [x + dx, y, z + 1.09] });
-  // twin bell towers
-  for (const s of [-1, 1]) {
-    const tx = x + s * 0.7;
-    const tz = z + 0.78;
-    b.add(G.box(0.5, 1.35, 0.5, { base: true }), TEZONTLE, { at: [tx, y, tz], to: '#b8614c' });
-    b.add(G.box(0.56, 0.05, 0.56, { base: true }), hi, { at: [tx, y + 1.35, tz] });
-    b.add(G.box(0.42, 0.46, 0.42, { base: true }), st, { at: [tx, y + 1.4, tz], to: hi });
-    for (let i = 0; i < 4; i++) {
-      const a = (i * Math.PI) / 2;
-      b.add(G.box(0.14, 0.26, 0.02), '#2e2622', { at: [tx + Math.sin(a) * 0.212, y + 1.62, tz + Math.cos(a) * 0.212], rot: [0, a, 0] });
+  const S = 2.1; // the square of the four piers
+  const p = 0.56; // a pier
+  const a = (S - 2 * p) / 2; // arch radius
+  const hs = 1.0; // springing of the arches
+  const H1 = 1.86; // top of the arch block
+  const stone = '#4a3d36'; // dark volcanic stone
+  const stoneHi = '#a87e52'; // warmed by the floodlights higher up
+  const band = '#efd6a6';
+  const inner = ['#9c2c18', '#f07a30'];
+
+  // the plinth: two low steps of grey stone
+  b.add(G.box(S + 0.36, 0.04, S + 0.36, { base: true }), '#9a8c7a', { at: [x, y, z] });
+  b.add(G.box(S + 0.18, 0.05, S + 0.18, { base: true }), '#b5a68f', { at: [x, y + 0.04, z] });
+  const by = y + 0.09;
+  // the floor between the piers, lit from within
+  b.add(G.box(2 * a + 0.02, 0.004, 2 * a + 0.02, { base: true }), '#5e2014', { at: [x, by, z], mat: 'glow' });
+  ['#74261a', '#8c2e1a', '#a63a1e', '#c04a22', '#d85e2a', '#ec7636'].forEach((colr, i) => {
+    b.add(G.cyl(a * (1 - i * 0.15), a * (1 - i * 0.15), 0.004, 20, { base: true }), colr, { at: [x, by + 0.001 + i * 0.0006, z], mat: 'glow' });
+  });
+
+  // the four piers
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const px = x + sx * (S / 2 - p / 2);
+      const pz = z + sz * (S / 2 - p / 2);
+      b.add(G.box(p + 0.06, 0.16, p + 0.06, { base: true }), '#5a483c', { at: [px, by, pz], to: stone });
+      b.add(G.box(p, hs, p, { base: true }), stone, { at: [px, by, pz], to: stoneHi });
+      // lighter bands across the stone, and a deep vertical panel on the outer faces
+      for (const yy of [0.16, 0.36, 0.56, 0.76]) b.add(G.box(p + 0.016, 0.035, p + 0.016, { base: true }), band, { at: [px, by + yy, pz] });
+      b.add(G.box(p * 0.42, hs - 0.36, 0.012, { base: true }), '#4a3a30', { at: [px, by + 0.22, pz + sz * (p / 2 + 0.004)], to: '#8a6a48' });
+      b.add(G.box(0.012, hs - 0.36, p * 0.42, { base: true }), '#4a3a30', { at: [px + sx * (p / 2 + 0.004), by + 0.22, pz], to: '#8a6a48' });
+      // the impost at the springing
+      b.add(G.box(p + 0.05, 0.05, p + 0.05, { base: true }), band, { at: [px, by + hs - 0.05, pz] });
+      // the inner faces glow red: the monument is lit so at night
+      b.add(G.box(0.006, hs - 0.05, p - 0.04, { base: true }), inner[0], { at: [px - sx * (p / 2 + 0.004), by, pz], mat: 'glow', to: inner[1] });
+      b.add(G.box(p - 0.04, hs - 0.05, 0.006, { base: true }), inner[0], { at: [px, by, pz - sz * (p / 2 + 0.004)], mat: 'glow', to: inner[1] });
+      // a floodlight at the foot of each outer face
+      b.add(G.box(0.14, 0.05, 0.06, { base: true }), '#2b2a2a', { at: [px, y + 0.09, pz + sz * (p / 2 + 0.1)] });
+      b.add(G.box(0.12, 0.012, 0.04, { base: true }), '#ffe2a0', { at: [px, y + 0.14, pz + sz * (p / 2 + 0.1)], mat: 'glow' });
     }
-    b.add(G.box(0.48, 0.04, 0.48, { base: true }), hi, { at: [tx, y + 1.86, tz] });
-    b.add(G.box(0.3, 0.2, 0.3, { base: true }), st, { at: [tx, y + 1.9, tz], to: hi });
-    b.add(G.dome(0.17, 10, 5), '#e2a22c', { at: [tx, y + 2.1, tz], to: '#f7d660', mat: 'paint' });
-    b.add(G.cyl(0.008, 0.008, 0.2, 4, { base: true }), IRON, { at: [tx, y + 2.27, tz] });
-    b.add(G.box(0.09, 0.012, 0.012), IRON, { at: [tx, y + 2.4, tz] });
   }
-  // tiled crossing dome
-  b.add(G.cyl(0.52, 0.54, 0.3, 8, { base: true }), st, { at: [x, y + 1.25, z - 0.35], to: hi, mat: 'flat' });
-  b.add(G.lathe([[0.56, 0], [0.54, 0.1], [0.44, 0.3], [0.26, 0.45], [0.06, 0.5], [0.05, 0.6], [0, 0.62]], 16), '#d9892a', { at: [x, y + 1.55, z - 0.35], to: '#f7d660', mat: 'paint' });
+
+  // the arches and the block over them, front and back, then the sides between
+  const ah = H1 - hs;
+  const front = G.extrude(archFace(S / 2, a, ah), p);
+  const side = G.extrude(archFace(a, a, ah), p);
+  for (const sz of [-1, 1]) b.add(front, stone, { at: [x, by + hs, z + sz * (S / 2 - p / 2)], to: stoneHi });
+  for (const sx of [-1, 1]) b.add(side, stone, { at: [x + sx * (S / 2 - p / 2), by + hs, z], rot: [0, Math.PI / 2, 0], to: stoneHi });
+  // archivolts: a pale moulding round each arch, glowing on its inner edge
+  const ring = G.extrude(arcBand(a - 0.004, a + 0.05), 0.03);
+  const glowRing = G.extrude(arcBand(a - 0.02, a - 0.004), p - 0.02);
+  for (let i = 0; i < 4; i++) {
+    const ry = (i * Math.PI) / 2;
+    const ox = Math.sin(ry);
+    const oz = Math.cos(ry);
+    b.add(ring, band, { at: [x + ox * (S / 2 + 0.012), by + hs, z + oz * (S / 2 + 0.012)], rot: [0, ry, 0] });
+    b.add(glowRing, '#ff8a3c', { at: [x + ox * (S / 2 - p / 2), by + hs, z + oz * (S / 2 - p / 2)], rot: [0, ry, 0], mat: 'glow' });
+    // the keystone
+    b.add(G.box(0.1, 0.14, 0.04), band, { at: [x + ox * (S / 2 + 0.02), by + hs + a + 0.04, z + oz * (S / 2 + 0.02)], rot: [0, ry, 0] });
+  }
+  // the frieze over the arches and the heavy cornice
+  for (const yy of [hs + a + 0.13]) b.add(G.box(S + 0.02, 0.035, S + 0.02, { base: true }), band, { at: [x, by + yy, z] });
+  b.add(G.box(S + 0.1, 0.06, S + 0.1, { base: true }), band, { at: [x, by + H1, z], to: '#fff0c8' });
+  b.add(G.box(S + 0.04, 0.04, S + 0.04, { base: true }), '#8a6c4c', { at: [x, by + H1 + 0.06, z] });
+  const ty = by + H1 + 0.1;
+
+  // the corner groups
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) cornerGroup(b, x + sx * (S / 2 - 0.2), ty, z + sz * (S / 2 - 0.2), Math.atan2(sx, sz), rng);
+  }
+
+  // the attic under the dome: a square base with rounded corners, then the drum
+  b.add(G.rbox(1.46, 0.24, 1.46, 0.12, { base: true }), stone, { at: [x, ty, z], to: stoneHi });
+  b.add(G.box(1.5, 0.035, 1.5, { base: true }), band, { at: [x, ty + 0.24, z] });
+  const dy = ty + 0.275;
+  b.add(G.cyl(0.64, 0.66, 0.14, 20, { base: true }), stone, { at: [x, dy, z], to: stoneHi });
   for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * TAU;
-    b.add(G.torus(0.52, 0.018, 4, 8, Math.PI / 2), '#2f77a8', { at: [x, y + 1.55, z - 0.35], rot: [0, a, 0] });
+    const t = ((i + 0.5) / 8) * TAU;
+    b.add(G.cyl(0.04, 0.04, 0.02, 8), '#ffb34a', { at: [x + Math.sin(t) * 0.655, dy + 0.07, z + Math.cos(t) * 0.655], rot: [Math.PI / 2, 0, -t], mat: 'glow' });
   }
-  b.add(G.sphere(0.04, 6, 5), GOLD, { at: [x, y + 2.2, z - 0.35], mat: 'metal' });
+  b.add(G.cyl(0.68, 0.68, 0.03, 20, { base: true }), band, { at: [x, dy + 0.14, z] });
+
+  // the double dome: the inner shell shows as a band, the copper outer one above
+  const oy = dy + 0.17;
+  const prof = [[0.62, 0], [0.615, 0.1], [0.59, 0.22], [0.54, 0.36], [0.46, 0.5], [0.35, 0.62], [0.22, 0.71], [0.1, 0.76], [0.001, 0.775]];
+  b.add(G.lathe(prof, 20), '#2f574c', { at: [x, oy, z], to: '#7aa88e', mat: 'paint' });
+  // bronze ribs following the curve
+  for (let i = 0; i < 8; i++) {
+    const t = (i / 8) * TAU + Math.PI / 8;
+    const pts = prof.slice(0, 8).map(([r, h]) => [x + Math.sin(t) * (r + 0.012), oy + h, z + Math.cos(t) * (r + 0.012)]);
+    b.add(G.tube(pts, 0.016, 10, 4), '#9a6a2c', { mat: 'metal', to: '#e0b060' });
+  }
+  b.add(G.torus(0.6, 0.016, 4, 20), '#9a6a2c', { at: [x, oy + 0.16, z], rot: [Math.PI / 2, 0, 0], mat: 'metal' });
+
+  // the lantern, the mirador at the top
+  const ly = oy + 0.75;
+  b.add(G.cyl(0.14, 0.16, 0.04, 12, { base: true }), '#9a6a2c', { at: [x, ly, z], mat: 'metal' });
+  b.add(G.cyl(0.11, 0.11, 0.16, 12, { base: true }), '#ffd27a', { at: [x, ly + 0.04, z], mat: 'glow' });
+  for (let i = 0; i < 8; i++) {
+    const t = (i / 8) * TAU;
+    b.add(G.box(0.022, 0.16, 0.022, { base: true }), '#5a4630', { at: [x + Math.sin(t) * 0.115, ly + 0.04, z + Math.cos(t) * 0.115], mat: 'metal' });
+  }
+  b.add(G.cyl(0.15, 0.15, 0.03, 12, { base: true }), '#9a6a2c', { at: [x, ly + 0.2, z], mat: 'metal' });
+  b.add(G.dome(0.12, 12, 4), '#3a6858', { at: [x, ly + 0.23, z], scale: [1, 0.8, 1], to: '#7aa88e', mat: 'paint' });
+  b.add(G.cyl(0.006, 0.014, 0.16, 5, { base: true }), '#e0b060', { at: [x, ly + 0.32, z], mat: 'metal' });
+  b.add(G.sphere(0.025, 8, 6), GOLD, { at: [x, ly + 0.38, z], mat: 'metal' });
+  return { top: ly + 0.48, pools: [[x, z, y + 0.09, 0.62], [x - 0.6, z + S / 2 + 0.25, y + 0.09, 0.42], [x + 0.6, z + S / 2 + 0.25, y + 0.09, 0.42]] };
+}
+
+// The Plaza de la Republica round the monument: pale paving, rows of fountain jets
+// set flush in the floor, a few people about.
+function plazaRepublica(b, x, z, rng) {
+  const y = Y0;
+  const x0 = x - 1.55;
+  const x1 = x + 1.55;
+  const z0 = z - 1.5;
+  const z1 = -1.28;
+  b.add(G.box(x1 - x0, 0.014, z1 - z0, { base: true }), '#c4b296', { at: [(x0 + x1) / 2, y, (z0 + z1) / 2] });
+  for (let xx = x0 + 0.35; xx < x1; xx += 0.35) b.add(G.box(0.012, 0.004, z1 - z0, { base: true }), '#a8977c', { at: [xx, y + 0.014, (z0 + z1) / 2] });
+  for (let zz = z0 + 0.35; zz < z1; zz += 0.35) b.add(G.box(x1 - x0, 0.004, 0.012, { base: true }), '#a8977c', { at: [(x0 + x1) / 2, y + 0.014, zz] });
+  b.add(G.box(x1 - x0 + 0.06, 0.03, 0.05, { base: true }), '#e0d2b6', { at: [(x0 + x1) / 2, y, z1 + 0.02] });
+  // the floor fountains: two fields of jets in front, on wet dark stone
+  const zf = z + 1.5; // in front of the monument's plinth
+  const fz = (zf + z1) / 2;
+  for (const sx of [-1, 1]) {
+    const fx = x + sx * 0.88;
+    b.add(G.box(0.9, 0.004, 0.46, { base: true }), '#6e6458', { at: [fx, y + 0.014, fz], mat: 'paint' });
+    for (let i = 0; i < 4; i++) {
+      for (let k = 0; k < 2; k++) {
+        const jx = fx - 0.3 + i * 0.2;
+        const jz = fz - 0.1 + k * 0.2;
+        const h = 0.1 + ((i + k) % 2) * 0.06 + rng() * 0.03;
+        b.add(G.cyl(0.03, 0.03, 0.003, 6, { base: true }), '#cfeaf2', { at: [jx, y + 0.018, jz], mat: 'glow' });
+        b.add(G.cone(0.016, h, 5, { base: true }), '#e8f6ff', { at: [jx, y + 0.018, jz], mat: 'glow' });
+      }
+    }
+  }
+  for (let i = 0; i < 9; i++) {
+    const px = x0 + 0.2 + rng() * (x1 - x0 - 0.4);
+    const pz = zf + rng() * (z1 - zf);
+    if (Math.abs(Math.abs(px - x) - 0.88) < 0.5) continue;
+    person(b, px, pz, PAPEL[(i * 3) % PAPEL.length], i % 2 ? '#c98e62' : '#a87450', rng() * 3, y + 0.014);
+  }
 }
 
 // ---------------------------------------------------------------- papel picado
@@ -1913,26 +2114,30 @@ function build(ctx) {
   }
 
   // ---- older stone buildings and Reforma towers on the wings
+  const MRX = 18.6;
+  const MRZ = -3.45;
   stoneBlock(b, W, rng, { x: -3.6, z: -3.0, w: 2.2, d: 1.7, floors: 4, k: 'cr', pediment: true });
   stoneBlock(b, W, rng, { x: -6.3, z: -3.1, w: 2.6, d: 1.7, floors: 5, k: 'tz', turret: 1 });
   stoneBlock(b, W, rng, { x: -9.3, z: -3.0, w: 2.7, d: 1.7, floors: 4, k: 'oc' });
-  church(b, 18.7, -3.5, rng);
+  // the Monumento a la Revolucion on its plaza
+  plazaRepublica(b, MRX, MRZ, rng);
+  const monu = revolucion(b, MRX, MRZ, rng);
   stoneBlock(b, W, rng, { x: 21.6, z: -3.2, w: 2.6, d: 1.8, floors: 5, k: 'cr', pediment: true });
   stoneBlock(b, W, rng, { x: 24.5, z: -3.2, w: 2.6, d: 1.8, floors: 4, k: 'oc' });
-  for (const [x, w, f, k] of [[0.4, 2.0, 2, 'oc'], [2.6, 2.2, 3, 'cr'], [7.2, 2.0, 3, 'tz'], [11.2, 2.4, 2, 'cr'], [13.6, 2.0, 3, 'oc']]) {
+  for (const [x, w, f, k] of [[0.4, 2.0, 2, 'oc'], [2.6, 2.2, 3, 'cr'], [7.2, 2.0, 3, 'tz'], [11.2, 2.4, 2, 'cr'], [13.6, 2.0, 3, 'oc'], [18.4, 2.6, 3, 'cr']]) {
     stoneBlock(b, W, rng, { x, z: -6.55, w, d: 1.1, floors: f, k, awnings: false, tanks: 2 });
   }
   const towers = [
     [-10.6, -5.9, 1.5, 1.3, 2.0, 'ga', 0], [-8.6, -5.6, 1.5, 1.3, 2.2, 'gb', 1], [-6.6, -6.0, 1.6, 1.3, 1.8, 'gc', 2],
     [-4.6, -5.7, 1.5, 1.3, 2.1, 'ga', 1], [-2.6, -6.0, 1.5, 1.3, 1.8, 'gb', 0], [-0.7, -5.7, 1.3, 1.2, 1.6, 'gc', 2],
-    [16.2, -5.8, 1.5, 1.3, 2.1, 'gb', 1], [18.2, -6.0, 1.6, 1.3, 1.8, 'ga', 2], [20.2, -5.7, 1.5, 1.3, 2.2, 'gc', 0],
+    [16.0, -5.8, 1.5, 1.3, 2.1, 'gb', 1], [20.6, -5.7, 1.5, 1.3, 2.2, 'gc', 0],
     [22.2, -6.0, 1.6, 1.3, 1.9, 'gb', 1], [24.2, -5.8, 1.6, 1.3, 2.1, 'ga', 0],
   ];
   for (const [x, z, w, d, h, k, crown] of towers) glassTower(b, W, rng, { x, z, w, d, h, k, crown });
 
   // ---- trees: the Bosque round the hill, jacarandas along the promenade
   for (const [x, z, s] of [[-1.3, -2.6, 1.2], [-1.9, -4.1, 1.25], [-0.9, -4.9, 1.1], [3.95, -3.5, 0.95], [-1.5, -1.6, 1.0], [7.95, -6.0, 1.0]]) ash(b, x, z, s, rng);
-  for (const [x, z, s] of [[-2.4, -1.05, 1.15], [-4.9, -1.0, 1.2], [-7.6, -1.05, 1.2], [-10.2, -1.0, 1.15], [17.4, -1.05, 1.2], [20.0, -1.0, 1.2], [22.6, -1.05, 1.15], [-0.35, -3.3, 1.0]]) jacaranda(b, x, z, s, rng);
+  for (const [x, z, s] of [[-2.4, -1.05, 1.15], [-4.9, -1.0, 1.2], [-7.6, -1.05, 1.2], [-10.2, -1.0, 1.15], [16.75, -1.05, 1.2], [20.45, -1.0, 1.15], [22.7, -1.05, 1.15], [-0.35, -3.3, 1.0]]) jacaranda(b, x, z, s, rng);
 
   // ---- the promenade: lamps, papel picado, the taco stand, benches and people
   tacoStand(b, 8.45, -1.1);
@@ -1960,6 +2165,8 @@ function build(ctx) {
     lampPost(b, lx, -0.72, { h: 1.0 });
     lamps.push([lx, -0.72, Y0, 0.5]);
   }
+  // the floodlights on the Monumento
+  for (const pl of monu.pools) lamps.push(pl);
 
   // ---- assemble
   object.add(b.build());
@@ -2264,9 +2471,6 @@ const REG = {
   lane: [0, 0, 256, 128],
   bike: [256, 0, 384, 128],
   arrow: [384, 0, 512, 64],
-  pet1: [512, 0, 640, 128],
-  pet2: [640, 0, 768, 128],
-  pet3: [768, 0, 896, 128],
   dock: [0, 128, 512, 256],
   stripe: [512, 128, 576, 256],
   path: [576, 128, 704, 256],
@@ -2339,23 +2543,6 @@ function drawFieldAtlas(c) {
     c.lineTo(x0 + 84, y0 + 38);
     c.lineTo(x0 + 8, y0 + 38);
     c.fill();
-  }
-  // fallen jacaranda petals
-  for (const key of ['pet1', 'pet2', 'pet3']) {
-    const [x0, y0] = REG[key];
-    const n = key === 'pet3' ? 120 : 60;
-    for (let i = 0; i < n; i++) {
-      const a = rng() * TAU;
-      const r = Math.pow(rng(), 0.7) * 58;
-      const px = x0 + 64 + Math.cos(a) * r;
-      const py = y0 + 64 + Math.sin(a) * r;
-      c.fillStyle = ['#8a5ccf', '#a77be0', '#c29cf0', '#7a4ec0'][(rng() * 4) | 0];
-      c.globalAlpha = 0.65 + rng() * 0.35;
-      c.beginPath();
-      c.ellipse(px, py, 3 + rng() * 2.5, 2 + rng() * 1.5, rng() * 3, 0, TAU);
-      c.fill();
-    }
-    c.globalAlpha = 1;
   }
   // an Ecobici dock painted on the paving: the rail, ten numbered bays
   {
@@ -2487,6 +2674,69 @@ function slimLamp(b, x, z, y = PH) {
   b.add(G.sphere(0.035, 6, 4), '#fff2c8', { at: [x, y + 1.0, z], mat: 'glow' });
 }
 
+// The far pavement between the photo spots: low clipped hedges in stone-edged
+// beds, broken by jacarandas in bloom standing in their own tree pits. Only the
+// landmark band lies behind this row, so the trees hide no lane. A full-grown
+// tree stands only where a hedge is on either side, clear of the photo spots; on
+// a narrow screen, where single hedges sit between the spots, a smaller one whose
+// crown keeps to its own cell.
+function farPavement(b, F, game, cA, cB) {
+  const row = game.cells[0];
+  const zc = F.z(0);
+  const dep = Math.min(0.62, F.d * 0.62);
+  const hedge = (c) => !!row[c] && row[c].style === 'hedge';
+  const spot = (c) => !!row[c] && row[c].style === 'spot';
+  const tree = (c) => {
+    if (!hedge(c)) return 0;
+    if (hedge(c - 1) && hedge(c + 1)) return (((c - CENTER) % 2) + 2) % 2 ? 0 : 1;
+    return spot(c - 1) && spot(c + 1) ? 0.74 : 0;
+  };
+  const hh = 0.2;
+  const kerb = (x0, x1) => {
+    b.add(G.box(x1 - x0 + 0.1, 0.05, dep + 0.1, { base: true }), '#d2c8b4', { at: [(x0 + x1) / 2, PH, zc], to: '#ebe3d2' });
+    b.add(G.box(x1 - x0 + 0.02, 0.012, dep + 0.02, { base: true }), '#4b3a2c', { at: [(x0 + x1) / 2, PH + 0.05, zc] });
+  };
+  const bed = (c0, c1) => {
+    const rng = mulberry(7070 + c0 * 31);
+    const x0 = F.x(c0) - 0.5 + 0.08;
+    const x1 = F.x(c1) + 0.5 - 0.08;
+    const w = x1 - x0;
+    const cx = (x0 + x1) / 2;
+    kerb(x0, x1);
+    b.add(G.box(w - 0.04, hh - 0.04, dep - 0.06, { base: true }), '#24532b', { at: [cx, PH + 0.05, zc], to: '#4a8e40' });
+    b.add(G.box(w - 0.1, 0.04, dep - 0.12, { base: true }), '#4a8e40', { at: [cx, PH + 0.01 + hh, zc], to: '#5a9c48' });
+    for (let i = 0; i < w * 2.4; i++) {
+      b.add(G.ico(0.09 + rng() * 0.04, 0), '#3f7d3c', { at: [x0 + 0.14 + rng() * (w - 0.28), PH + 0.05 + hh - 0.01, zc + (rng() - 0.5) * dep * 0.5], scale: [1.4, 0.42, 1.1], rot: [0, rng() * 3, 0], to: '#68a64e', mat: 'flat' });
+    }
+    for (let i = 0; i < w * 4; i++) {
+      b.add(OCT(0.028), FLOWERS[(rng() * 4) | 0], { at: [x0 + 0.12 + rng() * (w - 0.24), PH + 0.05 + hh + 0.03, zc + (rng() - 0.5) * dep * 0.7], mat: 'flat' });
+    }
+  };
+  // hedges are cut into lengths so that they look built, and opened round each tree
+  let start = null;
+  for (let c = cA - 1; c <= cB + 2; c++) {
+    const on = c <= cB + 1 && hedge(c) && !tree(c);
+    if (start !== null && (!on || c % 6 === 0)) {
+      bed(start, c - 1);
+      start = null;
+    }
+    if (on && start === null) start = c;
+  }
+  for (let c = cA - 1; c <= cB + 1; c++) {
+    const s = tree(c);
+    if (!s) continue;
+    const rng = mulberry(7171 + c * 37);
+    const x = F.x(c);
+    // the tree pit: a kerb, dark soil, a ring of low planting, blossom on the ground
+    kerb(x - 0.42, x + 0.42);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * TAU + rng() * 0.3;
+      b.add(G.ico(0.07, 0), '#2f6a36', { at: [x + Math.cos(a) * 0.3, PH + 0.08, zc + Math.sin(a) * dep * 0.36], scale: [1.3, 0.6, 1.1], rot: [0, rng() * 3, 0], to: '#5e9c48', mat: 'flat' });
+    }
+    jacaranda(b, x + (rng() - 0.5) * 0.08 * s, zc, s, rng, PH + 0.062, { rx: 0.3, rz: dep * 0.32, y: PH + 0.063 });
+  }
+}
+
 // Reforma's planted central reservation, between two runs of columns
 function reservation(b, F, r, ca, cb, rng) {
   const d = F.d;
@@ -2523,7 +2773,7 @@ function reservation(b, F, r, ca, cb, rng) {
       if (fx < x0 + 0.06 || fx > x1 - 0.06) continue;
       b.add(OCT(0.032 + rng() * 0.012), rng() < 0.7 ? tint : '#fff3e0', { at: [fx, PH + 0.13 + rng() * 0.02, zc + (rng() - 0.5) * inner], mat: 'flat' });
     }
-    if (c % 3 === 2 && c > ca && c < cb) b.add(G.ico(0.1, 1), '#2c6433', { at: [x, PH + 0.15, zc], scale: [1, 0.95, 1], to: '#5f9c48', mat: 'flat' });
+    if (c % 3 === 2) youngJacaranda(b, x, PH + 0.072, zc, rng, { rx: 0.3, rz: inner * 0.45, y: PH + 0.072 });
     if (c % 3 === 1 && c > ca && c < cb) {
       for (let k = 0; k < 6; k++) {
         const a = (k / 6) * TAU;
@@ -2543,7 +2793,6 @@ function field(ctx) {
   const maxHalf = Math.max(...F.half);
   const cA = Math.max(0, CENTER - maxHalf - 4);
   const cB = Math.min(game.cells[0].length - 1, CENTER + maxHalf + 4);
-  const hsh = (a, k) => mulberry(a * 7919 + k * 104729)();
 
   // the columns of the barrier taken by the glorietas
   const taken = new Set();
@@ -2558,6 +2807,8 @@ function field(ctx) {
   });
   const gA = grass.length ? grass[0] : -1;
   const gB = grass.length ? grass[grass.length - 1] : -1;
+
+  farPavement(b, F, game, cA, cB);
 
   for (let r = 0; r < R; r++) {
     const info = game.rows[r];
@@ -2584,13 +2835,8 @@ function field(ctx) {
         paint.put('bike', F.x(c), zc, 0.46, 0.46, 0.008, 0, lane.dir < 0);
         paint.put('arrow', F.x(c) + lane.dir * 0.62, zc, 0.42, 0.21, 0.008, 0, lane.dir < 0);
       }
-      // jacaranda petals blown onto the lane
-      for (let c = cA; c <= cB; c++) {
-        if (hsh(c, r) < 0.55) continue;
-        paint.put(['pet1', 'pet2'][c % 2], F.x(c) + (hsh(c, r + 1) - 0.5) * 0.6, z0 + 0.15 + hsh(c, r + 2) * (d - 0.3), 0.55, 0.55, 0.009, hsh(c, r + 3) * 6);
-      }
     } else if (info.kind === 'safe' && info.style === 'grass') {
-      // a paved walk along the middle, an Ecobici dock or two, fallen blossom
+      // a paved walk along the middle, an Ecobici dock or two
       const pw = Math.min(0.3, d * 0.26);
       for (let c = cA; c <= cB; c++) paint.put('path', F.x(c), zc, 1.004, pw, PH + 0.006);
       for (const side of [-1, 1]) {
@@ -2599,15 +2845,6 @@ function field(ctx) {
         const dz = zc + (r === gA ? -1 : 1) * Math.min(0.25, d * 0.2);
         b.add(G.box(2.5, 0.014, 0.6, { base: true }), '#e2dccf', { at: [x, PH, dz] });
         paint.put('dock', x, dz, 2.4, 0.56, PH + 0.016);
-      }
-      for (let c = cA; c <= cB; c++) {
-        if (hsh(c, r) < 0.3) continue;
-        paint.put(['pet1', 'pet2', 'pet3'][c % 3], F.x(c) + (hsh(c, r + 5) - 0.5) * 0.7, z0 + 0.2 + hsh(c, r + 6) * (d - 0.4), 0.7, 0.7, PH + 0.012, hsh(c, r + 7) * 6);
-      }
-    } else if (info.kind === 'start') {
-      for (let c = cA; c <= cB; c++) {
-        if (hsh(c, r) < 0.4) continue;
-        paint.put(['pet1', 'pet3', 'pet2'][c % 3], F.x(c) + (hsh(c, r + 5) - 0.5) * 0.7, z0 + 0.2 + hsh(c, r + 6) * (d - 0.4), 0.65, 0.65, PH + 0.008, hsh(c, r + 7) * 6);
       }
     }
     // worn crossings over the main carriageway at each glorieta
@@ -2651,5 +2888,5 @@ export default {
     if (f.type !== 'island') return undefined;
     return glorieta(f, box, ctx);
   },
-  plain: { planter: false },
+  plain: { planter: false, hedge: false },
 };
