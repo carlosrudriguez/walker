@@ -1,11 +1,18 @@
 // Rome: a golden late afternoon sliding into a rose-and-apricot dusk.
-// Heroes: the Colosseum (a true elliptical ring of arcades, broken down in its
-// famous diagonal), St Peter's Basilica and the Pantheon. Around them: ochre
-// palazzi under terracotta tiles, church domes, a brick campanile, Trajan's
-// Column, umbrella pines, cypresses, Vespas and a fountain.
+//
+// The band: the Colosseum (a true elliptical ring of arcades, broken down in
+// its famous diagonal), the Roman Forum with the white Vittoriano behind it,
+// St Peter's Basilica, Castel Sant'Angelo; ochre palazzi under terracotta
+// tiles, church domes, a brick campanile, Trajan's Column, umbrella pines,
+// cypresses, Vespas and cafe tables.
+//
+// The field is a labyrinth: this file turns its block cells into the centro
+// storico seen from above and models the monuments of the four piazzas (the
+// Trevi Fountain, the Spanish Steps, the Four Rivers, the Pantheon).
 
-import { THREE, Bake, G, PROPS, canvasTex, flag, mulberry } from '../kit.js';
+import { THREE, Bake, G, MAT, canvasTex, flag, mulberry } from '../kit.js';
 import { PAVE_H } from '../ground.js';
+import { CENTER } from '../../world.js';
 
 const Y = PAVE_H;
 const TAU = Math.PI * 2;
@@ -891,62 +898,6 @@ function archPanelSolid(w, h, seg = 6) {
   return G.extrude(pts, 0.02);
 }
 
-// ---------- the Pantheon ----------
-
-function pantheon(b, cx, cz) {
-  const add = local(b, cx, Y, cz);
-  const br0 = '#b48a62';
-  const br1 = '#e0c49c';
-  const stone = '#eadcbf';
-  const lead0 = '#8a8d8c';
-  const lead1 = '#c3c4bb';
-  const R = 0.86;
-  add(G.cyl(R + 0.1, R + 0.1, 0.04, 28, { base: true }), '#d9ccb0', { at: [0, 0, 0] });
-  add(G.cyl(R, R, 1.0, 28, { base: true }), br0, { at: [0, 0.04, 0], to: br1 });
-  add(G.cyl(R + 0.02, R + 0.02, 0.04, 28, { base: true }), mix(br1, stone, 0.5), { at: [0, 0.42, 0] });
-  add(G.cyl(R + 0.02, R + 0.02, 0.04, 28, { base: true }), mix(br1, stone, 0.5), { at: [0, 0.74, 0] });
-  add(G.cyl(R + 0.045, R + 0.03, 0.06, 28, { base: true }), stone, { at: [0, 1.02, 0] });
-  // blind relieving arches in the brickwork
-  for (let i = 0; i < 12; i++) {
-    const al = ((i + 0.5) / 12) * TAU;
-    add(rx(G.torus(0.09, 0.012, 4, 8, Math.PI), 0), '#9b7350', { at: [Math.cos(al) * (R + 0.002), 0.84, Math.sin(al) * (R + 0.002)], rot: [0, Math.PI / 2 - al, 0] });
-  }
-  // stepped rings and the saucer dome with its oculus
-  add(G.cyl(R - 0.02, R - 0.02, 0.09, 28, { base: true }), lead0, { at: [0, 1.08, 0], to: lead1 });
-  add(G.cyl(R - 0.09, R - 0.09, 0.08, 28, { base: true }), lead0, { at: [0, 1.17, 0], to: lead1 });
-  add(G.cyl(R - 0.16, R - 0.16, 0.07, 28, { base: true }), lead0, { at: [0, 1.25, 0], to: lead1 });
-  const prof = [];
-  for (let i = 0; i <= 8; i++) {
-    const phi = (i / 8) * 1.36;
-    prof.push([(R - 0.22) * Math.cos(phi), 1.32 + 0.3 * Math.sin(phi)]);
-  }
-  prof.push([prof[8][0] - 0.02, prof[8][1] - 0.04]);
-  add(turn(prof, 28), lead0, { to: lead1 });
-  add(G.cyl(0.13, 0.13, 0.01, 14, { base: true }), '#2a221d', { at: [0, 1.56, 0] });
-  // the block between the rotunda and the porch
-  add(G.box(1.5, 1.08, 0.5, { base: true }), br0, { at: [0, 0.04, 0.9], to: br1 });
-  add(G.prism(1.56, 0.2, 0.52), lead0, { at: [0, 1.12, 0.9], to: lead1 });
-  add(G.box(1.56, 0.04, 0.54), stone, { at: [0, 1.11, 0.9] });
-  // the porch
-  const zc = 1.5;
-  add(G.box(1.72, 0.03, 0.9, { base: true }), '#d9ccb0', { at: [0, 0, zc + 0.03] });
-  add(G.box(1.62, 0.07, 0.8, { base: true }), '#e3d6ba', { at: [0, 0, zc] });
-  const gc = G.cyl(0.036, 0.042, 0.6, 8, { base: true });
-  const cols = [];
-  for (let i = 0; i < 8; i++) cols.push([-0.7 + i * 0.2, zc + 0.3]);
-  for (const x of [-0.7, -0.3, 0.3, 0.7]) cols.push([x, zc + 0.05], [x, zc - 0.2]);
-  for (const [x, z] of cols) {
-    add(gc, '#9d968e', { at: [x, 0.09, z], to: '#cbc5ba' });
-    add(G.box(0.1, 0.03, 0.1, { base: true }), stone, { at: [x, 0.07, z] });
-    add(G.box(0.105, 0.045, 0.105, { base: true }), stone, { at: [x, 0.685, z] });
-  }
-  add(G.box(1.58, 0.13, 0.76, { base: true }), '#dccdaa', { at: [0, 0.73, zc], to: stone });
-  add(G.box(1.2, 0.04, 0.012), '#9a8868', { at: [0, 0.8, zc + 0.383] });
-  add(G.prism(1.68, 0.36, 0.72), lead0, { at: [0, 0.86, zc - 0.02], to: lead1 });
-  add(G.prism(1.6, 0.33, 0.78), stone, { at: [0, 0.86, zc] });
-  add(G.prism(1.3, 0.24, 0.02), '#cfbf9d', { at: [0, 0.885, zc + 0.385] });
-}
-
 // ---------- Trajan's Column ----------
 
 function trajan(b, x, z) {
@@ -1030,6 +981,1703 @@ function church(S, x, z, o = {}) {
   // dome over the crossing
   smallDome(add, 0, 1.3, -0.3, o.r || 0.5, { drum: 0.4, seg: 8, lead0: o.lead0 || '#8a9cab', lead1: o.lead1 || '#c2ced6', stone0: s0, stone1: s1 });
 }
+
+// ---------- small statues, people and cafe tables ----------
+
+function figure(add, x, y, z, h, c = '#f6f1e4') {
+  add(G.cyl(h * 0.09, h * 0.2, h * 0.74, 6, { base: true }), c, { at: [x, y, z] });
+  add(G.sphere(h * 0.13, 6, 4), c, { at: [x, y + h * 0.85, z] });
+}
+
+const COATS = ['#c2483e', '#2f4f7a', '#e8c057', '#f1ece0', '#3f7d5c', '#8a5fb0', '#d98a4a', '#40464f', '#e27a9a', '#5fa3bd'];
+function folk(b, x, z, rng, y = Y, s = 1) {
+  const h = (0.2 + rng() * 0.04) * s;
+  b.add(G.cyl(h * 0.13, h * 0.17, h * 0.42, 5, { base: true }), ['#3a4252', '#5a4a3a', '#2f3640', '#6a7686'][(rng() * 4) | 0], { at: [x, y, z] });
+  b.add(G.cyl(h * 0.15, h * 0.19, h * 0.36, 5, { base: true }), COATS[(rng() * COATS.length) | 0], { at: [x, y + h * 0.42, z] });
+  b.add(G.sphere(h * 0.12, 5, 4), ['#e9c4a0', '#d9a880', '#b98660', '#f0d0b0'][(rng() * 4) | 0], { at: [x, y + h * 0.9, z] });
+}
+
+function cafe(b, x, z, n, rng, y = Y) {
+  for (let i = 0; i < n; i++) {
+    const tx = x + i * 0.42;
+    const tz = z + (i % 2) * 0.16;
+    b.add(G.cyl(0.085, 0.085, 0.012, 8, { base: true }), '#f1ece0', { at: [tx, y + 0.13, tz] });
+    b.add(G.cyl(0.012, 0.012, 0.13, 5, { base: true }), '#40464f', { at: [tx, y, tz] });
+    b.add(G.cyl(0.008, 0.008, 0.36, 5, { base: true }), '#e8e4da', { at: [tx, y, tz] });
+    b.add(G.cone(0.21, 0.08, 8, { base: true }), i % 2 ? '#f1e6cc' : '#b9443a', { at: [tx, y + 0.34, tz] });
+    for (const e of [-1, 1]) b.add(G.box(0.06, 0.09, 0.06, { base: true }), '#6f5236', { at: [tx + e * 0.13, y, tz + 0.02] });
+    if (rng() < 0.7) folk(b, tx + 0.13, tz + 0.03, rng, y + 0.05, 0.8);
+  }
+}
+
+// ---------- the Vittoriano (Altare della Patria) ----------
+
+function vittoriano(b, cx, cz) {
+  const add = local(b, cx, Y, cz);
+  const m0 = '#d6cfbf';
+  const m1 = '#fbf8ef';
+  const bronze = '#3f5a4c';
+  const gold = '#e2b84a';
+  // the lower terrace and the great stair
+  add(G.box(3.5, 0.45, 1.9, { base: true }), m0, { at: [0, 0, -0.95], to: m1 });
+  for (let i = 0; i < 5; i++) add(G.box(1.3, 0.09 * (5 - i), 0.1, { base: true }), i % 2 ? '#e6dfd0' : m1, { at: [0, 0, 0.05 + i * 0.1] });
+  for (const e of [-1, 1]) {
+    add(G.box(0.2, 0.52, 0.62, { base: true }), m0, { at: [e * 0.76, 0, 0.26], to: m1 });
+    figure(add, e * 0.76, 0.52, 0.36, 0.24, gold); // Thought and Action, gilded
+    add(G.sphere(0.06, 6, 5), gold, { at: [e * 0.76, 0.58, 0.2], scale: [1, 0.9, 1.3] });
+    // the two seas: fountains against the terrace wall
+    add(turn([[0.001, 0], [0.3, 0], [0.31, 0.07], [0.27, 0.07], [0.26, 0.03], [0.001, 0.03]], 12, false), m0, { at: [e * 1.32, 0, 0.03], scale: [1, 1, 0.55], to: m1 });
+    add(G.cyl(0.25, 0.25, 0.01, 12, { base: true }), '#7fb6c9', { at: [e * 1.32, 0.05, 0.03], scale: [1, 1, 0.55], mat: 'glass' });
+    figure(add, e * 1.32, 0.06, 0.0, 0.22, m1);
+    add(G.box(1.04, 0.05, 0.03, { base: true }), m1, { at: [e * 1.23, 0.45, -0.02] });
+  }
+  // the second terrace: the Altar of the Fatherland
+  add(G.box(3.1, 0.42, 1.36, { base: true }), m0, { at: [0, 0.45, -1.22], to: m1 });
+  add(G.box(1.9, 0.24, 0.02), '#cbc1ac', { at: [0, 0.66, -0.535] });
+  add(G.box(0.2, 0.3, 0.04), gold, { at: [0, 0.67, -0.53], mat: 'metal' });
+  add(G.box(3.1, 0.05, 0.03, { base: true }), m1, { at: [0, 0.87, -0.56] });
+  for (const e of [-1, 1]) {
+    for (let i = 0; i < 4; i++) add(G.box(0.5, 0.105 * (4 - i), 0.09, { base: true }), i % 2 ? '#e6dfd0' : m1, { at: [e * 1.1, 0.45, -0.5 + i * 0.09] });
+  }
+  // the king on horseback
+  add(G.box(0.36, 0.52, 0.6, { base: true }), m0, { at: [0, 0.87, -0.95], to: m1 });
+  add(G.box(0.42, 0.04, 0.66, { base: true }), m1, { at: [0, 1.39, -0.95] });
+  add(G.sphere(0.1, 8, 6), bronze, { at: [0, 1.66, -0.96], scale: [0.62, 0.72, 1.55] });
+  add(rx(G.cyl(0.035, 0.055, 0.17, 6), 0.7), bronze, { at: [0, 1.76, -0.8] });
+  add(G.sphere(0.04, 6, 5), bronze, { at: [0, 1.83, -0.73], scale: [0.8, 0.9, 1.5] });
+  for (const lx of [-0.04, 0.04]) for (const lz of [-1.07, -0.85]) add(G.cyl(0.014, 0.014, 0.2, 5, { base: true }), bronze, { at: [lx, 1.43, lz] });
+  figure(add, 0, 1.7, -0.98, 0.24, bronze);
+  // the podium of the portico
+  add(G.box(3.3, 0.36, 0.78, { base: true }), m0, { at: [0, 0.87, -1.51], to: m1 });
+  // the portico: sixteen columns on a shallow curve, a wall in shadow behind
+  add(G.box(2.5, 0.74, 0.16, { base: true }), '#bdb3a0', { at: [0, 1.23, -1.78], to: '#e2dac8' });
+  const gc = G.cyl(0.034, 0.038, 0.7, 8, { base: true });
+  for (let i = 0; i < 16; i++) {
+    const u = (i / 15) * 2 - 1;
+    add(gc, '#e4dccc', { at: [u * 1.16, 1.25, -1.34 - 0.14 * Math.cos((u * Math.PI) / 2)], to: m1 });
+    figure(add, u * 1.16, 2.23, -1.44, 0.11, m1);
+  }
+  add(G.box(2.56, 0.13, 0.5, { base: true }), m1, { at: [0, 1.95, -1.56] });
+  add(G.box(2.5, 0.15, 0.42, { base: true }), m0, { at: [0, 2.08, -1.6], to: m1 });
+  // the two propylaea, a bronze quadriga on each
+  for (const e of [-1, 1]) {
+    const px = e * 1.52;
+    add(G.box(0.66, 0.9, 0.78, { base: true }), m0, { at: [px, 1.23, -1.5], to: m1 });
+    for (const o of [-0.24, -0.08, 0.08, 0.24]) add(gc, '#e4dccc', { at: [px + o, 1.25, -1.07], to: m1 });
+    add(G.box(0.7, 0.13, 0.92, { base: true }), m1, { at: [px, 1.95, -1.46] });
+    add(G.prism(0.74, 0.17, 0.92), m1, { at: [px, 2.08, -1.46] });
+    add(G.prism(0.56, 0.11, 0.01), '#cbc1ac', { at: [px, 2.1, -0.995] });
+    add(G.box(0.42, 0.06, 0.4, { base: true }), m1, { at: [px, 2.2, -1.45] });
+    for (const h of [-0.135, -0.045, 0.045, 0.135]) {
+      add(G.sphere(0.05, 6, 5), bronze, { at: [px + h, 2.41, -1.36], scale: [0.62, 0.8, 1.45] });
+      add(rx(G.cyl(0.018, 0.028, 0.1, 5), 0.6), bronze, { at: [px + h, 2.47, -1.27] });
+      add(G.cyl(0.009, 0.009, 0.12, 4, { base: true }), bronze, { at: [px + h, 2.26, -1.3] });
+      add(G.cyl(0.009, 0.009, 0.12, 4, { base: true }), bronze, { at: [px + h, 2.26, -1.42] });
+    }
+    figure(add, px, 2.3, -1.52, 0.3, bronze);
+    for (const wg of [-1, 1]) add(rz(G.cone(0.04, 0.22, 4), -wg * 1.0), bronze, { at: [px + wg * 0.1, 2.56, -1.54], scale: [1, 1, 0.4] });
+  }
+}
+
+// ---------- Castel Sant'Angelo ----------
+
+function castelSantAngelo(b, cx, cz) {
+  const add = local(b, cx, Y, cz);
+  const k0 = '#a97c54';
+  const k1 = '#dcb88c';
+  const t0 = '#cdbb98';
+  const t1 = '#f0e3c6';
+  const dark = '#3a2c22';
+  const R = 0.98;
+  const H = 1.25;
+  add(G.box(2.6, 0.03, 2.6, { base: true }), '#c7b592');
+  // the square curtain wall and its four bastions
+  for (const [x, z, w, d] of [[0, H, 2.5, 0.16], [0, -H, 2.5, 0.16], [H, 0, 0.16, 2.5], [-H, 0, 0.16, 2.5]]) {
+    add(G.box(w, 0.42, d, { base: true }), k0, { at: [x, 0, z], to: k1 });
+    add(G.box(w + 0.03, 0.03, d + 0.03, { base: true }), t1, { at: [x, 0.42, z] });
+  }
+  for (const ex of [-1, 1]) {
+    for (const ez of [-1, 1]) {
+      add(G.cyl(0.3, 0.35, 0.52, 10, { base: true }), k0, { at: [ex * H, 0, ez * H], to: k1 });
+      add(G.cyl(0.34, 0.3, 0.05, 10, { base: true }), t1, { at: [ex * H, 0.52, ez * H] });
+      add(G.cyl(0.27, 0.27, 0.012, 10, { base: true }), '#b39a78', { at: [ex * H, 0.572, ez * H] });
+    }
+  }
+  add(archPanelSolid(0.26, 0.34), dark, { at: [0, 0, H + 0.085] });
+  // the drum: Hadrian's tomb, travertine below and brick above
+  add(G.cyl(R, R + 0.03, 0.42, 28, { base: true }), t0, { at: [0, 0.03, 0], to: t1 });
+  add(G.cyl(R + 0.04, R + 0.04, 0.04, 28, { base: true }), t1, { at: [0, 0.45, 0] });
+  add(G.cyl(R, R, 0.62, 28, { base: true }), k0, { at: [0, 0.49, 0], to: k1 });
+  add(G.cyl(R + 0.09, R, 0.1, 28, { base: true }), t0, { at: [0, 1.11, 0], to: t1 });
+  add(G.cyl(R + 0.09, R + 0.09, 0.1, 28, { base: true }), k1, { at: [0, 1.21, 0] });
+  add(G.cyl(R, R, 0.012, 28, { base: true }), '#c4ad88', { at: [0, 1.31, 0] });
+  const merlon = G.box(0.11, 0.06, 0.05, { base: true });
+  const slit = G.box(0.04, 0.12, 0.02);
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * TAU;
+    add(merlon, k1, { at: [Math.cos(a) * (R + 0.065), 1.31, Math.sin(a) * (R + 0.065)], rot: [0, Math.PI / 2 - a, 0] });
+    if (i % 3 === 0) add(slit, dark, { at: [Math.cos(a) * R, 0.82, Math.sin(a) * R], rot: [0, Math.PI / 2 - a, 0] });
+  }
+  // the papal apartments on top
+  add(G.box(1.0, 0.42, 0.74, { base: true }), k0, { at: [0, 1.31, -0.05], to: k1 });
+  add(G.box(1.04, 0.03, 0.78, { base: true }), t1, { at: [0, 1.73, -0.05] });
+  for (const x of [-0.3, 0, 0.3]) add(archPanelSolid(0.11, 0.2), dark, { at: [x, 1.42, 0.325] });
+  add(G.box(0.62, 0.3, 0.5, { base: true }), k0, { at: [0, 1.76, -0.1], to: k1 });
+  add(G.box(0.66, 0.03, 0.54, { base: true }), t1, { at: [0, 2.06, -0.1] });
+  for (const x of [-0.16, 0.16]) add(G.box(0.07, 0.1, 0.012), dark, { at: [x, 1.92, 0.152] });
+  // the bronze angel sheathing his sword
+  const bz = '#4a6052';
+  add(G.box(0.16, 0.14, 0.16, { base: true }), t1, { at: [0, 2.09, -0.1] });
+  figure(add, 0, 2.23, -0.1, 0.32, bz);
+  for (const wg of [-1, 1]) add(rz(G.cone(0.045, 0.26, 4), -wg * 0.9), bz, { at: [wg * 0.11, 2.47, -0.13], scale: [1, 1, 0.4] });
+  add(rz(G.box(0.012, 0.17, 0.012), 0.5), bz, { at: [0.09, 2.38, -0.04] });
+  // Bernini's angels along the approach
+  add(G.box(0.4, 0.012, 0.95, { base: true }), '#d9ccb0', { at: [0, 0, H + 0.52] });
+  for (let i = 0; i < 3; i++) {
+    for (const e of [-1, 1]) {
+      const z = H + 0.25 + i * 0.27;
+      add(G.box(0.09, 0.13, 0.09, { base: true }), t1, { at: [e * 0.27, 0, z] });
+      figure(add, e * 0.27, 0.13, z, 0.2, '#f6f1e4');
+      add(G.cone(0.03, 0.12, 4), '#f6f1e4', { at: [e * 0.27, 0.27, z - 0.035], scale: [2.2, 1, 0.4], rot: [0.3, 0, 0] });
+    }
+  }
+}
+
+// ---------- the Roman Forum ----------
+
+// a wall w wide and h tall pierced by arches that reach the ground: [[centre, width, height], ...]
+function pierced(w, h, t, openings, seg = 6) {
+  const pts = [[-w / 2, 0]];
+  for (const [cx, ow, oh] of openings) {
+    pts.push([cx - ow / 2, 0], [cx - ow / 2, oh - ow / 2]);
+    for (let i = 1; i < seg; i++) {
+      const a = Math.PI - (i / seg) * Math.PI;
+      pts.push([cx + (Math.cos(a) * ow) / 2, oh - ow / 2 + (Math.sin(a) * ow) / 2]);
+    }
+    pts.push([cx + ow / 2, oh - ow / 2], [cx + ow / 2, 0]);
+  }
+  pts.push([w / 2, 0], [w / 2, h], [-w / 2, h]);
+  return G.extrude(pts, t);
+}
+
+function forum(b, rng) {
+  const add = local(b, 0, Y, 0);
+  const m0 = '#d3c7ae';
+  const m1 = '#f3ebd8';
+  const g0 = '#948d85';
+  const g1 = '#cbc5ba';
+  // the Via Sacra: worn basalt slabs winding through
+  for (let i = 0; i < 16; i++) {
+    const t = i / 15;
+    const px = 6.1 + t * 1.35 + Math.sin(t * 5) * 0.18;
+    const pz = -1.3 - t * 2.7;
+    add(G.box(0.3 + rng() * 0.12, 0.012, 0.2, { base: true }), mix('#6d6a6c', '#8a8580', rng()), { at: [px, 0, pz], rot: [0, rng() * 0.6 - 0.3, 0] });
+  }
+  // the Temple of Saturn: eight granite columns still carrying their entablature
+  {
+    const x = 6.45;
+    const z = -3.45;
+    add(G.box(1.04, 0.24, 0.56, { base: true }), '#b9a98c', { at: [x, 0, z], to: m0 });
+    const gc = G.cyl(0.036, 0.042, 0.8, 8, { base: true });
+    const cols = [];
+    for (let i = 0; i < 6; i++) cols.push([-0.4 + i * 0.16, 0.2]);
+    cols.push([-0.4, 0.0], [0.4, 0.0]);
+    for (const [dx, dz] of cols) {
+      add(gc, g0, { at: [x + dx, 0.24, z + dz], to: g1 });
+      add(G.box(0.1, 0.045, 0.1, { base: true }), m1, { at: [x + dx, 1.04, z + dz] });
+    }
+    add(G.box(0.96, 0.15, 0.13, { base: true }), m0, { at: [x, 1.085, z + 0.2], to: m1 });
+    for (const e of [-1, 1]) add(G.box(0.13, 0.15, 0.3, { base: true }), m0, { at: [x + e * 0.415, 1.085, z + 0.09], to: m1 });
+    add(G.prism(0.98, 0.12, 0.08), m1, { at: [x, 1.235, z + 0.2] });
+  }
+  // the three columns of Castor and Pollux
+  {
+    const x = 7.5;
+    const z = -2.7;
+    add(G.box(0.62, 0.3, 0.36, { base: true }), '#b9a98c', { at: [x, 0, z], to: m0 });
+    add(G.box(0.3, 0.16, 0.3, { base: true }), '#a8977c', { at: [x - 0.42, 0, z - 0.05], rot: [0, 0.3, 0] });
+    const gc = G.cyl(0.034, 0.04, 1.0, 8, { base: true });
+    for (const dx of [-0.17, 0, 0.17]) {
+      add(gc, '#e2d9c6', { at: [x + dx, 0.3, z], to: m1 });
+      add(G.box(0.1, 0.07, 0.1, { base: true }), m1, { at: [x + dx, 1.3, z] });
+    }
+    add(G.box(0.5, 0.1, 0.12, { base: true }), m0, { at: [x, 1.37, z], to: m1 });
+    add(G.box(0.4, 0.03, 0.14, { base: true }), m1, { at: [x - 0.03, 1.47, z] });
+  }
+  // the Arch of Septimius Severus
+  {
+    const x = 6.5;
+    const z = -1.95;
+    add(pierced(1.0, 0.6, 0.3, [[-0.33, 0.15, 0.3], [0, 0.26, 0.46], [0.33, 0.15, 0.3]]), m0, { at: [x, 0, z], to: m1 });
+    add(G.box(1.06, 0.035, 0.36, { base: true }), m1, { at: [x, 0.6, z] });
+    add(G.box(1.0, 0.2, 0.3, { base: true }), m0, { at: [x, 0.635, z], to: m1 });
+    add(G.box(1.04, 0.03, 0.34, { base: true }), m1, { at: [x, 0.835, z] });
+    add(G.box(0.7, 0.1, 0.012), '#b8a98c', { at: [x, 0.735, z + 0.152] });
+    for (const dx of [-0.47, -0.19, 0.19, 0.47]) {
+      add(G.box(0.07, 0.14, 0.07, { base: true }), m1, { at: [x + dx, 0, z + 0.19] });
+      add(G.cyl(0.022, 0.025, 0.42, 6, { base: true }), '#e2d9c6', { at: [x + dx, 0.14, z + 0.19], to: m1 });
+      add(G.box(0.065, 0.04, 0.065, { base: true }), m1, { at: [x + dx, 0.56, z + 0.19] });
+    }
+  }
+  // the Column of Phocas on its steps
+  for (let i = 0; i < 3; i++) add(G.box(0.4 - i * 0.1, 0.05, 0.4 - i * 0.1, { base: true }), mix('#b08a66', m0, i / 2), { at: [7.35, i * 0.05, -1.75] });
+  add(G.cyl(0.03, 0.036, 0.72, 8, { base: true }), '#e2d9c6', { at: [7.35, 0.15, -1.75], to: m1 });
+  add(G.box(0.09, 0.05, 0.09, { base: true }), m1, { at: [7.35, 0.87, -1.75] });
+  // fallen drums, stumps and blocks
+  const drum = G.cyl(0.045, 0.045, 0.1, 8);
+  for (let i = 0; i < 16; i++) {
+    const px = 5.95 + rng() * 1.8;
+    const pz = -1.35 - rng() * 2.7;
+    const k = rng();
+    if (k < 0.4) add(drum, m0, { at: [px, 0.045, pz], rot: [Math.PI / 2, rng() * 3, 0], to: m1 });
+    else if (k < 0.7) add(G.cyl(0.04, 0.045, 0.1 + rng() * 0.2, 8, { base: true }), m0, { at: [px, 0, pz], to: m1 });
+    else add(G.box(0.16 + rng() * 0.1, 0.07, 0.1, { base: true }), '#c9bb9e', { at: [px, 0, pz], rot: [0, rng() * 3, 0] });
+  }
+  // a stretch of brick wall with its arches
+  add(pierced(1.2, 0.42, 0.14, [[-0.36, 0.22, 0.3], [0, 0.22, 0.3], [0.36, 0.22, 0.3]]), '#a8744e', { at: [7.55, 0, -3.75], to: '#d9a67c' });
+}
+
+// Paving for the whole band: small warm setts.
+function bandPavingTex() {
+  return canvasTex(256, 256, (c, w, h) => {
+    c.fillStyle = '#ad9c82';
+    c.fillRect(0, 0, w, h);
+    const rng = mulberry(606);
+    for (let y = 0; y < h; y += 16) {
+      for (let x = -16; x < w; x += 16) {
+        const v = rng();
+        c.fillStyle = v > 0.5 ? `rgba(255,240,212,${0.16 + (v - 0.5) * 0.5})` : `rgba(255,236,205,${0.16 - (0.5 - v) * 0.3})`;
+        c.fillRect(x + ((y / 16) % 2 ? 8 : 0) + 1, y + 1, 14, 14);
+      }
+    }
+    for (let i = 0; i < 40; i++) {
+      c.fillStyle = rng() > 0.5 ? 'rgba(255,245,225,0.07)' : 'rgba(80,50,25,0.06)';
+      c.beginPath();
+      c.ellipse(rng() * w, rng() * h, 20 + rng() * 50, 12 + rng() * 30, rng() * 3, 0, TAU);
+      c.fill();
+    }
+  }, { repeat: [60 / 1.6, 7 / 1.6] });
+}
+
+// ====================================================================
+// The playing field: the centro storico seen from above
+// ====================================================================
+//
+// The level is a labyrinth of block cells. Here they become a town: plots of
+// uneven width cut out of each run of blocks, every plot a house with its own
+// wall colour, height and roof, with courtyards, roof terraces, church domes
+// and bell towers among them. Everything is pushed straight into three
+// meshes (plain, textured walls, tiled roofs), because this runs again every
+// time the window changes shape.
+//
+// Heights: the camera looks down at 47 degrees, so anything standing here
+// hides the ground behind it for about its own height. Eaves stay under 0.37
+// where a street or an alley runs behind; domes and towers only rise where
+// the cell behind is another block.
+
+const FY = 0.03; // the ground under the blocks
+const PY = 0.06; // the paving of a piazza
+const INSET = 0.035; // a house stands this far back from a street or an alley
+
+const _rgb = new Map();
+function rgb(hex) {
+  let v = _rgb.get(hex);
+  if (!v) {
+    v = new THREE.Color(hex);
+    _rgb.set(hex, v);
+  }
+  return v;
+}
+const shadeC = (c, k) => ({ r: c.r * k, g: c.g * k, b: c.b * k });
+const lerpC = (a, b, k) => ({ r: a.r + (b.r - a.r) * k, g: a.g + (b.g - a.g) * k, b: a.b + (b.b - a.b) * k });
+
+const ICO = Array.from(new THREE.IcosahedronGeometry(1, 0).attributes.position.array);
+
+// Plain coloured geometry, one draw call.
+class Solid {
+  constructor() {
+    this.p = [];
+    this.n = [];
+    this.c = [];
+  }
+
+  tri(a, b, c, ca, cb = ca, cc = ca) {
+    const ux = b[0] - a[0];
+    const uy = b[1] - a[1];
+    const uz = b[2] - a[2];
+    const vx = c[0] - a[0];
+    const vy = c[1] - a[1];
+    const vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy;
+    let ny = uz * vx - ux * vz;
+    let nz = ux * vy - uy * vx;
+    const l = Math.hypot(nx, ny, nz) || 1;
+    nx /= l;
+    ny /= l;
+    nz /= l;
+    this.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    this.n.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+    this.c.push(ca.r, ca.g, ca.b, cb.r, cb.g, cb.b, cc.r, cc.g, cc.b);
+  }
+
+  // a, b along the bottom (left to right seen from outside), c above b, d above a
+  quad(a, b, c, d, lo, hi = lo) {
+    this.tri(a, b, c, lo, lo, hi);
+    this.tri(a, c, d, lo, hi, hi);
+  }
+
+  // A box without a floor: lid, south, east and west faces, the north one on request.
+  box(x0, x1, y0, y1, z0, z1, lo, hi = lo, top = hi, north = false) {
+    this.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], lo, hi);
+    this.quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], lo, hi);
+    this.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], lo, hi);
+    if (north) this.quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], lo, hi);
+    this.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], top, top);
+  }
+
+  // a flat quad lying on the ground
+  flat(x0, x1, z0, z1, y, c) {
+    this.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], c, c);
+  }
+
+  // Surface of revolution round a vertical axis, profile [[r, y], ...] bottom to top.
+  rev(cx, cy, cz, prof, seg, lo, hi, sx = 1, sz = 1, rot = 0) {
+    const n = prof.length;
+    const yA = prof[0][1];
+    const yB = prof[n - 1][1];
+    const span = Math.abs(yB - yA) || 1;
+    const nr = [];
+    const ny = [];
+    const cl = [];
+    for (let i = 0; i < n; i++) {
+      const a = prof[Math.max(0, i - 1)];
+      const b = prof[Math.min(n - 1, i + 1)];
+      const dr = b[0] - a[0];
+      const dy = b[1] - a[1];
+      const l = Math.hypot(dr, dy) || 1;
+      nr.push(dy / l);
+      ny.push(-dr / l);
+      cl.push(lerpC(lo, hi, Math.abs(prof[i][1] - yA) / span));
+    }
+    const P = this.p;
+    const N = this.n;
+    const C = this.c;
+    for (let s = 0; s < seg; s++) {
+      const a0 = rot + (s / seg) * TAU;
+      const a1 = rot + ((s + 1) / seg) * TAU;
+      const c0 = Math.cos(a0);
+      const s0 = Math.sin(a0);
+      const c1 = Math.cos(a1);
+      const s1 = Math.sin(a1);
+      for (let i = 0; i < n - 1; i++) {
+        const r0 = prof[i][0];
+        const r1 = prof[i + 1][0];
+        const y0 = cy + prof[i][1];
+        const y1 = cy + prof[i + 1][1];
+        // (i, a0) (i+1, a0) (i+1, a1) and (i, a0) (i+1, a1) (i, a1)
+        P.push(cx + r0 * c0 * sx, y0, cz + r0 * s0 * sz, cx + r1 * c0 * sx, y1, cz + r1 * s0 * sz, cx + r1 * c1 * sx, y1, cz + r1 * s1 * sz);
+        P.push(cx + r0 * c0 * sx, y0, cz + r0 * s0 * sz, cx + r1 * c1 * sx, y1, cz + r1 * s1 * sz, cx + r0 * c1 * sx, y0, cz + r0 * s1 * sz);
+        N.push(nr[i] * c0, ny[i], nr[i] * s0, nr[i + 1] * c0, ny[i + 1], nr[i + 1] * s0, nr[i + 1] * c1, ny[i + 1], nr[i + 1] * s1);
+        N.push(nr[i] * c0, ny[i], nr[i] * s0, nr[i + 1] * c1, ny[i + 1], nr[i + 1] * s1, nr[i] * c1, ny[i], nr[i] * s1);
+        const k0 = cl[i];
+        const k1 = cl[i + 1];
+        C.push(k0.r, k0.g, k0.b, k1.r, k1.g, k1.b, k1.r, k1.g, k1.b, k0.r, k0.g, k0.b, k1.r, k1.g, k1.b, k0.r, k0.g, k0.b);
+      }
+    }
+  }
+
+  // a faceted lump: foliage, a bush in a pot, a rock
+  blob(cx, cy, cz, rx, ry, rz, lo, hi, yaw = 0) {
+    const co = Math.cos(yaw);
+    const si = Math.sin(yaw);
+    const v = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+    const k = [null, null, null];
+    for (let i = 0; i < ICO.length; i += 9) {
+      for (let j = 0; j < 3; j++) {
+        const x = ICO[i + j * 3];
+        const y = ICO[i + j * 3 + 1];
+        const z = ICO[i + j * 3 + 2];
+        v[j] = [cx + (x * co + z * si) * rx, cy + y * ry, cz + (z * co - x * si) * rz];
+        k[j] = lerpC(lo, hi, y * 0.5 + 0.5);
+      }
+      this.tri(v[0], v[1], v[2], k[0], k[1], k[2]);
+    }
+  }
+
+  build() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
+    const mesh = new THREE.Mesh(g, MAT.matte);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    return mesh;
+  }
+}
+
+// ----- textures and materials for the field, made once -----
+
+// Two rows of eight bays, painted nearly white so the wall colour comes from
+// the vertex colours. Bottom row: a two-storey house. Top row: a palazzo.
+function fieldFacadeTex() {
+  return canvasTex(512, 256, (c, W, H) => {
+    c.fillStyle = '#ece6da';
+    c.fillRect(0, 0, W, H);
+    const rng = mulberry(4242);
+    for (let i = 0; i < 260; i++) {
+      c.fillStyle = rng() > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(90,50,20,0.06)';
+      c.fillRect(rng() * W, rng() * H, 14 + rng() * 60, 4 + rng() * 22);
+    }
+    const SH = ['#5c7a60', '#6b7f5a', '#54707f', '#7c5a44', '#5c7a60'];
+    const glass = () => (rng() < 0.16 ? '#f0c27a' : '#3a414d');
+    const win = (cx, y, w, h, shut, open) => {
+      c.fillStyle = '#fbf7ee';
+      c.fillRect(cx - w / 2 - 3, y - 3, w + 6, h + 6);
+      if (open) {
+        c.fillStyle = glass();
+        c.fillRect(cx - w / 2, y, w, h);
+        c.fillStyle = 'rgba(255,255,255,0.16)';
+        c.fillRect(cx - w / 2, y, w, h * 0.4);
+        c.fillStyle = shut;
+        c.fillRect(cx - w / 2 - 12, y - 1, 10, h + 2);
+        c.fillRect(cx + w / 2 + 2, y - 1, 10, h + 2);
+      } else {
+        c.fillStyle = shut;
+        c.fillRect(cx - w / 2, y, w, h);
+        c.fillStyle = 'rgba(0,0,0,0.3)';
+        c.fillRect(cx - 1, y, 2, h);
+      }
+      c.fillStyle = 'rgba(50,25,10,0.3)';
+      c.fillRect(cx - w / 2 - 5, y + h + 3, w + 10, 3);
+    };
+    const arch = (cx, y0, w, h, fill) => {
+      c.fillStyle = fill;
+      c.beginPath();
+      c.moveTo(cx - w / 2, y0);
+      c.lineTo(cx - w / 2, y0 - h + w / 2);
+      c.arc(cx, y0 - h + w / 2, w / 2, Math.PI, 0);
+      c.lineTo(cx + w / 2, y0);
+      c.fill();
+    };
+    // ----- bottom row (canvas y 128..256): houses -----
+    c.fillStyle = 'rgba(70,40,20,0.2)';
+    c.fillRect(0, 244, W, 12);
+    for (let k = 0; k < 8; k++) {
+      const cx = k * 64 + 32;
+      const shut = SH[(rng() * SH.length) | 0];
+      win(cx, 146, 22, 38, shut, rng() < 0.62);
+      const kind = rng();
+      if (kind < 0.36) {
+        arch(cx, 256, 34, 50, '#fbf7ee');
+        arch(cx, 256, 26, 45, k % 2 ? '#5b4030' : '#3f4a3c');
+        c.fillStyle = 'rgba(0,0,0,0.3)';
+        c.fillRect(cx - 1, 214, 2, 42);
+      } else if (kind < 0.6) {
+        // a shop under an awning
+        c.fillStyle = '#322a28';
+        c.fillRect(cx - 24, 214, 48, 42);
+        c.fillStyle = 'rgba(255,220,150,0.5)';
+        c.fillRect(cx - 20, 220, 40, 22);
+        c.fillStyle = ['#b9443a', '#3d7a58', '#e8dcc0', '#c98a3c'][(rng() * 4) | 0];
+        c.fillRect(cx - 28, 204, 56, 12);
+      } else {
+        win(cx, 208, 20, 30, shut, rng() < 0.5);
+      }
+    }
+    c.fillStyle = '#fbf7ee';
+    c.fillRect(0, 194, W, 4);
+    c.fillStyle = 'rgba(50,25,10,0.25)';
+    c.fillRect(0, 198, W, 2);
+    let g = c.createLinearGradient(0, 128, 0, 142);
+    g.addColorStop(0, 'rgba(50,25,10,0.5)');
+    g.addColorStop(1, 'rgba(50,25,10,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 128, W, 14);
+    // ----- top row (canvas y 0..128): a palazzo, rusticated below -----
+    c.fillStyle = 'rgba(80,50,25,0.14)';
+    c.fillRect(0, 86, W, 42);
+    c.fillStyle = 'rgba(60,30,10,0.16)';
+    for (let y = 94; y < 128; y += 9) c.fillRect(0, y, W, 2);
+    for (let k = 0; k < 8; k++) {
+      const cx = k * 64 + 32;
+      const shut = SH[(rng() * SH.length) | 0];
+      c.fillStyle = '#3a414d';
+      c.fillRect(cx - 9, 13, 18, 13);
+      win(cx, 40, 22, 34, shut, rng() < 0.7);
+      c.fillStyle = '#fbf7ee';
+      c.fillRect(cx - 17, 31, 34, 5);
+      if (k % 4 === 1) {
+        arch(cx, 128, 36, 40, '#fbf7ee');
+        arch(cx, 128, 28, 36, '#4a3628');
+      } else {
+        arch(cx, 124, 24, 30, '#fbf7ee');
+        arch(cx, 124, 18, 27, '#39333a');
+      }
+    }
+    c.fillStyle = '#fbf7ee';
+    c.fillRect(0, 82, W, 5);
+    c.fillStyle = 'rgba(50,25,10,0.28)';
+    c.fillRect(0, 87, W, 2);
+    g = c.createLinearGradient(0, 0, 0, 12);
+    g.addColorStop(0, 'rgba(50,25,10,0.55)');
+    g.addColorStop(1, 'rgba(50,25,10,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, 12);
+  });
+}
+
+// Roman pantiles: four rows of four, every tile its own shade.
+function fieldTileTex() {
+  return canvasTex(128, 128, (c, w, h) => {
+    c.fillStyle = '#e6ddd2';
+    c.fillRect(0, 0, w, h);
+    const rng = mulberry(77);
+    for (let y = 0; y < 4; y++) {
+      for (let x = 0; x < 4; x++) {
+        const v = rng();
+        c.fillStyle = v > 0.5 ? `rgba(255,250,235,${(v - 0.5) * 0.45})` : `rgba(70,25,5,${(0.5 - v) * 0.32})`;
+        c.fillRect(x * 32, y * 32, 32, 32);
+      }
+    }
+    for (let x = 0; x < 4; x++) {
+      const g = c.createLinearGradient(x * 32, 0, x * 32 + 32, 0);
+      g.addColorStop(0, 'rgba(60,20,0,0.5)');
+      g.addColorStop(0.28, 'rgba(255,245,225,0.2)');
+      g.addColorStop(0.72, 'rgba(255,255,255,0)');
+      g.addColorStop(1, 'rgba(60,20,0,0.42)');
+      c.fillStyle = g;
+      c.fillRect(x * 32, 0, 32, h);
+    }
+    c.fillStyle = 'rgba(60,20,0,0.3)';
+    for (let y = 0; y < 4; y++) c.fillRect(0, y * 32, w, 4);
+  }, { repeat: [1, 1] });
+}
+
+function fountainWaterTex() {
+  return canvasTex(128, 128, (c, w, h) => {
+    c.fillStyle = '#3fb4c0';
+    c.fillRect(0, 0, w, h);
+    const rng = mulberry(31337);
+    for (let i = 0; i < 26; i++) {
+      const x = rng() * w;
+      const y = rng() * h;
+      const r = 6 + rng() * 16;
+      for (const [ox, oy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) {
+        c.strokeStyle = `rgba(215,250,250,${0.25 + rng() * 0.4})`;
+        c.lineWidth = 1.5 + rng() * 2;
+        c.beginPath();
+        c.ellipse(x + ox, y + oy, r, r * 0.55, rng() * 3, 0, TAU * (0.4 + rng() * 0.5));
+        c.stroke();
+      }
+    }
+    for (let i = 0; i < 40; i++) {
+      c.fillStyle = 'rgba(240,255,255,0.75)';
+      c.fillRect(rng() * w, rng() * h, 3, 2);
+    }
+  }, { repeat: [1, 1] });
+}
+
+let FIELD_MATS = null;
+function fieldMats() {
+  if (!FIELD_MATS) {
+    FIELD_MATS = {
+      walls: new THREE.MeshStandardMaterial({ map: fieldFacadeTex(), vertexColors: true, roughness: 0.92 }),
+      roofs: new THREE.MeshStandardMaterial({ map: fieldTileTex(), vertexColors: true, roughness: 0.86 }),
+      water: new THREE.MeshStandardMaterial({ map: fountainWaterTex(), roughness: 0.18, metalness: 0.05, emissive: new THREE.Color('#1c6f7c'), emissiveIntensity: 0.35 }),
+    };
+    FIELD_MATS.walls.map.wrapS = THREE.RepeatWrapping;
+  }
+  return FIELD_MATS;
+}
+
+// What feature() and field() share while one field is being built.
+function fieldState(ctx) {
+  if (!ctx.rome) {
+    ctx.rome = { ctx, d: ctx.field.d, solid: new Solid(), walls: new TexBake(), roofs: new TexBake(), water: new TexBake(), taken: new Set() };
+  }
+  return ctx.rome;
+}
+
+const F_WALLS = ['#e3aa5c', '#cf7f4f', '#dea18c', '#efd9ae', '#e8bc78', '#d4906a', '#ebc9a2', '#d69a86', '#f1e2c4', '#c98a58', '#e6b07c'];
+const F_ROOFS = ['#d27a4c', '#c26a42', '#dc8a5a', '#b9603e', '#cc8460', '#d6956e', '#ad5c3c', '#c87252', '#c49a7a', '#b8866a', '#9f5f44', '#d9a37c'];
+const F_AWNING = ['#b9443a', '#3d7a58', '#efe4c8', '#c98a3c', '#9c3b46'];
+const WHITE = new THREE.Color(1, 1, 1);
+const TK = 3.8; // rows of tiles per unit
+
+// three (or four) walls of a house, with windows
+function wallsOf(K, x0, x1, z0, z1, y0, y1, tint, row, rng, bay = 0.3) {
+  const lo = { r: tint.r * 0.8, g: tint.g * 0.73, b: tint.b * 0.68 };
+  const hi = shadeC(tint, 1.1);
+  const v0 = row * 0.5 + 0.008;
+  const v1 = row * 0.5 + 0.492;
+  const face = (a, b, len) => {
+    const nb = Math.max(1, Math.round(len / bay));
+    const u0 = Math.floor(rng() * 8) / 8;
+    K.walls.quad(a, b, [b[0], y1, b[2]], [a[0], y1, a[2]], u0, v0, u0 + nb / 8, v1, lo, hi);
+  };
+  face([x0, y0, z1], [x1, y0, z1], x1 - x0);
+  face([x1, y0, z1], [x1, y0, z0], z1 - z0);
+  face([x0, y0, z0], [x0, y0, z1], z1 - z0);
+  face([x1, y0, z0], [x0, y0, z0], x1 - x0); // never seen, but it casts the shadow
+}
+
+// One slope of tiles. A and B run along the eaves (left to right seen from
+// outside), C is above B and D above A; leave D out for a triangular hip.
+function tiles(K, A, B, C, D, lo, hi) {
+  const ex = B[0] - A[0];
+  const ez = B[2] - A[2];
+  const L = Math.hypot(ex, ez) || 1;
+  const ux = ex / L;
+  const uz = ez / L;
+  const off = A[0] * 0.37 + A[2] * 0.61;
+  const uv = (P) => {
+    const dx = P[0] - A[0];
+    const dz = P[2] - A[2];
+    const u = dx * ux + dz * uz;
+    return [(u + off) * TK, Math.hypot(dx - u * ux, P[1] - A[1], dz - u * uz) * TK];
+  };
+  const ua = uv(A);
+  const ub = uv(B);
+  const uc = uv(C);
+  K.roofs.tri(A, B, C, ua, ub, uc, lo, lo, hi);
+  if (D) K.roofs.tri(A, C, D, ua, uc, uv(D), lo, hi, hi);
+}
+
+// A tiled roof over a rectangle: hipped (hip 0..1) or, with hip 0, gabled.
+function roofOn(K, x0, x1, z0, z1, ye, rise, rt, hip, wall) {
+  const ov = 0.02;
+  const X0 = x0 - ov;
+  const X1 = x1 + ov;
+  const Z0 = z0 - ov;
+  const Z1 = z1 + ov;
+  const lo = shadeC(rt, 0.9);
+  const hi = shadeC(rt, 1.22);
+  const yr = ye + rise;
+  const cap = shadeC(rt, 0.78);
+  const S = K.solid;
+  if (X1 - X0 >= Z1 - Z0) {
+    const zc = (Z0 + Z1) / 2;
+    const inset = ((Z1 - Z0) / 2) * hip;
+    const R0 = [X0 + inset, yr, zc];
+    const R1 = [X1 - inset, yr, zc];
+    tiles(K, [X0, ye, Z1], [X1, ye, Z1], R1, R0, lo, hi);
+    tiles(K, [X1, ye, Z0], [X0, ye, Z0], R0, R1, lo, hi);
+    if (hip > 0.05) {
+      tiles(K, [X1, ye, Z1], [X1, ye, Z0], R1, null, lo, hi);
+      tiles(K, [X0, ye, Z0], [X0, ye, Z1], R0, null, lo, hi);
+    } else {
+      S.tri([x1, ye, z1], [x1, ye, z0], [x1, yr - 0.004, zc], wall);
+      S.tri([x0, ye, z0], [x0, ye, z1], [x0, yr - 0.004, zc], wall);
+    }
+    if (R1[0] - R0[0] > 0.04) S.box(R0[0] - 0.01, R1[0] + 0.01, yr - 0.006, yr + 0.011, zc - 0.014, zc + 0.014, cap, cap, cap, true);
+    return { axis: 'x', a: R0[0], b: R1[0], c: zc, ye, yr };
+  }
+  const xc = (X0 + X1) / 2;
+  const inset = ((X1 - X0) / 2) * hip;
+  const R0 = [xc, yr, Z0 + inset];
+  const R1 = [xc, yr, Z1 - inset];
+  tiles(K, [X0, ye, Z0], [X0, ye, Z1], R1, R0, lo, hi);
+  tiles(K, [X1, ye, Z1], [X1, ye, Z0], R0, R1, lo, hi);
+  if (hip > 0.05) {
+    tiles(K, [X0, ye, Z1], [X1, ye, Z1], R1, null, lo, hi);
+    tiles(K, [X1, ye, Z0], [X0, ye, Z0], R0, null, lo, hi);
+  } else {
+    S.tri([x0, ye, z1], [x1, ye, z1], [xc, yr - 0.004, z1], wall);
+  }
+  if (R1[2] - R0[2] > 0.04) S.box(xc - 0.014, xc + 0.014, yr - 0.006, yr + 0.011, R0[2] - 0.01, R1[2] + 0.01, cap, cap, cap, true);
+  return { axis: 'z', a: R0[2], b: R1[2], c: xc, ye, yr };
+}
+
+const POT = ['#b5603f', '#c57a50', '#a85a40'];
+const LEAF = [['#3f6a38', '#7fae58'], ['#4a7a3c', '#9cc266'], ['#2f5a34', '#6a9a50'], ['#58803a', '#a9c46a']];
+const BLOOM = [['#b8408a', '#e27ab8'], ['#c8473a', '#f08a6a'], ['#e9e2d2', '#ffffff'], ['#8a5fb0', '#c09ae0'], ['#d9a23a', '#f6d67a']];
+const CLOTH = ['#f4f1ea', '#e9eef4', '#b9d0e6', '#e8c35a', '#cf5a4a', '#f4f1ea', '#9cc0a8'];
+
+function potPlant(S, x, y, z, rng, s = 1) {
+  const pot = rgb(POT[(rng() * POT.length) | 0]);
+  S.box(x - 0.02 * s, x + 0.02 * s, y, y + 0.032 * s, z - 0.02 * s, z + 0.02 * s, shadeC(pot, 0.8), pot, shadeC(pot, 0.7));
+  const lf = rng() < 0.3 ? BLOOM[(rng() * BLOOM.length) | 0] : LEAF[(rng() * LEAF.length) | 0];
+  S.blob(x, y + 0.055 * s, z, 0.036 * s, 0.036 * s, 0.036 * s, rgb(lf[0]), rgb(lf[1]), rng() * 3);
+}
+
+// What people keep on a Roman roof terrace.
+function roofLife(K, x0, x1, z0, z1, y, rng) {
+  const S = K.solid;
+  const W = x1 - x0;
+  const D = z1 - z0;
+  if (W < 0.16 || D < 0.16) return;
+  const n = 2 + ((rng() * 4) | 0);
+  for (let i = 0; i < n; i++) {
+    const e = (rng() * 4) | 0;
+    const t = 0.1 + rng() * 0.8;
+    const px = e === 0 ? x0 + 0.03 : e === 1 ? x1 - 0.03 : x0 + W * t;
+    const pz = e === 2 ? z0 + 0.03 : e === 3 ? z1 - 0.03 : z0 + D * t;
+    potPlant(S, px, y, pz, rng);
+  }
+  if (rng() < 0.5 && W > 0.3) {
+    // a long planter against the back parapet
+    const pw = W * (0.5 + rng() * 0.4);
+    const px = x0 + rng() * (W - pw);
+    const pot = rgb(POT[(rng() * POT.length) | 0]);
+    S.box(px, px + pw, y, y + 0.03, z0, z0 + 0.045, shadeC(pot, 0.8), pot, rgb('#5a4636'));
+    const lf = LEAF[(rng() * LEAF.length) | 0];
+    const m = Math.max(1, Math.round(pw / 0.14));
+    for (let i = 0; i < m; i++) {
+      const bl = rng() < 0.25 ? BLOOM[(rng() * BLOOM.length) | 0] : lf;
+      S.blob(px + (pw * (i + 0.5)) / m, y + 0.05, z0 + 0.024, (pw / m) * 0.6, 0.035 + rng() * 0.02, 0.034, rgb(bl[0]), rgb(bl[1]), rng() * 3);
+    }
+  }
+  const iron = rgb('#4a4640');
+  const what = rng();
+  const mx = x0 + W * (0.3 + rng() * 0.4);
+  const mz = z0 + D * (0.35 + rng() * 0.3);
+  if (what < 0.3 && W > 0.4 && D > 0.34) {
+    // a pergola under a vine
+    const pw = Math.min(W - 0.12, 0.5);
+    const pd = Math.min(D - 0.12, 0.34);
+    const wood = rgb('#8a6a4a');
+    const top = y + 0.085;
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) S.box(mx + (sx * pw) / 2 - 0.007, mx + (sx * pw) / 2 + 0.007, y, top, mz + (sz * pd) / 2 - 0.007, mz + (sz * pd) / 2 + 0.007, wood);
+      S.box(mx - pw / 2 - 0.02, mx + pw / 2 + 0.02, top, top + 0.012, mz + (sx * pd) / 2 - 0.008, mz + (sx * pd) / 2 + 0.008, wood);
+    }
+    const lf = LEAF[(rng() * LEAF.length) | 0];
+    const m = Math.max(2, Math.round(pw / 0.17));
+    for (let i = 0; i < m; i++) {
+      S.blob(mx - pw / 2 + (pw * (i + 0.5)) / m, top + 0.02, mz + (rng() - 0.5) * 0.04, (pw / m) * 0.66, 0.026, pd * 0.56, rgb(lf[0]), rgb(lf[1]), rng() * 3);
+    }
+    if (rng() < 0.5) {
+      const bl = BLOOM[(rng() * 2) | 0];
+      S.blob(mx + (rng() - 0.5) * pw * 0.6, top + 0.035, mz + pd * 0.3, 0.07, 0.022, 0.05, rgb(bl[0]), rgb(bl[1]), rng() * 3);
+    }
+  } else if (what < 0.58 && W > 0.34) {
+    // the washing
+    const lw = Math.min(W - 0.1, 0.6);
+    const top = y + 0.1;
+    for (const sx of [-1, 1]) S.box(mx + (sx * lw) / 2 - 0.006, mx + (sx * lw) / 2 + 0.006, y, top + 0.006, mz - 0.006, mz + 0.006, iron);
+    S.box(mx - lw / 2, mx + lw / 2, top - 0.003, top + 0.002, mz - 0.003, mz + 0.003, rgb('#d8d4c8'));
+    let px = mx - lw / 2 + 0.03;
+    while (px < mx + lw / 2 - 0.06) {
+      const cw = 0.04 + rng() * 0.05;
+      const ch = 0.04 + rng() * 0.035;
+      const cc = rgb(CLOTH[(rng() * CLOTH.length) | 0]);
+      S.box(px, px + cw, top - ch, top, mz - 0.004, mz + 0.004, shadeC(cc, 0.85), cc, cc, true);
+      px += cw + 0.012 + rng() * 0.02;
+    }
+  } else if (what < 0.8) {
+    // a table under a parasol
+    const cc = rgb(F_AWNING[(rng() * F_AWNING.length) | 0]);
+    S.box(mx - 0.004, mx + 0.004, y, y + 0.1, mz - 0.004, mz + 0.004, rgb('#e8e4da'));
+    S.rev(mx, y + 0.085, mz, [[0.085, 0], [0.001, 0.035]], 8, shadeC(cc, 0.85), shadeC(cc, 1.1));
+    S.box(mx - 0.035, mx + 0.035, y + 0.03, y + 0.04, mz - 0.03, mz + 0.03, rgb('#7a5a40'), rgb('#9a7a58'), rgb('#b08c66'));
+  } else if (W > 0.36 && D > 0.3) {
+    // a water tank and the aerial
+    S.rev(mx, y, mz, [[0.045, 0], [0.045, 0.06], [0.001, 0.075]], 8, rgb('#8f979c'), rgb('#c6ccd0'));
+    S.box(mx + 0.09, mx + 0.096, y, y + 0.12, mz - 0.003, mz + 0.003, iron);
+    S.box(mx + 0.06, mx + 0.126, y + 0.1, y + 0.105, mz - 0.003, mz + 0.003, iron);
+    S.box(mx + 0.07, mx + 0.116, y + 0.115, y + 0.12, mz - 0.003, mz + 0.003, iron);
+  }
+}
+
+// A flat roof behind a parapet.
+function terrace(K, x0, x1, z0, z1, ye, tint, rng) {
+  const S = K.solid;
+  const lo = shadeC(tint, 0.9);
+  const hi = shadeC(tint, 1.12);
+  const ph = 0.04;
+  const pt = 0.026;
+  const floor = rgb(['#cdb898', '#bfae94', '#c9a07e', '#d8c8aa', '#b8a48c'][(rng() * 5) | 0]);
+  S.flat(x0, x1, z0, z1, ye, floor);
+  // paving joints
+  const jc = shadeC(floor, 0.84);
+  for (let x = x0 + pt + 0.12; x < x1 - pt - 0.04; x += 0.12) S.flat(x - 0.004, x + 0.004, z0 + pt, z1 - pt, ye + 0.0015, jc);
+  S.box(x0, x1, ye, ye + ph, z1 - pt, z1, lo, hi, hi);
+  S.box(x0, x1, ye, ye + ph, z0, z0 + pt, lo, hi, hi);
+  S.box(x0, x0 + pt, ye, ye + ph, z0 + pt, z1 - pt, lo, hi, hi);
+  S.box(x1 - pt, x1, ye, ye + ph, z0 + pt, z1 - pt, lo, hi, hi);
+  roofLife(K, x0 + pt + 0.01, x1 - pt - 0.01, z0 + pt + 0.01, z1 - pt - 0.01, ye, rng);
+}
+
+// One house on a rectangular plot.
+//   o.eaves  height of the walls      o.kind  hip | gable | pyr | terrace | split
+//   o.row    0 house front, 1 palazzo front      o.tint  wall colour
+function house(K, x0, x1, z0, z1, o) {
+  const rng = o.rng;
+  const S = K.solid;
+  const W = x1 - x0;
+  const D = z1 - z0;
+  let kind = o.kind;
+  if (!kind) {
+    const k = rng();
+    kind = k < 0.36 ? 'hip' : k < 0.56 ? 'gable' : k < 0.78 ? 'terrace' : k < 0.93 ? 'split' : 'pyr';
+  }
+  if (kind === 'split') {
+    if (D < 0.7 || W < 0.3) kind = 'hip';
+    else {
+      // a tiled house at the back, its terrace a floor lower in front
+      const zm = z0 + D * (0.45 + rng() * 0.2);
+      const tint = o.tint || F_WALLS[(rng() * F_WALLS.length) | 0];
+      house(K, x0, x1, z0, zm, { ...o, tint, kind: rng() < 0.6 ? 'hip' : 'gable' });
+      house(K, x0, x1, zm, z1, { ...o, tint, kind: 'terrace', eaves: Math.max(0.18, o.eaves - 0.07 - rng() * 0.05) });
+      return null;
+    }
+  }
+  if (kind === 'pyr' && Math.abs(W - D) > 0.3) kind = 'hip';
+  const tint = rgb(o.tint || F_WALLS[(rng() * F_WALLS.length) | 0]);
+  const ye = FY + o.eaves;
+  wallsOf(K, x0, x1, z0, z1, FY, ye, tint, o.row || 0, rng, o.row ? 0.26 : 0.3);
+  // an awning or a flower box on the street front
+  if (rng() < 0.34 && W > 0.4) {
+    const aw = 0.14 + rng() * 0.12;
+    const ax = x0 + 0.05 + rng() * (W - aw - 0.1);
+    const ac = rgb(F_AWNING[(rng() * F_AWNING.length) | 0]);
+    const ay = FY + o.eaves * 0.36;
+    S.quad([ax, ay, z1 + 0.032], [ax + aw, ay, z1 + 0.032], [ax + aw, ay + 0.028, z1 + 0.002], [ax, ay + 0.028, z1 + 0.002], shadeC(ac, 0.9), ac);
+    S.quad([ax, ay - 0.012, z1 + 0.032], [ax + aw, ay - 0.012, z1 + 0.032], [ax + aw, ay, z1 + 0.032], [ax, ay, z1 + 0.032], shadeC(ac, 0.75));
+  }
+  if (kind === 'terrace') {
+    terrace(K, x0, x1, z0, z1, ye, tint, rng);
+    return { ye, yr: ye + 0.04, flat: true };
+  }
+  const rise = Math.min(0.115, 0.045 + Math.min(W, D) * 0.1) * (0.85 + rng() * 0.3);
+  const rt = shadeC(rgb(o.roof || F_ROOFS[(rng() * F_ROOFS.length) | 0]), 0.9 + rng() * 0.2);
+  const hip = kind === 'gable' ? 0 : kind === 'pyr' ? 1 : 0.55 + rng() * 0.45;
+  const ridge = roofOn(K, x0, x1, z0, z1, ye, rise, rt, hip, shadeC(tint, 1.02));
+  // chimneys
+  const wallC = shadeC(tint, 0.98);
+  const nCh = rng() < 0.75 ? 1 + ((rng() * 2) | 0) : 0;
+  for (let i = 0; i < nCh; i++) {
+    const cx = x0 + W * (0.2 + rng() * 0.6);
+    const cz = z0 + D * (0.2 + rng() * 0.6);
+    const top = ye + rise + 0.03;
+    S.box(cx - 0.024, cx + 0.024, ye, top, cz - 0.022, cz + 0.022, shadeC(wallC, 0.82), wallC, wallC, true);
+    S.box(cx - 0.032, cx + 0.032, top, top + 0.012, cz - 0.03, cz + 0.03, rgb('#8a4a34'), rgb('#a85c40'), rgb('#b0623f'), true);
+  }
+  // a dormer on the slope that faces the camera
+  if (ridge.axis === 'x' && D > 0.55 && rng() < 0.4) {
+    const dx = ridge.a + (ridge.b - ridge.a) * rng();
+    const dz = z1 - D * 0.2;
+    const dy = ye + rise * 0.3;
+    S.box(dx - 0.035, dx + 0.035, dy - 0.02, dy + 0.05, dz - 0.07, dz, wallC, wallC, shadeC(rt, 0.95));
+    S.quad([dx - 0.02, dy, dz + 0.001], [dx + 0.02, dy, dz + 0.001], [dx + 0.02, dy + 0.036, dz + 0.001], [dx - 0.02, dy + 0.036, dz + 0.001], rgb('#3a3f48'));
+  }
+  // a television aerial
+  if (rng() < 0.22) {
+    const ax = x0 + W * (0.25 + rng() * 0.5);
+    const az = z0 + D * (0.3 + rng() * 0.4);
+    const iron = rgb('#4a4640');
+    const top = ye + rise + 0.1;
+    S.box(ax - 0.003, ax + 0.003, ye + rise * 0.5, top, az - 0.003, az + 0.003, iron);
+    S.box(ax - 0.035, ax + 0.035, top - 0.012, top - 0.007, az - 0.003, az + 0.003, iron);
+    S.box(ax - 0.025, ax + 0.025, top - 0.03, top - 0.025, az - 0.003, az + 0.003, iron);
+  }
+  return ridge;
+}
+
+// Cuts a plot into houses of uneven size.
+function lots(K, x0, x1, z0, z1, P, depth = 0) {
+  const W = x1 - x0;
+  const D = z1 - z0;
+  const rng = P.rng;
+  const long = Math.max(W, D);
+  if (long > 1.25 || (long > 0.84 && depth < 2 && rng() < 0.2)) {
+    const k = 0.36 + rng() * 0.28;
+    if (W >= D) {
+      const xm = x0 + W * k;
+      lots(K, x0, xm, z0, z1, P, depth + 1);
+      lots(K, xm, x1, z0, z1, P, depth + 1);
+    } else {
+      const zm = z0 + D * k;
+      lots(K, x0, x1, z0, zm, P, depth + 1);
+      lots(K, x0, x1, zm, z1, P, depth + 1);
+    }
+    return;
+  }
+  // a house with a street or an alley behind it keeps its head down
+  const low = P.low && z0 < P.z0 + 0.01;
+  const eaves = low ? P.e0 + rng() * (P.eLow - P.e0) : P.e0 + 0.03 + rng() * (P.e1 - P.e0 - 0.03);
+  house(K, x0, x1, z0, z1, { rng, eaves, row: P.row || 0 });
+}
+
+// A palazzo round a courtyard.
+function cortile(K, x0, x1, z0, z1, P) {
+  const rng = P.rng;
+  const S = K.solid;
+  const W = x1 - x0;
+  const D = z1 - z0;
+  const wd = Math.min(W, D) * (0.27 + rng() * 0.05);
+  const tint = rgb(F_WALLS[(rng() * F_WALLS.length) | 0]);
+  const eaves = P.low ? 0.3 + rng() * 0.04 : 0.34 + rng() * 0.06;
+  const ye = FY + eaves;
+  const yr = ye + 0.085;
+  wallsOf(K, x0, x1, z0, z1, FY, ye, tint, 1, rng, 0.26);
+  const cx0 = x0 + wd;
+  const cx1 = x1 - wd;
+  const cz0 = z0 + wd;
+  const cz1 = z1 - wd;
+  // the walls of the court that the camera can see
+  const lo = { r: tint.r * 0.62, g: tint.g * 0.56, b: tint.b * 0.54 };
+  const hi = shadeC(tint, 0.95);
+  const u0 = ((rng() * 8) | 0) / 8;
+  const nb = Math.max(1, Math.round((cx1 - cx0) / 0.26));
+  K.walls.quad([cx0, FY, cz0], [cx1, FY, cz0], [cx1, ye, cz0], [cx0, ye, cz0], u0, 0.508, u0 + nb / 8, 0.992, lo, hi);
+  const nd = Math.max(1, Math.round((cz1 - cz0) / 0.26));
+  K.walls.quad([cx0, FY, cz1], [cx0, FY, cz0], [cx0, ye, cz0], [cx0, ye, cz1], u0, 0.508, u0 + nd / 8, 0.992, lo, hi);
+  K.walls.quad([cx1, FY, cz0], [cx1, FY, cz1], [cx1, ye, cz1], [cx1, ye, cz0], u0, 0.508, u0 + nd / 8, 0.992, lo, hi);
+  // the roof: out to the eaves, in to the court
+  const rt = rgb(F_ROOFS[(rng() * F_ROOFS.length) | 0]);
+  const rlo = shadeC(rt, 0.9);
+  const rhi = shadeC(rt, 1.22);
+  const ov = 0.02;
+  const O = [[x0 - ov, z1 + ov], [x1 + ov, z1 + ov], [x1 + ov, z0 - ov], [x0 - ov, z0 - ov]];
+  const m = wd / 2;
+  const M = [[x0 + m, z1 - m], [x1 - m, z1 - m], [x1 - m, z0 + m], [x0 + m, z0 + m]];
+  const I = [[cx0 + ov, cz1 - ov], [cx1 - ov, cz1 - ov], [cx1 - ov, cz0 + ov], [cx0 + ov, cz0 + ov]];
+  const cap = shadeC(rt, 0.78);
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    tiles(K, [O[i][0], ye, O[i][1]], [O[j][0], ye, O[j][1]], [M[j][0], yr, M[j][1]], [M[i][0], yr, M[i][1]], rlo, rhi);
+    tiles(K, [I[j][0], ye, I[j][1]], [I[i][0], ye, I[i][1]], [M[i][0], yr, M[i][1]], [M[j][0], yr, M[j][1]], rlo, rhi);
+  }
+  S.box(M[0][0], M[1][0], yr - 0.006, yr + 0.01, M[0][1] - 0.013, M[0][1] + 0.013, cap, cap, cap, true);
+  S.box(M[3][0], M[2][0], yr - 0.006, yr + 0.01, M[3][1] - 0.013, M[3][1] + 0.013, cap, cap, cap, true);
+  S.box(M[0][0] - 0.013, M[0][0] + 0.013, yr - 0.006, yr + 0.01, M[3][1], M[0][1], cap, cap, cap, true);
+  S.box(M[1][0] - 0.013, M[1][0] + 0.013, yr - 0.006, yr + 0.01, M[2][1], M[1][1], cap, cap, cap, true);
+  // the court itself: a garden, or paving round a well
+  const mx = (cx0 + cx1) / 2;
+  const mz = (cz0 + cz1) / 2;
+  if (rng() < 0.6) {
+    S.flat(cx0, cx1, cz0, cz1, FY + 0.004, rgb('#b9a482'));
+    S.flat(cx0 + 0.05, cx1 - 0.05, cz0 + 0.05, cz1 - 0.05, FY + 0.006, rgb('#6f914c'));
+    const lf = LEAF[(rng() * LEAF.length) | 0];
+    const tr = Math.min(cx1 - cx0, cz1 - cz0) * 0.3;
+    S.blob(mx - tr * 0.3, FY + 0.2, mz + tr * 0.2, tr, 0.11, tr, rgb(lf[0]), rgb(lf[1]), rng() * 3);
+    S.blob(mx + tr * 0.7, FY + 0.15, mz - tr * 0.5, tr * 0.7, 0.09, tr * 0.7, rgb(lf[0]), rgb(lf[1]), rng() * 3);
+    S.blob(mx + tr * 0.5, FY + 0.05, mz + tr * 1.1, 0.05, 0.04, 0.05, rgb(BLOOM[1][0]), rgb(BLOOM[1][1]), 1);
+    S.rev(mx - tr * 1.1, FY, mz - tr * 0.9, [[0.015, 0.02], [0.045, 0.1], [0.04, 0.26], [0.001, 0.4]], 6, rgb('#24402c'), rgb('#577a48'));
+  } else {
+    S.flat(cx0, cx1, cz0, cz1, FY + 0.004, rgb('#cdbb9a'));
+    S.flat(cx0 + 0.06, cx1 - 0.06, cz0 + 0.06, cz1 - 0.06, FY + 0.006, rgb('#dccdb0'));
+    S.rev(mx, FY, mz, [[0.1, 0], [0.105, 0.05], [0.085, 0.05], [0.08, 0.03]], 8, rgb('#cfc2a6'), rgb('#efe6d0'));
+    S.rev(mx, FY + 0.03, mz, [[0.082, 0], [0.001, 0.001]], 8, rgb('#4fb0bd'), rgb('#63c0c8'));
+    for (const [px, pz] of [[cx0 + 0.07, cz0 + 0.08], [cx1 - 0.07, cz0 + 0.08], [cx0 + 0.07, cz1 - 0.08], [cx1 - 0.07, cz1 - 0.08]]) potPlant(S, px, FY, pz, rng, 1.3);
+  }
+  // chimneys along the ridges
+  for (let i = 0; i < 4; i++) {
+    const cxp = i < 2 ? x0 + m + rng() * (W - wd) : i === 2 ? x0 + m : x1 - m;
+    const czp = i === 0 ? z0 + m : i === 1 ? z1 - m : z0 + m + rng() * (D - wd);
+    const wc = shadeC(tint, 0.98);
+    S.box(cxp - 0.024, cxp + 0.024, yr - 0.03, yr + 0.035, czp - 0.022, czp + 0.022, shadeC(wc, 0.82), wc, wc, true);
+    S.box(cxp - 0.032, cxp + 0.032, yr + 0.035, yr + 0.047, czp - 0.03, czp + 0.03, rgb('#8a4a34'), rgb('#a85c40'), rgb('#b0623f'), true);
+  }
+}
+
+// A walled garden: gravel paths, orange trees, a cypress; an umbrella pine
+// where there is a block behind to stand in front of.
+function giardino(K, x0, x1, z0, z1, P, tall) {
+  const rng = P.rng;
+  const S = K.solid;
+  const tint = rgb(F_WALLS[(rng() * F_WALLS.length) | 0]);
+  const lo = shadeC(tint, 0.78);
+  const hi = shadeC(tint, 1.05);
+  const cope = rgb('#b9623f');
+  const h = 0.17;
+  const t = 0.04;
+  const y1 = FY + h;
+  S.box(x0, x1, FY, y1, z1 - t, z1, lo, hi, cope);
+  S.box(x0, x1, FY, y1, z0, z0 + t, lo, hi, cope, true);
+  S.box(x0, x0 + t, FY, y1, z0 + t, z1 - t, lo, hi, cope);
+  S.box(x1 - t, x1, FY, y1, z0 + t, z1 - t, lo, hi, cope);
+  const mx = (x0 + x1) / 2;
+  const mz = (z0 + z1) / 2;
+  // the gate
+  S.quad([mx - 0.05, FY, z1 + 0.002], [mx + 0.05, FY, z1 + 0.002], [mx + 0.05, FY + 0.12, z1 + 0.002], [mx - 0.05, FY + 0.12, z1 + 0.002], rgb('#3f5a48'));
+  S.flat(x0 + t, x1 - t, z0 + t, z1 - t, FY + 0.005, rgb('#6f914c'));
+  // a clipped hedge inside the wall
+  const hg0 = rgb('#3f6a38');
+  const hg1 = rgb('#6f9a4c');
+  S.box(x0 + t, x1 - t, FY, FY + 0.1, z1 - t - 0.05, z1 - t, hg0, hg1, hg1);
+  S.box(x0 + t, x1 - t, FY, FY + 0.1, z0 + t, z0 + t + 0.05, hg0, hg1, hg1);
+  S.box(x0 + t, x0 + t + 0.05, FY, FY + 0.1, z0 + t + 0.05, z1 - t - 0.05, hg0, hg1, hg1);
+  S.box(x1 - t - 0.05, x1 - t, FY, FY + 0.1, z0 + t + 0.05, z1 - t - 0.05, hg0, hg1, hg1);
+  const gravel = rgb('#d9c9a6');
+  S.flat(mx - 0.045, mx + 0.045, z0 + t, z1 - t, FY + 0.007, gravel);
+  S.flat(x0 + t, x1 - t, mz - 0.045, mz + 0.045, FY + 0.007, gravel);
+  S.rev(mx, FY, mz, [[0.085, 0], [0.09, 0.04], [0.07, 0.04], [0.065, 0.02]], 8, rgb('#cfc2a6'), rgb('#efe6d0'));
+  S.rev(mx, FY + 0.025, mz, [[0.068, 0], [0.001, 0.001]], 8, rgb('#4fb0bd'), rgb('#63c0c8'));
+  const trunk = rgb('#6e4a34');
+  const W = x1 - x0 - t * 2;
+  const D = z1 - z0 - t * 2;
+  for (const [ex, ez] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    const px = mx + ex * W * (0.27 + rng() * 0.06);
+    const pz = mz + ez * D * (0.27 + rng() * 0.06);
+    if (ez < 0 && ex < 0 && tall) {
+      // the umbrella pine
+      const ph = 0.62 + rng() * 0.14;
+      S.box(px - 0.014, px + 0.014, FY, FY + ph, pz - 0.014, pz + 0.014, trunk, rgb('#8f6648'));
+      S.blob(px, FY + ph + 0.03, pz, 0.26, 0.075, 0.24, rgb('#2f5230'), rgb('#86a352'), rng() * 3);
+      S.blob(px + 0.12, FY + ph + 0.06, pz + 0.05, 0.15, 0.06, 0.15, rgb('#2f5230'), rgb('#86a352'), rng() * 3);
+    } else if (rng() < 0.3) {
+      S.rev(px, FY, pz, [[0.015, 0.02], [0.045, 0.1], [0.04, 0.28], [0.001, 0.44]], 6, rgb('#24402c'), rgb('#577a48'));
+    } else {
+      const lf = LEAF[(rng() * LEAF.length) | 0];
+      S.box(px - 0.01, px + 0.01, FY, FY + 0.12, pz - 0.01, pz + 0.01, trunk);
+      S.blob(px, FY + 0.19, pz, 0.1, 0.085, 0.1, rgb(lf[0]), rgb(lf[1]), rng() * 3);
+      // oranges
+      for (let i = 0; i < 3; i++) {
+        const a = rng() * TAU;
+        const ox = px + Math.cos(a) * 0.07;
+        const oz = pz + Math.sin(a) * 0.07;
+        S.box(ox - 0.009, ox + 0.009, FY + 0.2, FY + 0.218, oz - 0.009, oz + 0.009, rgb('#f09a2c'));
+      }
+    }
+  }
+  // roses along the back wall
+  for (let i = 0; i < 4; i++) {
+    const bl = BLOOM[(rng() * BLOOM.length) | 0];
+    S.blob(x0 + t + W * (0.12 + i * 0.25), FY + 0.05, z0 + t + 0.04, 0.05, 0.04, 0.035, rgb(bl[0]), rgb(bl[1]), rng() * 3);
+  }
+}
+
+const LEADS = [['#7f95a6', '#c2d0d8'], ['#8a9a8e', '#c6d2c0'], ['#b8643f', '#e09a6c'], ['#7f95a6', '#c2d0d8']];
+
+// A dome on its drum, with a lantern.
+function cupola(K, x, y, z, r, rng) {
+  const S = K.solid;
+  const st0 = rgb('#d6c7a6');
+  const st1 = rgb('#f3e9d2');
+  const ld = LEADS[(rng() * LEADS.length) | 0];
+  const l0 = rgb(ld[0]);
+  const l1 = rgb(ld[1]);
+  const dh = r * 0.5;
+  S.rev(x, y, z, [[r * 1.02, 0], [r, dh], [r * 1.1, dh], [r * 1.1, dh + 0.018]], 8, st0, st1, 1, 1, Math.PI / 8);
+  const dark = rgb('#4f4238');
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU;
+    if (Math.sin(a) < -0.3) continue;
+    const wx = x + Math.cos(a) * r * 0.955;
+    const wz = z + Math.sin(a) * r * 0.955;
+    const tx = -Math.sin(a) * r * 0.16;
+    const tz = Math.cos(a) * r * 0.16;
+    S.quad([wx + tx, y + dh * 0.25, wz + tz], [wx - tx, y + dh * 0.25, wz - tz], [wx - tx, y + dh * 0.8, wz - tz], [wx + tx, y + dh * 0.8, wz + tz], dark);
+  }
+  const prof = [];
+  for (let i = 0; i <= 5; i++) {
+    const ph = (i / 5) * 1.36;
+    prof.push([r * 1.02 * Math.cos(ph), r * 1.12 * Math.sin(ph)]);
+  }
+  const yd = y + dh + 0.018;
+  S.rev(x, yd, z, prof, 12, l0, l1);
+  const yt = yd + r * 1.12 * Math.sin(1.36);
+  S.rev(x, yt - 0.01, z, [[r * 0.24, 0], [r * 0.22, r * 0.34], [r * 0.3, r * 0.34], [0.001, r * 0.62]], 6, st1, l0);
+  const gold = rgb('#e2b84a');
+  S.box(x - 0.005, x + 0.005, yt + r * 0.6, yt + r * 0.6 + 0.06, z - 0.005, z + 0.005, gold);
+  S.box(x - 0.02, x + 0.02, yt + r * 0.6 + 0.035, yt + r * 0.6 + 0.045, z - 0.005, z + 0.005, gold);
+  return yt + r * 0.6 + 0.06;
+}
+
+// A Romanesque brick bell tower: storeys of paired openings under a tiled cap.
+function bellTower(K, x, z, w, h, rng) {
+  const S = K.solid;
+  const k0 = rgb('#a56a4a');
+  const k1 = rgb('#dca47c');
+  const pale = rgb('#f0dcc0');
+  const dark = rgb('#3a2c24');
+  const y0 = FY;
+  const y1 = FY + h;
+  const hw = w / 2;
+  S.box(x - hw, x + hw, y0, y1, z - hw, z + hw, k0, k1, k1, true);
+  const tiers = Math.max(2, Math.round((h * 0.6) / 0.15));
+  const th = (h * 0.62) / tiers;
+  for (let t = 0; t <= tiers; t++) {
+    const y = y1 - t * th;
+    S.box(x - hw - 0.012, x + hw + 0.012, y - 0.008, y + 0.008, z - hw - 0.012, z + hw + 0.012, shadeC(pale, 0.85), pale, pale, true);
+    if (t === tiers) break;
+    const oy0 = y - th + 0.03;
+    const oy1 = y - 0.03;
+    for (const e of [-0.42, 0.42]) {
+      S.quad([x + e * hw - hw * 0.26, oy0, z + hw + 0.002], [x + e * hw + hw * 0.26, oy0, z + hw + 0.002], [x + e * hw + hw * 0.26, oy1, z + hw + 0.002], [x + e * hw - hw * 0.26, oy1, z + hw + 0.002], dark);
+      S.quad([x + hw + 0.002, oy0, z - e * hw + hw * 0.26], [x + hw + 0.002, oy0, z - e * hw - hw * 0.26], [x + hw + 0.002, oy1, z - e * hw - hw * 0.26], [x + hw + 0.002, oy1, z - e * hw + hw * 0.26], dark);
+      S.quad([x - hw - 0.002, oy0, z + e * hw - hw * 0.26], [x - hw - 0.002, oy0, z + e * hw + hw * 0.26], [x - hw - 0.002, oy1, z + e * hw + hw * 0.26], [x - hw - 0.002, oy1, z + e * hw - hw * 0.26], dark);
+    }
+  }
+  const rt = rgb('#c26a42');
+  const e = hw + 0.02;
+  const top = [x, y1 + w * 0.55, z];
+  tiles(K, [x - e, y1, z + e], [x + e, y1, z + e], top, null, shadeC(rt, 0.9), shadeC(rt, 1.2));
+  tiles(K, [x + e, y1, z + e], [x + e, y1, z - e], top, null, shadeC(rt, 0.9), shadeC(rt, 1.2));
+  tiles(K, [x + e, y1, z - e], [x - e, y1, z - e], top, null, shadeC(rt, 0.9), shadeC(rt, 1.2));
+  tiles(K, [x - e, y1, z - e], [x - e, y1, z + e], top, null, shadeC(rt, 0.9), shadeC(rt, 1.2));
+  const gold = rgb('#e2b84a');
+  S.box(x - 0.005, x + 0.005, top[1] - 0.01, top[1] + 0.07, z - 0.005, z + 0.005, gold);
+  S.box(x - 0.022, x + 0.022, top[1] + 0.04, top[1] + 0.05, z - 0.005, z + 0.005, gold);
+}
+
+// A medieval tower house with battlements.
+function towerHouse(K, x, z, w, h, rng) {
+  const S = K.solid;
+  const k0 = rgb('#9c6c4c');
+  const k1 = rgb('#d2a07a');
+  const hw = w / 2;
+  const y1 = FY + h;
+  S.box(x - hw, x + hw, FY, y1, z - hw, z + hw, k0, k1, rgb('#b08c6c'), true);
+  S.box(x - hw - 0.012, x + hw + 0.012, y1 - 0.06, y1 - 0.045, z - hw - 0.012, z + hw + 0.012, k1, k1, k1, true);
+  const m = w / 5;
+  for (let i = 0; i < 3; i++) {
+    const o = -hw + m * (i * 2);
+    S.box(x + o, x + o + m, y1, y1 + 0.035, z + hw - 0.025, z + hw, k1);
+    S.box(x + o, x + o + m, y1, y1 + 0.035, z - hw, z - hw + 0.025, k1);
+    if (i === 1) {
+      S.box(x - hw, x - hw + 0.025, y1, y1 + 0.035, z + o, z + o + m, k1);
+      S.box(x + hw - 0.025, x + hw, y1, y1 + 0.035, z + o, z + o + m, k1);
+    }
+  }
+  const dark = rgb('#3a2c24');
+  for (const [dy, dx] of [[0.55, 0], [0.75, -0.05], [0.75, 0.05]]) {
+    S.quad([x + dx - 0.014, FY + h * dy, z + hw + 0.002], [x + dx + 0.014, FY + h * dy, z + hw + 0.002], [x + dx + 0.014, FY + h * dy + 0.05, z + hw + 0.002], [x + dx - 0.014, FY + h * dy + 0.05, z + hw + 0.002], dark);
+  }
+}
+
+// A church: tiled nave, travertine front, and a dome where it may rise.
+function chiesa(K, x0, x1, z0, z1, P, dome) {
+  const rng = P.rng;
+  const S = K.solid;
+  const W = x1 - x0;
+  const D = z1 - z0;
+  const xc = (x0 + x1) / 2;
+  const eaves = P.low ? 0.3 : 0.34;
+  const ye = FY + eaves;
+  const tint = F_WALLS[[3, 6, 8, 0][(rng() * 4) | 0]];
+  // nave and aisles
+  const nw = Math.min(W, W > 1.5 ? 0.95 : 0.62);
+  if (W - nw > 0.25) {
+    house(K, x0, xc - nw / 2, z0, z1, { rng, eaves: eaves - 0.08, kind: 'hip', tint });
+    house(K, xc + nw / 2, x1, z0, z1, { rng, eaves: eaves - 0.08, kind: 'hip', tint });
+  }
+  const nx0 = W - nw > 0.25 ? xc - nw / 2 : x0;
+  const nx1 = W - nw > 0.25 ? xc + nw / 2 : x1;
+  wallsOf(K, nx0, nx1, z0, z1, FY, ye, rgb(tint), 0, rng);
+  const rt = rgb(F_ROOFS[(rng() * F_ROOFS.length) | 0]);
+  const rise = 0.09;
+  const lo = shadeC(rt, 0.9);
+  const hi = shadeC(rt, 1.22);
+  const X0 = nx0 - 0.02;
+  const X1 = nx1 + 0.02;
+  tiles(K, [X0, ye, z0], [X0, ye, z1], [xc, ye + rise, z1], [xc, ye + rise, z0], lo, hi);
+  tiles(K, [X1, ye, z1], [X1, ye, z0], [xc, ye + rise, z0], [xc, ye + rise, z1], lo, hi);
+  S.tri([nx1, ye, z0], [nx0, ye, z0], [xc, ye + rise, z0], rgb(tint));
+  // the front
+  const s0 = rgb('#d8cba9');
+  const s1 = rgb('#f6eedb');
+  const fw = (nx1 - nx0) + 0.02;
+  const fh = eaves + 0.07;
+  const zf = z1 + 0.022;
+  const fx0 = xc - fw / 2;
+  const fx1 = xc + fw / 2;
+  const fy = FY + fh;
+  S.box(fx0, fx1, FY, fy, z1 - 0.03, zf, s0, s1, s1);
+  S.box(fx0 - 0.012, fx1 + 0.012, fy - 0.012, fy + 0.008, z1 - 0.03, zf + 0.01, s1);
+  S.box(fx0 - 0.008, fx1 + 0.008, FY + fh * 0.52, FY + fh * 0.52 + 0.014, z1 - 0.03, zf + 0.008, s1);
+  const py = fy + fw * 0.2;
+  S.tri([fx0 - 0.012, fy + 0.008, zf + 0.004], [fx1 + 0.012, fy + 0.008, zf + 0.004], [xc, py, zf + 0.004], s1);
+  S.quad([fx0 - 0.012, fy + 0.008, zf + 0.004], [xc, py, zf + 0.004], [xc, py, z1 - 0.05], [fx0 - 0.012, fy + 0.008, z1 - 0.05], s0, s1);
+  S.quad([xc, py, zf + 0.004], [fx1 + 0.012, fy + 0.008, zf + 0.004], [fx1 + 0.012, fy + 0.008, z1 - 0.05], [xc, py, z1 - 0.05], s0, s1);
+  const dark = rgb('#4a382c');
+  const q = (ax, ay, bx, by, c, dz = 0.002) => S.quad([ax, ay, zf + dz], [bx, ay, zf + dz], [bx, by, zf + dz], [ax, by, zf + dz], c);
+  q(xc - fw * 0.11, FY, xc + fw * 0.11, FY + fh * 0.4, dark);
+  q(xc - fw * 0.09, FY + fh * 0.62, xc + fw * 0.09, FY + fh * 0.86, rgb('#3f4650'));
+  for (const e of [-0.42, -0.22, 0.22, 0.42]) q(xc + e * fw - 0.012, FY, xc + e * fw + 0.012, fy - 0.012, shadeC(s1, 1.04), 0.006);
+  const gold = rgb('#e2b84a');
+  S.box(xc - 0.005, xc + 0.005, py - 0.005, py + 0.07, z1 - 0.005, z1 + 0.005, gold);
+  S.box(xc - 0.022, xc + 0.022, py + 0.04, py + 0.05, z1 - 0.005, z1 + 0.005, gold);
+  if (dome) {
+    const r = Math.min(0.3, (nx1 - nx0) * 0.34);
+    const zd = z0 + Math.min(D * 0.42, 0.52);
+    S.box(xc - r * 1.15, xc + r * 1.15, ye, ye + rise + 0.02, zd - r * 1.15, zd + r * 1.15, s0, s1, s1, true);
+    cupola(K, xc, ye + rise + 0.02, zd, r, rng);
+  } else {
+    // no room for a dome: a bell gable over the front
+    const by = py + 0.02;
+    S.box(xc - 0.07, xc - 0.03, py - 0.06, by + 0.07, z1 - 0.05, z1 - 0.02, s0, s1, s1);
+    S.box(xc + 0.03, xc + 0.07, py - 0.06, by + 0.07, z1 - 0.05, z1 - 0.02, s0, s1, s1);
+    S.box(xc - 0.08, xc + 0.08, by + 0.07, by + 0.09, z1 - 0.055, z1 - 0.015, s1);
+    S.box(xc - 0.012, xc + 0.012, by + 0.02, by + 0.05, z1 - 0.042, z1 - 0.028, rgb('#8a6a3a'));
+  }
+}
+
+// Turns the level's block cells into the town.
+function cityBlocks(K) {
+  const { game, field: F } = K.ctx;
+  const cells = game.cells;
+  const R = F.rows;
+  const d = F.d;
+  const GW = cells[0].length;
+  let reach = 4;
+  for (const v of F.half) if (v > reach) reach = v;
+  const cA = Math.max(0, CENTER - reach - 4);
+  const cB = Math.min(GW - 1, CENTER + reach + 4);
+  const xOf = (c) => F.x(c) - 0.5; // left edge of a column
+  const isPal = (r, c) => r >= 0 && r < R && c >= 0 && c < GW && cells[r][c].k === 'block' && cells[r][c].style === 'palazzo';
+  const blockBehind = (r, c) => r <= 0 || (cells[r - 1][c] && cells[r - 1][c].k === 'block');
+  const used = new Set();
+  const key = (r, c) => r * 1000 + c;
+  const free = (r, c) => c <= cB && isPal(r, c) && !used.has(key(r, c));
+  const seed = (game.seed || 7) % 9973;
+  let specials = 0;
+
+  for (let r = 1; r < R; r++) {
+    for (let c = cA; c <= cB; c++) {
+      if (!free(r, c)) continue;
+      const rng = mulberry(seed * 31 + r * 7919 + c * 104729);
+      const want = 1 + ((rng() * 3) | 0);
+      let cw = 1;
+      while (cw < want && free(r, c + cw)) cw++;
+      let ch = 1;
+      const deep = rng();
+      const wantH = deep < 0.38 ? 1 : deep < 0.88 || cw > 1 ? 2 : 3;
+      grow: while (ch < wantH) {
+        for (let k = 0; k < cw; k++) if (!free(r + ch, c + k)) break grow;
+        ch++;
+      }
+      for (let dr = 0; dr < ch; dr++) for (let dc = 0; dc < cw; dc++) used.add(key(r + dr, c + dc));
+      // stand back from streets and alleys, but join the neighbours in the same block
+      let west = true;
+      let east = true;
+      let north = true;
+      let south = true;
+      let tall = true;
+      for (let dr = 0; dr < ch; dr++) {
+        if (!isPal(r + dr, c - 1)) west = false;
+        if (!isPal(r + dr, c + cw)) east = false;
+      }
+      for (let dc = 0; dc < cw; dc++) {
+        if (!isPal(r - 1, c + dc)) north = false;
+        if (!isPal(r + ch, c + dc)) south = false;
+        if (!blockBehind(r, c + dc)) tall = false;
+      }
+      const x0 = xOf(c) + (west ? 0 : INSET);
+      const x1 = xOf(c + cw) - (east ? 0 : INSET);
+      const z0 = r * d + (north ? 0 : INSET);
+      const z1 = (r + ch) * d - (south ? 0 : INSET);
+      const P = { rng, z0, low: !tall, e0: 0.23, eLow: 0.33, e1: 0.4, row: 0 };
+      const pickS = rng();
+      if (tall && cw <= 2 && ch <= 2 && (pickS < 0.13 || specials < 1)) {
+        chiesa(K, x0, x1, z0, z1, P, true);
+        specials++;
+      } else if (cw >= 2 && ch >= 2 && pickS < 0.85) {
+        cortile(K, x0, x1, z0, z1, P);
+      } else if (cw * ch <= 2 && pickS > 0.96) {
+        chiesa(K, x0, x1, z0, z1, P, false);
+      } else if (cw * ch <= 2 && x1 - x0 > 0.8 && pickS > 0.88) {
+        giardino(K, x0, x1, z0, z1, P, tall);
+      } else {
+        lots(K, x0, x1, z0, z1, P);
+        // a bell tower or a tower house, where the cell behind is a block too
+        for (let dc = 0; dc < cw; dc++) {
+          if (!blockBehind(r, c + dc) || rng() > 0.16) continue;
+          const tx = xOf(c + dc) + 0.3 + rng() * 0.4;
+          const tz = r * d + d * 0.5 + rng() * 0.15;
+          if (rng() < 0.7) bellTower(K, tx, tz, 0.15 + rng() * 0.03, 0.7 + rng() * 0.22, rng);
+          else towerHouse(K, tx, tz, 0.28, 0.56 + rng() * 0.12, rng);
+          specials++;
+          break;
+        }
+      }
+    }
+  }
+
+  // fallen leaves and petals in the alleys: flat, nothing to trip over
+  const S = K.solid;
+  const LITTER = ['#b98a3c', '#a8663a', '#8a8a3c', '#c9a24a', '#d98aa6', '#9a5a34'];
+  for (let r = 1; r < R - 1; r++) {
+    for (let cc = cA; cc <= cB; cc++) {
+      if (cells[r][cc].style !== 'alley') continue;
+      const rng = mulberry(seed * 13 + r * 331 + cc * 7177);
+      if (rng() > 0.45) continue;
+      const side = isPal(r, cc - 1) ? -1 : isPal(r, cc + 1) ? 1 : 0;
+      const bx = xOf(cc) + 0.5 + side * (0.3 + rng() * 0.12);
+      const bz = r * d + d * (0.2 + rng() * 0.6);
+      const n = 4 + ((rng() * 5) | 0);
+      for (let i = 0; i < n; i++) {
+        const lx = bx + (rng() - 0.5) * 0.24;
+        const lz = bz + (rng() - 0.5) * 0.3;
+        const a = rng() * 3;
+        const ux = Math.cos(a) * 0.022;
+        const uz = Math.sin(a) * 0.022;
+        const lc = rgb(LITTER[(rng() * LITTER.length) | 0]);
+        S.tri([lx - ux, FY + 0.004, lz - uz], [lx + uz * 0.6, FY + 0.004, lz - ux * 0.6], [lx + ux, FY + 0.004, lz + uz], lc);
+        S.tri([lx - ux, FY + 0.004, lz - uz], [lx + ux, FY + 0.004, lz + uz], [lx - uz * 0.6, FY + 0.004, lz + ux * 0.6], lc);
+      }
+    }
+  }
+
+  // the far wall: a taller front of palazzi, with nothing behind it but the skyline
+  let c = cA;
+  let n = 0;
+  while (c <= cB) {
+    if (!isPal(0, c) || K.taken.has(c)) {
+      c++;
+      continue;
+    }
+    let e = c;
+    while (e + 1 <= cB && isPal(0, e + 1) && !K.taken.has(e + 1)) e++;
+    const rng = mulberry(seed * 17 + c * 911);
+    let x = xOf(c);
+    const xe = xOf(e + 1);
+    while (x < xe - 0.01) {
+      let w = 0.7 + rng() * 1.0;
+      if (xe - x - w < 0.6) w = xe - x;
+      const eaves = 0.38 + rng() * 0.14;
+      const k = n % 8;
+      if (k === 3 && w > 0.75) {
+        chiesa(K, x, x + w, 0.02, d - INSET, { rng, low: false }, true);
+      } else {
+        house(K, x, x + w, 0.02, d - INSET, { rng, eaves, row: 1, kind: rng() < 0.2 ? 'terrace' : rng() < 0.3 ? 'split' : rng() < 0.4 ? 'gable' : 'hip' });
+        if (k === 7) bellTower(K, x + w * 0.5, d * 0.4, 0.17, 0.95 + rng() * 0.15, rng);
+      }
+      x += w;
+      n++;
+    }
+    c = e + 1;
+  }
+}
+
+// ====================================================================
+// The four piazzas
+// ====================================================================
+//
+// Each monument stands on the blocked cell at the back of its square; the
+// Trevi's palace and the church above the Spanish Steps are built into the
+// far wall of palazzi behind them. Origin of each: the middle of the north
+// edge of the fountain cell, on the paving.
+
+// An outline [[x, z], ...] laid flat and raised to height h, with an optional hole.
+function slab(pts, h, hole) {
+  const g = G.extrude(pts.map(([x, z]) => [x, -z]), h, hole ? { holes: [hole.map(([x, z]) => [x, -z])] } : {});
+  g.rotateX(-Math.PI / 2);
+  g.translate(0, h / 2, 0);
+  return g;
+}
+
+// a basin with a straight back and rounded front corners
+function basinPts(hw, zA, zB, r, n = 5) {
+  const pts = [[-hw, zA], [hw, zA]];
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n) * (Math.PI / 2);
+    pts.push([hw - r + Math.cos(a) * r, zB - r + Math.sin(a) * r]);
+  }
+  for (let i = 0; i <= n; i++) {
+    const a = Math.PI / 2 + (i / n) * (Math.PI / 2);
+    pts.push([-(hw - r) + Math.cos(a) * r, zB - r + Math.sin(a) * r]);
+  }
+  return pts;
+}
+
+function waterPoly(K, pts, y) {
+  let mx = 0;
+  let mz = 0;
+  for (const p of pts) {
+    mx += p[0] / pts.length;
+    mz += p[1] / pts.length;
+  }
+  const k = 1.3;
+  for (let i = 0; i < pts.length; i++) {
+    let a = pts[i];
+    let b = pts[(i + 1) % pts.length];
+    if ((a[0] - mx) * (b[1] - mz) - (a[1] - mz) * (b[0] - mx) > 0) [a, b] = [b, a];
+    K.water.tri([mx, y, mz], [a[0], y, a[1]], [b[0], y, b[1]], [mx * k, mz * k], [a[0] * k, a[1] * k], [b[0] * k, b[1] * k], WHITE, WHITE, WHITE);
+  }
+}
+
+function waterDisc(K, cx, y, cz, rx, rz, seg = 16) {
+  const pts = [];
+  for (let i = 0; i < seg; i++) pts.push([cx + Math.cos((i / seg) * TAU) * rx, cz + Math.sin((i / seg) * TAU) * rz]);
+  waterPoly(K, pts, y);
+}
+
+function obelisk(add, x, y, z, h, w, c0, c1) {
+  const g = G.cyl(w * 0.36, w * 0.5, h, 4, { base: true });
+  g.rotateY(Math.PI / 4);
+  add(g, c0, { at: [x, y, z], to: c1 });
+  const cap = G.cone(w * 0.37, w * 0.7, 4, { base: true });
+  cap.rotateY(Math.PI / 4);
+  add(cap, c1, { at: [x, y + h, z] });
+}
+
+// a winged sea horse rearing out of the rocks, and the triton who leads it
+function seaHorse(add, x, y, z, side) {
+  const w = '#f6f1e4';
+  add(G.sphere(0.045, 8, 5), w, { at: [x, y + 0.045, z], scale: [1.35, 0.85, 0.75] });
+  add(rz(G.cyl(0.016, 0.026, 0.09, 6), -side * 0.7), w, { at: [x + side * 0.055, y + 0.09, z + 0.01] });
+  add(G.sphere(0.022, 6, 4), w, { at: [x + side * 0.095, y + 0.13, z + 0.015], scale: [1.4, 0.9, 0.8] });
+  add(rz(G.cone(0.022, 0.085, 4), side * 0.5), w, { at: [x - side * 0.02, y + 0.11, z - 0.02], scale: [1, 1, 0.4] });
+  for (const e of [-0.014, 0.014]) add(rz(G.cyl(0.006, 0.006, 0.06, 4), -side * 1.1), w, { at: [x + side * 0.075, y + 0.05, z + e + 0.02] });
+  figure(add, x - side * 0.085, y - 0.01, z + 0.035, 0.1, w);
+}
+
+const PIAZZAS = {
+  // The Trevi Fountain: the palace front with its triumphal arch, Oceanus in
+  // the niche, rocks, sea horses, and the wide basin.
+  trevi(K, b, f, box, back) {
+    const d = K.d;
+    const cx = (box.x0 + box.x1) / 2;
+    const zN = box.z0;
+    const add = local(b, cx, PY, zN);
+    const rng = mulberry(1762);
+    const t0 = '#d6c8a8';
+    const t1 = '#f5eedc';
+    const white = '#f8f3e7';
+    if (back) {
+      // Palazzo Poli, right across the back of the square
+      const H = 0.5;
+      const zb = zN - d + 0.02;
+      const zf = zN - 0.05;
+      const S = K.solid;
+      wallsOf(K, box.x0, box.x1, zb, zf, FY, FY + H, rgb('#f1dfba'), 1, rng, 0.24);
+      S.box(box.x0, box.x1, FY + H, FY + H + 0.03, zb, zf + 0.025, rgb(t0), rgb(t1), rgb(t1));
+      roofOn(K, box.x0 + 0.04, box.x1 - 0.04, zb + 0.04, zf - 0.06, FY + H + 0.03, 0.07, rgb(F_ROOFS[1]), 0.9, rgb(t1));
+      for (const px of [0.6, 0.92, 1.24, 1.44]) {
+        for (const e of [-1, 1]) add(G.box(0.036, H - 0.05, 0.016, { base: true }), white, { at: [e * px, -0.02, -0.045] });
+      }
+      // the triumphal arch
+      add(G.box(1.0, 0.6, 0.24, { base: true }), t0, { at: [0, -0.03, -0.09], to: t1 });
+      for (const x of [-0.42, -0.17, 0.17, 0.42]) {
+        add(G.box(0.07, 0.13, 0.06, { base: true }), t1, { at: [x, 0, 0.055] });
+        add(G.cyl(0.022, 0.025, 0.3, 8, { base: true }), white, { at: [x, 0.13, 0.055] });
+        add(G.box(0.062, 0.03, 0.062, { base: true }), white, { at: [x, 0.43, 0.055] });
+        figure(add, x, 0.53, 0.06, 0.1);
+      }
+      add(G.box(1.04, 0.07, 0.14, { base: true }), white, { at: [0, 0.46, 0.02] });
+      add(G.box(0.96, 0.17, 0.2, { base: true }), t0, { at: [0, 0.53, -0.07], to: t1 });
+      add(G.box(1.0, 0.025, 0.23, { base: true }), white, { at: [0, 0.7, -0.065] });
+      add(G.box(0.3, 0.09, 0.012), '#dccdae', { at: [0, 0.615, 0.032] });
+      // the arms of Clement XII held up by two Fames
+      add(G.sphere(0.055, 8, 6), white, { at: [0, 0.775, -0.02], scale: [1.1, 1.25, 0.5] });
+      add(G.box(0.05, 0.02, 0.02), '#e2b84a', { at: [0, 0.855, -0.02] });
+      for (const e of [-1, 1]) figure(add, e * 0.1, 0.725, -0.02, 0.09);
+      // the great niche, and the bays either side with their statues and reliefs
+      add(archPanelSolid(0.25, 0.32), '#9a8a72', { at: [0, 0.12, 0.034] });
+      for (const e of [-1, 1]) {
+        add(G.box(0.11, 0.18, 0.012), '#b3a288', { at: [e * 0.3, 0.22, 0.034] });
+        figure(add, e * 0.3, 0.13, 0.05, 0.13);
+        add(G.box(0.11, 0.07, 0.012), '#e6dabe', { at: [e * 0.3, 0.385, 0.034] });
+      }
+    }
+    // Oceanus on his shell
+    add(G.sphere(0.07, 8, 5), white, { at: [0, 0.125, 0.1], scale: [1, 0.4, 0.75] });
+    figure(add, 0, 0.14, 0.085, 0.17, white);
+    // the rocks, and the water coming down over them
+    for (let i = 0; i < 11; i++) {
+      const rx0 = (rng() - 0.5) * 0.88;
+      const rz0 = 0.07 + rng() * 0.17;
+      const sz = 0.05 + rng() * 0.045;
+      add(G.ico(sz, 0), t0, { at: [rx0, sz * 0.45, rz0], scale: [1.35, 0.85, 1], rot: [rng() * 3, rng() * 3, rng() * 3], to: t1, mat: 'flat' });
+    }
+    add(G.ico(0.13, 0), t0, { at: [0, 0.04, 0.13], scale: [1.7, 0.75, 0.75], rot: [0.4, 0.8, 0.2], to: t1, mat: 'flat' });
+    const foam = '#e9f8f8';
+    add(G.box(0.2, 0.01, 0.09), foam, { at: [0, 0.1, 0.19], rot: [0.6, 0, 0] });
+    add(G.box(0.3, 0.01, 0.08), foam, { at: [0, 0.06, 0.255], rot: [0.45, 0, 0] });
+    for (const e of [-1, 1]) add(G.box(0.1, 0.01, 0.08), foam, { at: [e * 0.31, 0.065, 0.245], rot: [0.6, 0, 0] });
+    seaHorse(add, -0.2, 0.06, 0.22, -1);
+    seaHorse(add, 0.2, 0.06, 0.22, 1);
+    // the basin
+    const zB = d - 0.07;
+    add(slab(basinPts(0.49, 0.2, zB + 0.025, 0.22), 0.014), '#cfc2a6');
+    const inner = basinPts(0.435, 0.24, zB - 0.035, 0.17);
+    add(slab(basinPts(0.47, 0.22, zB, 0.2), 0.055, inner), '#e2d7be', { to: '#f6efdd' });
+    waterPoly(K, inner.map(([x, z]) => [cx + x, zN + z]), PY + 0.038);
+  },
+
+  // The Spanish Steps: the Barcaccia at the foot, the flights climbing between
+  // two houses to the obelisk and the twin towers of Trinita dei Monti.
+  'spanish-steps'(K, b, f, box, back) {
+    const d = K.d;
+    const cx = (box.x0 + box.x1) / 2;
+    const zN = box.z0;
+    const add = local(b, cx, PY, zN);
+    const rng = mulberry(1725);
+    const t0 = '#ddd0b6';
+    const t1 = '#f4ebd8';
+    const zBot = d - 0.42;
+    const zTop = back ? -0.26 : 0.08;
+    const top = back ? 0.34 : 0.2;
+    const RISE = [1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1];
+    const WIDE = [0.92, 0.9, 0.86, 0.8, 0.8, 0.62, 0.58, 0.58, 0.62, 0.86, 0.86, 0.8, 0.74, 0.7];
+    const N = RISE.length;
+    const run = (zBot - zTop) / N;
+    let lvl = 0;
+    for (let i = 0; i < N; i++) {
+      lvl += RISE[i];
+      const h = (top * lvl) / 12;
+      const zc = zBot - run * (i + 0.5);
+      const w = WIDE[i];
+      add(G.box(w, h + 0.03, run + 0.002, { base: true }), i % 2 ? '#e2d7bf' : '#f3ead7', { at: [0, -0.03, zc] });
+      for (const e of [-1, 1]) add(G.box(0.026, h + 0.065, run + 0.002, { base: true }), t0, { at: [e * (w / 2 + 0.005), -0.03, zc], to: t1 });
+      if (!RISE[i] || i === 0) {
+        // azaleas in tubs on the landings
+        for (const e of [-1, 1]) {
+          add(G.box(0.045, 0.035, 0.045, { base: true }), '#b9663f', { at: [e * (w / 2 - 0.07), h, zc] });
+          add(G.ico(0.04, 0), i % 2 ? '#d9508f' : '#e86aa6', { at: [e * (w / 2 - 0.07), h + 0.06, zc], to: '#f6a8cc', mat: 'flat' });
+        }
+      }
+    }
+    if (back) {
+      const S = K.solid;
+      // the terrace at the top, its balustrade and the obelisk
+      add(G.box(1.24, top + 0.03, 0.27, { base: true }), t0, { at: [0, -0.03, -0.395], to: t1 });
+      for (const e of [-1, 1]) add(G.box(0.26, 0.04, 0.022, { base: true }), '#f6efdd', { at: [e * 0.49, top, -0.275] });
+      add(G.box(0.075, 0.07, 0.075, { base: true }), '#ece2cc', { at: [0, top, -0.37] });
+      obelisk(add, 0, top + 0.07, -0.37, 0.36, 0.07, '#bd927c', '#e2bea6');
+      add(G.box(0.008, 0.05, 0.008, { base: true }), '#e2b84a', { at: [0, top + 0.47, -0.37] });
+      add(G.box(0.03, 0.008, 0.008), '#e2b84a', { at: [0, top + 0.5, -0.37] });
+      // Trinita dei Monti
+      const zf = -0.53;
+      const depth = Math.max(0.3, d - 0.6);
+      const cy = top + 0.4;
+      const c0 = '#e6dac0';
+      const c1 = '#f8f1e0';
+      const dark = '#4a3a30';
+      add(G.box(0.84, cy + 0.03, depth, { base: true }), c0, { at: [0, -0.03, zf - depth / 2], to: c1 });
+      add(G.box(0.1, 0.17, 0.012), dark, { at: [0, top + 0.085, zf + 0.004] });
+      add(G.box(0.14, 0.022, 0.02), c1, { at: [0, top + 0.18, zf + 0.008] });
+      add(archPanelSolid(0.16, 0.11), dark, { at: [0, top + 0.24, zf + 0.004] });
+      for (const e of [-0.4, -0.17, 0.17, 0.4]) add(G.box(0.03, 0.4, 0.014, { base: true }), c1, { at: [e, top, zf + 0.006] });
+      add(G.box(0.9, 0.03, depth + 0.04, { base: true }), c1, { at: [0, cy, zf - depth / 2 + 0.01] });
+      add(G.box(0.3, 0.04, 0.02, { base: true }), c1, { at: [0, cy + 0.03, zf] });
+      for (const e of [-1, 1]) {
+        const tx = e * 0.29;
+        const tz = zf - 0.12;
+        add(G.box(0.25, 0.3, 0.24, { base: true }), c0, { at: [tx, cy + 0.03, tz], to: c1 });
+        add(G.box(0.085, 0.15, 0.012), dark, { at: [tx, cy + 0.19, tz + 0.121] });
+        add(G.box(0.012, 0.15, 0.085), dark, { at: [tx + e * 0.126, cy + 0.19, tz] });
+        add(G.cyl(0.03, 0.03, 0.008, 10), '#fbf7ea', { at: [tx, cy + 0.08, tz + 0.123], rot: [Math.PI / 2, 0, 0] });
+        add(G.box(0.28, 0.025, 0.27, { base: true }), c1, { at: [tx, cy + 0.33, tz] });
+        add(G.cyl(0.075, 0.085, 0.06, 8, { base: true }), c0, { at: [tx, cy + 0.355, tz], to: c1 });
+        add(G.dome(0.09, 8, 4), '#7f93a2', { at: [tx, cy + 0.415, tz], scale: [1, 1.1, 1], to: '#c0cdd4' });
+        add(G.sphere(0.016, 6, 4), '#e2b84a', { at: [tx, cy + 0.525, tz] });
+        add(G.box(0.008, 0.06, 0.008, { base: true }), '#e2b84a', { at: [tx, cy + 0.535, tz] });
+        add(G.box(0.03, 0.008, 0.008), '#e2b84a', { at: [tx, cy + 0.575, tz] });
+      }
+      const rt = rgb(F_ROOFS[0]);
+      const zr0 = zN + zf - depth + 0.02;
+      const zr1 = zN + zf - 0.26;
+      if (zr1 - zr0 > 0.08) roofOn(K, cx - 0.4, cx + 0.4, zr0, zr1, PY + cy + 0.03, 0.07, rt, 0.5, rgb(c1));
+      // the houses either side of the steps
+      house(K, box.x0, cx - 0.63, zN - d + 0.02, zN - INSET, { rng, tint: '#dc9a82', eaves: 0.44, kind: 'hip', row: 1 });
+      house(K, cx + 0.63, box.x1, zN - d + 0.02, zN - INSET, { rng, tint: '#e9bd7c', eaves: 0.4, kind: 'hip', row: 1 });
+      S.flat(cx - 0.63, cx + 0.63, zN - d + 0.02, zN, FY + 0.002, rgb('#cdbf9f'));
+    }
+    // the Barcaccia: a stone boat awash in its basin
+    const bz = d - 0.2;
+    const w0 = '#e9e0cb';
+    const w1 = '#f8f2e4';
+    add(loft([[0.33, 0.16, 0], [0.33, 0.16, 0.03], [0.3, 0.135, 0.03], [0.3, 0.135, 0.008]], circle(20)), w0, { at: [0, 0, bz], to: w1 });
+    waterDisc(K, cx, PY + 0.018, zN + bz, 0.3, 0.135, 18);
+    add(loft([[0.03, 0.012, 0.0], [0.19, 0.055, 0.03], [0.205, 0.062, 0.052], [0.185, 0.048, 0.052], [0.17, 0.04, 0.04]], circle(16)), w0, { at: [0, 0.012, bz], to: w1 });
+    waterDisc(K, cx, PY + 0.05, zN + bz, 0.17, 0.04, 12);
+    for (const e of [-1, 1]) add(G.sphere(0.03, 6, 4), w1, { at: [e * 0.2, 0.065, bz], scale: [1.1, 0.8, 0.8] });
+    add(G.cyl(0.011, 0.018, 0.06, 6, { base: true }), w1, { at: [0, 0.04, bz] });
+    add(G.cyl(0.04, 0.014, 0.014, 8, { base: true }), w1, { at: [0, 0.1, bz] });
+    add(G.cone(0.01, 0.05, 5, { base: true }), '#eaf8fa', { at: [0, 0.112, bz], mat: 'glow' });
+  },
+
+  // Piazza Navona: the Fountain of the Four Rivers. Rock, river gods, obelisk.
+  navona(K, b, f, box) {
+    const d = K.d;
+    const cx = (box.x0 + box.x1) / 2;
+    const zc = box.z0 + d / 2;
+    const add = local(b, cx, PY, zc);
+    const rng = mulberry(1651);
+    const k = Math.min(1.2, d);
+    const t0 = '#d5c9ae';
+    const t1 = '#f2ead6';
+    add(G.cyl(0.44, 0.44, 0.012, 24, { base: true }), '#cfc2a6', { scale: [1, 1, k] });
+    add(turn([[0.41, 0.012], [0.415, 0.06], [0.385, 0.066], [0.375, 0.03]], 24, false), '#e2d7be', { scale: [1, 1, k], to: '#f6efdd' });
+    waterDisc(K, cx, PY + 0.042, zc, 0.38, 0.38 * k, 20);
+    // the travertine rock, hollow through the middle
+    add(G.box(0.09, 0.13, 0.26), '#5e5040', { at: [0, 0.11, 0] });
+    add(G.box(0.26, 0.13, 0.09), '#5e5040', { at: [0, 0.11, 0] });
+    for (const [ex, ez] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      add(G.ico(0.1, 0), t0, { at: [ex * 0.115, 0.11, ez * 0.095], scale: [0.95, 1.6, 0.9], rot: [rng() * 3, rng() * 3, rng() * 3], to: t1, mat: 'flat' });
+      add(G.ico(0.06, 0), t0, { at: [ex * 0.215, 0.06, ez * 0.16], scale: [1.2, 0.9, 1], rot: [rng() * 3, rng() * 3, rng() * 3], to: t1, mat: 'flat' });
+    }
+    add(G.ico(0.135, 0), t0, { at: [0, 0.25, 0], scale: [1.3, 0.62, 1.1], rot: [0.3, 0.5, 0.1], to: t1, mat: 'flat' });
+    // the four river gods on its corners
+    const w = '#fbf8f0';
+    for (let i = 0; i < 4; i++) {
+      const a = Math.PI / 4 + (i * Math.PI) / 2;
+      const gx = Math.cos(a) * 0.225;
+      const gz = Math.sin(a) * 0.18;
+      add(G.sphere(0.042, 6, 5), w, { at: [gx, 0.185, gz], scale: [0.95, 1.35, 0.95] });
+      add(G.sphere(0.025, 6, 4), w, { at: [gx * 1.04, 0.26, gz * 1.04] });
+      add(G.sphere(0.03, 6, 4), w, { at: [gx * 1.22 - Math.sin(a) * 0.03, 0.135, gz * 1.22 + Math.cos(a) * 0.03], scale: [1.5, 0.7, 1.5] });
+      add(G.cyl(0.009, 0.01, 0.09, 4), w, { at: [gx * 0.96, 0.265, gz * 0.96], rot: [0, 0, i % 2 ? 0.6 : -0.6] });
+      add(G.cone(0.012, 0.09, 5, { base: true }), '#eaf8fa', { at: [Math.cos(a + 0.8) * 0.3, 0.04, Math.sin(a + 0.8) * 0.26], mat: 'glow' });
+    }
+    // a palm on the rock for the Nile
+    add(G.cyl(0.007, 0.009, 0.12, 4, { base: true }), '#8a6a48', { at: [-0.16, 0.2, 0.0] });
+    add(G.ico(0.045, 0), '#4f7a3c', { at: [-0.16, 0.335, 0], scale: [1.3, 0.5, 1.3], to: '#8fb45e', mat: 'flat' });
+    // the obelisk, a dove on its tip
+    add(G.box(0.11, 0.08, 0.11, { base: true }), '#ece2cc', { at: [0, 0.31, 0] });
+    obelisk(add, 0, 0.39, 0, 0.56, 0.1, '#b07a64', '#dcae96');
+    add(G.sphere(0.016, 6, 4), '#e2b84a', { at: [0, 0.39 + 0.56 + 0.08, 0], scale: [1.5, 0.8, 0.8] });
+  },
+
+  // The Pantheon: brick drum, stepped saucer dome and its oculus, the granite
+  // portico under its pediment, and the little obelisk fountain before it.
+  pantheon(K, b, f, box) {
+    const d = K.d;
+    const cx = (box.x0 + box.x1) / 2;
+    const zN = box.z0;
+    const s = Math.min(1.3, d * 1.05);
+    const br0 = '#a8764e';
+    const br1 = '#d9b084';
+    const stone = '#f1e6cc';
+    const lead0 = '#70777a';
+    const lead1 = '#aab0ac';
+    b.sub({ at: [cx, PY, zN], scale: s }, (p) => {
+      const add = (g, c, o) => p.add(g, c, o);
+      const zr = 0.335;
+      add(G.cyl(0.33, 0.33, 0.012, 20, { base: true }), '#d5c8ac', { at: [0, 0, zr] });
+      add(G.cyl(0.31, 0.31, 0.24, 20, { base: true }), br0, { at: [0, 0.01, zr], to: br1 });
+      for (const y of [0.1, 0.175]) add(G.cyl(0.316, 0.316, 0.012, 20, { base: true }), '#ecd9b8', { at: [0, y, zr] });
+      add(G.cyl(0.328, 0.318, 0.02, 20, { base: true }), stone, { at: [0, 0.25, zr] });
+      add(G.cyl(0.3, 0.3, 0.025, 20, { base: true }), lead0, { at: [0, 0.27, zr], to: lead1 });
+      add(G.cyl(0.272, 0.272, 0.022, 20, { base: true }), lead0, { at: [0, 0.295, zr], to: lead1 });
+      add(G.cyl(0.244, 0.244, 0.02, 20, { base: true }), lead0, { at: [0, 0.317, zr], to: lead1 });
+      const prof = [];
+      for (let i = 0; i <= 6; i++) {
+        const ph = (i / 6) * 1.34;
+        prof.push([0.218 * Math.cos(ph), 0.337 + 0.078 * Math.sin(ph)]);
+      }
+      add(turn(prof, 20), lead0, { at: [0, 0, zr], to: lead1 });
+      add(G.cyl(0.05, 0.05, 0.006, 12, { base: true }), '#241c18', { at: [0, 0.41, zr] });
+      // the block between the drum and the porch
+      add(G.box(0.5, 0.27, 0.14, { base: true }), br0, { at: [0, 0.01, 0.655], to: br1 });
+      add(G.box(0.52, 0.02, 0.16, { base: true }), stone, { at: [0, 0.28, 0.655] });
+      // the porch
+      add(G.box(0.62, 0.02, 0.22, { base: true }), '#e3d6ba', { at: [0, 0, 0.755] });
+      const gc = G.cyl(0.013, 0.015, 0.2, 6, { base: true });
+      for (let i = 0; i < 8; i++) add(gc, '#989189', { at: [-0.245 + i * 0.07, 0.02, 0.83], to: '#cfc9be' });
+      for (const x of [-0.245, -0.105, 0.105, 0.245]) add(gc, '#989189', { at: [x, 0.02, 0.76], to: '#cfc9be' });
+      add(G.box(0.1, 0.17, 0.006), '#3a2c22', { at: [0, 0.105, 0.728] });
+      add(G.box(0.58, 0.04, 0.2, { base: true }), stone, { at: [0, 0.22, 0.755] });
+      add(G.box(0.42, 0.012, 0.004), '#9a8868', { at: [0, 0.24, 0.857] });
+      add(G.prism(0.6, 0.1, 0.21), stone, { at: [0, 0.26, 0.755] });
+      add(G.prism(0.6, 0.1, 0.19), lead0, { at: [0, 0.268, 0.75], to: lead1 });
+      add(G.prism(0.46, 0.07, 0.006), '#cdbd9b', { at: [0, 0.268, 0.862] });
+    });
+    // the fountain with its obelisk
+    const add = local(b, cx, PY, zN);
+    const zf = Math.min(d - 0.075, 0.87 * s + 0.1);
+    add(turn([[0.001, 0], [0.066, 0], [0.07, 0.03], [0.056, 0.03], [0.052, 0.014], [0.001, 0.014]], 10, false), '#e2d7be', { at: [0, 0, zf], to: '#f6efdd' });
+    waterDisc(K, cx, PY + 0.022, zN + zf, 0.052, 0.052, 10);
+    add(G.cyl(0.022, 0.03, 0.06, 6, { base: true }), '#ece2cc', { at: [0, 0.01, zf] });
+    obelisk(add, 0, 0.07, zf, 0.19, 0.045, '#b07a64', '#dcae96');
+    add(G.box(0.006, 0.035, 0.006, { base: true }), '#e2b84a', { at: [0, 0.29, zf] });
+  },
+};
 
 // ---------- the city ----------
 
@@ -1185,120 +2833,127 @@ export default {
     c.fillRect(0, sy(3.6), w, sy(0) - sy(3.6));
   },
 
-  build(ctx) {
+  // The landmark band. The Colosseum, the Forum with the Vittoriano behind it
+  // and St Peter's stand within x 0.7 to 12.4, so an upright phone shows them;
+  // Castel Sant'Angelo and the palazzi dress the wings for wide screens.
+  build() {
     const b = new Bake();
     const rng = mulberry(707);
     const S = { b, walls: new TexBake(), roofs: new TexBake(), rng };
     const pick = (list) => list[Math.floor(rng() * list.length)];
 
     // ----- heroes -----
-    const COL = [2.8, -3.1];
-    const SP = [10.75, -1.35];
-    const PAN = [6.95, -3.55];
+    const COL = [3.2, -3.2];
+    const SP = [10.4, -1.57];
+    const VIT = [7.05, -4.75];
+    const CSA = [15.75, -2.95];
     colosseum(b, COL[0], COL[1]);
     stPeters(b, SP[0], SP[1]);
-    pantheon(b, PAN[0], PAN[1]);
-    trajan(b, -1.55, -1.5);
+    vittoriano(b, VIT[0], VIT[1]);
+    castelSantAngelo(b, CSA[0], CSA[1]);
+    forum(b, rng);
+    trajan(b, -0.55, -1.6);
 
     // ----- palazzi -----
-    // back row, right across the horizon
-    let x = -10.5;
-    while (x < 23) {
-      const w = 1.5 + rng() * 1.1;
-      const floors = rng() < 0.55 ? 4 : 3;
-      palazzo(S, x + w / 2, -6.45 + (rng() - 0.5) * 0.2, w - 0.04, 1.3, floors, pick(WALLS), { base: 0.1 + rng() * 0.25 });
-      x += w;
-    }
-    // left quarter
-    x = -9.6;
-    while (x < -1.2) {
-      const w = 1.6 + rng() * 0.9;
-      if (x + w > -0.7) break;
-      palazzo(S, x + w / 2, -4.3, w - 0.05, 1.6, 4, pick(WALLS), { base: 0.25 + rng() * 0.3 });
-      x += w;
-    }
-    palazzo(S, -8.6, -2.0, 1.9, 1.5, 3, WALLS[0], { base: 0.15 });
-    palazzo(S, -6.65, -2.0, 1.8, 1.4, 2, WALLS[2], { base: 0.15, flat: true });
-    church(S, -4.5, -2.1, { tint: WALLS[6] });
-    campanile(b, -3.25, -2.75);
-    // right quarter
-    x = 13.9;
-    while (x < 22.5) {
-      const w = 1.6 + rng() * 0.9;
-      palazzo(S, x + w / 2, -4.3, w - 0.05, 1.6, 4, pick(WALLS), { base: 0.25 + rng() * 0.3 });
-      x += w;
-    }
-    palazzo(S, 15.2, -2.0, 1.9, 1.5, 3, WALLS[1], { base: 0.15 });
-    church(S, 17.4, -2.1, { tint: WALLS[3], r: 0.46, lead0: '#b0694a', lead1: '#dd9a70' });
-    palazzo(S, 19.5, -2.0, 1.9, 1.5, 3, WALLS[2], { base: 0.15 });
-    palazzo(S, 21.5, -2.0, 1.8, 1.5, 2, WALLS[4], { base: 0.15 });
-
-    // ----- green -----
-    const grass = (gx, gz, ra, rb) => b.add(loft([[ra, rb, 0.012], [ra - 0.06, rb - 0.06, 0.03], [0.001, 0.001, 0.03]], circle(20)), '#6f8f4a', { at: [gx, Y, gz], to: '#8faa5c' });
-    grass(-0.35, -4.7, 0.75, 1.0);
-    stonePine(b, -0.45, -4.4, 2.3, 0.75, rng);
-    stonePine(b, -0.2, -5.2, 2.0, 0.65, rng);
-    cypress(b, -0.75, -5.1, 1.5);
-    grass(5.95, -5.3, 0.7, 0.55);
-    stonePine(b, 5.9, -5.3, 2.1, 0.7, rng);
-    cypress(b, 6.35, -5.1, 1.3);
-    grass(8.25, -4.9, 0.55, 0.6);
-    stonePine(b, 8.2, -5.0, 2.0, 0.62, rng);
-    cypress(b, 8.45, -4.5, 1.2);
-    grass(13.75, -2.3, 0.45, 0.8);
-    stonePine(b, 13.75, -2.5, 2.2, 0.7, rng);
-    cypress(b, 13.7, -1.75, 1.2);
-    grass(-2.3, -1.3, 0.4, 0.5);
-    stonePine(b, -2.35, -1.25, 1.7, 0.55, rng);
-    cypress(b, 5.75, -1.55, 1.05);
-    cypress(b, 8.0, -2.3, 1.2);
-
-    // ----- the little piazza in front of the Pantheon -----
-    const FX = PAN[0];
-    const FZ = -0.98;
-    const addF = local(b, 0, Y, 0);
-    addF(loft([[0.95, 0.5, 0.012], [0.001, 0.001, 0.012]], circle(28)), '#d8cbb0', { at: [FX, 0, FZ - 0.05] });
-    fountainBowl(addF, FX, FZ, 1);
-
-    // ----- lamps along the far side -----
-    for (const lx of [-7.6, -5.3, -2.9, 5.95, 13.8, 16.3, 18.8, 21.2]) romanLamp(b, lx, -0.55);
-
-    // ----- street dressing on the medians and pavements, outside the crossing -----
-    const VC = ['#9fd1bf', '#c63d32', '#efe6cf', '#8fb8d6', '#e3b93f'];
-    ctx.game.rows.forEach((r, i) => {
-      const z = i + 0.5;
-      if (r.kind === 'safe' && r.style === 'grass') {
-        for (const px of [-2.4, -6.0, 15.6, 19.2]) stonePine(b, px, z, 0.88, 0.36, rng);
-        for (const px of [-4.2, -7.8, 17.4, 21]) cypress(b, px, z, 0.95);
-        for (let k = 0; k < 40; k++) {
-          const fx = rng() < 0.5 ? -1.4 - rng() * 8 : 14.4 + rng() * 8;
-          b.add(G.ico(0.03, 0), rng() < 0.5 ? '#f6e9c0' : '#e9836a', { at: [fx, Y + 0.03, z - 0.3 + rng() * 0.6], mat: 'flat' });
-        }
-      } else if (r.kind === 'safe') {
-        for (const px of [-2.0, -6.4, 15.0, 19.4]) romanLamp(b, px, z);
-        vespa(b, -3.2, z + 0.05, 1.2, VC[0]);
-        vespa(b, -3.65, z + 0.05, 1.3, VC[1]);
-        vespa(b, -4.1, z + 0.02, 1.15, VC[2]);
-        vespa(b, 16.3, z, -1.9, VC[3]);
-        vespa(b, 16.8, z + 0.04, -2.0, VC[1]);
-        for (const px of [-5.2, -8, 17.8, 20.8]) {
-          b.add(G.cyl(0.11, 0.085, 0.16, 8, { base: true }), '#b9683f', { at: [px, Y, z], to: '#d98a5c' });
-          cypress(b, px, z, 0.8, Y + 0.14);
-        }
-      } else if (r.kind === 'start') {
-        for (const px of [-2.6, -7.2, 15.6, 20.2]) romanLamp(b, px, z + 0.2);
-        vespa(b, -3.6, z + 0.2, 1.75, VC[4]);
-        vespa(b, -4.1, z + 0.2, 1.65, VC[0]);
-        vespa(b, 16.6, z + 0.2, -1.4, VC[2]);
-        vespa(b, 17.1, z + 0.2, -1.5, VC[1]);
-        vespa(b, 17.6, z + 0.22, -1.45, VC[3]);
-        PROPS.bench(b, -5.6, z + 0.3, { y: Y, color: '#6f5236' });
-        PROPS.bench(b, 18.9, z + 0.3, { y: Y, color: '#6f5236' });
+    const row = (x0, x1, z, depth, floors, base) => {
+      let x = x0;
+      while (x < x1 - 0.4) {
+        let w = 1.5 + rng() * 1.1;
+        if (x1 - x - w < 1.2) w = x1 - x;
+        palazzo(S, x + w / 2, z + (rng() - 0.5) * 0.16, w - 0.04, depth, floors(), pick(WALLS), { base: base() });
+        x += w;
       }
-    });
+    };
+    // the back row, right across the horizon, parted by the Vittoriano
+    row(-11.5, 5.25, -6.45, 1.3, () => (rng() < 0.55 ? 4 : 3), () => 0.1 + rng() * 0.25);
+    row(8.85, 24.5, -6.45, 1.3, () => (rng() < 0.55 ? 4 : 3), () => 0.1 + rng() * 0.25);
+    // the west quarter
+    row(-10.6, 0.25, -4.3, 1.6, () => 4, () => 0.25 + rng() * 0.3);
+    palazzo(S, -8.6, -2.05, 1.9, 1.5, 3, WALLS[0], { base: 0.15 });
+    palazzo(S, -6.65, -2.05, 1.8, 1.4, 2, WALLS[2], { base: 0.15, flat: true });
+    church(S, -4.5, -2.15, { tint: WALLS[6] });
+    campanile(b, -3.25, -2.8);
+    // the east quarter, beyond the castle
+    row(17.6, 24.2, -4.3, 1.6, () => 4, () => 0.25 + rng() * 0.3);
+    church(S, 18.95, -2.15, { tint: WALLS[3], r: 0.46, lead0: '#b0694a', lead1: '#dd9a70' });
+    palazzo(S, 21.05, -2.05, 1.9, 1.5, 3, WALLS[2], { base: 0.15 });
+    palazzo(S, 23.0, -2.05, 1.8, 1.5, 2, WALLS[4], { base: 0.15 });
+
+    // ----- green: umbrella pines and cypresses -----
+    const grass = (gx, gz, ra, rb) => b.add(loft([[ra, rb, 0.012], [ra - 0.06, rb - 0.06, 0.03], [0.001, 0.001, 0.03]], circle(20)), '#6f8f4a', { at: [gx, Y, gz], to: '#8faa5c' });
+    grass(-1.75, -2.9, 0.8, 1.0);
+    stonePine(b, -1.9, -2.6, 2.2, 0.72, rng);
+    stonePine(b, -1.55, -3.4, 1.9, 0.62, rng);
+    cypress(b, -2.3, -3.3, 1.4);
+    grass(-0.6, -5.0, 0.7, 0.5);
+    stonePine(b, -0.6, -5.0, 2.3, 0.72, rng);
+    cypress(b, -1.05, -5.1, 1.5);
+    // the Palatine side of the Forum
+    grass(5.85, -4.1, 0.42, 0.45);
+    cypress(b, 5.75, -4.2, 1.25);
+    cypress(b, 6.05, -3.95, 1.0);
+    grass(8.0, -4.2, 0.45, 0.4);
+    cypress(b, 7.9, -4.25, 1.3);
+    cypress(b, 8.15, -4.1, 1.05);
+    cypress(b, 5.75, -1.5, 0.95);
+    cypress(b, 7.85, -2.0, 1.0);
+    // between St Peter's and the castle, and behind the castle
+    grass(13.7, -2.6, 0.42, 0.85);
+    stonePine(b, 13.7, -2.9, 2.2, 0.68, rng);
+    cypress(b, 13.65, -2.0, 1.2);
+    for (let i = 0; i < 6; i++) {
+      const tx = 14.3 + i * 0.62;
+      if (i % 3 === 1) stonePine(b, tx, -5.05, 1.9 + rng() * 0.3, 0.6, rng);
+      else cypress(b, tx, -4.9 - rng() * 0.2, 1.3 + rng() * 0.4);
+    }
+    cypress(b, 17.45, -1.9, 1.15);
+    cypress(b, 17.45, -2.5, 1.3);
+
+    // ----- the far side of the street: lamps, parked Vespas, cafe tables, people -----
+    for (const lx of [-9.6, -7.5, -5.4, -3.1, -1.1, 0.75, 5.75, 7.0, 13.75, 14.9, 16.6, 18.0, 20.0, 22.0, 23.8]) romanLamp(b, lx, -0.74);
+    const VC = ['#9fd1bf', '#c63d32', '#efe6cf', '#8fb8d6', '#e3b93f'];
+    const rank = (x, z, n, yaw) => {
+      for (let i = 0; i < n; i++) vespa(b, x + i * 0.3, z + (rng() - 0.5) * 0.05, yaw + (rng() - 0.5) * 0.25, VC[(rng() * VC.length) | 0]);
+    };
+    rank(-4.4, -0.95, 3, 1.25);
+    rank(-0.2, -0.95, 2, 1.3);
+    rank(6.05, -0.95, 3, 1.3);
+    rank(13.95, -0.95, 3, -1.9);
+    rank(17.2, -0.95, 2, -1.9);
+    rank(20.6, -0.95, 3, 1.3);
+    cafe(b, -9.2, -1.05, 3, rng);
+    cafe(b, -7.1, -1.02, 3, rng);
+    cafe(b, 20.6, -1.25, 2, rng);
+    cafe(b, 22.6, -1.05, 3, rng);
+    for (const [bx, bz] of [[-2.2, -0.95], [0.25, -1.1], [18.4, -0.95]]) {
+      b.add(G.box(0.6, 0.035, 0.17), '#6f5236', { at: [bx, Y + 0.19, bz] });
+      b.add(G.box(0.6, 0.13, 0.025), '#6f5236', { at: [bx, Y + 0.3, bz - 0.085] });
+      for (const e of [-1, 1]) b.add(G.box(0.03, 0.19, 0.17, { base: true }), '#27352f', { at: [bx + e * 0.26, Y, bz] });
+    }
+    // visitors: under the Colosseum, in the Forum, on St Peter's square, at the castle
+    for (let i = 0; i < 14; i++) folk(b, 1.2 + rng() * 4.2, -0.95 - rng() * 0.25, rng, Y + 0.02);
+    for (let i = 0; i < 12; i++) folk(b, 6.0 + rng() * 1.7, -1.25 - rng() * 2.4, rng, Y + 0.012);
+    for (let i = 0; i < 9; i++) folk(b, VIT[0] - 0.55 + rng() * 1.1, VIT[1] + 0.62 + rng() * 0.35, rng);
+    for (let i = 0; i < 20; i++) {
+      const a = rng() * TAU;
+      const r = Math.sqrt(rng());
+      const fx = SP[0] + Math.cos(a) * r * 2.0;
+      if (Math.abs(fx - SP[0]) < 0.14) continue;
+      folk(b, fx, SP[1] + 0.42 + Math.sin(a) * r * 0.36, rng, Y + 0.016);
+    }
+    for (let i = 0; i < 7; i++) folk(b, CSA[0] - 0.14 + rng() * 0.28, CSA[1] + 1.4 + rng() * 0.8, rng, Y + 0.012);
+    for (let i = 0; i < 16; i++) folk(b, rng() < 0.5 ? -9.5 + rng() * 9.5 : 13.6 + rng() * 10, -0.9 - rng() * 0.3, rng);
 
     const object = new THREE.Group();
+    object.name = 'rome-band';
     object.add(b.build());
+
+    // warm setts under everything, from the far wall back to the sky
+    const setts = new THREE.Mesh(new THREE.PlaneGeometry(60, 7), new THREE.MeshStandardMaterial({ map: bandPavingTex(), roughness: 0.95 }));
+    setts.rotation.x = -Math.PI / 2;
+    setts.position.set(6.5, Y + 0.0015, -4);
+    setts.receiveShadow = true;
+    object.add(setts);
 
     const maps = facadeMaps();
     object.add(S.walls.build(new THREE.MeshStandardMaterial({
@@ -1307,34 +2962,22 @@ export default {
     })));
     object.add(S.roofs.build(new THREE.MeshStandardMaterial({ map: tileMap(), vertexColors: true, roughness: 0.85 })));
 
-    // ----- life: water, a flag and the evening starlings -----
-    const waterTex = canvasTex(128, 128, (c, w, h) => {
-      c.fillStyle = '#5fa3bd';
-      c.fillRect(0, 0, w, h);
-      for (let i = 0; i < 9; i++) {
-        c.strokeStyle = `rgba(235,250,255,${0.55 - i * 0.045})`;
-        c.lineWidth = 3;
-        c.beginPath();
-        c.ellipse(w / 2 + Math.sin(i * 2.1) * 5, h / 2 + Math.cos(i * 1.7) * 5, 6 + i * 6.5, 5 + i * 6.2, i, 0, TAU);
-        c.stroke();
-      }
-    });
-    const water = new THREE.Mesh(new THREE.CircleGeometry(0.255, 24), new THREE.MeshStandardMaterial({ map: waterTex, roughness: 0.2, metalness: 0.1 }));
-    water.rotation.x = -Math.PI / 2;
-    water.position.set(FX, Y + 0.085, FZ);
-    water.receiveShadow = true;
-    object.add(water);
-
-    const tricolore = flag((c, w, h) => {
+    // ----- life: two tricolori on the Vittoriano and the evening starlings -----
+    const paintFlag = (c, w, h) => {
       c.fillStyle = '#0f9150';
       c.fillRect(0, 0, w / 3, h);
       c.fillStyle = '#f7f5ee';
       c.fillRect(w / 3, 0, w / 3, h);
       c.fillStyle = '#d2313c';
       c.fillRect((w * 2) / 3, 0, w / 3 + 1, h);
-    }, { h: 1.75, w: 0.6 });
-    tricolore.position.set(5.6, Y, -0.8);
-    object.add(tricolore);
+    };
+    const flags = [];
+    for (const e of [-1, 1]) {
+      const fl = flag(paintFlag, { h: 1.7, w: 0.56 });
+      fl.position.set(VIT[0] + e * 1.52, Y + 0.45, VIT[1] - 0.25);
+      object.add(fl);
+      flags.push(fl);
+    }
 
     const birdPos = [];
     const brng = mulberry(55);
@@ -1361,10 +3004,51 @@ export default {
     return {
       object,
       update(t) {
-        tricolore.userData.update(t);
-        water.rotation.z = t * 0.5;
+        flags[0].userData.update(t);
+        flags[1].userData.update(t + 0.7);
         birds.rotation.y = -t * 0.22;
         birds.position.y = Y + Math.sin(t * 0.7) * 0.08;
+      },
+    };
+  },
+
+  // ground.js leaves Rome's blocks and fountain cells to this file
+  plain: { palazzo: false, fountain: false },
+
+  // The monument of each piazza, baked with the rest of the field art. Nothing
+  // is returned, so that ground.js still lays the inlaid oval in the paving.
+  feature(f, box, ctx) {
+    const make = f.type === 'piazza' && PIAZZAS[f.id];
+    if (!make) return undefined;
+    const K = fieldState(ctx);
+    const cells = ctx.game.cells;
+    // the Trevi's palace and Trinita dei Monti are built into the far wall behind
+    let back = f.r0 === 1;
+    for (let c = f.c0; c <= f.c1 && back; c++) back = cells[0][c].k === 'block' && cells[0][c].style === 'palazzo';
+    if (back && (f.id === 'trevi' || f.id === 'spanish-steps')) for (let c = f.c0; c <= f.c1; c++) K.taken.add(c);
+    else back = false;
+    make(K, ctx.bake, f, box, back);
+    return undefined;
+  },
+
+  // The town itself: every block cell of the labyrinth becomes houses.
+  field(ctx) {
+    const K = fieldState(ctx);
+    cityBlocks(K);
+    const M = fieldMats();
+    const object = new THREE.Group();
+    object.name = 'rome-field';
+    object.add(K.solid.build());
+    object.add(K.walls.build(M.walls));
+    object.add(K.roofs.build(M.roofs));
+    const water = K.water.build(M.water);
+    water.castShadow = false;
+    object.add(water);
+    const map = M.water.map;
+    return {
+      object,
+      update(t) {
+        map.offset.set(t * 0.035, t * 0.05);
       },
     };
   },
