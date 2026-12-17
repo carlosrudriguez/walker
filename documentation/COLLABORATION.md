@@ -53,8 +53,10 @@ The owner's brief is in [level-review.md](level-review.md).
 - [ ] Difficulty of the reworked levels is untuned (Rome is too easy for its place).
 - [ ] Collision boxes on Rome's vertical street segments and on Lima's bridge are longer than the models on tall screens, because rows are stretched there (`view.d`) and vehicle models are not.
 - [x] Art: Paris reworked (Louvre, Notre-Dame, three bridge models, boats) (2026-12-17).
-- [ ] Art: London, Copenhagen, Rome (in progress, 2026-12-17).
-- [ ] Art: Barcelona, Buenos Aires, México City, Tbilisi, Santiago, Lima (not started).
+- [x] Art: Copenhagen reworked (green copper skyline, Tivoli, Amalienborg, Opera, Black Diamond, Børsen) (2026-12-17).
+- [x] Art: London reworked (Westminster Abbey, St Paul's, Buckingham Palace, the City; Tower, Westminster and Millennium bridge models; Abbey Road sign) (2026-12-17).
+- [ ] Art: Rome, Barcelona, Buenos Aires (in progress).
+- [ ] Art: México City, Tbilisi, Santiago, Lima (not started).
 - [x] Art: more detail on the road surface, the vehicles, and the walker and props (2026-12-17). Buildings come with each city's rework.
 
 Tick an item when it is fixed and note the date. Add your label if you take one.
@@ -67,6 +69,8 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 - [ ] **The live page itself.** Confirmed through GitHub's deployment status only; the cloud session could not open the site.
 
 ### Known rough edges (graphics)
+- [ ] Copenhagen and London: with many landmarks in the band each is small on desktop, and several fall off the sides on an upright phone (Copenhagen: Nimb, the roller coaster, City Hall, Rosenborg; London: the Shard, the Gherkin, the Tower of London, Trafalgar Square).
+- [ ] London: Tower Bridge's towers hide a narrow strip of water behind them; Westminster Bridge's arch plates lean outwards to read from above.
 - [ ] Bicycles are small at game-camera size (Copenhagen).
 - [ ] The walker's straw hat is low-contrast on pale pavement.
 - [ ] The walker's death fade is a shrink, not a real fade; the camera-to-eye photo pose is hidden from behind.
