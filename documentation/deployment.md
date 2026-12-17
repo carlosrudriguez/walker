@@ -27,10 +27,6 @@ gh api "repos/carlosrudriguez/walker/deployments?per_page=1" --jq '.[0] | {sha: 
 
 and check that the latest status of that deployment is `success`.
 
-## Obsolete branches
-
-Since 17 December 2026 `main` is the default branch and the Pages source. `gh-pages` and `claude/wizardly-rubin-i154y2` are obsolete and contain nothing `main` lacks. Never push to them. If they still exist, only the owner can delete them (cloud sessions cannot); delete this section once they are gone.
-
 ## Limits of agent sessions seen so far
 
 - Repository settings (Pages source, default branch) cannot be changed through the API from a cloud session. Ask the owner.
