@@ -157,13 +157,15 @@ export const CITIES = [
     tip: 'There is one way over the dock: the Puente de la Mujer.',
     souvenir: '🧉', stamp: '#4a9ad4',
     time: 50, spots: 4,
+    // Puerto Madero's dock lies along the top of the field, right in front of
+    // the dock district in the landmark band, with the Puente de la Mujer on the right.
     rows: [
+      safe('quay'),
+      water('dock'),
+      water('dock'),
+      safe('quay'),
       lane(-1, 3.27, { car: 3, taxi: 2 }, [2.95, 5.15]),
       lane(-1, 3.91, { car: 3, taxi: 1, moto: 1 }, [3.05, 5.45]),
-      safe('quay'),
-      water('dock'),
-      water('dock'),
-      safe('quay'),
       lane(-1, 3.05, { bus: 2, artic: 1 }, [3.85, 6.35], BUS),
       lane(1, 3.05, { bus: 2, artic: 1 }, [3.85, 6.35], BUS),
       safe('grass'),
@@ -172,7 +174,7 @@ export const CITIES = [
       lane(1, 3.37, { car: 3, taxi: 2 }, [2.95, 5.15]),
     ],
     features: [
-      { type: 'bridge', id: 'mujer', rows: [3, 4], at: 0, width: 2 },
+      { type: 'bridge', id: 'mujer', rows: [1, 2], at: 0.72, width: 2 },
     ],
     theme: {
       pave: '#d2cbbd', paveLine: '#bcb4a4', grass: '#74aa5c', road: '#45484e', plaza: '#ddd5c4',
