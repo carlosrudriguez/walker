@@ -41,7 +41,11 @@ Collected from the owner's requests so far. Treat these as the brief.
 
 ## Open items
 
-### Stage 1: the level review (current work)
+### Stage 3 — pass-and-play
+- [x] Two-player setup, turn rules, walker variants, joint results and timed routes (2026-12-17).
+- [ ] Play a full city with two people on a phone and review checkpoint clarity, especially in Rome and Lima.
+
+### Stage 1: the level review
 The owner's brief is in [level-review.md](level-review.md).
 - [x] Engine: field fills the screen, with the number of columns set by screen shape (2026-12-17).
 - [x] Engine: rows that cannot be walked on, with crossings (bridges, roundabout islands) (2026-12-17).
@@ -117,6 +121,12 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-17, pass-and-play
+
+- Added the [two-player mode](pass-and-play.md) on top of a784969. Used the roadmap defaults for retries, clocks, shared cameras and solo best scores.
+- The draft handoff rows included live lanes. Used safe cells from the current layouts and a two-player-only pavement in Lima. Leave solo traffic unchanged.
+- Both starting orders cleared all ten cities in simulation. Solo verification passed on four field shapes. Chromium completed solo Copenhagen and Lima. Two-player checks covered touch setup and forced shared finishes at 420×860 and 1280×800, plus keyboard setup, handoff, rotation, pause, loss and retry. Real phone performance and human difficulty still need review.
 
 ### 2026-12-17, tall screens and touch controls
 - Started at `569fe53`. Shared vehicle geometry between the simulation and stage for stretched roads. Replaced the pad and tap-to-step with continuous drag in the game, help and documentation.

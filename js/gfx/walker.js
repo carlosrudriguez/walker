@@ -257,9 +257,14 @@ const hp = (x, y, z) => [x * HF, 0.112 + (y - 0.105) * HF, z * HF];
 const fz = (x, y) => 0.97 * Math.sqrt(Math.max(0, 0.0225 - x * x - ((y - 0.105) / 0.94) ** 2));
 const fp = (x, y, out = 0) => hp(x, y, fz(x, y) + out);
 
-function buildHead(mat) {
+function buildHead(mat, character) {
   const b = new Bake();
   b.add(G.sphere(0.15 * HF, 16, 12), C.skin, { at: hp(0, 0.105, 0), scale: [1, 0.94, 0.97] });
+  if (character === 'Woman') {
+    for (const side of [-1, 1]) {
+      b.add(G.sphere(0.072, 8, 6), C.hair, { at: hp(side * 0.135, 0.015, -0.075), scale: [0.7, 1.9, 1] });
+    }
+  }
   // hair: a cap over the back, tufts at the nape, locks by the ears and a fringe
   b.add(new THREE.SphereGeometry(0.158 * HF, 14, 8, Math.PI - 0.3, Math.PI + 0.6, 0, Math.PI * 0.66), C.hair, { at: hp(0, 0.108, -0.004), to: C.hairHi });
   b.add(G.sphere(0.04 * HF, 6, 4), C.hair, { at: hp(0, 0.022, -0.128), scale: [1.3, 0.9, 0.7] });
@@ -373,32 +378,36 @@ function buildFaces(mat) {
   };
 }
 
-function buildHat(mat) {
+function buildHat(mat, character, seat) {
+  const palette = { ...C };
+  if (character === 'Woman') Object.assign(palette, { straw: '#db4763', strawHi: '#ffb8bc', strawDark: '#9a2950' });
+  if (character === 'Non-binary') Object.assign(palette, { straw: '#6154bc', strawHi: '#c3afff', strawDark: '#403283' });
+  if (seat != null) palette.band = seat ? '#0cdcd4' : '#ffbd12';
   const b = new Bake();
   // two surfaces of revolution: a dark underside, so the brim has an edge from
   // any angle, and the straw top: brim, crown wall, crown
-  b.add(G.lathe([[0.001, -0.012], [0.226, -0.034], [0.241, -0.03]], 20), C.strawUnder);
+  b.add(G.lathe([[0.001, -0.012], [0.226, -0.034], [0.241, -0.03]], 20), palette.strawUnder);
   b.add(
     G.lathe([[0.241, -0.03], [0.234, -0.018], [0.146, -0.002], [0.14, 0.03], [0.131, 0.08], [0.108, 0.102], [0.055, 0.112], [0.001, 0.113]], 20),
-    C.straw,
-    { to: C.strawHi },
+    palette.straw,
+    { to: palette.strawHi },
   );
   // dark rolled edge: the outline that keeps the hat readable on pale paving
-  b.add(G.torus(0.239, 0.015, 3, 20), C.rim, { at: [0, -0.027, 0], rot: AX });
+  b.add(G.torus(0.239, 0.015, 3, 20), palette.rim, { at: [0, -0.027, 0], rot: AX });
   // a darker outer band on the brim and a ring of the weave on the crown
-  b.add(G.lathe([[0.2355, -0.0166], [0.203, -0.0107]], 20), C.strawDark);
-  b.add(G.lathe([[0.086, 0.1077], [0.074, 0.11]], 16), C.strawDark);
+  b.add(G.lathe([[0.2355, -0.0166], [0.203, -0.0107]], 20), palette.strawDark);
+  b.add(G.lathe([[0.086, 0.1077], [0.074, 0.11]], 16), palette.strawDark);
   // a broad red band with a dark lower edge
-  b.add(G.cyl(0.137, 0.1495, 0.068, 20, { open: true }), C.band, { at: [0, 0.034, 0] });
-  b.add(G.cyl(0.1525, 0.1535, 0.011, 20, { open: true }), C.bandDark, { at: [0, 0.0035, 0] });
+  b.add(G.cyl(0.137, 0.1495, 0.068, 20, { open: true }), palette.band, { at: [0, 0.034, 0] });
+  b.add(G.cyl(0.1525, 0.1535, 0.011, 20, { open: true }), palette.bandDark, { at: [0, 0.0035, 0] });
   // a bow with two tails at the back
-  b.add(G.sphere(0.024, 6, 4), C.bandDark, { at: [0, 0.03, -0.152] });
+  b.add(G.sphere(0.024, 6, 4), palette.bandDark, { at: [0, 0.03, -0.152] });
   for (const sx of [-1, 1]) {
-    b.add(G.cone(0.033, 0.066, 6), C.band, { at: [sx * 0.043, 0.032, -0.147], rot: [0, 0, sx * Math.PI / 2], scale: [1, 1, 0.5] });
-    b.add(G.box(0.024, 0.006, 0.075), C.band, { at: [sx * 0.024, -0.003, -0.188], rot: [0.16, sx * -0.3, 0] });
+    b.add(G.cone(0.033, 0.066, 6), palette.band, { at: [sx * 0.043, 0.032, -0.147], rot: [0, 0, sx * Math.PI / 2], scale: [1, 1, 0.5] });
+    b.add(G.box(0.024, 0.006, 0.075), palette.band, { at: [sx * 0.024, -0.003, -0.188], rot: [0.16, sx * -0.3, 0] });
   }
   // a feather tucked into the band
-  b.add(G.cone(0.02, 0.12, 5), C.feather, { at: [0.142, 0.074, -0.04], rot: [-0.45, 0, -0.3], scale: [1, 1, 0.3] });
+  b.add(G.cone(0.02, 0.12, 5), palette.feather, { at: [0.142, 0.074, -0.04], rot: [-0.45, 0, -0.3], scale: [1, 1, 0.3] });
   return meshOf(b, mat);
 }
 
@@ -537,7 +546,7 @@ function makePoints(n, map, size) {
   return pts;
 }
 
-export function createWalker() {
+export function createWalker(character, seat) {
   const mat = walkerMaterial();
   const object = new THREE.Group();
 
@@ -568,12 +577,13 @@ export function createWalker() {
   rig.add(torso);
   const arms = [buildArm(mat, 1), buildArm(mat, -1)];
   torso.add(arms[0], arms[1]);
-  const head = buildHead(mat);
+  const head = buildHead(mat, character);
   torso.add(head);
   const faces = buildFaces(mat);
   const faceList = Object.values(faces);
   for (const f of faceList) head.add(f);
-  const hat = buildHat(mat);
+  const hat = buildHat(mat, character, seat);
+  if (character === 'Non-binary') hat.geometry.scale(0.82, 1.45, 0.82);
   head.add(hat);
   const cam = buildCamera(mat);
   torso.add(cam);

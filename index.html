@@ -11,6 +11,7 @@
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <link rel="stylesheet" href="css/team.css">
 </head>
 <body>
 
@@ -52,12 +53,15 @@
     <canvas id="game" aria-label="Walker game"></canvas>
     <canvas id="fx" aria-hidden="true"></canvas>
 
+    <span class="seat seat-0 pin" hidden>1</span>
+    <span class="seat seat-1 pin" hidden>2</span>
     <header id="hud">
       <div class="hud-left hud-chip">
         <span id="hud-count"></span>
         <span id="hud-city"></span>
       </div>
       <div class="hud-mid hud-chip">
+        <div id="team-lives"><span></span><span></span></div>
         <div id="hud-lives" role="img" aria-label="Lives">
           <span class="heart"><svg viewBox="0 0 24 24" aria-hidden="true"><use class="heart-line" href="#i-heart"/><use class="heart-fill" href="#i-heart"/></svg></span>
           <span class="heart"><svg viewBox="0 0 24 24" aria-hidden="true"><use class="heart-line" href="#i-heart"/><use class="heart-fill" href="#i-heart"/></svg></span>
@@ -104,10 +108,14 @@
               <circle cx="63.5" cy="41.5" r="5.3" fill="#f7efdc"/>
             </svg>
           </div>
-          <p class="lede">Get your tourist across the road, snap every landmark and collect all ten passport stamps.</p>
+          <p class="lede" id="menu-intro">Get your tourist across the road, snap every landmark and collect all ten passport stamps.</p>
+          <div class="segments" id="mode-choice" role="group" aria-label="Play mode">
+            <label><input type="radio" name="party" checked><span>Solo</span></label>
+            <label><input type="radio" name="party" id="two"><span>Two players</span></label>
+          </div>
           <button id="btn-play" class="btn primary"><span class="btn-label" id="btn-play-label">Start in Copenhagen</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           <div class="menu-meta">
-            <div class="field"><span class="label">Best score</span><span class="value" id="menu-best">–</span></div>
+            <div class="field"><span class="label">Solo best</span><span class="value" id="menu-best">–</span></div>
             <div class="field"><span class="label">Stamps</span><span class="value" id="menu-stamps">0 / 10</span></div>
             <button id="btn-how" class="btn ghost small" aria-expanded="false" aria-controls="how">How to play</button>
           </div>
@@ -132,7 +140,7 @@
           <li>
             <span class="how-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-camera"/></svg></span>
             <div><b>Snap the landmarks</b>
-              <p>Reach every glowing camera spot on the far pavement to finish the city and earn its stamp.</p></div>
+              <p>Solo, visit every camera. In pairs, each reach a gold diamond, then take turns reaching any camera.</p></div>
           </li>
           <li>
             <span class="how-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bag"/></svg></span>
@@ -141,8 +149,8 @@
           </li>
           <li>
             <span class="how-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg></span>
-            <div><b>Three lives, one clock</b>
-              <p>You have three lives per city and a timer on every crossing. Quick photos score more.</p></div>
+            <div><b>Three lives each</b>
+              <p>Each player has a timer. A hit or timeout costs a life. In pairs, either player running out ends the game.</p></div>
           </li>
         </ul>
         <div class="how-foot">
@@ -177,6 +185,29 @@
       </div>
     </section>
 
+    <!-- Two players -->
+    <section class="screen hidden" id="screen-setup">
+      <form class="paper card" id="team-form">
+        <p class="eyebrow" id="team-city"></p>
+        <h2>Pass &amp; play</h2>
+        <p class="lede">Share one device. Take turns to the midpoint, then to a camera. You each get three lives. Both must finish.</p>
+        <div class="choices"></div>
+        <div class="team-actions">
+          <button type="button" class="btn ghost" id="team-back">Back</button>
+          <button class="btn primary" type="submit">Start together</button>
+        </div>
+      </form>
+    </section>
+    <section class="screen hidden" id="screen-ready">
+      <div class="glass card pause-card">
+        <p id="turn-label" class="eyebrow"></p>
+        <h2 id="turn-player"></h2>
+        <strong id="turn-detail"></strong>
+        <p id="turn-goal" class="lede"></p>
+        <button class="btn primary" id="btn-ready" aria-describedby="turn-player turn-detail turn-goal">Ready</button>
+        <button class="btn ghost" id="ready-quit">Back to menu</button>
+      </div>
+    </section>
     <!-- Pause -->
     <section id="screen-pause" class="screen hidden">
       <div class="glass card pause-card">

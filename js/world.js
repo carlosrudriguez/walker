@@ -1,3 +1,4 @@
+import { Team, teamLayout } from './team.js';
 // Game rules and simulation. No DOM access here, so the same code runs in the
 // browser and in the Node tools (tools/verify.mjs, tools/playthrough.mjs).
 //
@@ -385,6 +386,7 @@ function buildLayout(game, city, view) {
 
 export class Game {
   constructor(city, opts = {}) {
+    if (opts.team) city = teamLayout(city);
     this.city = city;
     this.seed = opts.seed ?? city.seed;
     this.demo = !!opts.demo;
@@ -419,6 +421,7 @@ export class Game {
       col: CENTER, row: this.last, fc: CENTER, fr: this.last,
       hop: 0, face: 'up', state: 'idle', stateT: 0, cause: null, knock: 0,
     };
+    this.team = opts.team ? new Team(this, opts.team) : null;
     if (opts.carry) this.carryOver(opts.carry);
     if (!this.demo) this.spawnItems();
   }
@@ -464,7 +467,7 @@ export class Game {
     if (!this.inView(tc, tr)) return false;
     const to = this.cells[tr][tc];
     if (to.k === 'block') return false;
-    if (to.spot && to.spot.taken) return false;
+    if (to.spot && (to.spot.taken || this.team?.leg === 1)) return false;
     const from = this.cells[fr][fc];
     // a raised deck can only be joined or left at its ends
     if (to.deck !== from.deck) return tc === fc;
@@ -511,7 +514,7 @@ export class Game {
       this.items.push({ kind, col, row, born: this.t });
     };
     for (let i = 0; i < 3; i++) place('souvenir');
-    if (!this.heartGiven && this.lives < this.maxLives && this.crossing > 0) {
+    if (!this.team && !this.heartGiven && this.lives < this.maxLives && this.crossing > 0) {
       this.heartGiven = true;
       place('heart');
     }
@@ -526,7 +529,7 @@ export class Game {
 
   input(dir) {
     const p = this.player;
-    if (this.done || (p.state !== 'idle' && p.state !== 'hop')) return;
+    if (this.team?.ready || this.done || (p.state !== 'idle' && p.state !== 'hop')) return;
     if (p.hop > 0) {
       this.buffer = dir;
       return;
@@ -574,13 +577,13 @@ export class Game {
     p.state = 'idle';
     const cell = this.cells[p.row][p.col];
     if (cell.spot) {
-      cell.spot.taken = true;
+      cell.spot.taken = !this.team;
       const bonus = 200 + Math.ceil(this.timeLeft) * 5;
       this.score += bonus;
       p.state = 'photo';
       p.stateT = 1.0;
       this.buffer = null;
-      this.emit('photo', { col: p.col, row: p.row, bonus, last: this.spots.every((s) => s.taken) });
+      this.emit('photo', { col: p.col, row: p.row, bonus, last: this.team ? this.team.turn === 3 : this.spots.every((s) => s.taken) });
       return;
     }
     const idx = this.items.findIndex((it) => it.col === p.col && it.row === p.row);
@@ -594,6 +597,10 @@ export class Game {
         this.score += 100;
         this.emit('souvenir', { col: it.col, row: it.row });
       }
+    }
+    if (this.team?.leg === 1 && this.team.atStop(p)) {
+      this.team.pass(this);
+      return;
     }
     if (this.buffer) {
       const dir = this.buffer;
@@ -656,6 +663,7 @@ export class Game {
   }
 
   update(dt) {
+    if (this.team?.ready) return;
     this.t += dt;
     if (this.demo || this.done) return;
     this.updateZebras(dt);
@@ -675,8 +683,10 @@ export class Game {
     if (p.state === 'photo') {
       p.stateT -= dt;
       if (p.stateT <= 0) {
-        if (this.spots.every((s) => s.taken)) {
-          this.clearBonus = 500 + this.lives * 200;
+        if (this.team?.turn === 2) {
+          this.team.pass(this);
+        } else if (this.team || this.spots.every((s) => s.taken)) {
+          this.clearBonus = 500 + (this.lives + (this.team?.waiting.lives ?? 0)) * 200;
           this.score += this.clearBonus;
           this.done = 'clear';
           this.emit('clear');
@@ -695,7 +705,7 @@ export class Game {
     if (p.hop > 0) {
       p.hop = Math.max(0, p.hop - dt);
       if (p.hop === 0) this.land();
-      if (p.state !== 'idle' && p.state !== 'hop') return;
+      if (this.team?.ready || (p.state !== 'idle' && p.state !== 'hop')) return;
     }
     const pos = this.playerPos();
     // up on a deck for the whole hop if either end of it is on the deck

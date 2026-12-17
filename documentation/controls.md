@@ -2,6 +2,8 @@
 
 All input ends in one of two calls: `move(dir)` (which forwards to `game.input(dir)` while playing) or `confirm()` (the current screen's primary action).
 
+In [pass-and-play](pass-and-play.md), use Tab between option groups and the arrow keys within each group. Escape returns from setup. Ready starts each turn with a fresh key press or drag required for movement.
+
 ## Keyboard
 
 | Key | Action |

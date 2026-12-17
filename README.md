@@ -24,9 +24,11 @@ Each city has its own skyline, its own traffic (bicycles in Copenhagen, double-d
 ## How to play
 
 - **Move** with the arrow keys or WASD. On a phone, drag anywhere on the field to move. Keep dragging to turn or reverse. Lift to stop.
-- Reach every glowing **camera spot** on the far pavement to finish a city.
+- **Solo** players visit every glowing camera spot to finish a city.
+- **Two players** share a device. Choose your walkers and who starts. Take turns reaching a gold diamond, then take turns reaching any camera. Press Ready after each handoff. You can use the same camera.
+- In pairs, each player has three lives and a separate timer. A hit or timeout sends that player back to the start with a fresh clock. If either runs out of lives, retry together. Both must finish to earn the stamp.
 - Collect **souvenirs** for points. Stepping out of a lane just ahead of a bumper earns a **close-call** bonus.
-- You get **three lives** per city and a clock on every crossing. Run out of lives and you retry that city.
+- In solo you get **three lives** per city and a clock on every crossing. Run out of lives and you retry that city.
 - **P** or **Esc** pauses, **M** mutes. Progress and best score are saved in your browser.
 
 ## How it is built
@@ -40,6 +42,7 @@ The world is rendered in real 3D with [three.js](https://threejs.org) (vendored 
 | `index.html`, `css/style.css` | Page, menus, HUD and layout |
 | `js/main.js` | Game loop, input, menus, saved progress |
 | `js/cities.js` | The ten levels: lanes, speeds, traffic mix, colours |
+| `js/team.js`, `js/team-ui.js`, `css/team.css` | [Pass-and-play](documentation/pass-and-play.md) rules and interface |
 | `js/world.js` | Game rules and simulation (no browser code) |
 | `js/gfx/stage.js` | The 3D stage: camera, light, sky, and everything that moves |
 | `js/gfx/ground.js` | Roads, pavements, kerbs and lane markings |

@@ -1,6 +1,8 @@
 # Gameplay rules (`js/world.js`)
 
-`world.js` is the whole game as a simulation: no drawing, no DOM, no timers of its own. `main.js` creates a `Game` per city, calls `game.update(dt)` and `game.input(dir)`, and reads the state back.
+See [pass-and-play](pass-and-play.md) for the two-player changes to the solo rules below.
+
+`world.js` runs the simulation: no drawing, no DOM, no timers of its own. `main.js` creates a `Game` per city, calls `game.update(dt)` and `game.input(dir)`, and reads the state back.
 
 ## The field
 

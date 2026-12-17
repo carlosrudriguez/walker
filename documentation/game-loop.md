@@ -15,6 +15,8 @@
 | Mode | What runs | Screen |
 | --- | --- | --- |
 | `menu` | A demo game (traffic only, no walker) behind the title | `#screen-menu` |
+| `setup` | Demo behind the [pass-and-play](pass-and-play.md) form | `#screen-setup` |
+| `ready` | Both clocks and traffic frozen | `#screen-ready` |
 | `intro` | Traffic flows, the arrival card shows for 2.3 s (any move or Enter skips it) | `#screen-intro` |
 | `play` | The game | none |
 | `pause` | Nothing | `#screen-pause` |
@@ -22,7 +24,7 @@
 | `over` | Traffic flows behind the result | `#screen-over` |
 | `win` | Traffic flows behind the result | `#screen-win` |
 
-`setMode(m)` switches. `show()` toggles the screens and sets three hooks the stylesheet uses: `body.playing` (intro or play), `body.in-game` (anything but menu) and `body[data-mode]`.
+`setMode(m)` switches. `show()` toggles the screens and sets three hooks the stylesheet uses: `body.playing` (intro or play), `body.in-game` (anything except menu and setup) and `body[data-mode]`.
 
 ## Flow
 

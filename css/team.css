@@ -1,0 +1,51 @@
+.segments {
+  display: flex;
+  background: #101a3014;
+  padding: 4px;
+  border-radius: .8em;
+}
+.segments label { flex: 1; cursor: pointer; position: relative; }
+.segments input { position: absolute; opacity: 0; }
+.segments span {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  font: 700 max(13px, .94em)/1 var(--text);
+  border-radius: .6em;
+}
+.segments input:checked + span { color: var(--cream); background: var(--ink-2); }
+.segments input:focus-visible + span { outline: 3px solid var(--accent); }
+#mode-choice { margin-top: 1em; background: #040c2077; }
+#mode-choice input:checked + span { background: var(--cream); color: var(--ink); }
+#mode-choice input:focus-visible + span { outline-color: var(--amber); }
+#mode-choice + #btn-play { margin-top: .65em; }
+#screen-menu, #screen-setup, #screen-ready { overflow-y: auto; align-items: safe center; touch-action: pan-y; }
+#team-form { width: min(100%, 28em); }
+#team-form fieldset { margin: 1em 0; padding: 0; border: none; min-width: 0; }
+#team-form legend { font-weight: 800; margin-bottom: .4em; }
+.team-actions { display: grid; grid-template-columns: 1fr 2fr; gap: .6em; border-top: 1px dashed var(--rule); padding-top: 1em; }
+.team-actions .btn { margin: 0; padding-inline: .4em; }
+.seat {
+  display: inline-grid;
+  place-items: center;
+  width: 1.55em;
+  height: 1.55em;
+  font: 800 .9em/1 var(--text);
+  border-radius: 50%;
+  color: var(--ink);
+}
+.seat-0 { background: #ffc857; }
+.seat-1 { background: #73efed; }
+.pin { position: absolute; pointer-events: none; transform: translate(-50%, -100%); border: 2px solid var(--ink); font-size: 12px; }
+.pin[hidden], #team-lives, .team #hud-lives, .team .hud-label { display: none; }
+.pin.current { box-shadow: 0 0 0 2px white; z-index: 1; }
+.team #team-lives { display: flex; gap: 8px; font-weight: 800; white-space: nowrap; font-size: 14px; }
+#team-lives span { color: #cdd3df; }
+#team-lives .current { color: #ffc857; text-decoration: underline; text-underline-offset: 3px; }
+#team-lives .current:last-child { color: #73efed; }
+.team #hud-count { display: none; }
+.team #hud-city { border: 0; padding: 0; }
+.team #hud-score { font-size: 15px; }
+@media (max-width: 390px) {
+  .team .hud-score { display: none; }
+}

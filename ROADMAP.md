@@ -43,6 +43,8 @@ After sharing the baseline, start the following two tasks in parallel. Land mobi
 
 ## 3. Add two-player pass-and-play
 
+**Implemented 17 December 2026.** See [pass-and-play](documentation/pass-and-play.md) for the current handoff rows, first-version defaults and tests. The proposed rows above predate the final layouts.
+
 Keep one device, one screen and one active walker. Choose two-player mode, let each player pick **man, woman or non-binary**, then let them choose who goes first. Label the chosen starter A and the other player B for the sequence below.
 
 | Turn | Active player | Leg | Waiting player |
@@ -54,7 +56,7 @@ Keep one device, one screen and one active walker. Choose two-player mode, let e
 
 Each player starts with three lives. A hit costs the active player one life and sends that character back to the start. Preserve the partner's progress. Either player reaching zero lives ends the city for both. Award victory only after both finish.
 
-### Decisions to confirm before implementation
+### Defaults used in the first implementation
 
 | Question | Recommended first version |
 |---|---|

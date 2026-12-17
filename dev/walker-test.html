@@ -53,7 +53,7 @@ const t0 = +(q.get('t') || 6);
 const walkers = [];
 const FACES = ['up', 'right', 'down', 'left'];
 for (let i = 0; i < n; i++) {
-  const w = createWalker();
+  const w = q.has('team') ? createWalker(['Man', 'Woman', 'Non-binary'][i % 3], i % 2) : createWalker();
   stage.world.add(w.object);
   const f = n > 1 ? i / (n - 1) : 0.5;
   const s = {

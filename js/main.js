@@ -1,5 +1,6 @@
 // Game loop, input, menus and saved progress.
 
+import { setupTeam, handoff } from './team-ui.js';
 import { CITIES } from './cities.js';
 import { Game, expressWarning, CENTER } from './world.js';
 import { Stage, loadParts } from './gfx/stage.js';
@@ -40,6 +41,7 @@ const fx = new Fx($('fx'));
 const sfx = new Sfx();
 sfx.enabled = save.sound;
 
+let party = null;
 let mode = 'menu';
 let game = null;
 let cityIndex = 0;
@@ -51,14 +53,14 @@ let sirenOn = false;
 let held = null;
 let holdT = 0;
 
-const SCREENS = ['menu', 'intro', 'pause', 'clear', 'over', 'win'];
+const SCREENS = ['menu', 'setup', 'ready', 'intro', 'pause', 'clear', 'over', 'win'];
 
 // The button a screen leads with: Enter and Space press it.
-const PRIMARY = { menu: 'btn-play', clear: 'btn-next', over: 'btn-retry', win: 'btn-win-menu', pause: 'btn-resume' };
+const PRIMARY = { ready: 'btn-ready', menu: 'btn-play', clear: 'btn-next', over: 'btn-retry', win: 'btn-win-menu', pause: 'btn-resume' };
 
 function show(name) {
   for (const s of SCREENS) $(`screen-${s}`).classList.toggle('hidden', s !== name);
-  document.body.classList.toggle('in-game', mode !== 'menu');
+  document.body.classList.toggle('in-game', mode !== 'menu' && mode !== 'setup');
   document.body.dataset.mode = mode; // the stylesheet shows and hides HUD parts by mode
   const pause = $('btn-pause');
   pause.style.visibility = mode === 'play' || mode === 'pause' ? 'visible' : 'hidden';
@@ -69,6 +71,8 @@ function show(name) {
 
 function setMode(m) {
   drag = null;
+  if (game?.team) held = null;
+  if (m === 'ready') handoff(game);
   mode = m;
   show(m === 'play' ? null : m);
 }
@@ -129,7 +133,7 @@ function buildPicker() {
     const mark = done ? stampSvg(city, i) : open ? `<span class="dest-code">${codeOf(city)}</span>` : icon('lock');
     b.innerHTML = `<span class="dest-mark">${mark}</span><span class="dest-name">${city.name}</span>`;
     b.setAttribute('aria-label', done ? `${city.name}, stamped. Play it again` : open ? `Start in ${city.name}` : `${city.name}, locked`);
-    b.addEventListener('click', () => startCity(i, 0));
+    b.addEventListener('click', () => chooseCity(i));
     picker.appendChild(b);
   });
   $('menu-best').textContent = save.best ? fmt(save.best) : '\u2013';
@@ -158,6 +162,7 @@ function makeGame(city, opts = {}) {
 function setGame(g) {
   drag = null;
   game = g;
+  document.body.classList.toggle('team', !!game.team);
   stage.setGame(g);
   hudCache = {};
   const a = stage.cellToScreen(CENTER, g.last + 0.5);
@@ -177,14 +182,16 @@ function refit() {
     return;
   }
   const old = game;
-  const g = new Game(old.city, { view, demo: old.demo, carry: old.demo ? null : old.snapshot() });
+  const g = new Game(old.city, { view, team: old.team && party, demo: old.demo, carry: old.demo ? null : old.snapshot() });
   g.done = old.done;
   g.clearBonus = old.clearBonus;
-  if (!old.demo) g.timeLeft = old.city.time;
+  if (old.team) g.team.refit(g, old);
+  else if (!old.demo) g.timeLeft = old.city.time;
   setGame(g);
 }
 
 function toMenu() {
+  party = null;
   setGame(makeGame(CITIES[save.unlocked], { demo: true }));
   buildPicker();
   if (howOpen) {
@@ -198,11 +205,36 @@ function toMenu() {
 
 // ---------- flow ----------
 
+function chooseCity(i) {
+  if (!$('two').checked) return startCity(i, 0);
+  cityIndex = i;
+  $('team-city').textContent = CITIES[i].name + ' · Two players';
+  setMode('setup');
+  $('team-form').querySelector('input:checked').focus();
+}
+
+function closeSetup() {
+  setMode('menu');
+  $('btn-play').focus();
+}
+
+function describeMode() {
+  $('menu-intro').textContent = $('two').checked
+    ? 'Share one device. Take turns crossing the city and earn a passport stamp together.'
+    : 'Get your tourist across the road, snap every landmark and collect all ten passport stamps.';
+}
+$('mode-choice').addEventListener('change', describeMode);
+
+setupTeam(options => {
+  party = options;
+  startCity(cityIndex, 0);
+}, closeSetup);
+
 function startCity(i, score) {
   cityIndex = i;
   startScore = score;
   const city = CITIES[i];
-  setGame(makeGame(city, { score }));
+  setGame(makeGame(city, { score, team: party }));
   fx.clear();
   held = null;
   sirenOn = false;
@@ -247,7 +279,7 @@ const field = (label, value) => `<div class="field"><span class="label">${label}
 
 function onClear() {
   const city = game.city;
-  save.best = Math.max(save.best, game.score);
+  if (!game.team) save.best = Math.max(save.best, game.score);
   if (cityIndex === CITIES.length - 1) {
     save.finished = true;
     persist();
@@ -258,7 +290,7 @@ function onClear() {
         const i = first + k;
         return `<div class="pp-stamp" style="--c:${c.stamp};--r:${tiltOf(i)};--i:${i}"><div class="mark">${stampSvg(c, i)}</div><span class="dest-name">${c.name}</span></div>`;
       }).join('')}</div>`).join('');
-    $('win-score').innerHTML = field('Final score', fmt(game.score)) + field('Best', fmt(save.best));
+    $('win-score').innerHTML = field('Final score', fmt(game.score)) + field(game.team ? 'Solo best' : 'Best', fmt(save.best));
     setMode('win');
     return;
   }
@@ -272,13 +304,14 @@ function onClear() {
   stamp.style.animation = 'none';
   void stamp.offsetWidth;
   stamp.style.animation = '';
-  const lives = game.lives * 200;
+  const remaining = game.lives + (game.team?.waiting.lives ?? 0);
+  const lives = remaining * 200;
   const road = Math.max(0, game.score - startScore - 500 - lives);
-  $('clear-title').textContent = `${city.name}, stamped!`;
+  $('clear-title').textContent = game.team ? 'Both across!' : `${city.name}, stamped!`;
   $('clear-tally').innerHTML = `
     <dt style="--i:0">On the road</dt><dd style="--i:0">+${fmt(road)}</dd>
     <dt style="--i:1">City bonus</dt><dd style="--i:1">+500</dd>
-    <dt style="--i:2">Lives left (${game.lives} × 200)</dt><dd style="--i:2">+${lives}</dd>
+    <dt style="--i:2">Lives left (${remaining} × 200)</dt><dd style="--i:2">+${lives}</dd>
     <dt class="total" style="--i:3">Score</dt><dd class="total" style="--i:3" id="clear-total">${fmt(game.score)}</dd>`;
   $('btn-next-label').textContent = `Next: ${CITIES[cityIndex + 1].name}`;
   setMode('clear');
@@ -286,18 +319,19 @@ function onClear() {
 }
 
 function onOver() {
-  save.best = Math.max(save.best, game.score);
+  if (!game.team) save.best = Math.max(save.best, game.score);
   persist();
   sfx.play('over');
   $('over-stamp').innerHTML = `<span class="dest-code">${codeOf(game.city)}</span><small>Not stamped<br>yet</small>`;
   $('over-title').textContent = `${game.city.name} wins this round`;
-  $('over-text').textContent = `You scored ${fmt(game.score)}. Try the city again with fresh lives and the score you arrived with.`;
+  $('over-text').textContent = game.team ? `Player ${game.team.active + 1} ran out of lives. Retry together with three lives each.` : `You scored ${fmt(game.score)}. Try the city again with fresh lives and the score you arrived with.`;
   setMode('over');
 }
 
 function togglePause() {
   if (mode === 'play') {
     held = null;
+    if (game.team) game.buffer = null;
     setMode('pause');
   } else if (mode === 'pause') {
     setMode('play');
@@ -327,6 +361,9 @@ function cellScreen(col, row, lift = 0.4) {
 function handleEvents() {
   for (const e of game.events) {
     switch (e.type) {
+      case 'handoff':
+        setMode('ready');
+        break;
       case 'hop':
         sfx.play('hop');
         break;
@@ -390,11 +427,21 @@ function setText(id, value) {
 }
 
 function updateHud() {
-  if (mode === 'menu') return;
+  if (mode === 'menu' || mode === 'setup') return;
   const city = game.city;
   setText('hud-count', `${String(city.index + 1).padStart(2, '0')}/${CITIES.length}`);
   setText('hud-city', city.name);
-  setText('hud-score', String(game.score).padStart(5, '0'));
+  const team = game.team;
+  setText('hud-score', team ? `P${team.active + 1} · ${team.leg === 1 ? '◆' : 'Photo'}` : String(game.score).padStart(5, '0'));
+  if (team) {
+    [...$('team-lives').children].forEach((el, i) => {
+      const active = i === team.active;
+      const lives = active ? game.lives : team.waiting.lives;
+      const label = `P${i + 1} ♥${lives}`;
+      if (el.textContent !== label) el.textContent = label;
+      el.classList.toggle('current', active);
+    });
+  }
   if (hudCache.lives !== game.lives) {
     hudCache.lives = game.lives;
     [...$('hud-lives').children].forEach((el, i) => el.classList.toggle('lost', i >= game.lives));
@@ -433,6 +480,16 @@ function confirm() {
 window.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   sfx.unlock();
+  if (mode === 'setup' || (mode === 'menu' && e.target.type === 'radio')) {
+    if (e.key === 'Escape' && mode === 'setup') closeSetup();
+    else if (e.key === 'Enter' && mode === 'menu') {
+      // Focus moves into the form. Do not also submit it with this key.
+      e.preventDefault();
+      confirm();
+    }
+    return;
+  }
+  if (e.repeat && mode === 'ready') { e.preventDefault(); return; }
   const dir = KEY_DIR[e.key];
   if (dir) {
     e.preventDefault();
@@ -486,7 +543,12 @@ for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
   });
 }
 
-$('btn-play').addEventListener('click', () => startCity(save.unlocked, 0));
+$('btn-play').addEventListener('click', () => chooseCity(save.unlocked));
+$('btn-ready').addEventListener('click', () => {
+  game.team.ready = false;
+  setMode('play');
+});
+$('ready-quit').addEventListener('click', toMenu);
 $('btn-next').addEventListener('click', () => startCity(cityIndex + 1, game.score));
 $('btn-retry').addEventListener('click', () => startCity(cityIndex, startScore));
 $('btn-over-menu').addEventListener('click', toMenu);
@@ -501,7 +563,7 @@ $('btn-sound').addEventListener('click', () => {
   toggleSound();
 });
 window.addEventListener('blur', () => {
-  held = null;
+  if (game?.team) held = null;
   if (mode === 'play') togglePause();
 });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -511,15 +573,18 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
 function step(dt) {
   clock += dt;
   fx.update(dt);
-  if (mode === 'menu') {
+  if (mode === 'menu' || mode === 'setup') {
     game.update(dt);
     return;
   }
-  if (mode === 'pause') return;
+  if (mode === 'pause' || mode === 'ready') return;
   if (mode === 'intro') {
     game.t += dt;
     introT -= dt;
-    if (introT <= 0) setMode('play');
+    if (introT <= 0) {
+      if (game.team) game.team.ready = true;
+      setMode(game.team ? 'ready' : 'play');
+    }
     return;
   }
   if (mode !== 'play') {
@@ -541,6 +606,7 @@ function step(dt) {
     left -= d;
   }
   handleEvents();
+  if (mode === 'ready') return;
   // sounds driven by the state of the road
   let warn = false;
   for (const st of game.streams) {
@@ -561,13 +627,22 @@ function step(dt) {
   else if (game.done === 'over') onOver();
 }
 
+const pins = document.querySelectorAll('.pin');
 let prev = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - prev) / 1000);
   prev = now;
   step(dt);
   stage.shake = fx.shake;
-  stage.update(clock, mode === 'pause' ? 0 : dt);
+  stage.update(clock, mode === 'pause' || mode === 'ready' ? 0 : dt);
+  pins.forEach((pin, i) => {
+    pin.hidden = !game.team || mode !== 'play' || (i === game.team.active && game.player.state === 'dead');
+    if (pin.hidden) return;
+    const { x, y } = stage.labels[i];
+    pin.style.left = x + 'px';
+    pin.style.top = y + 'px';
+    pin.classList.toggle('current', i === game.team.active);
+  });
   stage.render();
   fx.draw();
   updateHud();

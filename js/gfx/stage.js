@@ -223,9 +223,34 @@ export class Stage {
       this.world.add(glow);
       return { st, prop: w, glow, s0: CENTER - h - 1, s1: CENTER + h + 2 };
     });
-    this.walker = parts.createWalker();
-    this.walker.object.visible = !game.demo;
-    this.world.add(this.walker.object);
+    this.walkers = game.team
+      ? game.team.players.map((p, i) => parts.createWalker(p.character, i))
+      : [parts.createWalker()];
+    for (const walker of this.walkers) {
+      walker.object.visible = !game.demo;
+      this.world.add(walker.object);
+    }
+    if (game.team) {
+      this.labels = [];
+      this.stops = new THREE.Group();
+      // Two draw calls even on wide fields and in Rome's winding alleys.
+      const tile = new THREE.Object3D();
+      tile.rotation.set(-Math.PI / 2, 0, Math.PI / 4);
+      for (const [colour, size, lift] of [[0x352647, 0.4, 0.015], [0xffc028, 0.29, 0.024]]) {
+        const marks = new THREE.InstancedMesh(
+          new THREE.PlaneGeometry(size, size),
+          new THREE.MeshBasicMaterial({ color: colour, toneMapped: false }),
+          game.team.stops.length,
+        );
+        game.team.stops.forEach(({ col, row }, i) => {
+          tile.position.set(X(col + 0.5), cellTop(game, col, row) + lift, Z(row + 0.5));
+          tile.updateMatrix();
+          marks.setMatrixAt(i, tile.matrix);
+        });
+        this.stops.add(marks);
+      }
+      this.world.add(this.stops);
+    }
 
     if (env.rain > 0) this.makeRain(env.rain);
   }
@@ -553,12 +578,34 @@ export class Stage {
     }
 
     const p = game.player;
-    this.walker.object.visible = !game.demo;
     if (!game.demo) {
       const pos = game.playerPos();
       const yFrom = cellTop(game, p.fc, p.fr);
       const yTo = cellTop(game, p.col, p.row);
-      this.walker.update({
+      const active = game.team?.active ?? 0;
+      if (game.team) {
+        this.stops.visible = game.team.leg === 1;
+        const q = game.team.waiting.position;
+        const y = cellTop(game, q.col, q.row);
+        // Separate coincident walkers visually only, leaving hitboxes intact.
+        const apart = Math.max(0, 1 - Math.hypot(pos.x - q.col - 0.5, pos.y - q.row - 0.5));
+        const offset = (active ? 0.29 : -0.29) * apart;
+        pos.x += offset;
+        const x = q.col + 0.5 - offset;
+        this.walkers[1 - active].update({
+          t, dt, x: sceneX(x), z: (q.row + 0.5) * d, y, face: 'down',
+          state: 'idle', stateT: 0, k: 1, hopping: false,
+        });
+        this.labels[1 - active] = this.cellToScreen(x, q.row + 0.5, y + 0.85);
+        this.labels[active] = this.cellToScreen(pos.x, pos.y, yTo + 0.85);
+        const [a, b] = this.labels;
+        if (Math.abs(a.y - b.y) < 21 && Math.abs(a.x - b.x) < 23) {
+          const middle = Math.max(24, Math.min(this.width - 24, (a.x + b.x) / 2));
+          a.x = middle - 12;
+          b.x = middle + 12;
+        }
+      }
+      this.walkers[active].update({
         t, dt,
         x: sceneX(pos.x), z: pos.y * d, y: yFrom + (yTo - yFrom) * pos.k,
         k: pos.k, hopping: p.hop > 0, face: p.face,
@@ -622,6 +669,7 @@ export class Stage {
 
 function disposeTree(root) {
   root.traverse((o) => {
+    if (o.isInstancedMesh) o.dispose();
     if (o.geometry) o.geometry.dispose();
     const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
     for (const m of mats) {
