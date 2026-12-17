@@ -94,7 +94,7 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 - [ ] Gamepad support.
 
 ### Housekeeping
-- [ ] The repository's default branch is still the first working branch; only the owner can change it to `main`.
+- [ ] **Owner only:** finish the switch to one branch. Settings → General → Default branch → `main`; Settings → Pages → Deploy from a branch → `main`, `/ (root)`. Then delete `gh-pages` and `claude/wizardly-rubin-i154y2`, and remove the ‘Switch-over still pending’ section of `deployment.md`.
 
 ---
 
@@ -106,7 +106,8 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 - **2026-12-16: three lives per city, retry the city on game over** (with the score you arrived with). Chosen so that players can actually reach Lima.
 - **2026-12-16: "Chile" in the owner's list is Santiago; "Buenos Airs" is Buenos Aires.** The owner was told and did not object.
 - **2026-12-16: art is split into one module per city, loaded defensively.** A broken art file falls back to stand-ins instead of stopping the game; this also let many agents work in parallel without breaking each other.
-- **2026-12-16: the live site is the `gh-pages` branch.** Repository settings could not be changed from the cloud session; pushing a `gh-pages` branch switched Pages on.
+- **2026-12-16: the live site is the `gh-pages` branch.** Repository settings could not be changed from the cloud session; pushing a `gh-pages` branch switched Pages on. *Superseded 2026-12-17.*
+- **2026-12-17: one branch, `main`.** At the owner's request, after several branches confused the agents. All work and publishing go to `main`; no working branches. See `deployment.md`.
 - **2026-12-16: no post-processing.** Lamps and windows carry their own glow. Full-screen bloom was considered and put aside because it would change every city's sky colours (see `rendering.md`).
 
 ---
@@ -119,6 +120,11 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-17, branch consolidation
+- Did, at the owner's request: made `main` the only branch to work on. Rewrote `deployment.md`, the branch rule in `AGENTS.md` and the branch advice in `ROADMAP.md`. Brought `gh-pages` level with `main`. Deleted the stale session branch.
+- Checked: before this commit, `main` already contained every commit on every branch (`gh-pages` lacked only `ROADMAP.md`; `claude/wizardly-rubin-i154y2` was identical to `main`). No work was lost.
+- Could not do: change the default branch or the Pages source; the cloud session's proxy refuses repository-settings writes. The owner's two clicks are in the open items.
 
 ### 2026-12-17, lead session (owner's fixes after reviewing the ten cities)
 - Did, at the owner's request: London's Tower Bridge rebuilt the right way round (towers fade while the walker crosses) and Westminster recoloured to honey limestone; Buenos Aires reduced to one canal, Puerto Madero's dock at the top of the field with the Puente de la Mujer on the right; México City's church replaced by the Monumento a la Revolución in its real colours; jacaranda petal spots replaced by trees where they hide nothing (the owner chose this over trees on pavements).

@@ -10,6 +10,10 @@ Start here if you are an agent (or a person) about to work on this repository.
 - Plain HTML, CSS and JavaScript modules. No build step, no framework, nothing to install to run it.
 - Player-facing overview: [README.md](README.md)
 
+## One branch: `main`
+
+**All work happens on `main`. Do not create or use any other branch.** Pull `main` before you start, push to `main` when your work passes the checks below. Pushing to `main` publishes the game. Task names in [ROADMAP.md](ROADMAP.md), such as `input/drag`, are labels, not branches. Two old branches (`gh-pages` and `claude/wizardly-rubin-i154y2`) are waiting for the owner to retire them; ignore them, except as described in [deployment.md](documentation/deployment.md).
+
 ## First five minutes
 
 1. Read [documentation/COLLABORATION.md](documentation/COLLABORATION.md): the owner's brief, open items, past decisions and notes from other agents.
@@ -43,7 +47,7 @@ Everything lives in [`documentation/`](documentation/).
 | [COLLABORATION.md](documentation/COLLABORATION.md) | Always, first. Leave a note there before you stop. |
 | [roadmap.md](documentation/roadmap.md) | You want to know what stage the project is at. |
 | [level-review.md](documentation/level-review.md) | You are working on stage 1: the owner's brief for every city and the general guidance. |
-| [deployment.md](documentation/deployment.md) | You are about to push or publish. |
+| [deployment.md](documentation/deployment.md) | Before your first commit: the one-branch rule and how to push. |
 | [tooling.md](documentation/tooling.md) | You need to test, take screenshots or force a game state. |
 
 ### How the game works (features)
@@ -73,7 +77,7 @@ Everything lives in [`documentation/`](documentation/).
 | `js/audio.js` | [audio.md](documentation/audio.md) |
 | `js/fx2d.js` | [effects.md](documentation/effects.md) |
 | `tools/`, `dev/` | [tooling.md](documentation/tooling.md) |
-| Branches, GitHub Pages | [deployment.md](documentation/deployment.md) |
+| The `main` branch, GitHub Pages | [deployment.md](documentation/deployment.md) |
 
 ## Ground rules
 
@@ -86,7 +90,7 @@ Everything lives in [`documentation/`](documentation/).
 7. **Stay inside the performance budget** in [art-guide.md](documentation/art-guide.md) and [rendering.md](documentation/rendering.md).
 8. **British English** in all game text, comments and documents.
 9. **Say what you verified and what you did not.** Much of this game has only ever run in an emulated browser. Do not claim a real-device or human test that did not happen.
-10. **Publishing is outward-facing.** Unfinished work goes to a working branch. Only checked work goes to `main` and `gh-pages`, and only if your session is allowed to push there. See [deployment.md](documentation/deployment.md).
+10. **One branch, and pushing publishes.** Everything goes to `main`, and `main` is the live site, so push only checked work. Unfinished work stays uncommitted in your checkout. See [deployment.md](documentation/deployment.md).
 
 ## Definition of done
 

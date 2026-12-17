@@ -1,10 +1,12 @@
 # Walker roadmap
 
-This is the development plan from the original planning session. See the [current stage tracker](documentation/roadmap.md) and [owner’s review](documentation/level-review.md) for subsequent progress and corrections. Those records take precedence over the original proposals below. Branch names and gameplay defaults are recommendations.
+This is the development plan from the original planning session. See the [current stage tracker](documentation/roadmap.md) and [owner’s review](documentation/level-review.md) for subsequent progress and corrections. Those records take precedence over the original proposals below. Gameplay defaults are recommendations.
+
+> **One branch only: `main`.** Every worker, Astra and Fable alike, pulls `main`, works on `main` and pushes to `main`. Names such as `input/drag`, `art/<city-id>` or `coop/rules` below are **task labels, not branches**: do not create them. See [deployment.md](documentation/deployment.md).
 
 ## 1. Review every city
 
-**Claude Fable 5.2** leads the artistic review. **6.3 Astra** owns reproducible captures and the review index on `review/city-baseline`. **Claude Fable 5.2** reviews composition and visual consistency alongside the owner's notes. Keep the owner's feedback distinct from model suggestions.
+**Claude Fable 5.2** leads the artistic review. **6.3 Astra** owns reproducible captures and the review index (task `review/city-baseline`). **Claude Fable 5.2** reviews composition and visual consistency alongside the owner's notes. Keep the owner's feedback distinct from model suggestions.
 
 - From one recorded commit, capture **20 gameplay screenshots**. Pair a 1280 × 800 desktop view with a 420 × 860 portrait view using touch emulation for each city. Show the actual HUD, controls, walker, traffic and goals after the intro. Use the same starting position and simulation time per pair. Record the browser and label emulation clearly.
 - In Cloud, run `/workspace/start-walker.sh` and open `/?city=1` through `/?city=10`. Use Enter to skip the intro. For extra landmark detail, use the [art guide](documentation/art-guide.md) viewer. A viewer-only image cannot show control overlap.
@@ -28,10 +30,10 @@ The last column uses existing safe rows in [cities.js](js/cities.js), counting f
 
 ## 2. Settle mobile controls and revise the art
 
-After sharing the baseline, start the following two branches in parallel. Merge mobile first because removing the pad changes the visible playfield.
+After sharing the baseline, start the following two tasks in parallel. Land mobile first because removing the pad changes the visible playfield.
 
 - **Astra · `input/drag`** owns input, layout, instructions and tests. Build on the existing repeated swipe in [main.js](js/main.js). Remove the directional pad, its styles and the reserved 214 pixels. Let a player touch anywhere on the playfield, drag through several grid steps, turn and reverse without lifting. Use a small movement threshold, respect the hop cadence and stop issuing steps when movement stops. Clear pending movement on release, cancellation, pause, focus loss and turn change. Ignore extra fingers. Preserve keyboard controls.
-- **Fable · `art/<city-id>`** owns each approved revision in its own `js/gfx/cities/<id>.js`. Follow the art guide and inspect both sizes. Review one representative revision with the owner before applying a recurring change across cities. Report shared camera or toolkit needs separately. Assign a single owner to any agreed shared change and merge it before dependent revisions.
+- **Fable · `art/<city-id>`** owns each approved revision in its own `js/gfx/cities/<id>.js`. Follow the art guide and inspect both sizes. Review one representative revision with the owner before applying a recurring change across cities. Report shared camera or toolkit needs separately. Assign a single owner to any agreed shared change and land it on `main` before dependent revisions.
 
 **Check** continuous drags, small tremors, rapid reversals, screen edges and pause/resume on a real phone as well as emulation. Confirm no page scroll or unwanted steps. Proposed default is that a stationary tap leaves the walker still, reserving taps for the bonus. Update the README and in-game help. Recheck all ten cities with the new framing and resolve feedback before closing the art review.
 
@@ -58,19 +60,19 @@ Each player starts with three lives. A hit costs the active player one life and 
 | Can both choose the same character? | Yes. Use distinct player numbers and accents readable without colour. Waiting walkers stay visible, safe and nonblocking even on a shared cell. |
 | What persists? | Share city unlocks on a joint win, keep solo best scores separate and restart both players on a team retry. Preserve existing saves. |
 
-### Merge sequence
+### Order of work
 
 1. **Astra · `coop/rules`** defines a browser-independent turn controller, checkpoint data and tests alongside [world.js](js/world.js). Publish the player, leg, timer, outcome and handoff events before UI integration. Verify each checkpoint is safe and both legs are reachable.
-2. **Fable · `coop/characters`** builds the three walker variants and player markers in `js/gfx/walker.js` and a preview. Work alongside the rules branch once the character IDs and pose interface are agreed. Keep hitboxes identical. Review at gameplay scale on desktop and phone.
+2. **Fable · `coop/characters`** builds the three walker variants and player markers in `js/gfx/walker.js` and a preview. Work alongside the rules task once the character IDs and pose interface are agreed. Keep hitboxes identical. Review at gameplay scale on desktop and phone.
 3. **Fable · `coop/setup`** builds the mode picker, two selections, starter choice, turn prompts and lives display in isolated UI modules and styles using sample states. Start after the event contract is agreed. Check that keyboard and touch users can complete setup.
-4. **Astra · `coop/play`** integrates the merged pieces in the game loop, stage, menus, input and saving. Require a fresh gesture after handoff. Test both starter orders, both players losing lives on either leg, timeout, last-life loss, pause, retry, shared positions and victory in every city. Replay solo to check for regressions.
+4. **Astra · `coop/play`** integrates the finished pieces in the game loop, stage, menus, input and saving. Require a fresh gesture after handoff. Test both starter orders, both players losing lives on either leg, timeout, last-life loss, pause, retry, shared positions and victory in every city. Replay solo to check for regressions.
 
 ## 4. Collect one city star per level
 
 Build on the settled tap handling and turn rules. During active play, briefly show a local character in a random visible location. Tapping or clicking the character earns a reward. The collection goal is every city's star.
 
 - **Fable · `bonus/locals`** proposes a locally meaningful visitor for each city and previews the set at phone scale. Review the concepts for recognisability and respectful representation. Own separate visitor art modules. Start alongside co-op integration once the art direction and target size are agreed.
-- **Astra · `bonus/stars`** owns spawning, hit testing, saves, collection UI and integration. Start with a placeholder and merge final art before release. Choose from safe visible positions clear of the route, HUD and controls. A drag across a visitor must never count as a tap. Provide a keyboard action too.
+- **Astra · `bonus/stars`** owns spawning, hit testing, saves, collection UI and integration. Start with a placeholder and land final art before release. Choose from safe visible positions clear of the route, HUD and controls. A drag across a visitor must never count as a tap. Provide a keyboard action too.
 
 **Proposed defaults** are one random three-second opportunity per city attempt, one permanent star per city ID shared across modes, and no repeat points. A miss allows another try on replay. Show collected stars in the passport and derive the total from the city list.
 
@@ -78,13 +80,13 @@ Build on the settled tap handling and turn rules. During active play, briefly sh
 
 ## 5. Expand the itinerary last
 
-Once the existing ten pass the full review and both modes and stars work, pilot one new city. **Astra** owns `levels/<id>` for traffic, checkpoint, stable ID, registration, progression and route checks. **Fable** owns `art/<id>` for scenery and the visitor. Agree on the ID, theme and lane plan first. Merge registration with a working preview fallback, then art, then review the combined city before release. Preserve existing city order, unlocks and stars. Repeat the desktop/phone review and both-mode checks before adding another batch.
+Once the existing ten pass the full review and both modes and stars work, pilot one new city. **Astra** owns `levels/<id>` for traffic, checkpoint, stable ID, registration, progression and route checks. **Fable** owns `art/<id>` for scenery and the visitor. Agree on the ID, theme and lane plan first. Land registration with a working preview fallback, then art, then review the combined city before release. Preserve existing city order, unlocks and stars. Repeat the desktop/phone review and both-mode checks before adding another batch.
 
-## How to coordinate branches
+## How to coordinate
 
 Astra is the proposed integrator for simulation, input, persistence and automated checks. Fable leads visual iteration and player-facing presentation. This split keeps one owner for shared game state and one for visual consistency. Reassess after the first reviewed pair and mobile playtest.
 
-1. Record the agreed integration branch and starting commit in each task. Use the existing checkout in each isolated Cloud task. Use one branch per deliverable. Workers sharing a single checkout take turns. No extra worktrees are needed.
+1. Everyone works on `main`; there are no other branches. Pull `main` before starting and again before pushing. Record the starting commit in each task. Workers sharing a single checkout take turns. No extra worktrees are needed.
 2. Before parallel work, agree on interface names, sample data, owned files and acceptance checks. New modules can proceed together. Serialize changes to shared files such as `js/main.js`, `index.html`, `css/style.css`, `js/gfx/stage.js` and the city registry. Only the integrator edits the roadmap during integration.
-3. Open one review per branch with its base commit, prerequisites, changed files, checks run, visual evidence and unresolved decisions. Have the other model review the interface and regressions. Merge prerequisites first, refresh dependent branches against the updated base and rerun checks on the combined result.
+3. For each deliverable, leave a dated note in [COLLABORATION.md](documentation/COLLABORATION.md) with its starting commit, prerequisites, changed files, checks run, visual evidence and unresolved decisions. Have the other model review the interface and regressions. Land prerequisites first, pull the updated `main` before dependent work and rerun checks on the combined result.
 4. Run `npm run verify` from the repository root after gameplay or level changes and at each integration milestone. It checks solo routes. Add deterministic tests for turns and stars and run them separately. Check actual gameplay on desktop and mobile, including saved progress, pause and restart. Record any untested device or outstanding owner review before release.

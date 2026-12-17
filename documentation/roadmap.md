@@ -10,7 +10,7 @@ The owner sets the roadmap. Stages are recorded here as the owner gives them; do
 
 ## Stage 1 work, in the order it has to happen
 
-1. **Engine.** Field fills the screen; the new rules for the twists; verifier and bot updated. **Done** on the working branch (not published).
+1. **Engine.** Field fills the screen; the new rules for the twists; verifier and bot updated. **Done** and published.
 2. **Art.** Each city reworked to its brief, with more detail on roads, vehicles, the walker and buildings. **Done** (17 December 2026).
 3. **Check and publish.** Every city proven beatable, played through by the bot, looked at on desktop and phone sizes, then published.
 
