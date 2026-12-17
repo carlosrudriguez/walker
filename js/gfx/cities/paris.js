@@ -2106,9 +2106,9 @@ const HULL_SHORT = [[-0.34, -0.09], [-0.3, -0.12], [0.12, -0.12], [0.3, -0.07], 
 
 function wake(A, x, hw, len) {
   for (const e of [-1, 1]) {
-    A(flat([[x, e * hw * 0.6], [x - len, e * (hw + len * 0.16)], [x - len * 0.75, e * hw * 0.5]]), '#d7e6e4', { at: [0, 0.012, 0] });
+    A(flat([[x, e * hw * 0.7], [x - len * 0.8, e * (hw + len * 0.1)], [x - len * 0.62, e * hw * 0.75]]), '#a9cdcc', { at: [0, 0.012, 0] });
   }
-  A(flat([[x, -hw * 0.4], [x - len * 0.5, 0], [x, hw * 0.4]]), '#e9f2f0', { at: [0, 0.013, 0] });
+  A(flat([[x, -hw * 0.45], [x - len * 0.4, 0], [x, hw * 0.45]]), '#c6dedb', { at: [0, 0.013, 0] });
 }
 
 // A bateau-mouche: glazed saloon below, open deck of sightseers above.

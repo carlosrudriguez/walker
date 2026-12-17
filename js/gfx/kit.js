@@ -162,6 +162,27 @@ export class Bake {
     return this;
   }
 
+  // Builds a sub-assembly in its own frame and adds it here moved, turned or
+  // scaled as a whole: b.sub({ at, rot, scale }, (part) => { part.add(...); }).
+  sub(o, fn) {
+    const inner = new Bake();
+    fn(inner);
+    const at = o.at || [0, 0, 0];
+    const rot = o.rot || [0, 0, 0];
+    const sc = o.scale === undefined ? [1, 1, 1] : typeof o.scale === 'number' ? [o.scale, o.scale, o.scale] : o.scale;
+    _p.set(at[0], at[1], at[2]);
+    _q.setFromEuler(_e.set(rot[0], rot[1], rot[2]));
+    _s.set(sc[0], sc[1], sc[2]);
+    _m.compose(_p, _q, _s);
+    for (const [mat, list] of Object.entries(inner.parts)) {
+      for (const g of list) {
+        g.applyMatrix4(_m);
+        (this.parts[mat] || (this.parts[mat] = [])).push(g);
+      }
+    }
+    return this;
+  }
+
   // Returns a Group holding one mesh per material used.
   build(o = {}) {
     const group = new THREE.Group();

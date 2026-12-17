@@ -2,7 +2,7 @@
 // The simulation in world.js knows nothing about this; the stage reads the
 // game state every frame and mirrors it.
 
-import { THREE, MAT, canvasTex } from './kit.js';
+import { THREE, MAT, Bake, canvasTex } from './kit.js';
 import { buildGround, cellTop, deckY, PAVE_H, FAR_Z, sceneX } from './ground.js';
 import * as fallback from './fallback.js';
 import { CITY_GFX } from './cities/index.js';
@@ -146,15 +146,19 @@ export class Stage {
         z1: Z(game.R), // the bottom edge of the field
       },
     };
+    // footprint of a feature in scene units, and one baker shared by all the
+    // city's field art, so that many small models cost only a few draw calls
+    ctx.box = (f) => ({ x0: X(f.c0), x1: X(f.c1 + 1), z0: Z(f.r0), z1: Z(f.r1 + 1) });
+    ctx.bake = new Bake();
     // a city may supply its own model for any named feature; the plain one is then left out
     const skip = new Set();
     if (gfx.feature) {
       for (const f of game.features) {
-        const box = { x0: X(f.c0), x1: X(f.c1 + 1), z0: Z(f.r0), z1: Z(f.r1 + 1) };
         try {
-          const obj = gfx.feature(f, box, ctx);
+          const obj = gfx.feature(f, ctx.box(f), ctx);
           if (obj) {
-            this.world.add(obj.object || obj);
+            // `true` means "I drew it into ctx.bake"
+            if (obj !== true) this.world.add(obj.object || obj);
             if (obj.update) (this.featureParts || (this.featureParts = [])).push(obj);
             skip.add(f.id);
           }
@@ -176,6 +180,7 @@ export class Stage {
         this.fieldPart = null;
       }
     }
+    this.world.add(ctx.bake.build());
 
     // traffic: enough copies of every vehicle to carry its stream across the whole view
     this.fit();

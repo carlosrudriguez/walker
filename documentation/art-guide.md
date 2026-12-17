@@ -43,7 +43,7 @@ max visible height at depth z  ≈  6.8 + 0.62 * z      (z is negative)
 z = -1.0 → 6.2      z = -2.6 → 5.2      z = -4.5 → 4.0      z = -7.0 → 2.5
 ```
 
-So hero landmarks go near the front (`z` about `-1.2` to `-3.5`) and are at most about 5 units tall; mid-depth buildings stay under about 3.5; things at the back under about 2.5. Wide desktop screens show `x` from about `-8` to `21` in the band; an upright phone only about `1.5` to `11.5`. Spread the heroes so that the most important ones sit within `x` 2 to 11 and all are on screen on a phone, and dress the whole width for desktops.
+So nothing in the band can be taller than about 5 units, and the limit falls with depth: about 4 at mid-depth, 2.5 at the back. But anything standing in the band also **hides the ground behind it for a distance of about its own height** (height / 1.07), so a tall hero at the very front blots out whatever stands behind. What works: low, wide things at the front (palaces, squares, gardens, quays), the tall heroes just behind them and clear of each other, and filler blocks at the back and sides. Wide desktop screens show `x` from about `-8` to `21` in the band; an upright phone only about `0.8` to `12.2`. Spread the heroes so that the most important ones sit within `x` 2 to 11 and all are on screen on a phone, and dress the whole width for desktops.
 
 On a phone held upright the band is taller (up to 36 % of the screen) and more of the sky wall shows. Nothing may look unfinished there.
 
@@ -132,6 +132,8 @@ ctx.field = {
 }
 ```
 
+`ctx.box(f)` gives a feature's footprint in scene units (`{ x0, x1, z0, z1 }`), for use inside `field`. `ctx.bake` is a `Bake` shared by all of the city's field art: add geometry to it from `feature` (and return `true` instead of an object) or from `field`, and the stage builds it into a few meshes at the end. Prefer it to making your own meshes: each separate mesh is a draw call. `CENTER`, the middle column, is exported from `js/world.js`.
+
 `game.rows[row].kind` is `'goal'`, `'lane'`, `'safe'`, `'water'`, `'barrier'`, `'start'` (or `'maze'` / `'wall'` in Rome); safe rows carry `.style` (`'pave'`, `'grass'`, `'quay'`, `'rambla'`, ...). `game.cells[row][col]` has `.k` (`'walk'`, `'road'`, `'block'`), `.style` and, inside a feature, `.feature`.
 
 ### Features
@@ -157,7 +159,7 @@ The field is rebuilt whenever the window changes shape, so `field` and `feature`
 Read `js/gfx/kit.js` in full before you start; it is short. In brief:
 
 - `G.*` geometry helpers: `box`, `rbox` (rounded), `cyl`, `cone`, `sphere`, `ico`, `dome`, `torus`, `lathe`, `extrude` (2D outline, with optional holes and bevel), `prism` (gable roof), `pyramid`, `tube`, `plane`. Pass `{ base: true }` to sit a shape on `y = 0`.
-- `new Bake()` then `b.add(geometry, colour, { at, rot, scale, mat, to })` and finally `b.build()`. The baker merges everything into one mesh per material, which keeps the game fast. Materials: `matte` (default), `flat` (faceted), `paint` (glossy), `glass`, `metal`, `glow` (unlit, for lights).
+- `new Bake()` then `b.add(geometry, colour, { at, rot, scale, mat, to })` and finally `b.build()`. `b.sub({ at, rot, scale }, (part) => { ... })` builds a sub-assembly in its own frame and places it as a whole. The baker merges everything into one mesh per material, which keeps the game fast. Materials: `matte` (default), `flat` (faceted), `paint` (glossy), `glass`, `metal`, `glow` (unlit, for lights).
 - `facadeTex({...})` and `building(w, h, d, {...})` for textured window walls; `canvasTex(w, h, draw)` for any custom texture (clock faces, signs, mosaics, arcades with transparency).
 - `PROPS.tree / lamp / bollard / bench` and `flag(draw)`.
 - You may add your own helpers **inside your own file**. Do not edit `kit.js`, `stage.js`, `ground.js` or any file you do not own; if you need a change there, say so in your final report.
