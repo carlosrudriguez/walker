@@ -70,6 +70,18 @@ For every photo spot, twelve starting moments and four screen shapes (phone, tab
 
 The search stays off the zebra crossing, so the proof never relies on traffic reacting to the player.
 
-These are a solver's numbers: they prove a city is beatable and rank the cities, but they do not say how hard a city feels to a person. **The difficulty of the reworked levels has not been tuned at all yet, and no human play-test has happened.** Several cities are currently easier for the solver than they should be for their place in the order (Rome especially).
+The levels were tuned on 17 December 2026 so the slack falls in order through the ten cities:
+
+| City | Slack | City | Slack |
+| --- | --- | --- | --- |
+| Copenhagen | 2.0 | México City | 1.0 |
+| Paris | 1.75 | Rome | 0.9 |
+| London | 1.5 | Tbilisi | 0.9 |
+| Barcelona | 1.3 | Santiago | 0.7 |
+| Buenos Aires | 1.15 | Lima | 0.7 |
+
+These are a solver's numbers: they prove a city is beatable and rank the cities, but they do not say how hard a city feels to a person. **No human has play-tested the reworked levels.** When the owner or a player reports a city as too easy or too hard, adjust it and keep this order.
+
+`MARGINS` in `tools/verify.mjs` is the scale of slack values tried; it is finer than it used to be, so a full run takes several minutes.
 
 To play one city directly, open `index.html?city=7`.

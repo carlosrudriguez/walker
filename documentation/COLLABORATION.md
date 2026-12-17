@@ -49,14 +49,12 @@ The owner's brief is in [level-review.md](level-review.md).
 - [x] Engine: bending roads and blocks that cannot be walked through; photo spots anywhere in the field (Rome) (2026-12-17).
 - [x] Engine: a two-way lane (Santiago); a raised bridge with traffic along it (Lima) (2026-12-17).
 - [x] Verifier and play-through bot updated for all of the above (2026-12-17).
-- [ ] **The working branch is ahead of the live site and must not be published yet**: the cities' old street dressing (lamps, trees, benches) now stands inside the playing field, and the new features are plain stand-ins.
-- [ ] Difficulty of the reworked levels is untuned (Rome is too easy for its place).
+- [x] Difficulty tuned by solver so the ten cities rise in order (2026-12-17); see `levels.md`. Still needs a human play-test.
 - [ ] Collision boxes on Rome's vertical street segments and on Lima's bridge are longer than the models on tall screens, because rows are stretched there (`view.d`) and vehicle models are not.
 - [x] Art: Paris reworked (Louvre, Notre-Dame, three bridge models, boats) (2026-12-17).
 - [x] Art: Copenhagen reworked (green copper skyline, Tivoli, Amalienborg, Opera, Black Diamond, Børsen) (2026-12-17).
 - [x] Art: London reworked (Westminster Abbey, St Paul's, Buckingham Palace, the City; Tower, Westminster and Millennium bridge models; Abbey Road sign) (2026-12-17).
-- [ ] Art: Rome, Barcelona, Buenos Aires (in progress).
-- [ ] Art: México City, Tbilisi, Santiago, Lima (not started).
+- [x] Art: Rome, Barcelona, Buenos Aires, México City, Tbilisi, Santiago, Lima reworked (2026-12-17). What each city now contains is listed in `city-art.md`.
 - [x] Art: more detail on the road surface, the vehicles, and the walker and props (2026-12-17). Buildings come with each city's rework.
 
 Tick an item when it is fixed and note the date. Add your label if you take one.
@@ -69,6 +67,11 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 - [ ] **The live page itself.** Confirmed through GitHub's deployment status only; the cloud session could not open the site.
 
 ### Known rough edges (graphics)
+- [ ] Many landmarks in a band means each is small on desktop and several fall off the sides on an upright phone (Copenhagen, London, Barcelona, Tbilisi, México City). Consider phone-specific placement.
+- [ ] Rome: the piazza monuments read best close up; the photo-spot marker partly hides the Barcaccia and the Pantheon's fountain.
+- [ ] México City: the Diana is small and crude; Chapultepec's hill reads as a clump of trees; on a phone the island is one cell, so the monument stands on the barrier beside it.
+- [ ] Buenos Aires: the Puente de la Mujer's deck is plain at game size; the Puerto Madero towers are a uniform row.
+- [ ] Santiago: the Cathedral reads almost white. Tbilisi: St George is crude close up. Lima: the Puente de los Suspiros and La Ermita are small at game size.
 - [ ] Copenhagen and London: with many landmarks in the band each is small on desktop, and several fall off the sides on an upright phone (Copenhagen: Nimb, the roller coaster, City Hall, Rosenborg; London: the Shard, the Gherkin, the Tower of London, Trafalgar Square).
 - [ ] London: Tower Bridge's towers hide a narrow strip of water behind them; Westminster Bridge's arch plates lean outwards to read from above.
 - [ ] Bicycles are small at game-camera size (Copenhagen).
@@ -116,6 +119,11 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-17, lead session (stage 1 art and tuning)
+- Did: ran the art phase in batches: road surface, vehicles, walker and props, then all ten cities to the owner's brief (Paris as the pilot; its findings improved the contract: shared `ctx.bake`, `ctx.box`, `Bake.sub`, open bridge arches). Tuned difficulty by solver. Rewrote the arrival tips so each teaches its city's twist.
+- Checked: verifier passes on four screen shapes; the bot clears Copenhagen, Rome and Lima; all ten cities load in the real game at 1280×800 with no page errors; four cities checked at phone size.
+- Watch out for: the Fable model's weekly allowance ran out mid-batch (until 23 December); workers were restarted on Opus. A worker could not delete a stray screenshot it had written to `/base-390.png`, outside the repository; it is harmless and was left alone.
 
 ### 2026-12-17, lead session (engine for the level review)
 - Did: rebuilt the simulation around cells, streams and paths; the field now fills any screen; added bridges, islands, the zebra crossing, the two-way lane, the raised deck and Rome's generated labyrinth. Rewrote the stage camera, the ground builder, the verifier and the bot. Updated the documents.

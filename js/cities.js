@@ -65,7 +65,7 @@ export const CITIES = [
   },
   {
     id: 'paris', name: 'Paris', country: 'France', seed: 202,
-    tip: 'Scooters weave through the boulevards. Watch the fast lane.',
+    tip: 'The Seine cuts the city in two. Cross it on a bridge.',
     souvenir: '🥖', stamp: '#0055a4',
     time: 60, spots: 3,
     rows: [
@@ -96,7 +96,7 @@ export const CITIES = [
   },
   {
     id: 'london', name: 'London', country: 'United Kingdom', seed: 303,
-    tip: 'They drive on the left. Look right first!',
+    tip: 'They drive on the left. At Abbey Road, the cars stop for you.',
     souvenir: '☕', stamp: '#012169', leftHand: true,
     time: 55, spots: 3,
     rows: [
@@ -128,7 +128,7 @@ export const CITIES = [
   },
   {
     id: 'barcelona', name: 'Barcelona', country: 'Spain', seed: 404,
-    tip: 'Mopeds come quickly and in packs.',
+    tip: 'Catch your breath on La Rambla. Mopeds come in packs.',
     souvenir: '🥘', stamp: '#da121a',
     time: 55, spots: 3,
     rows: [
@@ -154,7 +154,7 @@ export const CITIES = [
   },
   {
     id: 'buenosaires', name: 'Buenos Aires', country: 'Argentina', seed: 505,
-    tip: 'Avenida 9 de Julio: one of the widest avenues on Earth.',
+    tip: 'There is one way over the dock: the Puente de la Mujer.',
     souvenir: '🧉', stamp: '#4a9ad4',
     time: 50, spots: 4,
     rows: [
@@ -184,7 +184,7 @@ export const CITIES = [
   },
   {
     id: 'mexico', name: 'México City', country: 'México', seed: 606,
-    tip: 'Traffic comes in waves here. Read the rhythm.',
+    tip: 'Cross Reforma at its roundabouts: the Diana, the Ángel or the Palma.',
     souvenir: '🌮', stamp: '#006847',
     time: 50, spots: 4,
     rows: [
@@ -258,7 +258,7 @@ export const CITIES = [
   },
   {
     id: 'santiago', name: 'Santiago', country: 'Chile', seed: 909,
-    tip: 'Five lanes without a break. Plan before you step out.',
+    tip: 'The cycle track runs both ways, and fast. Look both ways.',
     souvenir: '🍇', stamp: '#0039a6',
     time: 45, spots: 4,
     rows: [
@@ -284,7 +284,7 @@ export const CITIES = [
   },
   {
     id: 'lima', name: 'Lima', country: 'Perú', seed: 1010,
-    tip: 'Combis, mototaxis and no mercy. Good luck.',
+    tip: 'Through the traffic, or over the Puente de la Paz? Mind the bikes.',
     souvenir: '🍋', stamp: '#d91023',
     time: 45, spots: 4,
     rows: [
