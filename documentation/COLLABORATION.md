@@ -41,6 +41,17 @@ Collected from the owner's requests so far. Treat these as the brief.
 
 ## Open items
 
+### Stage 1: the level review (current work)
+The owner's brief is in [level-review.md](level-review.md). Nothing below is built yet.
+- [ ] Engine: field fills the screen, with the number of columns set by screen shape.
+- [ ] Engine: rows that cannot be walked on, with crossings (bridges, roundabout islands).
+- [ ] Engine: a crossing where traffic stops for the walker (Abbey Road).
+- [ ] Engine: bending roads and blocks that cannot be walked through; photo spots anywhere in the field (Rome).
+- [ ] Engine: a two-way lane (Santiago); a raised bridge with traffic along it (Lima).
+- [ ] Verifier and play-through bot updated for all of the above.
+- [ ] Art: each city reworked to its brief (ten items; list them here as they are taken).
+- [ ] Art: more detail on the road, the vehicles and walker, and the buildings.
+
 Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ### Not yet verified by anyone
@@ -90,11 +101,17 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Questions for the owner
 
-- Which area should come first in the "lot of work ahead": difficulty tuning, graphics polish, sound and music, performance on phones, or new features?
+- ~~Which area should come first?~~ Answered 2026-12-17: the level review (stage 1).
+- What are the stages of the roadmap after stage 1?
 
 ---
 
 ## Notes
+
+### 2026-12-17, lead session (level review with the owner)
+- Did: took the owner's review of all ten cities and wrote it up in `level-review.md`; started `roadmap.md`. No code changed.
+- Left unfinished: all of stage 1. The plan and order are in `roadmap.md`.
+- Watch out for: the owner confirmed several design points one by one (marked "agreed" in the brief). Do not reopen them without the owner. Points marked "proposed" are an agent's suggestion the owner let stand.
 
 ### 2026-12-16, lead session (first build, then 3D rebuild, then these documents)
 - Did: built the game (rules, ten levels, verifier), then rebuilt all graphics in 3D with a team of parallel workers: ten city artists, one vehicle modeller, one character and props artist, one interface designer. Wrote `AGENTS.md` and this folder. Added `tools/playthrough.mjs`.

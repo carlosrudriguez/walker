@@ -41,6 +41,8 @@ Everything lives in [`documentation/`](documentation/).
 | Page | Read it when |
 | --- | --- |
 | [COLLABORATION.md](documentation/COLLABORATION.md) | Always, first. Leave a note there before you stop. |
+| [roadmap.md](documentation/roadmap.md) | You want to know what stage the project is at. |
+| [level-review.md](documentation/level-review.md) | You are working on stage 1: the owner's brief for every city and the general guidance. |
 | [deployment.md](documentation/deployment.md) | You are about to push or publish. |
 | [tooling.md](documentation/tooling.md) | You need to test, take screenshots or force a game state. |
 
