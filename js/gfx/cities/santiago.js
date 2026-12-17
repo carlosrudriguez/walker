@@ -1,10 +1,19 @@
-// Santiago de Chile: a crystal-clear winter morning after rain. The glass
-// towers of "Sanhattan" around the Gran Torre Costanera, the Palacio de La
-// Moneda with its giant flag, Cerro San Cristobal with the Virgin on its
-// summit, and the snow-covered Andes behind everything.
+// Santiago de Chile: a crystal-clear winter morning after rain. In the band:
+// the Palacio de La Moneda with the Bicentennial flag over the Plaza de la
+// Ciudadania, Cerro San Cristobal with the Virgin, funicular, cable car and
+// masts, the Gran Torre Costanera over its mall, the varied towers of
+// Sanhattan with Titanium La Portada and the GAM, the Cathedral on the Plaza
+// de Armas, Cerro Santa Lucia's castle terraces and the Torre Entel, and the
+// snow-covered Andes behind everything.
+//
+// In the field (rebuilt for every screen shape): "MIRE A AMBOS LADOS" painted
+// at both kerbs of the two-way cycle track with paths through the grass
+// median, arrows both ways on the track, puddles from last night's rain, worn
+// paint and fallen plane leaves, and slim LED lamps in the hedge by the spots.
 
-import { THREE, Bake, G, MAT, PROPS, canvasTex, facadeTex, flag, mulberry } from '../kit.js';
+import { THREE, Bake, G, MAT, PROPS, canvasTex, facadeTex, flag, mulberry, col } from '../kit.js';
 import { PAVE_H } from '../ground.js';
+import { CENTER, GRID_W } from '../../world.js';
 import { mergeGeometries } from '../../../vendor/BufferGeometryUtils.js';
 
 const Y = PAVE_H;
@@ -167,6 +176,7 @@ function makeAndes() {
   for (let x = -17; x < 31; x += 1.3 + rng() * 1.3) {
     peaks.push({ x, z: -6.2 + (rng() - 0.5) * 0.3, h: 0.5 + rng() * 0.5, r: 1.1 + rng() * 0.8, k: 0.8 });
   }
+  for (const p of peaks) p.ph = rng() * 6;
   return (x, z) => {
     let h = 0;
     for (const p of peaks) {
@@ -174,7 +184,12 @@ function makeAndes() {
       if (ex > 1 || ex < -1) continue;
       const ez = Math.max(0, z - p.z) / (p.r * p.k);
       const d = Math.sqrt(ex * ex + ez * ez);
-      if (d < 1) h = Math.max(h, p.h * (1 - d));
+      if (d < 1) {
+        // ridges running down from the summit, with gullies between them
+        const a = Math.atan2(ez, ex);
+        const ridge = 0.5 + 0.5 * Math.cos(a * 5 + p.ph);
+        h = Math.max(h, p.h * Math.pow(1 - d, 1.12) * (1 - 0.22 * (1 - ridge) * Math.min(1, d * 2.5)));
+      }
     }
     return h;
   };
@@ -187,7 +202,7 @@ function buildTerrain() {
   const foot = C('#7d8468');
   const snow = C('#f6f9ff');
   const range = terrainGeo({
-    x0: -17, x1: 31, z0: -7.5, z1: -5.0, nx: 200, nz: 10, seed: 77, jitter: 0.34,
+    x0: -17, x1: 31, z0: -7.5, z1: -5.0, nx: 260, nz: 14, seed: 77, jitter: 0.34,
     height: (x, z, rng) => {
       const h = andes(x, z);
       return h > 0.04 ? h + (rng() - 0.5) * 0.12 * Math.min(1, h) : 0;
@@ -220,9 +235,23 @@ function buildTerrain() {
       out.multiplyScalar(0.9 + rng() * 0.2);
     },
   });
-  const mesh = new THREE.Mesh(mergeGeometries([range, hill], false), MAT.flat);
+  const rock = C('#9b8a6f');
+  const lucia = terrainGeo({
+    x0: -8.6, x1: -4.8, z0: -6.6, z1: -4.1, nx: 18, nz: 11, seed: 33, jitter: 0.3,
+    height: (x, z) => {
+      const h = luciaH(x, z);
+      return h > 0.02 ? h : 0;
+    },
+    colour: (cx, h, cz, n, rng, out) => {
+      out.copy(gLo).lerp(gHi, Math.min(1, h / 1.4));
+      if (n.y < 0.7 || rng() > 0.7) out.lerp(rock, 0.6);
+      out.multiplyScalar(0.9 + rng() * 0.2);
+    },
+  });
+  const mesh = new THREE.Mesh(mergeGeometries([range, hill, lucia], false), MAT.flat);
   range.dispose();
   hill.dispose();
+  lucia.dispose();
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   return mesh;
@@ -231,7 +260,10 @@ function buildTerrain() {
 // ---------- textures ----------
 
 function palaceTex() {
-  const map = canvasTex(256, 128, (c, w, h) => {
+  const map = canvasTex(512, 256, (c) => {
+    c.scale(2, 2);
+    const w = 256;
+    const h = 128;
     c.fillStyle = '#f2eee4';
     c.fillRect(0, 0, w, h);
     // rusticated ground floor
@@ -284,7 +316,22 @@ function palaceTex() {
       c.fillStyle = '#d9d4c8';
       c.fillRect(x + 36, 84, 2, 29);
       c.fillRect(x + 27, 97, 20, 2);
+      // keystone over the ground-floor window, iron balconet on the upper one
+      c.fillStyle = '#fbf8f1';
+      c.beginPath();
+      c.moveTo(x + 33, 78);
+      c.lineTo(x + 41, 78);
+      c.lineTo(x + 39.5, 86);
+      c.lineTo(x + 34.5, 86);
+      c.fill();
+      c.fillStyle = 'rgba(40,44,50,0.75)';
+      c.fillRect(x + 24, 55, 26, 1.2);
+      for (let i = 0; i < 9; i++) c.fillRect(x + 24.5 + i * 3.1, 55, 0.8, 7);
+      c.fillRect(x + 24, 61.5, 26, 1);
     }
+    // dentils under the cornice
+    c.fillStyle = 'rgba(90,84,74,0.3)';
+    for (let x = 0; x < w; x += 4) c.fillRect(x, 6, 2, 3);
   });
   map.wrapS = THREE.RepeatWrapping;
   return map;
@@ -323,32 +370,32 @@ function block(b, walls, x, z, w, h, d, o = {}) {
   return top + 0.11;
 }
 
-// A glass office tower: lobby plinth, tapered curtain wall with floor lines, and a crown.
-function glassTower(b, x, z, o) {
+// A glass office tower: lobby plinth, a tapering curtain-wall shaft (square,
+// or chamfered on the corners) and one of several crowns.
+function glassTower(b, q, x, z, o) {
   const { w, d, h } = o;
-  const lo = o.lo || '#2f6fae';
-  const hi = o.hi || '#9fd2f0';
   const k = o.taper === undefined ? 0.94 : o.taper;
   const fin = o.fin || '#eef3f7';
   // lobby
   b.add(G.rbox(w + 0.12, 0.08, d + 0.12, 0.02, { base: true }), '#c9cdd0', { at: [x, Y, z] });
   b.add(G.box(w * 0.92, 0.2, d * 0.92, { base: true }), '#1c3550', { at: [x, Y + 0.08, z], mat: 'glass' });
   b.add(G.rbox(w + 0.07, 0.05, d + 0.07, 0.02, { base: true }), fin, { at: [x, Y + 0.28, z] });
+  for (let i = 0; i < 5; i++) b.add(G.box(0.02, 0.2, 0.02, { base: true }), fin, { at: [x - w * 0.4 + i * w * 0.2, Y + 0.08, z + d * 0.46 + 0.01] });
   const y0 = Y + 0.33;
-  b.add(taper(w, d, w * k, d * k, h), lo, { at: [x, y0, z], to: hi, mat: 'glass' });
-  const step = o.step || 0.2;
-  for (let y = step * 0.8; y < h - 0.05; y += step) {
-    const s = lerp(1, k, y / h);
-    b.add(G.box(w * s + 0.014, 0.026, d * s + 0.014), o.line || '#d3e6f3', { at: [x, y0 + y, z] });
-  }
+  const pts = o.chamfer ? chamferPts(x, z, w, d, o.chamfer) : rectPts(x, z, w, d);
+  glassPrism(q, b, o.strip === undefined ? CW.ribbon : o.strip, pts, x, z, y0, h, k, { bay: o.bay || 0.1, fh: o.fh || 0.085, lo: o.lo || '#a9b8c6', hi: o.hi || '#ffffff' });
   // corner fins
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      b.add(taper(0.035, 0.035, 0.035, 0.035, h + 0.02, [(sx * w * (k - 1)) / 2, (sz * d * (k - 1)) / 2]), fin, {
-        at: [x + (sx * w) / 2, y0, z + (sz * d) / 2], mat: 'paint',
-      });
+  if (!o.chamfer) {
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        b.add(taper(0.03, 0.03, 0.03, 0.03, h + 0.02, [(sx * w * (k - 1)) / 2, (sz * d * (k - 1)) / 2]), fin, {
+          at: [x + (sx * w) / 2, y0, z + (sz * d) / 2], mat: 'paint',
+        });
+      }
     }
   }
+  const lo = o.clo || '#2f6fae';
+  const hi = o.chi || '#9fd2f0';
   const top = y0 + h;
   const tw = w * k;
   const td = d * k;
@@ -382,43 +429,42 @@ function glassTower(b, x, z, o) {
 
 // Gran Torre Costanera: four gently tapering glass faces that rise past the
 // roof into an open lattice crown, with recessed corners between them.
-function costanera(b, cx, cz) {
+function costanera(b, q, cx, cz) {
   const H = 5.16; // top of the crown above the pavement
   const ROOF = 4.6;
   const wAt = (y) => {
     const t = y / H;
     return 0.96 - 0.13 * t - 0.29 * t * t;
   };
-  const lo = '#2a6cb2';
-  const hi = '#a9d8f5';
   const coreLo = '#173f73';
   const coreHi = '#5a98cc';
-  const cuts = [0, 0.8, 1.7, 2.6, 3.4, 4.05, ROOF];
+  const rotK = (k, p) => {
+    const a = (k * PI) / 2;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    return [cx + p[0] * c + p[2] * s, Y + p[1], cz - p[0] * s + p[2] * c];
+  };
+  const cuts = [0, 0.6, 1.2, 1.8, 2.4, 3.0, 3.5, 4.0, ROOF];
   for (let i = 0; i < cuts.length - 1; i++) {
     const ya = cuts[i];
     const yb = cuts[i + 1];
     const wa = wAt(ya);
     const wb = wAt(yb);
+    // the dark core shows in the notched corners
     b.add(taper(wa * 0.86, wa * 0.86, wb * 0.86, wb * 0.86, yb - ya).translate(0, ya, 0), mix(coreLo, coreHi, ya / ROOF), {
       at: [cx, Y, cz], to: mix(coreLo, coreHi, yb / ROOF), mat: 'glass',
     });
     for (let k = 0; k < 4; k++) {
-      const t = 0.07;
-      const g = taper(wa * 0.72, t, wb * 0.72, t, yb - ya, [0, (wb - wa) / 2]).translate(0, ya, wa / 2 - t / 2);
-      b.add(g, mix(lo, hi, ya / ROOF), { at: [cx, Y, cz], rot: [0, (k * PI) / 2, 0], to: mix(lo, hi, yb / ROOF), mat: 'glass' });
-      // bright edge mullions that draw the slender outline
+      // the four faces: a fine curtain wall, slightly proud of the core
+      curtain(q, CW.cost,
+        rotK(k, [-wa * 0.36, ya, wa / 2]), rotK(k, [wa * 0.36, ya, wa / 2]),
+        rotK(k, [-wb * 0.36, yb, wb / 2]), rotK(k, [wb * 0.36, yb, wb / 2]),
+        0.075, 12, mix('#9fb4c8', '#ffffff', ya / ROOF), mix('#9fb4c8', '#ffffff', yb / ROOF), ya / 0.075);
+      // the face's side returns into the notch
       for (const s of [-1, 1]) {
-        const e = taper(0.03, 0.03, 0.03, 0.03, yb - ya, [(s * (wb - wa) * 0.72) / 2, (wb - wa) / 2]).translate((s * wa * 0.72) / 2, ya, wa / 2 - 0.01);
+        const e = taper(0.03, wa * 0.07 + 0.01, 0.03, wb * 0.07 + 0.01, yb - ya, [(s * (wb - wa) * 0.72) / 2, (wb - wa) / 2 - ((wb - wa) * 0.07) / 2]).translate((s * wa * 0.72) / 2, ya, wa / 2 - (wa * 0.07) / 2);
         b.add(e, '#e6f1f9', { at: [cx, Y, cz], rot: [0, (k * PI) / 2, 0], mat: 'paint' });
       }
-    }
-  }
-  // floor lines
-  for (let y = 0.62; y < ROOF - 0.05; y += 0.19) {
-    const w = wAt(y);
-    for (let k = 0; k < 4; k++) {
-      const g = G.box(w * 0.72, 0.026, 0.02).translate(0, y, w / 2 + 0.004);
-      b.add(g, '#cfe4f4', { at: [cx, Y, cz], rot: [0, (k * PI) / 2, 0] });
     }
   }
   // roof inside the crown
@@ -430,14 +476,27 @@ function costanera(b, cx, cz) {
   const wt = wAt(H);
   for (let k = 0; k < 4; k++) {
     const opts = { at: [cx, Y, cz], rot: [0, (k * PI) / 2, 0], mat: 'paint' };
-    for (let i = 0; i <= 4; i++) {
-      const u = i / 4 - 0.5;
-      b.add(beam([u * wr * 0.72, ROOF, wr / 2 - 0.015], [u * wt * 0.72, H, wt / 2 - 0.015], 0.028), steel, opts);
+    for (let i = 0; i <= 6; i++) {
+      const u = i / 6 - 0.5;
+      b.add(beam([u * wr * 0.72, ROOF, wr / 2 - 0.015], [u * wt * 0.72, H, wt / 2 - 0.015], i % 3 ? 0.018 : 0.028), steel, opts);
     }
     for (let j = 1; j <= 3; j++) {
       const y = lerp(ROOF, H, j / 3);
       const w = wAt(y);
-      b.add(G.box(w * 0.72 + 0.03, 0.028, 0.028).translate(0, y, w / 2 - 0.015), j === 3 ? '#e6f1f9' : steel, opts);
+      b.add(G.box(w * 0.72 + 0.03, 0.022, 0.028).translate(0, y, w / 2 - 0.015), j === 3 ? '#e6f1f9' : steel, opts);
+    }
+    // diagonal bracing in every panel of the lattice
+    for (let j = 0; j < 3; j++) {
+      const ya = lerp(ROOF, H, j / 3);
+      const yb = lerp(ROOF, H, (j + 1) / 3);
+      const wa = wAt(ya) * 0.72;
+      const wb = wAt(yb) * 0.72;
+      for (let i = 0; i < 6; i++) {
+        const ua = i / 6 - 0.5;
+        const ub = (i + 1) / 6 - 0.5;
+        const flip = (i + j) % 2;
+        b.add(beam([(flip ? ub : ua) * wa, ya, wAt(ya) / 2 - 0.015], [(flip ? ua : ub) * wb, yb, wAt(yb) / 2 - 0.015], 0.012), steel, opts);
+      }
     }
     // pale glass behind the lower lattice
     const g = taper(wr * 0.7, 0.012, lerp(wr, wt, 0.62) * 0.7, 0.012, (H - ROOF) * 0.62, [0, (lerp(wr, wt, 0.62) - wr) / 2]).translate(0, ROOF, wr / 2 - 0.035);
@@ -470,6 +529,15 @@ function titanium(b, x, z) {
     b.add(G.box(0.74 + 0.012, 0.026, 0.58 + 0.012), '#d6e8f3', { at: [x, y0 + y, z] });
     b.add(G.box(0.4 + 0.012, 0.026, 0.66 + 0.012), '#d6e8f3', { at: [x, y0 + y, z] });
   }
+  // vertical mullions over the stepped glass of both broad faces
+  for (const [a0, a1, dep] of [[0.37, 0.5, 0.46], [0.2, 0.37, 0.58], [-0.2, 0.2, 0.66]]) {
+    for (const s of a0 < 0 ? [1] : [-1, 1]) {
+      for (let u = a0 + 0.04; u < a1 - 0.01; u += 0.065) {
+        const hgt = HS + RISE * Math.sqrt(Math.max(0, 1 - (u / (hw0 * 1.04)) ** 2)) - 0.04;
+        for (const f of [-1, 1]) b.add(G.box(0.012, hgt, 0.012, { base: true }), '#d6e8f3', { at: [x + s * u, y0, z + f * (dep / 2 + 0.004)] });
+      }
+    }
+  }
   // the titanium blades on the narrow ends, and the mast
   for (const s of [-1, 1]) {
     b.add(G.rbox(0.06, HS + 0.2, 0.56, 0.02, { base: true }), '#d5dde4', { at: [x + s * (hw0 + 0.035), y0, z], to: '#f3f6f8', mat: 'metal' });
@@ -482,20 +550,21 @@ function titanium(b, x, z) {
 }
 
 // A round glass tower with a ring crown and a helipad.
-function roundTower(b, x, z, r, h, lo, hi) {
+function roundTower(b, q, x, z, r, h, strip) {
   b.add(G.cyl(r + 0.1, r + 0.12, 0.08, 20, { base: true }), '#c9cdd0', { at: [x, Y, z] });
   b.add(G.cyl(r * 0.92, r * 0.92, 0.2, 20, { base: true }), '#1c3550', { at: [x, Y + 0.08, z], mat: 'glass' });
   b.add(G.cyl(r + 0.05, r + 0.05, 0.05, 20, { base: true }), '#eef3f7', { at: [x, Y + 0.28, z] });
   const y0 = Y + 0.33;
-  b.add(G.cyl(r * 0.95, r, h, 20, { base: true }), lo, { at: [x, y0, z], to: hi, mat: 'glass' });
-  for (let y = 0.17; y < h - 0.05; y += 0.2) {
-    const rr = lerp(r, r * 0.95, y / h) + 0.008;
-    b.add(G.cyl(rr, rr, 0.026, 20, { base: true }), '#d3e6f3', { at: [x, y0 + y, z] });
-  }
+  glassPrism(q, b, strip, roundPts(x, z, r, 18), x, z, y0, h, 0.95, { bay: 0.09, fh: 0.08, lo: '#a9b8c6', hi: '#ffffff' });
   b.add(G.cyl(r * 0.95 + 0.04, r * 0.95 + 0.04, 0.06, 20, { base: true }), '#eef3f7', { at: [x, y0 + h, z] });
   b.add(G.cyl(r * 0.7, r * 0.74, 0.16, 20, { base: true }), '#5d82a4', { at: [x, y0 + h + 0.06, z], to: '#8fb1cc', mat: 'glass' });
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * PI * 2;
+    b.add(G.box(0.02, 0.16, 0.02, { base: true }), '#eef3f7', { at: [x + Math.cos(a) * r * 0.75, y0 + h + 0.06, z + Math.sin(a) * r * 0.75] });
+  }
   b.add(G.cyl(r * 0.8, r * 0.8, 0.03, 20, { base: true }), '#e4e8ea', { at: [x, y0 + h + 0.22, z] });
   b.add(G.torus(r * 0.5, 0.012, 4, 20), '#d9483a', { at: [x, y0 + h + 0.255, z], rot: [PI / 2, 0, 0] });
+  b.add(G.box(r * 0.3, 0.004, 0.03), '#f4f4f4', { at: [x, y0 + h + 0.253, z] });
 }
 
 // Palacio de La Moneda: a long, low, white neoclassical block around two
@@ -524,6 +593,18 @@ function moneda(b, walls, cx, zf) {
   wallBox(walls, rd, H, D - rd * 2, [cx - W / 2 + rd / 2, y0, zc], 0.3, { faces: 'lr' });
   wallBox(walls, rd, H, D - rd * 2, [cx + W / 2 - rd / 2, y0, zc], 0.3, { faces: 'lr' });
   const top = y0 + H;
+  // relief on the front: pilasters on the upper floor, quoins at the corners
+  for (let i = 0; i <= 18; i += 2) {
+    const px = cx - W / 2 + i * 0.3 + 0.023;
+    if (Math.abs(px - cx) < 0.8) continue;
+    b.add(G.box(0.04, H * 0.53, 0.025, { base: true }), '#fbf8f1', { at: [px, y0 + H * 0.45, zf + 0.012] });
+  }
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 6; i++) {
+      b.add(G.box(i % 2 ? 0.08 : 0.12, H / 6 - 0.012, 0.03, { base: true }), '#e9e4d8', { at: [cx + s * (W / 2 - 0.04), y0 + (i * H) / 6, zf + 0.014] });
+      b.add(G.box(0.03, H / 6 - 0.012, i % 2 ? 0.08 : 0.12, { base: true }), '#e9e4d8', { at: [cx + s * (W / 2 + 0.014), y0 + (i * H) / 6, zf - 0.04] });
+    }
+  }
   for (const [x, z, w, d] of ranges) {
     b.add(G.box(w + 0.07, 0.045, d + 0.07, { base: true }), trim, { at: [x, top, z] });
     const along = w > d;
@@ -714,6 +795,447 @@ function church(b, x, z) {
   b.add(G.box(0.08, 0.014, 0.014), '#d9b24a', { at: [x, Y + 2.24, z - 0.22], mat: 'metal' });
 }
 
+// ---------- curtain walls ----------
+
+// One atlas, 512 x 1024, carries the glass of every tower: four strips, each
+// eight bays wide and eight floors tall, that tile sideways.
+//   0 Costanera: fine silver mullions and floor lines over blue panels
+//   1 ribbon:    white spandrel bands between ribbons of dark glass
+//   2 fins:      deep blue glass behind close white vertical fins
+//   3 grid:      green-blue panes in a pale aluminium grid
+const CW = { cost: 0, ribbon: 1, fins: 2, grid: 3 };
+let curtainCache = null;
+function curtainTex() {
+  if (curtainCache) return curtainCache;
+  curtainCache = canvasTex(512, 1024, (c) => {
+    const rng = mulberry(7707);
+    const strip = (s, fn) => {
+      c.save();
+      c.translate(0, s * 256);
+      c.beginPath();
+      c.rect(0, 0, 512, 256);
+      c.clip();
+      fn();
+      c.restore();
+    };
+    const sheen = (x, y, w, h, a) => {
+      const g = c.createLinearGradient(x, y, x + w * 0.6, y + h);
+      g.addColorStop(0, `rgba(255,255,255,${a})`);
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g;
+      c.fillRect(x, y, w, h);
+    };
+    strip(0, () => {
+      c.fillStyle = '#3f7fb6';
+      c.fillRect(0, 0, 512, 256);
+      for (let f = 0; f < 8; f++) {
+        for (let k = 0; k < 16; k++) {
+          const t = rng();
+          c.fillStyle = `hsl(${203 + rng() * 9}, ${48 + rng() * 14}%, ${36 + t * 24}%)`;
+          c.fillRect(k * 32, f * 32, 32, 32);
+          sheen(k * 32, f * 32, 32, 32, 0.12 + t * 0.2);
+        }
+      }
+      c.fillStyle = '#e1edf6';
+      for (let k = 0; k <= 16; k++) c.fillRect(k * 32 - 1.5, 0, 3, 256);
+      for (let f = 0; f <= 8; f++) c.fillRect(0, f * 32 - 2, 512, 4);
+      c.fillStyle = 'rgba(30,60,90,0.35)';
+      for (let f = 0; f < 8; f++) c.fillRect(0, f * 32 + 2, 512, 1.5);
+    });
+    strip(1, () => {
+      c.fillStyle = '#f0f2f2';
+      c.fillRect(0, 0, 512, 256);
+      for (let f = 0; f < 8; f++) {
+        const y = f * 32 + 9;
+        c.fillStyle = '#24465f';
+        c.fillRect(0, y, 512, 21);
+        for (let k = 0; k < 32; k++) sheen(k * 16, y, 16, 21, 0.06 + rng() * 0.22);
+        c.fillStyle = '#c9d2d8';
+        for (let k = 0; k <= 32; k++) c.fillRect(k * 16 - 1, y, 2, 21);
+        c.fillStyle = 'rgba(0,0,0,0.18)';
+        c.fillRect(0, y, 512, 2);
+      }
+    });
+    strip(2, () => {
+      c.fillStyle = '#21507e';
+      c.fillRect(0, 0, 512, 256);
+      for (let f = 0; f < 8; f++) for (let k = 0; k < 8; k++) sheen(k * 64, f * 32, 64, 32, 0.08 + rng() * 0.22);
+      c.fillStyle = 'rgba(200,220,235,0.6)';
+      for (let f = 0; f <= 8; f++) c.fillRect(0, f * 32 - 1, 512, 2);
+      for (let k = 0; k <= 32; k++) {
+        c.fillStyle = '#f4f6f7';
+        c.fillRect(k * 16 - 2, 0, 4, 256);
+        c.fillStyle = 'rgba(10,30,50,0.35)';
+        c.fillRect(k * 16 + 2, 0, 2, 256);
+      }
+    });
+    strip(3, () => {
+      c.fillStyle = '#d5dade';
+      c.fillRect(0, 0, 512, 256);
+      for (let f = 0; f < 8; f++) {
+        for (let k = 0; k < 8; k++) {
+          const t = rng();
+          c.fillStyle = `hsl(${176 + rng() * 14}, ${30 + rng() * 12}%, ${30 + t * 16}%)`;
+          c.fillRect(k * 64 + 5, f * 32 + 4, 54, 24);
+          sheen(k * 64 + 5, f * 32 + 4, 54, 24, 0.1 + t * 0.25);
+          c.fillStyle = 'rgba(215,222,226,0.9)';
+          c.fillRect(k * 64 + 31, f * 32 + 4, 2, 24);
+        }
+      }
+      c.fillStyle = 'rgba(0,0,0,0.12)';
+      for (let f = 0; f < 8; f++) c.fillRect(0, f * 32 + 28, 512, 2);
+    });
+  });
+  curtainCache.wrapS = THREE.RepeatWrapping;
+  return curtainCache;
+}
+
+const lerp3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+
+// One face of curtain wall from the bottom edge L0-R0 up to the top edge L1-R1
+// (left and right as seen from outside), cut every eight floors so that the
+// strip can be reused up the height. fh is the floor height, nb the bays across.
+function curtain(q, s, L0, R0, L1, R1, fh, nb, lo, hi, f0 = 0) {
+  const floors = (L1[1] - L0[1]) / fh;
+  const vb = 1 - (s + 1) / 4 + 2 / 1024;
+  const vh = 1 / 4 - 4 / 1024;
+  const u1 = nb / 8;
+  const cLo = C(lo);
+  const cHi = C(hi);
+  let a = 0;
+  while (a < floors - 1e-4) {
+    const ph = (f0 + a) % 8;
+    const e = Math.min(floors, a + (8 - ph));
+    const t0 = a / floors;
+    const t1 = e / floors;
+    q.quad(lerp3(L0, L1, t0), lerp3(R0, R1, t0), lerp3(R0, R1, t1), lerp3(L0, L1, t1), 0, vb + (vh * ph) / 8, u1, vb + (vh * (ph + e - a)) / 8, cLo.clone().lerp(cHi, t0), cLo.clone().lerp(cHi, t1));
+    a = e;
+  }
+}
+
+// Plans as rings of [x, z] points: front-left first, going round to the right.
+const rectPts = (x, z, w, d) => [[x - w / 2, z + d / 2], [x + w / 2, z + d / 2], [x + w / 2, z - d / 2], [x - w / 2, z - d / 2]];
+const chamferPts = (x, z, w, d, k) => [
+  [x - w / 2 + k, z + d / 2], [x + w / 2 - k, z + d / 2], [x + w / 2, z + d / 2 - k], [x + w / 2, z - d / 2 + k],
+  [x + w / 2 - k, z - d / 2], [x - w / 2 + k, z - d / 2], [x - w / 2, z - d / 2 + k], [x - w / 2, z + d / 2 - k],
+];
+const roundPts = (x, z, r, n = 16) => Array.from({ length: n }, (_, i) => {
+  const a = PI * 0.75 - (i / n) * PI * 2;
+  return [x + Math.cos(a) * r, z + Math.sin(a) * r];
+});
+
+// A flat polygon lid over a ring of points, at height y.
+function lid(pts, y) {
+  const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z))));
+  g.rotateX(-PI / 2);
+  g.translate(0, y, 0);
+  return g;
+}
+
+// A glass shaft over a plan, shrinking by k towards the top about (cx, cz).
+function glassPrism(q, b, s, pts, cx, cz, y0, h, k, o) {
+  const top = pts.map(([x, z]) => [cx + (x - cx) * k, cz + (z - cz) * k]);
+  for (let i = 0; i < pts.length; i++) {
+    const j = (i + 1) % pts.length;
+    const len = Math.hypot(pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]);
+    curtain(q, s, [pts[i][0], y0, pts[i][1]], [pts[j][0], y0, pts[j][1]], [top[i][0], y0 + h, top[i][1]], [top[j][0], y0 + h, top[j][1]], o.fh, Math.max(1, Math.round(len / o.bay)), o.lo, o.hi);
+  }
+  b.add(lid(top, y0 + h - 0.01), '#9aa6b0', {});
+  return top;
+}
+
+// ---------- the old centre ----------
+
+// The Metropolitan Cathedral on the Plaza de Armas: a pale stone front between
+// two towers with open belfries and copper cupolas, a giant order and pediment,
+// a long nave under a grey roof and a lantern over the crossing.
+function cathedral(b, x, zf) {
+  const stone = '#d6c9ae';
+  const hi = '#efe6d3';
+  const trim = '#f8f2e4';
+  const dark = '#3b3631';
+  const copper = '#6f9e8e';
+  const W = 2.3;
+  const D = 2.0;
+  const zc = zf - D / 2;
+  b.add(G.box(W + 0.24, 0.06, D + 0.2, { base: true }), '#b9b09f', { at: [x, Y, zc] });
+  for (let i = 0; i < 3; i++) b.add(G.box(1.2 - i * 0.08, 0.025, 0.1, { base: true }), '#cfc6b4', { at: [x, Y + 0.06 + i * 0.025, zf + 0.22 - i * 0.07] });
+  const y0 = Y + 0.06;
+  // nave and aisles
+  b.add(G.box(1.0, 1.0, D - 0.2, { base: true }), stone, { at: [x, y0, zc - 0.1], to: hi });
+  b.add(G.prism(1.08, 0.3, D - 0.15), '#7e8a8d', { at: [x, y0 + 1.0, zc - 0.1], to: '#a7b2b3', mat: 'flat' });
+  for (const s of [-1, 1]) {
+    b.add(G.box(0.62, 0.68, D - 0.3, { base: true }), stone, { at: [x + s * 0.8, y0, zc - 0.15], to: hi });
+    b.add(G.box(0.66, 0.04, D - 0.26, { base: true }), trim, { at: [x + s * 0.8, y0 + 0.68, zc - 0.15] });
+    b.add(G.extrude([[0, 0], [0.6, 0], [0, 0.18]], D - 0.3), '#7e8a8d', { at: [x + s * 0.5, y0 + 0.72, zc - 0.15], scale: [s, 1, 1], to: '#a7b2b3', mat: 'flat' });
+    // clerestory and aisle windows down the sides
+    for (let i = 0; i < 5; i++) {
+      const wz = zf - 0.55 - i * 0.28;
+      b.add(G.box(0.012, 0.2, 0.08), dark, { at: [x + s * 1.112, y0 + 0.38, wz] });
+      b.add(G.box(0.012, 0.16, 0.07), dark, { at: [x + s * 0.502, y0 + 0.86, wz] });
+    }
+  }
+  // lantern over the crossing
+  const lx = zf - D + 0.55;
+  b.add(facet(G.cyl(0.2, 0.22, 0.22, 8, { base: true })), stone, { at: [x, y0 + 1.15, lx], to: hi, mat: 'flat' });
+  b.add(G.dome(0.21, 12, 6), copper, { at: [x, y0 + 1.37, lx], scale: [1, 1.2, 1], mat: 'flat' });
+  b.add(G.cyl(0.04, 0.05, 0.12, 8, { base: true }), trim, { at: [x, y0 + 1.62, lx] });
+  // the front: a giant order between the towers, entablature and pediment
+  const fz = zf;
+  b.add(G.box(1.2, 1.02, 0.14, { base: true }), stone, { at: [x, y0, fz - 0.05], to: hi });
+  for (const u of [-0.48, -0.2, 0.2, 0.48]) {
+    b.add(G.box(0.08, 0.05, 0.08, { base: true }), trim, { at: [x + u, y0, fz + 0.06] });
+    b.add(G.cyl(0.032, 0.038, 0.78, 10, { base: true }), trim, { at: [x + u, y0 + 0.05, fz + 0.06] });
+    b.add(G.box(0.085, 0.035, 0.085, { base: true }), trim, { at: [x + u, y0 + 0.83, fz + 0.06] });
+  }
+  b.add(G.box(1.26, 0.1, 0.2, { base: true }), trim, { at: [x, y0 + 0.865, fz + 0.03] });
+  b.add(G.box(1.32, 0.03, 0.24, { base: true }), trim, { at: [x, y0 + 0.965, fz + 0.03] });
+  b.add(G.extrude([[-0.66, 0], [0.66, 0], [0, 0.3]], 0.2), hi, { at: [x, y0 + 0.995, fz + 0.03] });
+  b.add(G.extrude([[-0.52, 0.03], [0.52, 0.03], [0, 0.24]], 0.02), '#c8bba1', { at: [x, y0 + 0.995, fz + 0.135] });
+  b.add(G.box(0.03, 0.14, 0.03, { base: true }), '#d9b24a', { at: [x, y0 + 1.29, fz + 0.03], mat: 'metal' });
+  b.add(G.box(0.08, 0.025, 0.03), '#d9b24a', { at: [x, y0 + 1.39, fz + 0.03], mat: 'metal' });
+  // three portals and a round window
+  const portal = G.extrude([[-0.075, 0], [0.075, 0], [0.075, 0.2], [0.05, 0.26], [0, 0.28], [-0.05, 0.26], [-0.075, 0.2]], 0.03);
+  b.add(portal, dark, { at: [x, y0, fz + 0.03] });
+  b.add(portal, dark, { at: [x - 0.34, y0, fz + 0.03], scale: [0.75, 0.8, 1] });
+  b.add(portal, dark, { at: [x + 0.34, y0, fz + 0.03], scale: [0.75, 0.8, 1] });
+  b.add(G.cyl(0.075, 0.075, 0.03, 14), dark, { at: [x, y0 + 0.56, fz + 0.03], rot: [PI / 2, 0, 0] });
+  b.add(G.torus(0.08, 0.014, 4, 16), trim, { at: [x, y0 + 0.56, fz + 0.045] });
+  // the towers
+  for (const s of [-1, 1]) {
+    const tx = x + s * 0.85;
+    const tz = fz - 0.25;
+    b.add(G.box(0.56, 1.2, 0.56, { base: true }), stone, { at: [tx, y0, tz], to: hi });
+    for (const yy of [0.42, 0.84, 1.2]) b.add(G.box(0.6, 0.035, 0.6, { base: true }), trim, { at: [tx, y0 + yy, tz] });
+    for (const u of [-1, 1]) b.add(G.box(0.05, 1.2, 0.05, { base: true }), trim, { at: [tx + u * 0.26, y0, tz + 0.27] });
+    b.add(G.box(0.1, 0.2, 0.02), dark, { at: [tx, y0 + 0.62, tz + 0.285] });
+    b.add(G.box(0.08, 0.16, 0.02), dark, { at: [tx, y0 + 1.0, tz + 0.285] });
+    // belfry with an arched opening on each face
+    const by = y0 + 1.235;
+    b.add(G.box(0.44, 0.36, 0.44, { base: true }), hi, { at: [tx, by, tz] });
+    for (let i = 0; i < 4; i++) {
+      const a = (i * PI) / 2;
+      const op = G.extrude([[-0.08, 0], [0.08, 0], [0.08, 0.19], [0, 0.26], [-0.08, 0.19]], 0.02);
+      b.add(op, dark, { at: [tx + Math.sin(a) * 0.215, by + 0.05, tz + Math.cos(a) * 0.215], rot: [0, a, 0] });
+    }
+    for (const u of [-1, 1]) for (const v of [-1, 1]) b.add(G.sphere(0.03, 6, 5), trim, { at: [tx + u * 0.21, by + 0.4, tz + v * 0.21] });
+    b.add(G.box(0.48, 0.04, 0.48, { base: true }), trim, { at: [tx, by + 0.36, tz] });
+    // drum, cupola, lantern and cross
+    b.add(facet(G.cyl(0.15, 0.16, 0.14, 8, { base: true })), hi, { at: [tx, by + 0.4, tz], mat: 'flat' });
+    b.add(G.lathe([[0.17, 0], [0.165, 0.06], [0.14, 0.14], [0.09, 0.21], [0.03, 0.25], [0.001, 0.255]], 12), copper, { at: [tx, by + 0.54, tz], to: '#9cc5b3', mat: 'flat' });
+    b.add(G.cyl(0.03, 0.035, 0.08, 6, { base: true }), trim, { at: [tx, by + 0.79, tz] });
+    b.add(G.box(0.014, 0.13, 0.014, { base: true }), '#d9b24a', { at: [tx, by + 0.87, tz], mat: 'metal' });
+    b.add(G.box(0.06, 0.014, 0.014), '#d9b24a', { at: [tx, by + 0.96, tz], mat: 'metal' });
+  }
+}
+
+// The Plaza de Armas: paving, palms and plane trees, the bandstand, the
+// fountain and the equestrian statue, and people.
+function plazaDeArmas(b, x0, x1, z0, z1, rng) {
+  const cx = (x0 + x1) / 2;
+  const cz = (z0 + z1) / 2;
+  b.add(G.box(x1 - x0, 0.012, z0 - z1, { base: true }), '#e4dccb', { at: [cx, Y, cz] });
+  // diagonal walks of red brick
+  for (const s of [-1, 1]) b.add(G.box(Math.hypot(x1 - x0, z0 - z1), 0.004, 0.12, { base: true }), '#c08a6f', { at: [cx, Y + 0.012, cz], rot: [0, s * Math.atan2(z0 - z1, x1 - x0), 0] });
+  for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    const lx = cx + u * (x1 - x0) * 0.28;
+    const lz = cz + v * (z0 - z1) * 0.26;
+    lawn(b, lx - 0.42, lx + 0.42, lz - 0.2, lz + 0.2, '#6f9e52');
+  }
+  // the bandstand: eight posts under a green roof
+  const gx = cx + 0.95;
+  const gz = cz - 0.1;
+  b.add(facet(G.cyl(0.26, 0.28, 0.07, 8, { base: true })), '#e9e2d3', { at: [gx, Y, gz], mat: 'flat' });
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * PI * 2;
+    b.add(G.cyl(0.008, 0.008, 0.22, 4, { base: true }), '#f4f1ea', { at: [gx + Math.cos(a) * 0.22, Y + 0.07, gz + Math.sin(a) * 0.22] });
+  }
+  b.add(facet(G.cone(0.3, 0.14, 8, { base: true })), '#3f7a5b', { at: [gx, Y + 0.29, gz], mat: 'flat' });
+  b.add(G.sphere(0.025, 6, 5), '#e2b84a', { at: [gx, Y + 0.44, gz], mat: 'metal' });
+  // the fountain of American Liberty: a basin and a column with a figure
+  const fx = cx - 0.05;
+  b.add(G.cyl(0.24, 0.26, 0.05, 14, { base: true }), '#d9d1c1', { at: [fx, Y, cz] });
+  b.add(G.cyl(0.2, 0.2, 0.02, 14, { base: true }), '#6fb2d6', { at: [fx, Y + 0.035, cz], mat: 'glass' });
+  b.add(G.cyl(0.03, 0.04, 0.3, 8, { base: true }), '#ece6da', { at: [fx, Y + 0.05, cz] });
+  b.add(G.cyl(0.012, 0.025, 0.08, 6, { base: true }), '#f6f3ec', { at: [fx, Y + 0.35, cz] });
+  // Pedro de Valdivia on his horse
+  const vx = cx - 1.0;
+  const vz = cz + 0.15;
+  b.add(G.rbox(0.2, 0.14, 0.12, 0.02, { base: true }), '#cfc6b4', { at: [vx, Y, vz] });
+  b.add(G.rbox(0.15, 0.06, 0.05, 0.02), '#4d5a4c', { at: [vx, Y + 0.21, vz], mat: 'metal' });
+  for (const u of [-0.05, 0.05]) b.add(G.box(0.015, 0.06, 0.015, { base: true }), '#4d5a4c', { at: [vx + u, Y + 0.14, vz], mat: 'metal' });
+  b.add(G.box(0.03, 0.06, 0.025), '#4d5a4c', { at: [vx + 0.085, Y + 0.25, vz], rot: [0, 0, -0.6], mat: 'metal' });
+  b.add(G.cyl(0.014, 0.02, 0.08, 5, { base: true }), '#4d5a4c', { at: [vx - 0.01, Y + 0.23, vz], mat: 'metal' });
+  // palms and trees round the edge
+  for (let i = 0; i < 7; i++) palm(b, lerp(x0 + 0.2, x1 - 0.2, i / 6), z0 - 0.12 - (i % 2) * 0.04, 0.5 + (i % 3) * 0.04);
+  for (const [px, pz] of [[x0 + 0.25, cz], [x1 - 0.25, cz + 0.1], [cx - 0.55, z1 + 0.25], [cx + 0.5, z1 + 0.22]]) palm(b, px, pz, 0.58);
+  plane(b, x0 + 0.5, z1 + 0.3, 0.7);
+  plane(b, x1 - 0.45, z1 + 0.32, 0.72, true);
+  for (let i = 0; i < 26; i++) folk(b, lerp(x0 + 0.15, x1 - 0.15, rng()), lerp(z1 + 0.1, z0 - 0.1, rng()), rng);
+}
+
+// The Palacio de la Real Audiencia, now the history museum: two storeys of
+// white arcades with a slim clock tower.
+function audiencia(b, walls, x, z) {
+  const top = block(b, walls, x, z, 1.0, 0.62, 0.85, { bay: 0.22, roof: 'hip', pitch: 0.16, tile: '#a65f48', tile2: '#c98468', trim: '#fbf7ee' });
+  const fz = z + 0.43;
+  b.add(G.box(1.0, 0.03, 0.1, { base: true }), '#fbf7ee', { at: [x, Y + 0.33, fz] });
+  for (let i = 0; i < 7; i++) b.add(G.box(0.04, 0.26, 0.05, { base: true }), '#fbf7ee', { at: [x - 0.45 + i * 0.15, Y + 0.07, fz] });
+  const ty = top - 0.1;
+  b.add(G.box(0.24, 0.42, 0.24, { base: true }), '#f4efe4', { at: [x, ty, z + 0.1], to: '#fffdf7' });
+  b.add(G.box(0.28, 0.03, 0.28, { base: true }), '#d7cfbf', { at: [x, ty + 0.42, z + 0.1] });
+  b.add(G.cyl(0.07, 0.07, 0.015, 12), '#fbf8ee', { at: [x, ty + 0.3, z + 0.225], rot: [PI / 2, 0, 0] });
+  b.add(G.box(0.008, 0.05, 0.006), '#2c2c30', { at: [x, ty + 0.31, z + 0.233] });
+  b.add(facet(G.cyl(0.1, 0.12, 0.1, 8, { base: true })), '#f4efe4', { at: [x, ty + 0.45, z + 0.1], mat: 'flat' });
+  b.add(facet(G.cone(0.12, 0.16, 8, { base: true })), '#a65f48', { at: [x, ty + 0.55, z + 0.1], mat: 'flat' });
+}
+
+// The Portal Fernández Concha: a block on the plaza with an arcade along its foot.
+function portalBlock(b, walls, x, z, w) {
+  block(b, walls, x, z, w, 0.85, 1.1, { bay: 0.26, trim: '#f2ead8' });
+  const fz = z + 0.56;
+  b.add(G.box(w, 0.26, 0.2, { base: true }), '#3f3a35', { at: [x, Y + 0.07, fz - 0.09] });
+  const n = Math.round(w / 0.2);
+  for (let i = 0; i <= n; i++) b.add(G.box(0.045, 0.26, 0.045, { base: true }), '#efe6d2', { at: [x - w / 2 + (i * w) / n, Y + 0.07, fz] });
+  b.add(G.box(w + 0.02, 0.05, 0.06, { base: true }), '#efe6d2', { at: [x, Y + 0.33, fz] });
+  for (let i = 0; i < n; i++) b.add(G.box(0.12, 0.08, 0.01), '#c6402f', { at: [x - w / 2 + ((i + 0.5) * w) / n, Y + 0.3, fz + 0.03], rot: [0.5, 0, 0] });
+}
+
+// Cerro Santa Lucía: a rocky knoll ringed with castle terraces, the yellow
+// Neptune terrace and its twin stairs at the foot, the little Hidalgo castle on top.
+const SL = { x: -6.7, z: -5.2, sx: 1.25, sz: 0.8, A: 1.45, c: 0.1 };
+function luciaH(x, z) {
+  const u = (x - SL.x) / SL.sx;
+  const v = (z - SL.z) / SL.sz;
+  return SL.A * Math.exp(-(u * u + v * v)) - SL.c + 0.08 * Math.sin(x * 7.1) * Math.sin(z * 6.3);
+}
+function santaLucia(b, rng) {
+  const ring = (h) => Math.sqrt(Math.log(SL.A / (h + SL.c)));
+  // crenellated walls along two contours, the front half only
+  for (const [h, n] of [[0.42, 15], [0.86, 10]]) {
+    const r = ring(h);
+    for (let i = 0; i < n; i++) {
+      const a0 = PI * (0.04 + (0.92 * i) / n);
+      const a1 = PI * (0.04 + (0.92 * (i + 1)) / n);
+      const p = [SL.x + Math.cos(a0) * SL.sx * r, SL.z + Math.sin(a0) * SL.sz * r];
+      const qq = [SL.x + Math.cos(a1) * SL.sx * r, SL.z + Math.sin(a1) * SL.sz * r];
+      const y = Y + h;
+      b.add(beam([p[0], y + 0.02, p[1]], [qq[0], y + 0.02, qq[1]], 0.06, 0.14), '#c9b48f', { to: '#dcc9a6' });
+      const m = [(p[0] + qq[0]) / 2, (p[1] + qq[1]) / 2];
+      b.add(G.box(0.05, 0.05, 0.06, { base: true }), '#d6c39f', { at: [m[0], y + 0.09, m[1]] });
+    }
+  }
+  // the Hidalgo castle on the summit
+  const sx = SL.x + 0.1;
+  const sz = SL.z;
+  const sy = Y + SL.A - SL.c - 0.05;
+  b.add(G.box(0.5, 0.18, 0.34, { base: true }), '#cdb894', { at: [sx, sy, sz], to: '#e0cfab' });
+  for (const u of [-1, 1]) {
+    b.add(G.cyl(0.08, 0.09, 0.32, 8, { base: true }), '#d3bf9b', { at: [sx + u * 0.26, sy, sz + 0.12], to: '#e6d6b4' });
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * PI * 2;
+      b.add(G.box(0.03, 0.04, 0.03, { base: true }), '#d3bf9b', { at: [sx + u * 0.26 + Math.cos(a) * 0.07, sy + 0.32, sz + 0.12 + Math.sin(a) * 0.07] });
+    }
+  }
+  for (let i = 0; i < 6; i++) b.add(G.box(0.04, 0.04, 0.03, { base: true }), '#d6c39f', { at: [sx - 0.2 + i * 0.08, sy + 0.18, sz + 0.16] });
+  b.add(G.cyl(0.006, 0.006, 0.36, 4, { base: true }), '#e8e8e8', { at: [sx, sy + 0.18, sz], mat: 'metal' });
+  b.add(G.box(0.14, 0.045, 0.004), '#d52b1e', { at: [sx + 0.075, sy + 0.49, sz] });
+  b.add(G.box(0.14, 0.045, 0.004), '#ffffff', { at: [sx + 0.075, sy + 0.535, sz] });
+  b.add(G.box(0.045, 0.045, 0.005), '#0039a6', { at: [sx + 0.03, sy + 0.535, sz] });
+  // the Neptune terrace: a yellow baroque front with a fountain and curving stairs
+  const nx = SL.x;
+  const nz = SL.z + SL.sz * 1.08;
+  b.add(G.box(1.1, 0.4, 0.22, { base: true }), '#e2b74e', { at: [nx, Y, nz], to: '#f0cd6c' });
+  b.add(G.box(1.16, 0.04, 0.26, { base: true }), '#fbf3df', { at: [nx, Y + 0.4, nz] });
+  for (let i = 0; i < 12; i++) b.add(G.box(0.03, 0.06, 0.03, { base: true }), '#fbf3df', { at: [nx - 0.55 + i * 0.1, Y + 0.44, nz + 0.1] });
+  b.add(G.box(1.16, 0.02, 0.04, { base: true }), '#fbf3df', { at: [nx, Y + 0.5, nz + 0.1] });
+  for (const u of [-0.5, -0.17, 0.17, 0.5]) b.add(G.box(0.05, 0.4, 0.02, { base: true }), '#fbf3df', { at: [nx + u, Y, nz + 0.115] });
+  b.add(G.extrude([[-0.12, 0], [0.12, 0], [0.12, 0.2], [0, 0.3], [-0.12, 0.2]], 0.03), '#5a4a3a', { at: [nx, Y + 0.04, nz + 0.11] });
+  b.add(G.cyl(0.24, 0.24, 0.05, 14, { base: true }), '#e9dfc8', { at: [nx, Y, nz + 0.22], scale: [1.3, 1, 0.6] });
+  b.add(G.cyl(0.2, 0.2, 0.02, 14, { base: true }), '#6fb2d6', { at: [nx, Y + 0.04, nz + 0.22], scale: [1.3, 1, 0.6], mat: 'glass' });
+  b.add(G.cone(0.02, 0.12, 6, { base: true }), '#e9f6fb', { at: [nx, Y + 0.05, nz + 0.2], mat: 'glow' });
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 6; i++) b.add(G.box(0.22, 0.03, 0.06, { base: true }), '#e9dfc8', { at: [nx + s * (0.7 + i * 0.045), Y + i * 0.065, nz + 0.05 - i * 0.05] });
+    b.add(beam([nx + s * 0.62, Y + 0.08, nz + 0.12], [nx + s * 0.88, Y + 0.46, nz - 0.18], 0.025, 0.06), '#fbf3df', {});
+  }
+  // trees cling to the slopes
+  for (let i = 0; i < 46; i++) {
+    const x = SL.x + (rng() - 0.5) * SL.sx * 2.6;
+    const z = SL.z + (rng() - 0.5) * SL.sz * 2.4;
+    const h = luciaH(x, z);
+    if (h < 0.08 || h > 1.15 || z > nz - 0.12) continue;
+    const s = 0.08 + rng() * 0.07;
+    b.add(G.ico(s, 0), rng() > 0.5 ? '#2f6338' : '#4a7f3e', { at: [x, Y + h + s * 0.5, z], scale: [1, 1.2, 1], to: '#6fa552', mat: 'flat' });
+  }
+}
+
+// ---------- Providencia ----------
+
+// The Gabriela Mistral cultural centre: a long low hall clad in perforated
+// weathering steel, the great roof cantilevered over the plaza, the fly tower.
+function gam(b, x, z) {
+  const W = 2.7;
+  const D = 1.15;
+  const corten = '#6f3a22';
+  const corten2 = '#8c4a2b';
+  b.add(G.box(W + 0.5, 0.03, D + 0.7, { base: true }), '#cfc8bb', { at: [x, Y, z + 0.15] });
+  b.add(G.box(W - 0.1, 0.46, D - 0.15, { base: true }), '#2c3842', { at: [x, Y + 0.03, z], mat: 'glass' });
+  // perforated screens: vertical steel slats with gaps
+  for (let i = 0; i < 30; i++) {
+    const u = -W / 2 + 0.12 + i * ((W - 0.24) / 29);
+    if (Math.abs(u + 0.2) < 0.22) continue; // the entrance
+    b.add(G.box(0.05, 0.44, 0.02, { base: true }), i % 4 ? corten : corten2, { at: [x + u, Y + 0.04, z + D / 2 - 0.05] });
+  }
+  for (const s of [-1, 1]) b.add(G.box(0.02, 0.44, D - 0.2, { base: true }), corten, { at: [x + s * (W / 2 - 0.04), Y + 0.04, z] });
+  // the roof slab with deep fascia, on a few great piers
+  b.add(G.box(W + 0.6, 0.13, D + 0.55, { base: true }), corten, { at: [x - 0.15, Y + 0.56, z + 0.12], to: corten2, mat: 'flat' });
+  b.add(G.box(W + 0.62, 0.02, D + 0.57, { base: true }), '#7a3d22', { at: [x - 0.15, Y + 0.55, z + 0.12] });
+  for (let i = 0; i < 9; i++) b.add(G.box(0.24, 0.025, D + 0.4, { base: true }), '#8a4526', { at: [x - W / 2 + 0.05 + i * 0.34, Y + 0.69, z + 0.12], to: '#7c4226' });
+  for (const u of [-1.25, -0.2, 0.9]) b.add(G.box(0.1, 0.53, 0.1, { base: true }), '#7c4126', { at: [x + u, Y + 0.03, z + D / 2 + 0.28] });
+  for (let i = 0; i < 8; i++) b.add(G.box(0.08, 0.03, D - 0.1, { base: true }), '#9fc3d6', { at: [x - W / 2 + 0.22 + i * 0.34, Y + 0.69, z + 0.1], mat: 'glass' });
+  // the fly tower of the big theatre
+  b.add(G.box(0.8, 0.55, 0.75, { base: true }), corten, { at: [x + W / 2 - 0.45, Y + 0.69, z - 0.1], to: corten2, mat: 'flat' });
+  for (let i = 0; i < 7; i++) b.add(G.box(0.012, 0.5, 0.012), '#6e381f', { at: [x + W / 2 - 0.8 + i * 0.12, Y + 0.96, z + 0.28] });
+  // the letters
+  b.add(G.box(0.36, 0.1, 0.02, { base: true }), '#f2efe8', { at: [x - 0.2, Y + 0.585, z + 0.71] });
+}
+
+// ---------- people ----------
+
+const COATS = ['#2f3e56', '#7a2f2f', '#3f5f3f', '#c9a14a', '#4a4a52', '#a65a3a', '#e8e2d6', '#305e8a', '#6a4a7a'];
+const SKIN = ['#e9c19f', '#c99a74', '#a8764f', '#7d5436', '#f1d2b4'];
+function folk(b, x, z, rng, y = Y + 0.012, s = 1) {
+  const coat = COATS[(rng() * COATS.length) | 0];
+  b.add(G.cyl(0.018 * s, 0.026 * s, 0.075 * s, 6, { base: true }), coat, { at: [x, y + 0.045 * s, z] });
+  b.add(G.cyl(0.02 * s, 0.02 * s, 0.045 * s, 5, { base: true }), '#2a2d33', { at: [x, y, z] });
+  b.add(G.sphere(0.019 * s, 6, 4), SKIN[(rng() * SKIN.length) | 0], { at: [x, y + 0.14 * s, z] });
+}
+
+// ---------- band paving ----------
+
+let pavingCache = null;
+function bandPaving() {
+  if (pavingCache) return pavingCache;
+  pavingCache = canvasTex(256, 256, (c) => {
+    const rng = mulberry(515);
+    c.fillStyle = '#bdb5a6';
+    c.fillRect(0, 0, 256, 256);
+    for (let r = 0; r < 8; r++) {
+      const off = r % 2 ? 24 : 0;
+      for (let k = -1; k < 6; k++) {
+        const t = rng();
+        c.fillStyle = `rgb(${212 + t * 22},${205 + t * 20},${192 + t * 18})`;
+        c.fillRect(k * 48 + off + 1.5, r * 32 + 1.5, 45, 29);
+      }
+    }
+    for (let i = 0; i < 400; i++) {
+      c.fillStyle = `rgba(${rng() < 0.5 ? '90,84,74' : '255,255,255'},${0.06 + rng() * 0.08})`;
+      c.fillRect(rng() * 256, rng() * 256, 2, 2);
+    }
+  }, { repeat: [1, 1] });
+  return pavingCache;
+}
+
 // ---------- street furniture ----------
 
 function lawn(b, x0, x1, z0, z1, colour = '#6f9e52') {
@@ -876,6 +1398,346 @@ function paintCirrus(c, o, x, y, len, thick, alpha, rng) {
   }
 }
 
+// ---------- the playing field ----------
+
+// Textured, vertex-coloured flat quads collected into one geometry.
+class Quads {
+  constructor() {
+    this.p = [];
+    this.u = [];
+    this.c = [];
+  }
+
+  // a bottom-left, b bottom-right, c top-right, d top-left; uv rectangle u0 v0 .. u1 v1
+  quad(a, b, c, d, u0, v0, u1, v1, lo = '#ffffff', hi = lo) {
+    const cl = col(lo);
+    const ch = col(hi);
+    const put = (p, u, v, k) => {
+      this.p.push(p[0], p[1], p[2]);
+      this.u.push(u, v);
+      this.c.push(k.r, k.g, k.b);
+    };
+    put(a, u0, v0, cl);
+    put(b, u1, v0, cl);
+    put(c, u1, v1, ch);
+    put(a, u0, v0, cl);
+    put(c, u1, v1, ch);
+    put(d, u0, v1, ch);
+  }
+
+  get empty() {
+    return this.p.length === 0;
+  }
+
+  geometry() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(this.u), 2));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(this.c), 3));
+    g.computeVertexNormals();
+    return g;
+  }
+}
+
+// The field decal atlas, 1024 x 512, painted once and kept for every rebuild.
+//   y   0..128   "MIRE A AMBOS LADOS" with arrows both ways
+//   y 128..256   double arrow | tactile strip | worn patch | wet patch
+//   y 256..512   four drifts of fallen plane leaves
+const FA = {
+  text: [0, 0, 1024, 128],
+  arrows: [0, 128, 256, 256],
+  tactile: [256, 128, 512, 256],
+  worn: [512, 128, 768, 256],
+  wet: [768, 128, 1024, 256],
+  leaves: [[0, 256, 256, 512], [256, 256, 512, 512], [512, 256, 768, 512], [768, 256, 1024, 512]],
+};
+let fieldTex = null;
+function fieldAtlas() {
+  if (fieldTex) return fieldTex;
+  fieldTex = canvasTex(1024, 512, (c) => {
+    const rng = mulberry(4242);
+    c.clearRect(0, 0, 1024, 512);
+    // the warning, in yellow road paint with a worn edge
+    const arrow = (x, y, s, dir) => {
+      c.beginPath();
+      c.moveTo(x + dir * s, y);
+      c.lineTo(x, y - s * 0.62);
+      c.lineTo(x, y - s * 0.24);
+      c.lineTo(x - dir * s * 0.9, y - s * 0.24);
+      c.lineTo(x - dir * s * 0.9, y + s * 0.24);
+      c.lineTo(x, y + s * 0.24);
+      c.lineTo(x, y + s * 0.62);
+      c.closePath();
+      c.fill();
+    };
+    c.font = 'bold 96px Arial, Helvetica, sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.lineJoin = 'round';
+    c.save();
+    c.translate(512, 68);
+    c.scale(0.8, 1);
+    c.strokeStyle = 'rgba(38,40,46,0.9)';
+    c.lineWidth = 14;
+    c.strokeText('MIRE A AMBOS LADOS', 0, 0);
+    c.fillStyle = '#ffd20f';
+    c.fillText('MIRE A AMBOS LADOS', 0, 0);
+    c.restore();
+    c.fillStyle = 'rgba(38,40,46,0.9)';
+    arrow(58, 64, 52, -1);
+    arrow(966, 64, 52, 1);
+    c.fillStyle = '#ffd20f';
+    arrow(62, 64, 40, -1);
+    arrow(962, 64, 40, 1);
+    // double arrow: one each way, stacked
+    c.fillStyle = '#ffffff';
+    arrow(128, 162, 52, -1);
+    arrow(128, 222, 52, 1);
+    // tactile strip: yellow with rows of domes
+    c.fillStyle = '#e8b917';
+    c.fillRect(256, 128, 256, 128);
+    for (let y = 140; y < 256; y += 24) {
+      for (let x = 268 + ((y / 24) % 2) * 12; x < 512; x += 24) {
+        c.fillStyle = 'rgba(120,90,10,0.55)';
+        c.beginPath();
+        c.arc(x + 1.5, y + 1.5, 7, 0, PI * 2);
+        c.fill();
+        c.fillStyle = '#f7d34a';
+        c.beginPath();
+        c.arc(x, y, 6.5, 0, PI * 2);
+        c.fill();
+      }
+    }
+    // worn patch: grey scuffs, soft at the edges (tinted to the road)
+    const blot = (cx, cy, rx, ry, n, alpha) => {
+      for (let i = 0; i < n; i++) {
+        const x = cx + (rng() - 0.5) * rx * 1.5;
+        const y = cy + (rng() - 0.5) * ry * 1.5;
+        const r = 6 + rng() * 22;
+        const g = c.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, `rgba(255,255,255,${alpha})`);
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        c.fillStyle = g;
+        c.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+    };
+    c.save();
+    c.beginPath();
+    c.rect(512, 128, 256, 128);
+    c.clip();
+    blot(640, 192, 150, 70, 90, 0.5);
+    c.restore();
+    c.save();
+    c.beginPath();
+    c.rect(768, 128, 256, 128);
+    c.clip();
+    blot(896, 192, 140, 64, 110, 0.55);
+    c.restore();
+    // fallen leaves of the plane trees, in ochres and browns
+    const leafCols = ['#c58a2b', '#d9a441', '#a8662a', '#8a5a2a', '#e2b75a', '#b5772f'];
+    FA.leaves.forEach(([x0, y0], k) => {
+      const n = 26 + k * 6;
+      for (let i = 0; i < n; i++) {
+        const a = rng() * PI * 2;
+        const r = Math.pow(rng(), 0.7) * 100;
+        const x = x0 + 128 + Math.cos(a) * r;
+        const y = y0 + 128 + Math.sin(a) * r * 0.8;
+        const s = 9 + rng() * 9;
+        c.save();
+        c.translate(x, y);
+        c.rotate(rng() * PI * 2);
+        c.fillStyle = 'rgba(60,40,20,0.25)';
+        c.beginPath();
+        c.ellipse(2, 2, s, s * 0.8, 0, 0, PI * 2);
+        c.fill();
+        c.fillStyle = leafCols[(rng() * leafCols.length) | 0];
+        c.beginPath();
+        // a lobed plane leaf
+        for (let j = 0; j <= 10; j++) {
+          const t = (j / 10) * PI * 2;
+          const rr = s * (0.75 + 0.3 * Math.cos(t * 5));
+          c.lineTo(Math.cos(t) * rr, Math.sin(t) * rr * 0.9);
+        }
+        c.fill();
+        c.strokeStyle = 'rgba(90,55,20,0.6)';
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.moveTo(0, s * 0.9);
+        c.lineTo(0, -s * 0.6);
+        c.stroke();
+        c.restore();
+      }
+    });
+  });
+  return fieldTex;
+}
+
+// A puddle outline: an irregular blob rx by rz, lying flat.
+function puddleGeo(rx, rz, rng) {
+  const pts = [];
+  const n = 14;
+  const ph = rng() * 6;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * PI * 2;
+    const r = 1 + 0.18 * Math.sin(a * 2 + ph) + 0.1 * Math.sin(a * 3 + ph * 2) + (rng() - 0.5) * 0.12;
+    pts.push(new THREE.Vector2(Math.cos(a) * rx * r, Math.sin(a) * rz * r));
+  }
+  const g = new THREE.ShapeGeometry(new THREE.Shape(pts));
+  g.rotateX(-PI / 2);
+  return g;
+}
+
+// A modern LED street light for the hedge beside the photo spots, its arm out over the road.
+function fieldLamp(b, x, y, z, h) {
+  const c = '#3d4651';
+  b.add(G.cyl(0.035, 0.045, 0.1, 8, { base: true }), c, { at: [x, y, z], mat: 'metal' });
+  b.add(G.cyl(0.014, 0.022, h, 6, { base: true }), c, { at: [x, y, z], mat: 'metal' });
+  b.add(beam([x, y + h - 0.05, z], [x, y + h + 0.03, z + 0.3], 0.02), c, { mat: 'metal' });
+  b.add(G.rbox(0.07, 0.026, 0.2, 0.01), '#e4e8eb', { at: [x, y + h + 0.04, z + 0.36], mat: 'paint' });
+  b.add(G.box(0.046, 0.008, 0.14), '#fff4d2', { at: [x, y + h + 0.024, z + 0.36], mat: 'glow' });
+  // a small blue street sign on the post
+  b.add(G.box(0.2, 0.07, 0.01), '#1f4f9a', { at: [x + 0.1, y + 0.82, z + 0.025], mat: 'paint' });
+  b.add(G.box(0.18, 0.012, 0.011), '#f2f2f2', { at: [x + 0.1, y + 0.82, z + 0.026] });
+}
+
+function fieldArt(ctx) {
+  const { game, field: F } = ctx;
+  const b = ctx.bake;
+  const d = F.d;
+  const R = game.rows.length;
+  const object = new THREE.Group();
+  object.name = 'santiago-field';
+  const q = new Quads();
+  const rng = mulberry(31337);
+  let reach = 4;
+  for (const v of F.half) if (v > reach) reach = v;
+  const cA = Math.max(0, CENTER - reach - 3);
+  const cB = Math.min(GRID_W - 1, CENTER + reach + 3);
+  const z0 = (r) => r * d; // far edge of a row
+  const lift = 0.004;
+
+  // one flat decal from the atlas, centred on (x, z), w across and h deep, turned by rot
+  const decal = (slot, x, y, z, w, h, tint = '#ffffff', rot = 0, flip = false) => {
+    const [a0, b0, a1, b1] = slot;
+    const u0 = a0 / 1024;
+    const u1 = a1 / 1024;
+    const v0 = 1 - b1 / 512;
+    const v1 = 1 - b0 / 512;
+    const cs = Math.cos(rot);
+    const sn = Math.sin(rot);
+    const P = (dx, dz) => [x + dx * cs - dz * sn, y + lift, z + dx * sn + dz * cs];
+    const [ua, ub] = flip ? [u1, u0] : [u0, u1];
+    q.quad(P(-w / 2, h / 2), P(w / 2, h / 2), P(w / 2, -h / 2), P(-w / 2, -h / 2), ua, v0, ub, v1, tint);
+  };
+  const surfY = (cell) => (cell.k === 'road' ? 0 : PAVE_H);
+
+  // ---- lamp posts in the hedge beside the photo spots ----
+  const far = game.cells[0];
+  const isSpot = (c) => far[c] && far[c].style === 'spot';
+  for (let c = cA; c <= cB; c++) {
+    if (!far[c] || far[c].style !== 'hedge') continue;
+    // one beside each photo spot, and others at intervals along the hedge
+    const bySpot = isSpot(c + 1);
+    if (!bySpot && (isSpot(c - 1) || isSpot(c + 2) || isSpot(c - 2) || (((c - CENTER) % 6) + 6) % 6 !== 0)) continue;
+    fieldLamp(b, F.x(c) + (bySpot ? 0.28 : 0), PAVE_H + 0.03, F.z(0) - Math.min(0.18, d * 0.18), 1.15);
+  }
+
+  // ---- the two-way cycle track: crossing paths, the warning and arrows both ways ----
+  for (let r = 1; r < R - 1; r++) {
+    if (!game.rows[r].twoWay) continue;
+    const zTop = z0(r);
+    const zBot = z0(r + 1);
+    const above = game.rows[r - 1];
+    const below = game.rows[r + 1];
+    for (let c = cA + 1; c < cB; c++) {
+      if ((((c - CENTER) % 6) + 6) % 6 !== 3) continue;
+      const x = F.x(c);
+      const wob = (rng() - 0.5) * 0.04;
+      // on the near side: the warning at the kerb and a tactile strip
+      if (below && below.kind === 'safe') {
+        const zt = zBot + 0.24;
+        decal(FA.text, x + wob, PAVE_H, zt, 2.7, 0.34, '#ffffff');
+        decal(FA.tactile, x, PAVE_H, zBot + 0.5, 0.9, 0.14, '#ffffff');
+      }
+      // on the far side, a paved path through the grass median, with the same warning
+      if (above && above.kind === 'safe') {
+        if (above.style === 'grass') {
+          const pz = z0(r - 1);
+          b.add(G.box(2.9, 0.012, d - 0.1, { base: true }), '#c4bba8', { at: [x, PAVE_H, pz + d / 2] });
+          b.add(G.box(2.82, 0.006, d - 0.14, { base: true }), '#d8d0bf', { at: [x, PAVE_H + 0.012, pz + d / 2] });
+          for (let k = 1; k < 4; k++) b.add(G.box(2.82, 0.002, 0.008, { base: true }), '#b9b09d', { at: [x, PAVE_H + 0.018, pz + 0.06 + (k * (d - 0.12)) / 4] });
+        }
+        const zt = zTop - 0.24;
+        decal(FA.text, x - wob, PAVE_H + 0.02, zt, 2.7, 0.34, '#ffffff');
+        decal(FA.tactile, x, PAVE_H + 0.02, zTop - 0.5, 0.9, 0.14, '#ffffff');
+      }
+      // arrows both ways on the track itself, either side of the crossing
+      for (const s of [-1, 1]) decal(FA.arrows, x + s * 0.75, 0, (zTop + zBot) / 2, 0.46, 0.46, '#f4f4f4');
+    }
+  }
+
+  // ---- puddles from last night's rain, wet rims, worn paint and fallen leaves ----
+  for (let r = 0; r < R; r++) {
+    const row = game.cells[r];
+    const info = game.rows[r];
+    for (let c = cA; c <= cB; c++) {
+      const cell = row[c];
+      if (!cell || cell.spot) continue;
+      const x = F.x(c);
+      const zr = z0(r);
+      const y = surfY(cell);
+      const p = rng();
+      if (cell.k === 'road') {
+        // puddles gather in the gutters next to a kerb
+        const kerbAbove = r > 0 && game.rows[r - 1].kind !== 'lane';
+        const kerbBelow = r < R - 1 && game.rows[r + 1].kind !== 'lane';
+        if ((kerbAbove || kerbBelow) && p < 0.16) {
+          const zp = kerbAbove ? zr + 0.12 + rng() * 0.06 : zr + d - 0.12 - rng() * 0.06;
+          const rx = 0.22 + rng() * 0.28;
+          const rz = 0.07 + rng() * 0.05;
+          decal(FA.wet, x + 0.1, y, zp, rx * 3, rz * 3.4, '#33363c');
+          b.add(puddleGeo(rx, rz, rng), '#9ec4e6', { at: [x + 0.1, y + 0.006, zp], mat: 'glass' });
+        } else if (info.kind === 'lane' && !info.twoWay && p > 0.86) {
+          // tyres have worn the paint along the lane line
+          decal(FA.worn, x + rng() - 0.5, y, zr + (rng() < 0.5 ? 0.02 : d - 0.02), 0.9, 0.26, info.lane && info.lane.surface === 'bus' ? '#8a4d46' : '#4a4c52', rng() * 0.3 - 0.15);
+        }
+        if ((kerbAbove || kerbBelow) && rng() < 0.12) {
+          const lz = kerbAbove ? zr + 0.1 : zr + d - 0.1;
+          decal(FA.leaves[(rng() * 4) | 0], x + rng() - 0.5, y, lz, 0.7, 0.35, '#ffffff', rng() * 0.4 - 0.2);
+        }
+        continue;
+      }
+      if (cell.k !== 'walk') continue;
+      if (info.kind === 'safe' || info.kind === 'start') {
+        if (p < 0.09 && cell.style !== 'grass') {
+          const rx = 0.16 + rng() * 0.2;
+          const rz = 0.08 + rng() * 0.08;
+          const zp = zr + d * (0.3 + rng() * 0.4);
+          decal(FA.wet, x + rng() * 0.4 - 0.2, y, zp, rx * 3, rz * 3.4, '#8a8478');
+          b.add(puddleGeo(rx, rz, rng), '#a9cbe8', { at: [x + rng() * 0.2 - 0.1, y + 0.006, zp], mat: 'glass' });
+        } else if (p < 0.4) {
+          decal(FA.leaves[(rng() * 4) | 0], x + rng() - 0.5, y, zr + d * (0.15 + rng() * 0.7), 0.55 + rng() * 0.35, 0.3 + rng() * 0.2, '#ffffff', rng() * PI);
+        }
+      }
+    }
+  }
+
+  if (!q.empty) {
+    const mesh = new THREE.Mesh(
+      q.geometry(),
+      new THREE.MeshStandardMaterial({
+        map: fieldAtlas(), vertexColors: true, transparent: true, depthWrite: false, roughness: 0.75,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      }),
+    );
+    mesh.receiveShadow = true;
+    mesh.renderOrder = 1;
+    mesh.name = 'santiago-decals';
+    object.add(mesh);
+  }
+  return { object, update() {} };
+}
+
 // ---------- the city ----------
 
 export default {
@@ -927,10 +1789,15 @@ export default {
     void h;
   },
 
-  build(ctx) {
-    const { game } = ctx;
+  // The landmark band. La Moneda, the hill with the Virgin and the Costanera
+  // stand within x 0.5 to 12 so that an upright phone shows them all; the old
+  // centre (Plaza de Armas, the Cathedral, Santa Lucia) dresses the west wing
+  // and the towers of Sanhattan with the GAM the east wing.
+  build() {
     const b = new Bake();
+    const q = new Quads();
     const object = new THREE.Group();
+    object.name = 'santiago-band';
     const rng = mulberry(909);
 
     object.add(buildTerrain());
@@ -939,48 +1806,73 @@ export default {
     const palaceWalls = [];
     const stoneWalls = [];
     const flatWalls = [];
-    const stoneTex = facadeTex({ cols: 4, rows: 4, wall: '#dcd4c3', glass: '#4f5d6e', frame: 'rgba(250,246,236,0.85)', band: 'rgba(120,110,95,0.35)', sill: '#c2b9a6', winW: 0.46, winH: 0.62, seed: 5 });
+    const stoneTex = facadeTex({ cols: 4, rows: 4, wall: '#dcd2bd', glass: '#4f5d6e', frame: 'rgba(250,246,236,0.9)', band: 'rgba(120,110,95,0.35)', sill: '#c2b9a6', winW: 0.42, winH: 0.6, seed: 5 });
     const flatTex = facadeTex({ cols: 4, rows: 4, wall: '#efeae0', glass: '#5c7890', frame: 'rgba(255,255,255,0.9)', band: '#d8d0c0', sill: '#b9c4cc', winW: 0.62, winH: 0.5, seed: 8 });
 
-    // ----- La Moneda and its plaza -----
+    // ----- La Moneda and the Plaza de la Ciudadania -----
     const MX = 2.9;
     const MZ = -1.75;
-    const palace = moneda(b, palaceWalls, MX, MZ);
-    lawn(b, 0.35, 2.25, -1.45, -0.72);
-    lawn(b, 3.55, 5.45, -1.45, -0.72);
+    moneda(b, palaceWalls, MX, MZ);
+    // the plaza: pale stone, two long water mirrors, lawns and benches
+    b.add(G.box(5.6, 0.01, 1.05, { base: true }), '#e6dfd0', { at: [MX, Y, -1.13] });
     for (const s of [-1, 1]) {
-      // clipped hedges and flower beds framing the central walk
-      b.add(G.rbox(0.1, 0.1, 0.7, 0.03, { base: true }), '#3c7a3e', { at: [MX + s * 0.56, Y + 0.03, -1.08], to: '#5fa24e' });
-      for (let i = 0; i < 4; i++) palm(b, MX + s * (1.0 + i * 0.55), -0.98 + (i % 2) * 0.0, 0.62);
-      lamp(b, MX + s * 2.45, -0.62, -1, 0.9);
-      PROPS.bench(b, MX + s * 1.3, -0.6, { y: Y, rot: PI });
+      const px = MX + s * 1.55;
+      b.add(G.box(1.6, 0.05, 0.36, { base: true }), '#cfc6b4', { at: [px, Y, -1.2] });
+      b.add(G.box(1.5, 0.02, 0.28, { base: true }), '#78b8dc', { at: [px, Y + 0.035, -1.2], to: '#a8d4ee', mat: 'glass' });
+      lawn(b, px - 0.8, px + 0.8, -0.95, -0.72, '#74a355');
+      lamp(b, MX + s * 2.6, -0.66, -1, 0.85);
+      for (let i = 0; i < 3; i++) palm(b, MX + s * (0.8 + i * 0.75), -0.8, 0.52);
     }
-    // bronze statue on a plinth beside the walk
-    b.add(G.rbox(0.16, 0.2, 0.16, 0.02, { base: true }), '#e2dccf', { at: [1.3, Y + 0.03, -1.1] });
-    b.add(G.cyl(0.03, 0.045, 0.2, 8, { base: true }), '#5b6a58', { at: [1.3, Y + 0.23, -1.1], mat: 'metal' });
-    b.add(G.sphere(0.03, 8, 6), '#5b6a58', { at: [1.3, Y + 0.45, -1.1], mat: 'metal' });
-    // puddles left by the night's rain
-    for (const [px, pz, pr] of [[2.3, -0.62, 0.2], [4.6, -0.55, 0.14], [6.6, -0.7, 0.22], [12.2, -0.75, 0.18], [-1.0, -0.7, 0.2], [15.4, -0.8, 0.2]]) {
-      b.add(G.cyl(pr, pr, 0.004, 14), '#8fb4d6', { at: [px, Y + 0.004, pz], scale: [1.5, 1, 0.75], mat: 'glass' });
-    }
+    // the bronze of Allende at the corner of the square
+    b.add(G.rbox(0.16, 0.18, 0.16, 0.02, { base: true }), '#e2dccf', { at: [0.55, Y, -1.55] });
+    b.add(G.cyl(0.03, 0.045, 0.18, 8, { base: true }), '#5b6a58', { at: [0.55, Y + 0.18, -1.55], mat: 'metal' });
+    b.add(G.sphere(0.028, 8, 6), '#5b6a58', { at: [0.55, Y + 0.38, -1.55], mat: 'metal' });
+    for (let i = 0; i < 22; i++) folk(b, MX - 2.5 + rng() * 5, -0.7 - rng() * 0.95, rng);
+    // the guard at the gate
+    for (const s of [-1, 1]) folk(b, MX + s * 0.18, MZ + 0.32, () => 0.3, Y + 0.07, 1.05);
+
+    // ----- the Plaza de Armas and the old centre -----
+    const PX = -2.6;
+    cathedral(b, PX, -2.2);
+    plazaDeArmas(b, -4.1, -0.1, -0.62, -2.0, rng);
+    audiencia(b, stoneWalls, -0.6, -2.55);
+    portalBlock(b, stoneWalls, -5.05, -1.65, 1.6);
+    church(b, -7.3, -1.25);
+    entel(b, -4.35, -4.25);
+    santaLucia(b, rng);
+    block(b, stoneWalls, -2.0, -4.75, 1.5, 1.05, 0.9, { bay: 0.26, roof: 'hip' });
+    block(b, stoneWalls, -0.3, -4.2, 1.2, 1.2, 0.9, { bay: 0.26, v1: 0.75 });
+    block(b, flatWalls, -3.05, -6.0, 1.4, 0.9, 0.8, { bay: 0.22, v1: 0.75 });
+    block(b, stoneWalls, -9.4, -2.4, 1.6, 1.3, 1.3, { bay: 0.26, roof: 'hip' });
+    block(b, flatWalls, -9.6, -4.4, 1.3, 1.5, 0.9, { bay: 0.22 });
+    block(b, stoneWalls, -5.0, -3.05, 1.2, 0.95, 0.8, { bay: 0.26, v1: 0.75, roof: 'hip' });
 
     // ----- Cerro San Cristobal -----
     const sy = Y + SUMMIT.h;
     virgin(b, SUMMIT.x, sy, SUMMIT.z);
+    // the summit terrace with the open-air sanctuary below the statue
+    b.add(G.cyl(0.62, 0.66, 0.05, 16, { base: true }), '#d8d1c2', { at: [SUMMIT.x + 0.1, sy - 0.04, SUMMIT.z + 0.25], scale: [1, 1, 0.55] });
+    for (let i = 0; i < 4; i++) b.add(G.cyl(0.5 - i * 0.07, 0.5 - i * 0.07, 0.03, 16, 0), '#cfc6b4', { at: [SUMMIT.x + 0.1, sy + 0.01 + i * 0.03, SUMMIT.z + 0.36], scale: [1, 1, 0.45] });
+    b.add(G.box(0.24, 0.16, 0.14, { base: true }), '#eee8dc', { at: [SUMMIT.x - 0.42, sy - 0.02, SUMMIT.z + 0.18] });
+    b.add(G.prism(0.28, 0.1, 0.18), '#a9634c', { at: [SUMMIT.x - 0.42, sy + 0.14, SUMMIT.z + 0.18], rot: [0, PI / 2, 0], mat: 'flat' });
+    b.add(G.box(0.012, 0.14, 0.012, { base: true }), '#f2f2f2', { at: [SUMMIT.x - 0.42, sy + 0.23, SUMMIT.z + 0.18] });
+    b.add(G.box(0.07, 0.012, 0.012), '#f2f2f2', { at: [SUMMIT.x - 0.42, sy + 0.33, SUMMIT.z + 0.18] });
+    for (let i = 0; i < 8; i++) folk(b, SUMMIT.x - 0.25 + rng() * 0.7, SUMMIT.z + 0.2 + rng() * 0.25, rng, sy + 0.02, 0.8);
     mast(b, 3.55, Y + hillH(3.55, -5.15) - 0.05, -5.15, 0.95);
     mast(b, 5.9, Y + hillH(5.9, -5.2) - 0.05, -5.2, 0.7);
+    mast(b, 3.1, Y + hillH(3.1, -5.45) - 0.05, -5.45, 0.55);
     // woods on the lower slopes
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < 170; i++) {
       const x = 0.2 + rng() * 9.8;
       const z = -6.2 + rng() * 3.0;
       const h = hillH(x, z);
-      if (h < 0.06 || h > 1.75) continue;
-      if (Math.abs(x - lerp(6.2, 5.0, (h / 2.3))) < 0.22 && z > -4.9) continue; // keep the funicular clear
+      if (h < 0.06 || h > 1.85) continue;
+      if (Math.abs(x - lerp(6.2, 5.0, h / 2.3)) < 0.22 && z > -4.9) continue; // keep the funicular clear
       const s = 0.1 + rng() * 0.1;
       const dark = rng() > 0.5;
       b.add(G.ico(s, 0), dark ? '#2f6338' : '#447c3f', { at: [x, Y + h + s * 0.6, z], scale: [1, 1.25, 1], to: dark ? '#4f8a48' : '#6fa552', mat: 'flat' });
     }
-    // funicular: track, stations and a red car
+    // funicular: track on its trestle, stations and a red car
     const F0 = [6.25, -3.42];
     const F1 = [5.08, -4.72];
     const track = [];
@@ -995,12 +1887,14 @@ export default {
         const off = [s * 0.04 * 0.74, 0.022, s * 0.04 * 0.67];
         b.add(beam([track[i][0] + off[0], track[i][1] + off[1], track[i][2] + off[2]], [track[i + 1][0] + off[0], track[i + 1][1] + off[1], track[i + 1][2] + off[2]], 0.018), '#5c6066', { mat: 'metal' });
       }
+      b.add(G.box(0.03, 0.08, 0.03, { base: true }), '#bdb6a6', { at: [track[i][0], track[i][1] - 0.09, track[i][2]] });
     }
     // lower station: a small stone lodge with a turret
     b.add(G.box(0.5, 0.26, 0.34, { base: true }), '#d8cdb6', { at: [6.42, Y, -3.3], to: '#e9e0cc' });
     b.add(taper(0.56, 0.4, 0.3, 0.06, 0.13), '#a9634c', { at: [6.42, Y + 0.26, -3.3], to: '#c98a6c', mat: 'flat' });
     b.add(facet(G.cyl(0.085, 0.09, 0.42, 8, { base: true })), '#dccfb6', { at: [6.7, Y, -3.2], to: '#eee6d4', mat: 'flat' });
     b.add(facet(G.cone(0.115, 0.16, 8, { base: true })), '#a9634c', { at: [6.7, Y + 0.42, -3.2], mat: 'flat' });
+    b.add(G.extrude([[-0.06, 0], [0.06, 0], [0.06, 0.12], [0, 0.16], [-0.06, 0.12]], 0.02), '#4a3a2e', { at: [6.42, Y, -3.12] });
     // upper station
     b.add(G.rbox(0.3, 0.16, 0.22, 0.02, { base: true }), '#e9e0cc', { at: [F1[0] - 0.04, track[14][1] - 0.04, F1[1] - 0.06] });
     b.add(taper(0.36, 0.28, 0.2, 0.04, 0.08), '#a9634c', { at: [F1[0] - 0.04, track[14][1] + 0.12, F1[1] - 0.06], mat: 'flat' });
@@ -1009,122 +1903,131 @@ export default {
     const K0 = [5.5, sy + 0.2, -4.95];
     const K1 = [8.55, Y + 0.42, -4.35];
     b.add(beam(K0, K1, 0.012), '#3d444c', {});
-    b.add(G.box(0.3, 0.2, 0.24, { base: true }), '#e9e0cc', { at: [K0[0] - 0.05, sy - 0.02, K0[2]] });
-    b.add(G.box(0.36, 0.03, 0.3, { base: true }), '#a9634c', { at: [K0[0] - 0.05, sy + 0.18, K0[2]] });
+    b.add(beam([K0[0], K0[1], K0[2] - 0.1], [K1[0], K1[1], K1[2] - 0.1], 0.01), '#3d444c', {});
+    b.add(G.box(0.3, 0.2, 0.3, { base: true }), '#e9e0cc', { at: [K0[0] - 0.05, sy - 0.02, K0[2] - 0.05] });
+    b.add(G.box(0.36, 0.03, 0.36, { base: true }), '#a9634c', { at: [K0[0] - 0.05, sy + 0.18, K0[2] - 0.05] });
     b.add(G.rbox(0.42, 0.34, 0.34, 0.03, { base: true }), '#e3e6e8', { at: [K1[0] + 0.1, Y, K1[2]], to: '#f4f5f6' });
     b.add(G.box(0.5, 0.04, 0.42, { base: true }), '#d5392e', { at: [K1[0] + 0.1, Y + 0.38, K1[2]], mat: 'paint' });
     for (const t of [0.34, 0.68]) {
       const x = lerp(K0[0], K1[0], t);
-      const z = lerp(K0[2], K1[2], t);
+      const z = lerp(K0[2], K1[2], t) - 0.05;
       const yTop = lerp(K0[1], K1[1], t);
       const g = Y + Math.max(0, hillH(x, z));
       b.add(G.cyl(0.02, 0.035, yTop - g + 0.03, 6, { base: true }), '#e6e9eb', { at: [x, g - 0.03, z], mat: 'paint' });
       b.add(G.box(0.03, 0.03, 0.2), '#e6e9eb', { at: [x, yTop + 0.01, z], mat: 'paint' });
     }
 
-    // ----- Sanhattan -----
-    const TX = 9.55;
-    const TZ = -2.45;
-    // Costanera Center mall: the podium the great tower stands in
-    b.add(G.rbox(2.9, 0.44, 2.0, 0.05, { base: true }), '#d9dee2', { at: [TX + 0.45, Y, TZ + 0.05], to: '#f1f3f4' });
-    b.add(G.box(2.6, 0.2, 2.02, { base: true }), '#2a5f8f', { at: [TX + 0.45, Y + 0.08, TZ + 0.05], to: '#6fb0dc', mat: 'glass' });
-    b.add(G.box(2.92, 0.2, 1.7, { base: true }), '#2a5f8f', { at: [TX + 0.45, Y + 0.08, TZ + 0.05], to: '#6fb0dc', mat: 'glass' });
-    for (let i = 0; i < 9; i++) b.add(G.box(0.03, 0.26, 2.04, { base: true }), '#eef1f3', { at: [TX + 0.45 - 1.2 + i * 0.3, Y + 0.05, TZ + 0.05] });
-    b.add(G.rbox(2.98, 0.05, 2.08, 0.02, { base: true }), '#fafbfb', { at: [TX + 0.45, Y + 0.44, TZ + 0.05] });
-    b.add(G.box(2.7, 0.02, 1.8, { base: true }), '#b7bec4', { at: [TX + 0.45, Y + 0.49, TZ + 0.05] });
-    // skylights and a red sign on the mall roof
-    for (let i = 0; i < 3; i++) {
-      b.add(G.prism(0.22, 0.09, 0.9), '#7fbfe6', { at: [TX + 1.0 + i * 0.3, Y + 0.51, TZ + 0.35], mat: 'glass' });
-    }
-    b.add(G.box(0.7, 0.14, 0.03, { base: true }), '#d5392e', { at: [TX + 0.9, Y + 0.25, TZ + 1.065], mat: 'paint' });
-    b.add(G.box(0.5, 0.2, 0.3, { base: true }), '#c6ccd1', { at: [TX - 0.6, Y + 0.51, TZ - 0.6], mat: 'metal' });
-    costanera(b, TX, TZ);
-    // lower towers of the centre, on the podium
-    glassTower(b, TX + 1.42, TZ - 0.55, { w: 0.6, d: 0.5, h: 1.25, lo: '#2f7aa8', hi: '#8fd0e6', crown: 'frame', taper: 1 });
-    titanium(b, 12.45, -3.55);
-    roundTower(b, 13.2, -1.75, 0.34, 1.85, '#2b7397', '#95d2e4');
-    glassTower(b, 7.75, -3.85, { w: 0.72, d: 0.62, h: 2.05, lo: '#356fa6', hi: '#a9d3f0', crown: 'step', taper: 0.93 });
-    // further east along Avenida Apoquindo
-    glassTower(b, 14.75, -3.3, { w: 0.8, d: 0.66, h: 2.45, lo: '#2c6aa8', hi: '#a4d2f2', crown: 'slant', taper: 0.95 });
-    glassTower(b, 17.45, -3.5, { w: 0.74, d: 0.62, h: 2.0, lo: '#2f7aa8', hi: '#98d4e8', crown: 'frame', taper: 0.96 });
-    glassTower(b, 20.3, -3.2, { w: 0.7, d: 0.6, h: 1.7, lo: '#35689e', hi: '#a9d0ee', crown: 'step', taper: 0.94 });
-    block(b, flatWalls, 16.05, -2.0, 1.3, 1.5, 0.9, { bay: 0.22, trim: '#fbfaf6' });
-    block(b, flatWalls, 18.85, -2.2, 1.4, 1.15, 1.0, { bay: 0.22, v1: 0.75, trim: '#fbfaf6' });
-    block(b, flatWalls, 21.6, -2.1, 1.2, 1.4, 1.0, { bay: 0.22, trim: '#fbfaf6' });
-    // quieter blocks filling in behind
-    for (const [x, z, w, h, d] of [[10.6, -4.9, 1.2, 1.1, 0.8], [13.9, -4.8, 1.1, 1.3, 0.8], [16.2, -4.7, 1.3, 1.0, 0.8], [18.7, -4.9, 1.2, 1.35, 0.8], [21.2, -4.7, 1.2, 1.0, 0.8]]) {
-      block(b, flatWalls, x, z, w, h, d, { bay: 0.22, v1: h > 1.2 ? 1 : 0.75, trim: '#f3f0e8' });
-    }
-
-    // ----- the old centre, west of the palace -----
-    church(b, -1.85, -1.35);
-    entel(b, -3.55, -4.0);
-    block(b, stoneWalls, -4.75, -2.3, 2.1, 1.3, 1.5, { bay: 0.26, roof: 'hip', pitch: 0.24 });
-    block(b, stoneWalls, -7.6, -2.5, 1.9, 1.75, 1.3, { bay: 0.26 });
-    block(b, stoneWalls, -0.75, -4.2, 1.5, 1.1, 0.9, { bay: 0.26, v1: 0.75, roof: 'hip' });
-    block(b, stoneWalls, -5.6, -4.6, 1.6, 1.25, 0.9, { bay: 0.26 });
-    block(b, flatWalls, -8.2, -4.7, 1.3, 1.6, 0.9, { bay: 0.22 });
-    block(b, stoneWalls, -10.4, -2.6, 1.8, 1.4, 1.3, { bay: 0.26, roof: 'hip' });
-
-    // ----- parks, trees and street furniture in the landmark zone -----
-    lawn(b, 5.95, 8.05, -2.9, -0.72, '#74a355'); // Parque Forestal
+    // ----- Parque Forestal -----
+    lawn(b, 5.95, 8.05, -2.9, -0.72, '#74a355');
     b.add(G.cyl(0.2, 0.22, 0.06, 14, { base: true }), '#e2dccf', { at: [7.0, Y + 0.03, -1.75] });
     b.add(G.cyl(0.16, 0.16, 0.02, 14, { base: true }), '#5fa8cf', { at: [7.0, Y + 0.08, -1.75], mat: 'glass' });
     b.add(G.cyl(0.03, 0.05, 0.16, 8, { base: true }), '#e2dccf', { at: [7.0, Y + 0.08, -1.75] });
+    b.add(G.box(0.12, 0.012, 2.1, { base: true }), '#d9cfb8', { at: [7.0, Y + 0.03, -1.8] });
     for (const [x, z, s, o] of [[6.2, -1.0, 0.95, 0], [7.85, -1.05, 0.9, 1], [6.15, -2.35, 1.05, 1], [7.8, -2.5, 1.0, 0], [7.2, -2.95, 0.9, 0], [6.6, -2.75, 0.8, 0]]) plane(b, x, z, s, !!o);
     PROPS.bench(b, 6.55, -1.5, { y: Y, rot: PI / 2 });
     PROPS.bench(b, 7.45, -1.5, { y: Y, rot: -PI / 2 });
-    lamp(b, 5.8, -0.62, -1, 0.9);
-    lamp(b, 8.2, -0.62, -1, 0.9);
-    for (const [x, z, s, o] of [[-0.4, -1.0, 0.9, 1], [-0.25, -2.6, 1.0, 0], [-3.1, -1.1, 0.95, 0], [-3.35, -2.4, 0.9, 1], [-6.2, -1.3, 1.0, 0], [-6.3, -3.0, 0.9, 0], [-9.0, -1.4, 0.95, 1],
-      [11.6, -0.95, 0.75, 0], [12.4, -0.95, 0.75, 1], [14.0, -1.2, 0.95, 0], [15.0, -1.5, 0.9, 1], [17.1, -1.5, 1.0, 0], [17.6, -2.4, 0.9, 0], [20.0, -1.6, 0.95, 1], [20.4, -2.1, 0.9, 0],
-      [9.2, -4.7, 0.9, 0], [12.2, -5.0, 0.9, 0], [15.1, -4.9, 0.85, 0], [-2.4, -4.6, 0.9, 0], [-4.2, -4.4, 0.85, 1]]) plane(b, x, z, s, !!o);
-    for (const x of [8.5, 9.1, 10.3, 10.9]) palm(b, x, -1.05, 0.6);
-    lawn(b, 13.6, 15.4, -1.75, -0.8, '#74a355');
-    lawn(b, 16.9, 17.9, -2.8, -1.2, '#74a355');
-    lawn(b, -1.0, 0.0, -3.0, -0.8, '#74a355');
-    lawn(b, -3.6, -2.9, -2.9, -0.8, '#74a355');
-    for (const x of [-4.4, -1.1, 11.2, 14.3, 17.2]) lamp(b, x, -0.62, -1, 0.9);
+    for (let i = 0; i < 10; i++) folk(b, 6.1 + rng() * 1.8, -1.0 - rng() * 1.7, rng, Y + 0.03);
+    lamp(b, 5.8, -0.66, -1, 0.85);
+    lamp(b, 8.2, -0.66, -1, 0.85);
 
-    // ----- street dressing beside the crossing -----
-    const rows = game.rows;
-    for (let r = 1; r < rows.length - 1; r++) {
-      if (rows[r].kind !== 'safe') continue;
-      const z = r + 0.5;
-      const grass = rows[r].style === 'grass';
-      for (const [x, k] of [[-1.9, 0], [-3.5, 1], [-5.3, 0], [-7.1, 1], [-9.0, 0], [14.9, 1], [16.5, 0], [18.3, 1], [20.1, 0], [22.0, 1]]) {
-        if (k && grass) palm(b, x, z, 0.78);
-        else plane(b, x, z, 0.95, x < -5 || x > 20);
-      }
-      for (const x of [-2.7, -6.2, 15.7, 19.2]) lamp(b, x, z - 0.05, 1, 1.15);
+    // ----- Costanera Center -----
+    const TX = 9.55;
+    const TZ = -2.45;
+    const PXc = TX + 0.45;
+    // the mall: two stepped storeys of glass bands and white floor plates
+    b.add(G.rbox(2.9, 0.06, 2.0, 0.03, { base: true }), '#d9dee2', { at: [PXc, Y, TZ + 0.05] });
+    for (let i = 0; i < 3; i++) {
+      const w = 2.86 - i * 0.12;
+      const dd = 1.96 - i * 0.1;
+      const yy = Y + 0.06 + i * 0.14;
+      b.add(G.box(w - 0.04, 0.11, dd - 0.04, { base: true }), '#2a5f8f', { at: [PXc, yy, TZ + 0.05], to: '#7fbfe6', mat: 'glass' });
+      b.add(G.rbox(w, 0.03, dd, 0.012, { base: true }), '#f4f6f7', { at: [PXc, yy + 0.11, TZ + 0.05] });
     }
-    const zn = rows.length - 1 + 0.55;
-    for (const [x, o] of [[-1.8, 0], [-4.4, 1], [-6.6, 0], [-8.8, 0], [14.8, 0], [18.6, 1], [20.8, 0]]) plane(b, x, zn, 0.98, !!o);
-    for (const x of [-5.5, 15.9, 19.7]) lamp(b, x, zn - 0.3, -1, 1.15);
-    kiosk(b, -3.1, zn + 0.1);
-    busStop(b, 16.9, zn + 0.05);
-    PROPS.bench(b, -7.7, zn + 0.1, { y: Y });
-    PROPS.bench(b, 19.8, zn + 0.5, { y: Y });
+    for (let i = 0; i < 12; i++) b.add(G.box(0.02, 0.4, 0.02, { base: true }), '#eef1f3', { at: [PXc - 1.38 + i * 0.25, Y + 0.06, TZ + 1.04] });
+    b.add(G.box(1.0, 0.05, 0.2, { base: true }), '#f4f6f7', { at: [PXc - 0.55, Y + 0.24, TZ + 1.1] });
+    b.add(G.box(0.8, 0.1, 0.02, { base: true }), '#d5392e', { at: [PXc + 0.75, Y + 0.3, TZ + 1.06], mat: 'paint' });
+    b.add(G.box(0.62, 0.035, 0.022, { base: true }), '#ffffff', { at: [PXc + 0.75, Y + 0.33, TZ + 1.07] });
+    // roof: skylight ridges, plant and a terrace
+    for (let i = 0; i < 4; i++) b.add(G.prism(0.2, 0.08, 1.0), '#7fbfe6', { at: [PXc + 0.55 + i * 0.24, Y + 0.48, TZ + 0.35], mat: 'glass' });
+    b.add(G.box(0.5, 0.18, 0.3, { base: true }), '#c6ccd1', { at: [TX - 0.75, Y + 0.48, TZ - 0.65], mat: 'metal' });
+    for (let i = 0; i < 6; i++) folk(b, PXc - 1.2 + rng() * 2.2, TZ + 1.2 + rng() * 0.3, rng);
+    costanera(b, q, TX, TZ);
+    // the lower towers of the centre on the podium
+    glassTower(b, q, TX + 1.42, TZ - 0.55, { w: 0.6, d: 0.52, h: 1.3, strip: CW.fins, crown: 'frame', taper: 1, clo: '#2f7aa8', chi: '#8fd0e6' });
+    glassTower(b, q, TX - 0.95, TZ - 0.75, { w: 0.5, d: 0.46, h: 0.8, strip: CW.fins, crown: 'frame', taper: 1, clo: '#2f7aa8', chi: '#8fd0e6' });
+
+    // ----- Sanhattan -----
+    titanium(b, 12.05, -4.0);
+    glassTower(b, q, 7.75, -3.95, { w: 0.72, d: 0.62, h: 2.0, strip: CW.grid, crown: 'step', taper: 0.93, clo: '#2f7f86', chi: '#a5d8d6' });
+    glassTower(b, q, 14.55, -3.55, { w: 0.82, d: 0.66, h: 2.45, strip: CW.ribbon, crown: 'slant', taper: 0.95, clo: '#2c6aa8', chi: '#a4d2f2' });
+    roundTower(b, q, 16.9, -2.85, 0.36, 1.95, CW.fins);
+    glassTower(b, q, 18.65, -3.75, { w: 0.86, d: 0.72, h: 2.3, chamfer: 0.16, strip: CW.grid, crown: 'step', taper: 0.95, clo: '#2f7f86', chi: '#a5d8d6' });
+    glassTower(b, q, 20.55, -2.95, { w: 0.74, d: 0.62, h: 1.75, strip: CW.cost, bay: 0.06, crown: 'frame', taper: 0.97 });
+    glassTower(b, q, 13.05, -5.2, { w: 0.7, d: 0.6, h: 1.4, strip: CW.fins, crown: 'frame', taper: 1 });
+    glassTower(b, q, 22.4, -4.4, { w: 0.8, d: 0.66, h: 1.5, strip: CW.ribbon, crown: 'step', taper: 0.96 });
+    gam(b, 14.6, -1.5);
+    for (let i = 0; i < 12; i++) folk(b, 13.2 + rng() * 2.8, -0.75 - rng() * 0.25, rng);
+    block(b, flatWalls, 18.35, -1.75, 1.25, 1.0, 0.9, { bay: 0.22, trim: '#fbfaf6' });
+    block(b, flatWalls, 20.55, -1.45, 1.2, 0.75, 0.7, { bay: 0.22, v1: 0.75, trim: '#fbfaf6' });
+    block(b, flatWalls, 22.4, -2.3, 1.2, 1.3, 1.0, { bay: 0.22, trim: '#fbfaf6' });
+    for (const [x, z, w, h, d] of [[11.0, -5.6, 1.0, 0.9, 0.7], [15.9, -5.0, 1.3, 1.1, 0.8], [17.3, -5.7, 1.2, 0.8, 0.7], [20.3, -5.1, 1.2, 1.15, 0.8], [-1.2, -6.2, 1.2, 0.7, 0.7]]) {
+      block(b, flatWalls, x, z, w, h, d, { bay: 0.22, v1: h > 1.0 ? 1 : 0.75, trim: '#f3f0e8' });
+    }
+
+    // ----- the back of the valley: low roofs and trees up to the foothills -----
+    for (const [x, z, w, h, d] of [[13.9, -6.3, 1.3, 0.6, 0.6], [15.6, -6.4, 1.0, 0.5, 0.5], [19.0, -6.3, 1.4, 0.6, 0.6], [21.4, -6.0, 1.2, 0.75, 0.6], [-4.6, -6.5, 1.2, 0.5, 0.5], [-9.2, -6.1, 1.4, 0.6, 0.6]]) {
+      block(b, flatWalls, x, z, w, h, d, { bay: 0.22, v1: 0.5, trim: '#f3f0e8', roof: 'hip', pitch: 0.12, tile: '#b9775c', tile2: '#d09174' });
+    }
+    for (let i = 0; i < 60; i++) {
+      const x = rng() < 0.6 ? 11 + rng() * 12 : -10 + rng() * 6;
+      const z = -4.9 - rng() * 1.8;
+      if (luciaH(x, z) > 0) continue;
+      const s = 0.12 + rng() * 0.1;
+      b.add(G.ico(s, 0), rng() > 0.5 ? '#3f7742' : '#5f8f46', { at: [x, Y + s * 0.8, z], scale: [1, 1.1, 1], to: '#86ad55', mat: 'flat' });
+    }
+
+    // ----- trees and lamps along the front of the band -----
+    for (const [x, z, s, o] of [[11.65, -0.9, 0.75, 0], [12.5, -0.95, 0.72, 1], [16.4, -1.0, 0.8, 0], [17.4, -1.05, 0.78, 1], [19.5, -0.95, 0.8, 0], [21.5, -0.9, 0.78, 1],
+      [16.5, -4.4, 0.8, 0], [19.6, -4.4, 0.85, 1], [-6.0, -0.9, 0.78, 1], [-8.4, -0.95, 0.8, 0], [-6.35, -2.75, 0.85, 0], [-8.6, -3.4, 0.8, 1], [-3.7, -3.0, 0.75, 0], [-1.2, -3.4, 0.8, 1]]) plane(b, x, z, s, !!o);
+    for (const x of [-7.9, -4.3, 11.2, 13.5, 15.7, 19.0, 21.0]) lamp(b, x, -0.66, -1, 0.85);
+    for (let i = 0; i < 24; i++) folk(b, -9 + rng() * 31, -0.6 - rng() * 0.2, rng);
+    kiosk(b, 13.15, -0.95);
+    busStop(b, 19.9, -0.78);
 
     object.add(b.build());
     object.add(texMesh(palaceWalls, palaceTex()));
     object.add(texMesh(stoneWalls, stoneTex.map));
     object.add(texMesh(flatWalls, flatTex.map));
+    const glass = new THREE.Mesh(q.geometry(), new THREE.MeshStandardMaterial({ map: curtainTex(), vertexColors: true, roughness: 0.28, metalness: 0.4 }));
+    glass.castShadow = true;
+    glass.receiveShadow = true;
+    glass.name = 'santiago-curtain-walls';
+    object.add(glass);
+    // granite paving under everything, from the far pavement back to the mountains
+    const pav = bandPaving();
+    pav.repeat.set(40, 6.7);
+    const paving = new THREE.Mesh(new THREE.PlaneGeometry(40, 6.7), new THREE.MeshStandardMaterial({ map: pav, roughness: 0.95 }));
+    paving.rotation.x = -PI / 2;
+    paving.position.set(6.5, Y + 0.0015, -3.85);
+    paving.receiveShadow = true;
+    object.add(paving);
 
     // ----- things that move -----
-    // the great flag in front of the palace
-    const mastH = 2.75;
-    const big = flag(drawFlag, { h: mastH, w: 1.05, fh: 0.68 });
-    big.position.set(MX, Y, -0.78);
+    // the Bicentennial flag on its great mast in front of the palace
+    const mastH = 2.95;
+    const big = flag(drawFlag, { h: mastH, w: 1.15, fh: 0.74 });
+    big.position.set(MX, Y, -0.8);
+    big.children[0].visible = false;
     object.add(big);
     const fb = new Bake();
-    fb.add(G.cyl(0.07, 0.09, 0.06, 10, { base: true }), '#d9d3c6', { at: [MX, Y, -0.78] });
-    fb.add(G.cyl(0.022, 0.03, mastH, 8, { base: true }), '#eef0f1', { at: [MX, Y, -0.78], mat: 'paint' });
+    fb.add(G.cyl(0.12, 0.14, 0.05, 12, { base: true }), '#cfc6b4', { at: [MX, Y, -0.8] });
+    fb.add(G.cyl(0.07, 0.09, 0.06, 10, { base: true }), '#d9d3c6', { at: [MX, Y + 0.05, -0.8] });
+    fb.add(G.cyl(0.018, 0.03, mastH, 8, { base: true }), '#eef0f1', { at: [MX, Y, -0.8], mat: 'metal' });
+    fb.add(G.sphere(0.035, 8, 6), '#e2b84a', { at: [MX, Y + mastH + 0.02, -0.8], mat: 'metal' });
     // the funicular car
-    fb.add(G.box(0.01, 0.01, 0.01), '#000000', { at: [0, -5, 0], mat: 'paint' });
-    object.add(fb.build());
-
     const car = new THREE.Group();
+    fb.add(G.box(0.001, 0.001, 0.001), '#000000', { at: [MX, -1, -0.8], mat: 'metal' });
+    object.add(fb.build());
     {
       const cb = new Bake();
       cb.add(G.rbox(0.17, 0.13, 0.3, 0.025, { base: true }), '#d5392e', { at: [0, 0.02, 0], mat: 'paint' });
@@ -1132,26 +2035,22 @@ export default {
       cb.add(G.rbox(0.19, 0.025, 0.32, 0.01, { base: true }), '#f4f1e8', { at: [0, 0.15, 0], mat: 'paint' });
       car.add(cb.build());
     }
-    const dxT = F1[0] - F0[0];
-    const dzT = F1[1] - F0[1];
     car.rotation.order = 'YXZ';
-    car.rotation.y = Math.atan2(dxT, dzT);
+    car.rotation.y = Math.atan2(F1[0] - F0[0], F1[1] - F0[1]);
     object.add(car);
 
-    // cable-car gondolas
-    const gondolas = [];
+    // cable-car gondolas, one instanced mesh
+    let gondolas;
     {
       const gb = new Bake();
       gb.add(G.box(0.012, 0.09, 0.012, { base: true }), '#3d444c', { at: [0, -0.09, 0], mat: 'paint' });
       gb.add(G.rbox(0.12, 0.11, 0.1, 0.03), '#f2c230', { at: [0, -0.14, 0], mat: 'paint' });
       gb.add(G.box(0.124, 0.04, 0.08), '#2b3745', { at: [0, -0.125, 0], mat: 'paint' });
       const proto = gb.build().children[0];
-      for (let i = 0; i < 4; i++) {
-        const m = new THREE.Mesh(proto.geometry, proto.material);
-        m.castShadow = true;
-        object.add(m);
-        gondolas.push(m);
-      }
+      gondolas = new THREE.InstancedMesh(proto.geometry, proto.material, 6);
+      gondolas.castShadow = true;
+      gondolas.frustumCulled = false;
+      object.add(gondolas);
     }
 
     // condors circling over the hill
@@ -1167,14 +2066,12 @@ export default {
         const tx = -Math.sin(a);
         const tz = Math.cos(a);
         const s = 0.15;
-        // two swept wings
         pos.push(bx, by, bz, bx + tz * s + tx * -0.05, by + 0.035, bz - tx * s + tz * -0.05, bx + tx * 0.06, by, bz + tz * 0.06);
         pos.push(bx, by, bz, bx + tx * 0.06, by, bz + tz * 0.06, bx - tz * s + tx * -0.05, by + 0.035, bz + tx * s + tz * -0.05);
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#2a2a33', side: THREE.DoubleSide }));
-      birds.add(m);
+      birds.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#2a2a33', side: THREE.DoubleSide })));
       birds.position.set(4.9, Y + 3.25, -4.2);
       object.add(birds);
     }
@@ -1183,16 +2080,15 @@ export default {
     const beacons = new THREE.Mesh(
       mergeGeometries([
         new THREE.SphereGeometry(0.035, 8, 6).translate(TX + 0.06, Y + 5.12, TZ - 0.05),
-        new THREE.SphereGeometry(0.03, 8, 6).translate(12.45, Y + 4.36, -3.55),
+        new THREE.SphereGeometry(0.03, 8, 6).translate(12.05, Y + 4.36, -4.0),
         new THREE.SphereGeometry(0.03, 8, 6).translate(3.55, Y + hillH(3.55, -5.15) + 1.14, -5.15),
+        new THREE.SphereGeometry(0.03, 8, 6).translate(-4.35, Y + 3.95, -4.25),
       ], false),
       new THREE.MeshBasicMaterial({ color: '#ff4a3a', toneMapped: false, fog: false }),
     );
     object.add(beacons);
 
-    const place = (o, p0, p1, k) => o.position.set(lerp(p0[0], p1[0], k), lerp(p0[1], p1[1], k), lerp(p0[2], p1[2], k));
-    void palace;
-
+    const M4 = new THREE.Matrix4();
     return {
       object,
       update(t) {
@@ -1209,15 +2105,23 @@ export default {
         const u = f - i;
         car.position.set(lerp(a[0], c[0], u), lerp(a[1], c[1], u) + 0.02, lerp(a[2], c[2], u));
         car.rotation.x = -Math.atan2(c[1] - a[1], Math.hypot(c[0] - a[0], c[2] - a[2]));
-        for (let n = 0; n < gondolas.length; n++) {
-          let g = (t * 0.022 + n * 0.25) % 1;
+        for (let n = 0; n < 6; n++) {
+          let g = (t * 0.02 + n / 6) % 1;
           if (n % 2) g = 1 - g;
-          place(gondolas[n], K0, K1, g);
-          gondolas[n].position.z += n % 2 ? 0.05 : -0.05;
+          const zo = n % 2 ? -0.1 : 0;
+          M4.makeTranslation(lerp(K0[0], K1[0], g), lerp(K0[1], K1[1], g), lerp(K0[2], K1[2], g) + zo);
+          gondolas.setMatrixAt(n, M4);
         }
+        gondolas.instanceMatrix.needsUpdate = true;
         birds.rotation.y = t * 0.22;
         beacons.visible = t % 1.6 < 0.9;
       },
     };
+  },
+
+  // Detail for the playing field: flat paint, puddles and leaves on the cells
+  // the walker uses, and slim lamp posts only in the hedge by the photo spots.
+  field(ctx) {
+    return fieldArt(ctx);
   },
 };
