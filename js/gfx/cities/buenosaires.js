@@ -10,6 +10,7 @@
 
 import { THREE, Bake, G, PROPS, canvasTex, flag, mulberry, col } from '../kit.js';
 import { PAVE_H, WATER_H } from '../ground.js';
+import { mergeGeometries } from '../../../vendor/BufferGeometryUtils.js';
 import { CENTER } from '../../world.js';
 
 const Y = PAVE_H;
@@ -2204,15 +2205,19 @@ function buoy(b, x, y, z, red) {
   b.add(G.box(0.07, 0.015, 0.07), '#f4f3ee', { at: [x, y + 0.03, z] });
 }
 
-// The face of a Puerto Madero dock wall, two units wide and as tall as the
-// drop from the quay to below the water: courses of old red brick between
-// granite piers, a granite plinth stained green at the waterline, and an iron
-// mooring ring on a plate with its rust streak.
+// Puerto Madero's dock, two units wide, in one texture. Top half: the face of
+// the dock wall, as tall as the drop from the quay to below the water:
+// courses of old red brick between granite piers, a granite plinth stained
+// green at the waterline, and an iron mooring ring with its rust streak.
+// Bottom half: the paving of a quay, one row deep: worn brick setts between
+// bands of granite along both edges.
 let DOCK_WALL = null;
 function dockWallTex() {
   if (DOCK_WALL) return DOCK_WALL;
-  DOCK_WALL = canvasTex(512, 128, (c, w, h) => {
+  DOCK_WALL = canvasTex(512, 256, (c, w) => {
+    const h = 128;
     const rng = mulberry(77);
+    quayPaving(c, w, rng);
     c.fillStyle = '#d6cfc4';
     c.fillRect(0, 0, w, h);
     // brick, English bond, darker and damper towards the water
@@ -2283,6 +2288,41 @@ function dockWallTex() {
   });
   DOCK_WALL.wrapS = THREE.RepeatWrapping;
   return DOCK_WALL;
+}
+
+function quayPaving(c, w, rng) {
+  c.save();
+  c.translate(0, 128);
+  c.fillStyle = '#9c7f70';
+  c.fillRect(0, 0, w, 128);
+  // brick setts in stretcher bond, running along the quay
+  for (let j = 0; j < 13; j++) {
+    const y = 15 + j * 7.6;
+    for (let x = -(j % 2) * 9; x < w; x += 18) {
+      const v = rng();
+      const r = 184 - v * 34;
+      const g = 140 - v * 30;
+      const bl = 120 - v * 26;
+      c.fillStyle = `rgb(${r | 0},${g | 0},${bl | 0})`;
+      c.fillRect(x + 1, y + 0.8, 16, 6);
+    }
+  }
+  // granite bands along both edges
+  for (const y of [0, 114]) {
+    for (let x = (y ? 10 : 0) - 20; x < w; x += 26) {
+      const v = 168 + rng() * 26;
+      c.fillStyle = `rgb(${v | 0},${(v - 4) | 0},${(v - 9) | 0})`;
+      c.fillRect(x + 1, y + 1, 24, 12);
+    }
+  }
+  // wear and stains
+  for (let i = 0; i < 260; i++) {
+    c.fillStyle = rng() > 0.5 ? 'rgba(255,240,225,0.08)' : 'rgba(60,35,25,0.08)';
+    c.beginPath();
+    c.arc(rng() * w, 14 + rng() * 100, 2 + rng() * 6, 0, PI * 2);
+    c.fill();
+  }
+  c.restore();
 }
 
 // petals drifted in a long heap along x
@@ -2794,14 +2834,27 @@ export default {
 
       // the far dock wall, the one the camera sees: old red brick on a granite
       // plinth, with iron mooring rings; one textured face over the plain wall
+      // and the brick-paved quays either side, in the same mesh
       const wallH = PAVE_H - (WATER_H - 0.05);
-      const wg = new THREE.PlaneGeometry(xb - xa, wallH);
-      const uv = wg.attributes.uv;
-      for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * ((xb - xa) / 2) + xa / 2);
-      const wall = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ map: dockWallTex(), roughness: 0.92 }));
-      wall.position.set(xm, WATER_H - 0.05 + wallH / 2, zA + 0.004);
+      const sheet = (g, v0, v1, at, rx) => {
+        if (rx) g.rotateX(rx);
+        const uv = g.attributes.uv;
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * ((xb - xa) / 2) + xa / 2, v0 + uv.getY(i) * (v1 - v0));
+        g.translate(at[0], at[1], at[2]);
+        return g;
+      };
+      const parts = [sheet(new THREE.PlaneGeometry(xb - xa, wallH), 0.502, 0.998, [xm, WATER_H - 0.05 + wallH / 2, zA + 0.004])];
+      for (const qr of [w0 - 1, w1 + 1]) {
+        if (!game.rows[qr] || game.rows[qr].style !== 'quay') continue;
+        const [qa, qb] = span(qr, 1.5);
+        const pg = new THREE.PlaneGeometry(qb - qa, d);
+        const uv = pg.attributes.uv;
+        for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * ((qb - qa) / (xb - xa)) + (qa - xa) / (xb - xa));
+        parts.push(sheet(pg, 0.002, 0.498, [(qa + qb) / 2, PAVE_H + 0.0045, F.z(qr)], -PI / 2));
+      }
+      const wall = new THREE.Mesh(mergeGeometries(parts, false), new THREE.MeshStandardMaterial({ map: dockWallTex(), roughness: 0.92 }));
       wall.receiveShadow = true;
-      wall.name = 'buenosaires-dock-wall';
+      wall.name = 'buenosaires-dock';
       object.add(wall);
 
       // granite coping on both quay edges, jointed, with squat iron bollards
@@ -2824,7 +2877,17 @@ export default {
       // the frigate Presidente Sarmiento, moored along the far wall beside the bridge
       const FS = 1.22;
       const fz = zA + 0.06 + 0.22 * FS;
-      const fx = bb ? bb.x0 - 0.35 - 1.95 * FS : xm - 3;
+      // beside the bridge, slid along until no mast stands in front of a photo spot
+      const spotX = game.spots.filter((sp) => sp.row < w0).map((sp) => F.x(sp.col));
+      const fx0 = bb ? bb.x0 - 0.35 - 1.95 * FS : xm - 3;
+      let fx = fx0;
+      for (let k = 0; k < 12; k++) {
+        const x = fx0 - k * 0.2;
+        if ([0.82, 0, -0.74].every((m) => spotX.every((sx) => Math.abs(x + m * FS - sx) > 0.4))) {
+          fx = x;
+          break;
+        }
+      }
       frigate(b, fx, WY - 0.06, fz, FS);
       for (const [px, side] of [[fx + 1.35 * FS, 1], [fx - 1.4 * FS, -1]]) {
         const q = nearest(0, px + side * 0.6);
