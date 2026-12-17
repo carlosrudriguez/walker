@@ -43,7 +43,7 @@ After sharing the baseline, start the following two tasks in parallel. Land mobi
 
 ## 3. Add two-player pass-and-play
 
-**Implemented 17 December 2026.** See [pass-and-play](documentation/pass-and-play.md) for the current handoff rows, first-version defaults and tests. The proposed rows above predate the final layouts.
+**Completed 17 December 2026.** See [pass-and-play](documentation/pass-and-play.md) for the current handoff rows, first-version defaults and tests. The proposed rows above predate the final layouts.
 
 Keep one device, one screen and one active walker. Choose two-player mode, let each player pick **man, woman or non-binary**, then let them choose who goes first. Label the chosen starter A and the other player B for the sequence below.
 
