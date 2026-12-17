@@ -148,7 +148,7 @@ ctx.field = {
 | `deck` | Lima | A raised slab with ramps, railings and piers; cyclists ride along it. Use `deckY(f, z)` for its height. |
 | `piazza` | Rome | Light paving, a plain basin on the fountain cell (`f.fountain`) |
 
-The walkable surface of a feature must stay where the plain version puts it, at the same height, because the walker and the traffic are drawn there by the stage. Model around and under it.
+The walkable surface of a feature must be where the plain version puts it, at the same height, because the walker and the traffic are drawn there by the stage. When you replace a **bridge**, `ground.js` draws only the water beneath it, so your model must include the walkway itself (flat, at `PAVE_H`, covering the whole footprint) and may have open arches. When you replace a **deck** you supply the slab and ramps too (`deckY(f, z)` gives the height). For islands and piazzas the paving stays; model what stands on it.
 
 The field is rebuilt whenever the window changes shape, so `field` and `feature` are called again with a different `ctx.field`. Everything in the field must be placed from `ctx.field`, `ctx.game` and the feature boxes, never from fixed numbers. The band (`build`) is not rebuilt, which is why it must not reach into the field.
 

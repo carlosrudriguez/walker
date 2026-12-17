@@ -1199,6 +1199,11 @@ export function buildGround(game, env, view, skip = new Set(), plain = {}) {
       else s = surfaceOf(cell);
       s.k = cell.deck ? 'road' : cell.k;
       s.style = cell.style;
+      // A bridge the city models itself: draw only the water under it, so the
+      // model can have open arches. The model supplies the walkway.
+      if (cell.feature && cell.feature.type === 'bridge' && skip.has(cell.feature.id)) {
+        s = { mat: 'water', y: WATER_H, k: 'block', style: info.style || 'river' };
+      }
       line[c] = s;
     }
     sf.push(line);
