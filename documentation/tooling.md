@@ -18,7 +18,7 @@ Then open http://localhost:8000. Modules do not load from `file://`.
 node tools/verify.mjs
 ```
 
-Pure Node, runs in a second. Searches for a safe route to every photo spot in every city and fails if any city is too tight. Run it after any change to `js/world.js` or `js/cities.js`. Details in [levels.md](levels.md).
+Pure Node, takes a couple of minutes for all ten cities (`node tools/verify.mjs paris` checks one). Searches for a safe route to every photo spot on four screen shapes and fails if any city is too tight. Run it after any change to `js/world.js` or `js/cities.js`. Details in [levels.md](levels.md).
 
 ## `tools/playthrough.mjs`: does the real game work end to end?
 
@@ -48,11 +48,11 @@ The stage with a frozen clock and optional cameras, for art work.
 | --- | --- |
 | `city=paris` | Which city (id from `js/cities.js`) |
 | `t=12` | Freeze the clock at this time; `live=1` runs in real time |
-| `player=1` | Show the walker; `col=`, `row=`, `face=`, `state=hop\|photo\|dead` |
+| `player=1` | Show the walker; `col=` (counted from the middle column), `row=`, `face=`, `state=hop\|photo\|dead` |
 | `items=1`, `spots=1` | Place pick-ups; mark every photo spot taken |
 | `view=landmarks\|close\|left\|right\|side\|top\|street\|traffic` | Preset cameras |
 | `pos=x,y,z&look=x,y,z` | Any camera |
-| `top=58` | Top inset in px, as the HUD would impose |
+| `top=56` | Top inset in px, as the HUD would impose (default 56) |
 
 In the page, `window.stage` and `window.game` are exposed; `stage.renderer.info` gives draw calls and triangles.
 
@@ -75,6 +75,6 @@ Wait for the game to be ready first: `await page.waitForFunction(() => window.wa
 
 ## What has and has not been verified
 
-Verified in an emulated browser: all ten cities load without errors, the bot clears cities 1, 2 and 10 in the 3D build, every screen at five sizes, touch pad and keyboard.
+Verified in an emulated browser: the level verifier passes for all ten cities on four screen shapes; the bot clears Paris and Lima on the new engine. Before the engine was rebuilt for the level review: all ten cities loaded without errors, every screen was checked at five sizes, and the touch pad and keyboard worked. Those last checks have not been repeated since.
 
 Not verified by anyone yet: real phones and tablets, frame rate on real hardware, Safari and Firefox, the sound by ear, and how the difficulty feels to a human. Say so plainly when you report; do not claim these.

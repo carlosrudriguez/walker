@@ -16,34 +16,49 @@
 }
 ```
 
-`rows` uses three helpers defined at the top of the file:
+`rows` lists the rows between the far pavement and the near pavement, far side first. A city may have as many as it needs. Helpers defined at the top of the file:
 
-- `lane(dir, speed, types, gap, extra)`: `dir` +1 moves right, -1 left; `speed` in cells per second; `types` a weighted mix such as `{ car: 3, taxi: 1 }`; `gap` the min and max cells between vehicles. `extra` can be `BIKE` or `BUS` (lane surface) and `wave(depth, period)` for stop-and-go traffic.
+- `lane(dir, speed, types, gap, extra)`: `dir` +1 moves right, -1 left; `speed` in cells per second; `types` a weighted mix such as `{ car: 3, taxi: 1 }`; `gap` the min and max cells between vehicles. `extra` can be `BIKE` or `BUS` (lane surface), `wave(depth, period)` for stop-and-go traffic and `TWO_WAY` for a strip carrying traffic in both directions.
 - `express(dir, speed, every)`: a nearly empty lane with one very fast vehicle every `every` seconds.
-- `safe('pave' | 'grass')`: a row with no traffic.
+- `safe(style)`: a row with no traffic: `'pave'`, `'grass'`, `'quay'`, `'rambla'`, `'malecon'` and so on.
+- `water(style)`: cannot be walked on; needs a `bridge` feature.
+- `barrier(style)`: cannot be walked on; needs an `island` feature.
+
+`features` lays named things over the rows. `rows` there are indices into the city's `rows`; `at` runs from -1 (the left edge of the narrowest field) to +1 (the right edge), so features keep their place on any screen:
+
+```js
+{ type: 'bridge', id: 'neuf', rows: [3, 4], at: 0, width: 2 }          // a way over water
+{ type: 'island', id: 'angel', row: 5, at: 0, width: 3, narrowWidth: 1 } // a gap in a barrier
+{ type: 'zebra',  id: 'abbey-road', rows: [6, 8], at: -0.9, width: 2 }  // traffic gives way
+{ type: 'deck',   id: 'paz', rows: [1, 9], at: 0.8, width: 2, bikes: { speed: 4.6, gap: [4.5, 8] } }
+```
+
+Rome is the exception: its rows are blank and `build: buildRome` (from `js/rome.js`) generates the labyrinth.
 
 Right-hand traffic puts left-moving lanes on the far side of each road. London does the opposite.
 
 `theme` holds ground colours (`pave`, `grass`, `road`, `plaza`) and vehicle liveries: `cars` (colour list), `taxi` (`body`, `roof`, optional `doors`, `hood`, `sign`), `bus` (`body`, `roof`, `stripe`, optional `double` for double-deckers), `van`, optional `beetle` colours. The 3D models read these; see [vehicles.md](vehicles.md).
 
-`seed` fixes the traffic pattern. Changing it reshuffles gaps and vehicle order without changing difficulty much.
+`seed` fixes the traffic pattern (and Rome's maze). Changing it reshuffles them without changing difficulty much.
 
-## How difficulty rises
+## The cities and their twists
 
-| City | Lanes | New idea |
-| --- | --- | --- |
-| Copenhagen | 6 | Slow bicycles, wide gaps |
-| Paris | 7 | Faster scooter lane |
-| London | 7 | Left-hand traffic, a four-lane block |
-| Barcelona | 8 | Packs of mopeds |
-| Buenos Aires | 8 | Three-lane blocks, long buses |
-| México City | 8 | `wave` lanes (stop and go) |
-| Rome | 8 | Short gaps at speed |
-| Tbilisi | 8 | First `express` lane |
-| Santiago | 9 | Five lanes without a rest |
-| Lima | 9 | Everything at once |
+| City | Twist |
+| --- | --- |
+| Copenhagen | None: slow bicycles, wide gaps |
+| Paris | The Seine lies across the field; cross on one of three bridges |
+| London | Left-hand traffic; the Thames with three bridges; the Abbey Road zebra crossing, where traffic stops for the walker |
+| Barcelona | La Rambla: a two-row pedestrian promenade through the middle |
+| Buenos Aires | The Puerto Madero dock, crossed only on the Puente de la Mujer |
+| México City | Paseo de la Reforma: bike lanes both sides, and a central barrier that can only be crossed at three roundabout islands |
+| Rome | A labyrinth of winding streets, alleys and piazzas; the photo spots are in the piazzas |
+| Tbilisi | The first express lane |
+| Santiago | A very fast two-way cycle track; five lanes without a rest |
+| Lima | One great avenue; go through nine lanes of traffic, or over the Puente de la Paz among fast cyclists |
 
-The levers, roughly in order of effect: number of consecutive lanes without a safe row, `speed`, the lower bound of `gap`, `wave`, `express`, and `time`.
+The owner's brief for each city is in [level-review.md](level-review.md).
+
+The levers for difficulty, roughly in order of effect: number of consecutive lanes without a safe row, `speed`, the lower bound of `gap`, `wave`, `express`, how few crossings a barrier has, and `time`.
 
 ## Checking a change
 
@@ -51,8 +66,10 @@ The levers, roughly in order of effect: number of consecutive lanes without a sa
 node tools/verify.mjs
 ```
 
-For every photo spot and sixteen starting moments it searches for a safe route, using a deliberately slow player (one action per 0.2 s) with a safety margin around the walker. It prints, per city, the **slack**: the largest margin (in cells) at which every start still has a route. Bigger is easier. It fails if any city drops below 0.2.
+For every photo spot, twelve starting moments and four screen shapes (phone, tablet, desktop, wide: the field's width differs on each), it searches for a safe route, using a deliberately slow player (one action per 0.2 s) with a safety margin around the walker. It prints, per city, the **slack** for its tightest screen: the largest margin (in cells) at which every start still has a route. Bigger is easier. It fails if any city drops below 0.2. It takes a couple of minutes; `node tools/verify.mjs lima` checks one city and prints a line per screen shape.
 
-Current slack runs from 1.3 (Copenhagen) to 0.8 (Lima). These are a solver's numbers: they prove a city is beatable and rank the cities, but they do not say how hard a city feels to a person. **No human play-test has tuned these levels yet**; treat the curve as a first draft.
+The search stays off the zebra crossing, so the proof never relies on traffic reacting to the player.
+
+These are a solver's numbers: they prove a city is beatable and rank the cities, but they do not say how hard a city feels to a person. **The difficulty of the reworked levels has not been tuned at all yet, and no human play-test has happened.** Several cities are currently easier for the solver than they should be for their place in the order (Rome especially).
 
 To play one city directly, open `index.html?city=7`.

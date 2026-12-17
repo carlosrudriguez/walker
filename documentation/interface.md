@@ -37,7 +37,7 @@ The HUD is one row (56 px; 66 px on large desktops) or two rows on narrow screen
 
 ## Layout and the 3D scene
 
-`layout()` in `main.js` measures the HUD height and, on an upright touch device, the pad, and passes them to `stage.resize(w, h, { top, bottom })` so the camera keeps landmarks out from under the HUD and the road above the pad. **If you change the size or position of the HUD or the pad, check that `layout()` still measures the right thing.**
+`layout()` in `main.js` measures the HUD height and passes it to `stage.resize(w, h, { top, bottom: 0 })` so the camera keeps landmarks out from under the HUD. Below the HUD and the landmark band, the playing field runs to the bottom and both sides of the screen; the touch pad floats over its bottom-right corner. A moment after a resize, `refit()` rebuilds the field for the new window shape (see [rendering.md](rendering.md)). **If you change the height of the HUD, check that `layout()` still measures it.**
 
 ## Screens
 

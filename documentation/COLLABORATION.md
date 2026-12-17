@@ -42,13 +42,16 @@ Collected from the owner's requests so far. Treat these as the brief.
 ## Open items
 
 ### Stage 1: the level review (current work)
-The owner's brief is in [level-review.md](level-review.md). Nothing below is built yet.
-- [ ] Engine: field fills the screen, with the number of columns set by screen shape.
-- [ ] Engine: rows that cannot be walked on, with crossings (bridges, roundabout islands).
-- [ ] Engine: a crossing where traffic stops for the walker (Abbey Road).
-- [ ] Engine: bending roads and blocks that cannot be walked through; photo spots anywhere in the field (Rome).
-- [ ] Engine: a two-way lane (Santiago); a raised bridge with traffic along it (Lima).
-- [ ] Verifier and play-through bot updated for all of the above.
+The owner's brief is in [level-review.md](level-review.md).
+- [x] Engine: field fills the screen, with the number of columns set by screen shape (2026-12-17).
+- [x] Engine: rows that cannot be walked on, with crossings (bridges, roundabout islands) (2026-12-17).
+- [x] Engine: a crossing where traffic stops for the walker (Abbey Road) (2026-12-17).
+- [x] Engine: bending roads and blocks that cannot be walked through; photo spots anywhere in the field (Rome) (2026-12-17).
+- [x] Engine: a two-way lane (Santiago); a raised bridge with traffic along it (Lima) (2026-12-17).
+- [x] Verifier and play-through bot updated for all of the above (2026-12-17).
+- [ ] **The working branch is ahead of the live site and must not be published yet**: the cities' old street dressing (lamps, trees, benches) now stands inside the playing field, and the new features are plain stand-ins.
+- [ ] Difficulty of the reworked levels is untuned (Rome is too easy for its place).
+- [ ] Collision boxes on Rome's vertical street segments and on Lima's bridge are longer than the models on tall screens, because rows are stretched there (`view.d`) and vehicle models are not.
 - [ ] Art: each city reworked to its brief (ten items; list them here as they are taken).
 - [ ] Art: more detail on the road, the vehicles and walker, and the buildings.
 
@@ -107,6 +110,12 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-17, lead session (engine for the level review)
+- Did: rebuilt the simulation around cells, streams and paths; the field now fills any screen; added bridges, islands, the zebra crossing, the two-way lane, the raised deck and Rome's generated labyrinth. Rewrote the stage camera, the ground builder, the verifier and the bot. Updated the documents.
+- State: on the working branch only. The level verifier passes for all ten cities on four screen shapes; the bot clears Paris and Lima.
+- Left unfinished: all the art (each city to its brief, more detail everywhere), difficulty tuning, a fresh check of every screen and of touch on the new layout.
+- Watch out for: every city art module still uses fixed positions for its street dressing, which now lands inside the field. Each must be reworked to place field detail from `ctx.field`, following the new rules in `art-guide.md`.
 
 ### 2026-12-17, lead session (level review with the owner)
 - Did: took the owner's review of all ten cities and wrote it up in `level-review.md`; started `roadmap.md`. No code changed.

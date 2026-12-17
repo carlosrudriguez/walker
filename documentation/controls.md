@@ -20,7 +20,7 @@ Browser key repeat is ignored (`e.repeat`); the game does its own repeat in `ste
 - **Tap** (under 350 ms, no swipe): step forward.
 - **Pad** (`#dpad`, buttons `.pad[data-dir]`): press to move, hold to repeat. The empty corners of the pad let touches through to the scene.
 
-The first touch adds `body.touch` and re-runs `layout()`, which shows the pad and makes the 3D scene leave room for it on an upright phone. Devices that report a coarse pointer get `body.touch` at start-up.
+The first touch adds `body.touch`, which shows the pad. It floats over the bottom-right corner of the playing field (the field runs to the bottom of the screen; the walker starts in the middle, clear of it). Devices that report a coarse pointer get `body.touch` at start-up.
 
 Mouse clicks on the scene do nothing; the mouse is for buttons.
 

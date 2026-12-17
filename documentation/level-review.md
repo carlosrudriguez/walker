@@ -74,7 +74,7 @@ Fine as it is.
 
 ## What this means for the code
 
-These are the engine changes the brief implies. None is built yet.
+These are the engine changes the brief implies. **All of them are now built**, with plain stand-in graphics for the new features (see [gameplay.md](gameplay.md), [levels.md](levels.md) and [rendering.md](rendering.md)). The art for each city, the extra detail, and tuning of difficulty are not done.
 
 | Change | Needed by |
 | --- | --- |

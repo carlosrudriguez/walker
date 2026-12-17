@@ -9,29 +9,36 @@ For each new game the whole city is torn down and rebuilt:
 1. **Environment** from the city's art module (`env`, merged over `DEFAULT_ENV`): sky colours, sun, hemisphere light, fog, exposure, plus `night`, `wet` and `rain`.
 2. **Sky wall**: a 96 by 24 unit plane at `z = -7.5` (`FAR_Z`) carrying a 4096 by 1024 canvas texture. It is filled with the sky gradient, then the city's `backdrop()` paints distant scenery on it.
 3. **Reflections**: a tiny sky-gradient environment map, so paint, glass and wet roads reflect the right colours.
-4. **Ground** (`buildGround` in `ground.js`): asphalt lanes at `y = 0`; pavements, medians and the plaza raised to `PAVE_H = 0.12`; kerbs, lane markings, bike and bus lane surfaces, the hedges that fence the photo spots.
-5. **City art**: the module's `build(ctx)` result (landmarks, street dressing).
-6. **Traffic**: four copies of every vehicle model. The lane pattern is periodic, so copies are placed one period apart to continue the traffic beyond the 13 playable columns on wide screens.
-7. **Props**: one photo spot per spot, warning signs for express lanes, the walker. Souvenirs and hearts are created and removed as `game.items` changes.
-8. **Rain** particles when `env.rain > 0`.
+4. **Features**: for each named feature of the level the city's art module may return its own model (`feature(f, box, ctx)`); otherwise `ground.js` draws a plain one.
+5. **Ground** (`buildGround` in `ground.js`), cell by cell from `game.cells`: asphalt at `y = 0`; pavements and medians at `PAVE_H = 0.12`; water at `WATER_H`; kerbs wherever a cell meets a lower one; lane markings; hedges, planters and Rome's blocks; plain bridges, islands, crossings, decks and fountains.
+6. **City art**: the module's `build(ctx)` result (landmark band and field detail).
+7. **Traffic**: enough copies of every vehicle model to carry its stream across the whole view. The pattern is periodic, so copies sit one period apart along the stream's path.
+8. **Props**: one photo spot per spot, warning signs for express lanes, the walker. Souvenirs and hearts are created and removed as `game.items` changes.
+9. **Rain** particles when `env.rain > 0`.
 
-## The camera
+## The camera and the field
 
-A fixed perspective camera, 30° field of view, looking down at 47° from behind the near pavement (`CAM_PITCH`, `CAM_FOV`). `fit()` runs on every resize and finds the closest distance at which all of these are on screen:
+A fixed perspective camera, 30° field of view, looking down at 47° (`CAM_PITCH`, `CAM_FOV`).
 
-- the near kerb, sitting just above the bottom inset;
-- both sides of the 13 playable columns;
-- a reference landmark top (`TOP_Y = 5.4` at `TOP_Z = -2.6`), just under the top inset.
+**The playing field fills the screen below the landmark band.** `stage.viewFor(rows)` works out the field for the current window and returns a `view`, which `main.js` passes to `new Game(...)`:
 
-The insets come from `main.js` `layout()`: the HUD height on top, and the touch pad height underneath on an upright phone. On landscape screens height is the limit; on upright phones width is, and the spare height shows more sky.
+- `view.half[row]`: how many columns either side of the centre are fully on screen in that row. They are playable; the walker can go wherever the player can see. Far rows get more columns than near ones because of perspective.
+- `view.d`: the depth of one row in scene units. 1 on wide screens. On a tall screen the camera is set by width instead (nine columns at the near row), and rows are deepened, up to 1.7, until the landmark band takes no more than 36 % of the height.
+- `view.dist`: set on tall screens, where width decides the camera distance.
 
-`fit()` also works out how far left and right traffic must be drawn (`visX`) and sets the fog range from the camera distance.
+`fit()` then places the camera for the current game's view: the near edge of the last row sits on the bottom of the screen, and on wide screens a reference landmark top (`TOP_Y = 5.4` at `TOP_Z = -2.6`) sits just under the HUD. It also records the stretch of ground on screen (`stage.span`), used to draw traffic far enough either side and to fit the sun's shadow box (`fitShadow`).
 
-Because the top of the picture cuts through the scene, visible height depends on depth. The numbers artists need are in [art-guide.md](art-guide.md) ("What the camera sees").
+Game positions convert to the scene with `sceneX(x)` and `z * d` (`ground.js`); `stage.cellToScreen(x, z, y)` goes on to CSS pixels for the effects layer.
+
+When the window changes shape, `main.js` `refit()` asks for a new view and, if it differs, builds a new `Game` for it and carries progress over. The stage then rebuilds the whole city, so everything in the field must be placed from the view, never from fixed numbers.
+
+The HUD height is the only inset; the touch pad floats over the bottom-right corner of the field.
+
+The numbers artists need about the landmark band, and the rules about what may stand in the field, are in [art-guide.md](art-guide.md).
 
 ## Per frame (`update`)
 
-- Position every visible vehicle copy from `laneOffset` and `vehicleX`; call each model's optional `userData.update(t, speed)`.
+- Position and turn every visible vehicle copy along its stream's path (`streamOffset`, `pathPoint`), raised on a deck where the stream runs on one; call each model's optional `userData.update(t, speed)`.
 - Update spots, items, warnings (strength from `expressWarning`) and the lane glow under an express vehicle.
 - Hand the walker its state (position, hop progress, facing, state, cause of death).
 - Call the city's `update(t, dt)` for its own animation.
@@ -51,5 +58,6 @@ Because the top of the picture cuts through the scene, visible height depends on
 ## Things that are easy to break
 
 - **Sky wall and tone mapping.** The wall and `glow` materials are `toneMapped: false`. If you add post-processing with an output pass, tone mapping will be applied to them too and every city's sky will shift.
-- **The four copies.** Vehicle models must share geometry through a cache (they do); creating unique geometry per copy would quadruple memory.
-- **Insets.** If the HUD or pad changes size, `layout()` must still report the right numbers or landmarks will hide under the HUD.
+- **The copies.** Vehicle models must share geometry through a cache (they do); unique geometry per copy would multiply memory.
+- **Insets.** If the HUD changes size, `layout()` must still report its height or landmarks will hide under it.
+- **Fixed numbers.** Anything in the field placed at a fixed scene position will be wrong on some screen. Use the view.
