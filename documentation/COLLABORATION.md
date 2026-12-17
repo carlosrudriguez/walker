@@ -52,8 +52,10 @@ The owner's brief is in [level-review.md](level-review.md).
 - [ ] **The working branch is ahead of the live site and must not be published yet**: the cities' old street dressing (lamps, trees, benches) now stands inside the playing field, and the new features are plain stand-ins.
 - [ ] Difficulty of the reworked levels is untuned (Rome is too easy for its place).
 - [ ] Collision boxes on Rome's vertical street segments and on Lima's bridge are longer than the models on tall screens, because rows are stretched there (`view.d`) and vehicle models are not.
-- [ ] Art: each city reworked to its brief (ten items; list them here as they are taken).
-- [ ] Art: more detail on the road, the vehicles and walker, and the buildings.
+- [x] Art: Paris reworked (Louvre, Notre-Dame, three bridge models, boats) (2026-12-17).
+- [ ] Art: London, Copenhagen, Rome (in progress, 2026-12-17).
+- [ ] Art: Barcelona, Buenos Aires, México City, Tbilisi, Santiago, Lima (not started).
+- [x] Art: more detail on the road surface, the vehicles, and the walker and props (2026-12-17). Buildings come with each city's rework.
 
 Tick an item when it is fixed and note the date. Add your label if you take one.
 

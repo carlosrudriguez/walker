@@ -40,7 +40,8 @@ About 200 vehicle objects exist at once (four copies of each; see [rendering.md]
 
 - Each distinct look (type, livery, body style, day or night) is modelled once, merged into **one geometry** and kept in a `cache`. Copies share it.
 - A per-vertex `surf` attribute (roughness, metalness, glow) lets paint, glass, rubber, chrome and lamps share **one material** (`vehicleMaterial`). A vehicle is therefore one draw call, plus one ground decal with a shared material (contact shadow, and at night a soft pool of light ahead of the bumper).
-- Triangles per vehicle run from about 830 (bike) to about 1,580 (beetle).
+- Triangles per vehicle run from about 1,300 (bike) to about 2,500 (beetle); the budget is 2,600 for four-wheelers and 1,500 for two-wheelers (the mototaxi, at about 1,730, is over).
+- Detail on every type: lamp housings, indicators, grilles, badges, number plates, mirrors, handles, shut lines, wipers, people behind the glass; liveries, blinds and roof kit by type. Vehicles are seen from every side now (they turn corners in Rome and ride along the bridge in Lima), so detail goes all round.
 
 ## Night
 
