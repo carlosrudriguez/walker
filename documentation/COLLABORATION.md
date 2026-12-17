@@ -94,7 +94,7 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 - [ ] Gamepad support.
 
 ### Housekeeping
-- [ ] **Owner only:** finish the switch to one branch. Settings → General → Default branch → `main`; Settings → Pages → Deploy from a branch → `main`, `/ (root)`. Then delete `gh-pages` and `claude/wizardly-rubin-i154y2`, and remove the ‘Switch-over still pending’ section of `deployment.md`.
+- [ ] **Owner only:** delete the obsolete branches `gh-pages` and `claude/wizardly-rubin-i154y2` (cloud sessions are not allowed to), then remove the ‘Obsolete branches’ section of `deployment.md`. The default branch and Pages source are already `main`.
 
 ---
 
@@ -124,7 +124,7 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ### 2026-12-17, branch consolidation
 - Did, at the owner's request: made `main` the only branch to work on. Rewrote `deployment.md`, the branch rule in `AGENTS.md` and the branch advice in `ROADMAP.md`. Brought `gh-pages` level with `main`. Deleted the stale session branch.
 - Checked: before this commit, `main` already contained every commit on every branch (`gh-pages` lacked only `ROADMAP.md`; `claude/wizardly-rubin-i154y2` was identical to `main`). No work was lost.
-- Could not do: change the default branch or the Pages source; the cloud session's proxy refuses repository-settings writes. The owner's two clicks are in the open items.
+- Could not do: change the default branch or the Pages source, or delete branches; the cloud session's proxy refuses those writes. The owner then made `main` the default branch and the Pages source; confirmed through the API (a `github-pages` deployment from `main` succeeded).
 
 ### 2026-12-17, lead session (owner's fixes after reviewing the ten cities)
 - Did, at the owner's request: London's Tower Bridge rebuilt the right way round (towers fade while the walker crosses) and Westminster recoloured to honey limestone; Buenos Aires reduced to one canal, Puerto Madero's dock at the top of the field with the Puente de la Mujer on the right; México City's church replaced by the Monumento a la Revolución in its real colours; jacaranda petal spots replaced by trees where they hide nothing (the owner chose this over trees on pavements).

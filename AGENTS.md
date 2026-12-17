@@ -12,7 +12,7 @@ Start here if you are an agent (or a person) about to work on this repository.
 
 ## One branch: `main`
 
-**All work happens on `main`. Do not create or use any other branch.** Pull `main` before you start, push to `main` when your work passes the checks below. Pushing to `main` publishes the game. Task names in [ROADMAP.md](ROADMAP.md), such as `input/drag`, are labels, not branches. Two old branches (`gh-pages` and `claude/wizardly-rubin-i154y2`) are waiting for the owner to retire them; ignore them, except as described in [deployment.md](documentation/deployment.md).
+**All work happens on `main`. Do not create or use any other branch.** Pull `main` before you start, push to `main` when your work passes the checks below. Pushing to `main` publishes the game. Task names in [ROADMAP.md](ROADMAP.md), such as `input/drag`, are labels, not branches. If `gh-pages` or `claude/wizardly-rubin-i154y2` still exist, they are obsolete: never push to them.
 
 ## First five minutes
 
