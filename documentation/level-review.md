@@ -31,7 +31,8 @@ The scene is too much "Nyhavn with extras". Nyhavn becomes one district among se
 ### 3. London
 - **The scenery must be improved**: the owner says it does not look as it should and lacks detail.
 - Add **Westminster Abbey** (the owner insisted on it).
-- **Twist (agreed): the Thames with bridges to cross**, as in Paris. Proposed bridges: Tower Bridge (the walker crosses between its towers), Westminster Bridge and the Millennium Bridge.
+- **Twist (agreed): the Thames with bridges to cross**, as in Paris. Proposed bridges: Tower Bridge, Westminster Bridge and the Millennium Bridge. Tower Bridge must run the right way: the walkway passes through both towers, with the high walkways and chains along it (corrected 17 December after the owner called the first version "just wrong"); its towers fade while the walker crosses so they never hide them.
+- **Colours (owner's correction)**: the Palace of Westminster and Elizabeth Tower are pale honey limestone, not yellow.
 - **Abbey Road (agreed)**: the zebra crossing, with its beacons and street sign, laid across one of the roads. **The cars stop for the walker**, as at a real zebra crossing. It is a safe way over that one road, placed to one side so that using it costs a detour.
 
 ### 4. Barcelona

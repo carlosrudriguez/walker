@@ -17,15 +17,17 @@ const ZF = -0.55; // front edge of the terrace
 const ZB = -7.5; // sky wall
 
 const C = {
-  stone: '#c2a46c', stoneHi: '#e4cd9b', stoneLo: '#a1854f', stoneDk: '#6d5a38',
-  parl: '#efd29a', // tint that turns the pale Gothic texture into Parliament's honey limestone
+  // Parliament's Anston limestone: a soft, pale honey-buff with grey in it, never yellow
+  stone: '#c1ab86', stoneHi: '#ddcdad', stoneLo: '#a18e6e', stoneDk: '#685a45',
+  parl: '#f0ddb9', // tint that turns the pale Gothic texture into that limestone
+  iron: '#1b1f24', ironHi: '#3b424c', // Elizabeth Tower's cast-iron roofs, picked out in gold leaf
   ab: '#bbb6a8', abHi: '#d9d4c7', abLo: '#9f9a8e', abTint: '#ece8de',
   slate: '#434e5b', slateHi: '#6a7683',
   gold: '#e6bb4c',
   granite: '#7c8083', graniteHi: '#aeb0ad', cope: '#cdccc4',
-  tb: '#aa9d85', tbHi: '#d6ccb6', tbDk: '#857a66',
+  tb: '#bab7ae', tbHi: '#dedbd3', tbDk: '#8c8981', // Tower Bridge's granite and Portland stone
   blue: '#6fabd0', blueHi: '#a9d6ee', white: '#eef1f3',
-  iron: '#1b1f24', red: '#c5161d', redDk: '#8e0f14',
+  red: '#c5161d', redDk: '#8e0f14',
   portland: '#cfccc2', portlandHi: '#ecebe4', portlandLo: '#b3b0a6', lead: '#7f8b94', leadHi: '#b3bdc4',
   brick: '#9a8361', brickRed: '#8b5644',
   lawn: '#5c8a50', lawn2: '#699a5a', hedge: '#3f6b3c',
@@ -496,11 +498,12 @@ function shopStrips(c, emissive, y0, cs) {
   }
 }
 
-// The Great Clock: cream opal dial in a gilded square frame.
+// The Great Clock: a white opal-glass dial with black numerals and hands, in a
+// gilded frame on dark iron with gilded tracery in the spandrels.
 function clockTex() {
   return canvasTex(256, 256, (c, w) => {
     const m = w / 2;
-    c.fillStyle = '#1c2230';
+    c.fillStyle = '#1e2126';
     c.fillRect(0, 0, w, w);
     c.strokeStyle = '#e2b94e';
     c.lineWidth = 9;
@@ -522,9 +525,9 @@ function clockTex() {
     c.fillStyle = '#e2b94e';
     c.fill();
     const g = c.createRadialGradient(m, m, 10, m, m, 102);
-    g.addColorStop(0, '#fffdf0');
-    g.addColorStop(0.75, '#fdf4d2');
-    g.addColorStop(1, '#f1dfae');
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.75, '#f9f8f3');
+    g.addColorStop(1, '#e9e6dc');
     c.beginPath();
     c.arc(m, m, 102, 0, Math.PI * 2);
     c.fillStyle = g;
@@ -551,17 +554,29 @@ function clockTex() {
     c.beginPath();
     c.arc(m, m, 40, 0, Math.PI * 2);
     c.stroke();
-    // hour marks
-    c.strokeStyle = '#20232a';
+    // minute marks round the rim, black Roman numerals inside them
+    c.strokeStyle = '#16181c';
     c.lineCap = 'butt';
     for (let i = 0; i < 60; i++) {
       const a = (i / 60) * Math.PI * 2;
-      const hour = i % 5 === 0;
-      c.lineWidth = hour ? 8 : 1.6;
+      c.lineWidth = i % 5 === 0 ? 4 : 1.6;
       c.beginPath();
-      c.moveTo(m + Math.cos(a) * (hour ? 75 : 90), m + Math.sin(a) * (hour ? 75 : 90));
-      c.lineTo(m + Math.cos(a) * 96, m + Math.sin(a) * 96);
+      c.moveTo(m + Math.cos(a) * 91, m + Math.sin(a) * 91);
+      c.lineTo(m + Math.cos(a) * 97, m + Math.sin(a) * 97);
       c.stroke();
+    }
+    c.fillStyle = '#16181c';
+    c.font = 'bold 17px Georgia, serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    const ROMAN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      c.save();
+      c.translate(m + Math.sin(a) * 81, m - Math.cos(a) * 81);
+      c.rotate(a);
+      c.fillText(ROMAN[i], 0, 0, 30);
+      c.restore();
     }
     // hands: ten past ten
     const hand = (a, len, lw) => {
@@ -858,18 +873,23 @@ function elizabethTower(b, skin, clocks, cx, cz) {
     const a = (i * Math.PI) / 2;
     const nx = Math.sin(a);
     const nz = Math.cos(a);
+    // dark iron louvres between gilded colonnettes
+    b.add(G.box(0.68, 0.19, 0.012), '#262b31', { at: [cx + nx * (bw / 2 + 0.002), y + 0.13, cz + nz * (bw / 2 + 0.002)], rot: [0, a, 0] });
     for (let k = -3; k <= 3; k++) {
-      b.add(G.box(0.062, 0.18, 0.012), k % 2 ? '#3b2f1c' : '#5d4420', {
-        at: [cx + nx * (bw / 2 + 0.002) + nz * k * 0.1, y + 0.13, cz + nz * (bw / 2 + 0.002) - nx * k * 0.1],
+      b.add(G.box(0.016, 0.2, 0.018), C.gold, {
+        at: [cx + nx * (bw / 2 + 0.004) + nz * k * 0.1, y + 0.13, cz + nz * (bw / 2 + 0.004) - nx * k * 0.1],
         rot: [0, a, 0],
+        mat: 'metal',
       });
     }
   }
   y += 0.27;
   b.add(G.box(0.9, 0.045, 0.9, { base: true }), C.stoneHi, { at: [cx, y, cz] });
   y += 0.045;
-  // lower roof with gilded dormers
-  b.add(frustum(0.5, 0.84, 0.48), C.slate, { at: [cx, y, cz], to: C.slateHi, mat: 'flat' });
+  // the cast-iron roof, its hips and frieze picked out in gold leaf, with gilded dormers
+  b.add(frustum(0.5, 0.84, 0.48), C.iron, { at: [cx, y, cz], to: C.ironHi, mat: 'flat' });
+  b.add(G.box(0.85, 0.025, 0.85), C.gold, { at: [cx, y + 0.03, cz], mat: 'metal' });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) strut(b, [cx + sx * 0.42, y, cz + sz * 0.42], [cx + sx * 0.25, y + 0.48, cz + sz * 0.25], 0.013, C.gold, { mat: 'metal', seg: 5 });
   for (let i = 0; i < 4; i++) {
     const a = (i * Math.PI) / 2;
     const nx = Math.sin(a);
@@ -883,9 +903,9 @@ function elizabethTower(b, skin, clocks, cx, cz) {
   }
   y += 0.48;
   // the lantern (the Ayrton Light)
-  b.add(G.box(0.54, 0.04, 0.54, { base: true }), C.stoneHi, { at: [cx, y, cz] });
+  b.add(G.box(0.54, 0.04, 0.54, { base: true }), C.gold, { at: [cx, y, cz], mat: 'metal' });
   y += 0.04;
-  b.add(G.box(0.4, 0.2, 0.4, { base: true }), C.stoneLo, { at: [cx, y, cz] });
+  b.add(G.box(0.4, 0.2, 0.4, { base: true }), C.iron, { at: [cx, y, cz] });
   for (let i = 0; i < 4; i++) {
     const a = (i * Math.PI) / 2;
     const nx = Math.sin(a);
@@ -894,13 +914,17 @@ function elizabethTower(b, skin, clocks, cx, cz) {
       b.add(G.box(0.085, 0.13, 0.012), '#ffe6a8', { at: [cx + nx * 0.203 + nz * k * 0.115, y + 0.1, cz + nz * 0.203 - nx * k * 0.115], rot: [0, a, 0], mat: 'glow' });
     }
   }
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.add(G.box(0.05, 0.22, 0.05, { base: true }), C.stoneHi, { at: [cx + sx * 0.2, y, cz + sz * 0.2] });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.add(G.box(0.05, 0.22, 0.05, { base: true }), C.gold, { at: [cx + sx * 0.2, y, cz + sz * 0.2], mat: 'metal' });
   y += 0.2;
-  b.add(G.box(0.5, 0.035, 0.5, { base: true }), C.stoneHi, { at: [cx, y, cz] });
+  b.add(G.box(0.5, 0.035, 0.5, { base: true }), C.gold, { at: [cx, y, cz], mat: 'metal' });
   y += 0.035;
   // spire, crown and finial
-  b.add(frustum(0.03, 0.44, 0.6), C.slate, { at: [cx, y, cz], to: C.slateHi, mat: 'flat' });
-  b.add(G.box(0.2, 0.03, 0.2), C.gold, { at: [cx, y + 0.34, cz], mat: 'metal' });
+  b.add(frustum(0.03, 0.44, 0.6), C.iron, { at: [cx, y, cz], to: C.ironHi, mat: 'flat' });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) strut(b, [cx + sx * 0.22, y, cz + sz * 0.22], [cx + sx * 0.015, y + 0.6, cz + sz * 0.015], 0.009, C.gold, { mat: 'metal', seg: 4 });
+  for (const [k, h] of [[0.12, 0.025], [0.55, 0.03]]) {
+    const r = 0.44 - (0.44 - 0.03) * k;
+    b.add(G.box(r + 0.02, h, r + 0.02), C.gold, { at: [cx, y + 0.6 * k, cz], mat: 'metal' });
+  }
   y += 0.6;
   b.add(G.cyl(0.012, 0.018, 0.16, 6, { base: true }), C.gold, { at: [cx, y - 0.02, cz], mat: 'metal' });
   b.add(G.sphere(0.034, 8, 6), C.gold, { at: [cx, y + 0.04, cz], mat: 'metal' });
@@ -925,7 +949,7 @@ function victoriaTower(b, skin, cx, cz) {
       b.add(G.cyl(0.115, 0.125, h + 0.3, 8, { base: true }), C.stone, { at: [px, y0, pz], to: C.stoneHi });
       b.add(G.cyl(0.135, 0.135, 0.035, 8), C.stoneHi, { at: [px, y0 + h + 0.3, pz] });
       for (const k of [0.3, 0.55, 0.8]) b.add(G.cyl(0.13, 0.13, 0.025, 8), C.stoneHi, { at: [px, y0 + h * k, pz] });
-      b.add(G.cone(0.12, 0.36, 8, { base: true }), C.stoneHi, { at: [px, y0 + h + 0.31, pz], to: '#f1e0b6' });
+      b.add(G.cone(0.12, 0.36, 8, { base: true }), C.stoneHi, { at: [px, y0 + h + 0.31, pz], to: C.stoneHi });
       b.add(G.sphere(0.026, 6, 5), C.gold, { at: [px, y0 + h + 0.68, pz], mat: 'metal' });
     }
   }
@@ -1018,7 +1042,7 @@ function palace(b, skin, x0, x1, cz) {
     b.add(G.cone(0.03, 0.2, 5, { base: true }), C.stoneHi, { at: [cx + Math.sin(a2) * 0.25, y0 + hw + 0.75, tz + Math.cos(a2) * 0.25] });
   }
   b.add(G.cyl(0.27, 0.27, 0.04, 8), C.stoneHi, { at: [cx, y0 + hw + 0.76, tz] });
-  b.add(G.cone(0.22, 0.95, 8, { base: true }), C.stone, { at: [cx, y0 + hw + 0.78, tz], to: '#efdcae', mat: 'flat' });
+  b.add(G.cone(0.22, 0.95, 8, { base: true }), C.stone, { at: [cx, y0 + hw + 0.78, tz], to: '#e6d9be', mat: 'flat' });
   b.add(G.sphere(0.028, 6, 5), C.gold, { at: [cx, y0 + hw + 1.75, tz], mat: 'metal' });
 }
 
@@ -1816,132 +1840,261 @@ function bridgeGaps(ctx, f, box) {
   }
   return [left, right];
 }
-// how far a side span may reach: nothing at all when the next bridge stands too close
-const chainSpan = (gap) => (gap < 1.7 ? 0 : Math.min(1.7, gap - 1.1));
+// Tower Bridge, the right way round: the road runs through both towers, which
+// stand on piers in the river one behind the other; the high-level walkways
+// join their tops along the road, and the pale blue suspension chains sweep
+// down from each tower to the bank. Everything stays inside the footprint.
 
-// Tower Bridge. The walker crosses between the two towers, as a ship would:
-// the towers stand either side of the walkway in mid-river, joined overhead by
-// the high-level walkways, and the suspension chains sweep down to the piers.
-function towerBridge(b, box, gapL, gapR) {
+// One Gothic tower in its own frame: the road passes through it along z, the
+// deck is at y = 0. X is the half-width, ai the half-width of the archway, tz
+// the depth. Low side wings with corner turrets flank a taller middle that
+// carries the steep slate roof, so the skyline bristles like the real towers'.
+function tbTower(p, X, ai, tz, rng) {
+  const HS = 1.2; // eaves of the side wings
+  const cw = 0.46; // half-width of the middle
+  const HC = 1.46; // eaves of the middle
+  const AH = 0.96; // the crown of the archway
+  const spring = 0.58;
+  const lw = X - ai;
+  const zf = tz / 2;
+  // the body, with the pointed archway the road passes through
+  const arch = [];
+  for (let i = 0; i <= 8; i++) {
+    const k = i / 8;
+    arch.push([-ai * Math.cos((k * Math.PI) / 2) ** 0.8, spring + (AH - spring) * Math.sin((k * Math.PI) / 2)]);
+  }
+  const outline = [
+    [-X, 0], [-ai, 0], ...arch, ...arch.slice(0, -1).reverse().map(([x, y]) => [-x, y]), [ai, 0], [X, 0],
+    [X, HS], [cw, HS], [cw, HC], [-cw, HC], [-cw, HS], [-X, HS],
+  ];
+  p.add(G.extrude(outline, tz, { curveSegments: 4 }), C.tb, { to: C.tbHi });
+  // a moulded hood round the archway on the face towards the camera
+  const hood = [];
+  for (let i = 0; i <= 8; i++) {
+    const k = i / 8;
+    hood.push([-(ai + 0.04) * Math.cos((k * Math.PI) / 2) ** 0.8, spring + (AH + 0.05 - spring) * Math.sin((k * Math.PI) / 2)]);
+  }
+  const mirror = (pts) => [...pts, ...pts.slice(0, -1).reverse().map(([x, y]) => [-x, y])];
+  p.add(G.extrude([...mirror(hood), ...mirror(arch).reverse()], 0.02, { curveSegments: 4 }), C.tbHi, { at: [0, 0, zf + 0.008] });
+  for (const s of [-1, 1]) {
+    const lx = s * (ai + lw / 2);
+    // plinth and string courses on the legs
+    p.add(G.box(lw + 0.04, 0.1, tz + 0.04, { base: true }), C.tbDk, { at: [lx, 0, 0], to: C.tb });
+    for (const y of [0.4, spring]) p.add(G.box(lw + 0.025, 0.02, tz + 0.025), C.tbHi, { at: [lx, y, 0] });
+    // lancet windows on the face towards the camera
+    for (const [y, h] of [[0.13, 0.2], [0.66, 0.36]]) {
+      const on = rng() < 0.45;
+      p.add(G.extrude(archPts(0.07, h), 0.01), on ? C.warm : '#39424e', { at: [lx, y, zf + 0.004], mat: on ? 'glow' : 'matte' });
+    }
+    // the side wing's roof, and a dormer in it
+    const wx = s * (X + cw) / 2;
+    p.add(G.box(X - cw + 0.05, 0.045, tz + 0.05, { base: true }), C.tbHi, { at: [wx, HS, 0] });
+    p.add(G.prism(tz - 0.02, 0.2, X - cw), C.slate, { at: [wx, HS + 0.045, 0], rot: [0, Math.PI / 2, 0], to: C.slateHi });
+    p.add(G.box(X - cw, 0.012, 0.016), C.gold, { at: [wx, HS + 0.25, 0], mat: 'paint' });
+  }
+  // string course over the archway, and the tall window of the middle
+  p.add(G.box(2 * X + 0.03, 0.024, tz + 0.03), C.tbHi, { at: [0, AH + 0.05, 0] });
+  for (const x of [-0.24, 0, 0.24]) {
+    const on = rng() < 0.5;
+    p.add(G.extrude(archPts(0.09, 0.3), 0.01), on ? C.warm : '#39424e', { at: [x, AH + 0.12, zf + 0.004], mat: on ? 'glow' : 'matte' });
+  }
+  for (const x of [-0.6, 0.6]) {
+    const on = rng() < 0.4;
+    p.add(G.extrude(archPts(0.07, 0.12), 0.01), on ? C.warm : '#39424e', { at: [x, AH + 0.08, zf + 0.004], mat: on ? 'glow' : 'matte' });
+  }
+  // the middle's parapet, its steep hipped slate roof and the gilded flèche
+  p.add(G.box(2 * cw + 0.05, 0.045, tz + 0.05, { base: true }), C.tbHi, { at: [0, HC, 0] });
+  p.add(frustum(0.16, 2 * cw - 0.04, 0.46, (tz - 0.02) / (2 * cw - 0.04)), C.slate, { at: [0, HC + 0.045, 0], to: C.slateHi });
+  p.add(G.box(0.18, 0.02, 0.06), C.gold, { at: [0, HC + 0.5, 0], mat: 'paint' });
+  p.add(frustum(0.01, 0.1, 0.26), C.slate, { at: [0, HC + 0.51, 0], to: C.slateHi });
+  p.add(G.cyl(0.006, 0.01, 0.12, 5, { base: true }), C.gold, { at: [0, HC + 0.76, 0], mat: 'paint' });
+  p.add(G.sphere(0.018, 6, 5), C.gold, { at: [0, HC + 0.86, 0], mat: 'paint' });
+  // pinnacled turrets: four at the corners, two more flanking the middle
+  const turret = (x, z, y0, h, r) => {
+    p.add(G.cyl(r, r + 0.008, h, 8, { base: true }), C.tb, { at: [x, y0, z], to: C.tbHi });
+    for (const y of [0.4, spring]) if (y > y0) p.add(G.cyl(r + 0.01, r + 0.01, 0.02, 8), C.tbHi, { at: [x, y, z] });
+    p.add(G.cyl(r + 0.014, r + 0.014, 0.03, 8), C.tbHi, { at: [x, y0 + h, z] });
+    p.add(G.cone(r + 0.006, 0.3, 8, { base: true }), C.slate, { at: [x, y0 + h + 0.015, z], to: C.slateHi });
+    p.add(G.cyl(0.004, 0.007, 0.07, 4, { base: true }), C.gold, { at: [x, y0 + h + 0.3, z], mat: 'paint' });
+    p.add(G.sphere(0.015, 5, 4), C.gold, { at: [x, y0 + h + 0.37, z], mat: 'paint' });
+  };
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) turret(sx * (X - 0.01), sz * (zf - 0.01), 0, HS + 0.16, 0.056);
+    turret(sx * cw, zf - 0.01, AH + 0.05, HC - AH + 0.1, 0.042);
+  }
+}
+
+// A baked group whose materials can fade, so that what stands over the walker
+// can be seen through. Only matte, paint and glow are used, to keep the cost to
+// three draw calls a group.
+function fadeGroup(bake) {
+  const object = bake.build();
+  const mats = [];
+  const meshes = [];
+  object.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material = o.material.clone();
+    o.material.transparent = true;
+    mats.push(o.material);
+    meshes.push(o);
+  });
+  return { object, mats, meshes, k: 1, casts: meshes.map((m) => m.castShadow) };
+}
+
+function setFade(g, k) {
+  if (g.k === k) return;
+  g.k = k;
+  for (let i = 0; i < g.mats.length; i++) {
+    g.mats[i].opacity = k;
+    g.mats[i].depthWrite = k > 0.99;
+  }
+  for (let i = 0; i < g.meshes.length; i++) g.meshes[i].castShadow = g.casts[i] && k > 0.6;
+}
+
+const FADE_TO = 0.25;
+const FADE_TIME = 0.2;
+
+function towerBridge(b, box, f, game) {
   const { x0, x1, z0, z1 } = box;
   const cx = (x0 + x1) / 2;
   const zc = (z0 + z1) / 2;
   const len = z1 - z0;
   const w = x1 - x0;
+  const hw = w / 2;
   const rng = mulberry(77);
   const tar = '#5b5f66';
-  // the roadway the walker uses
-  b.add(G.box(w + 0.06, 0.07, len + 0.02), tar, { at: [cx, P - 0.037, zc] });
+  const ai = hw + 0.07; // the archways clear the railings
+  const X = ai + 0.22;
+  const tz = 0.32;
+  const zF = z0 + len * 0.27; // the far tower
+  const zN = z1 - len * 0.27; // the near tower
+  const xs = ai + 0.11; // the plane of the walkways and chains, over the legs
+  // ----- what never hides the walker: deck, railings, piers, abutments -----
+  // the deck: a strip outside the railings carries the chains' hangers
+  b.add(G.box(2 * xs + 0.06, 0.07, len + 0.02), tar, { at: [cx, P - 0.037, zc] });
   for (const s of [-1, 1]) {
-    b.add(G.box(0.3, 0.006, len), '#b4b1a8', { at: [cx + s * (w / 2 - 0.15), P + 0.003, zc] });
-    b.add(G.box(0.05, 0.16, len), C.blue, { at: [cx + s * (w / 2 + 0.03), P - 0.07, zc], to: C.blueHi, mat: 'paint' });
+    b.add(G.box(0.3, 0.006, len), '#b4b1a8', { at: [cx + s * (hw - 0.15), P + 0.003, zc] });
+    b.add(G.box(xs - hw + 0.03, 0.004, len), '#9c9a94', { at: [cx + s * (hw + (xs - hw) / 2), P + 0.002, zc] });
+    b.add(G.box(0.04, 0.16, len), C.blue, { at: [cx + s * (xs + 0.03), P - 0.07, zc], to: C.blueHi, mat: 'paint' });
   }
   for (let z = z0 + 0.25; z < z1 - 0.2; z += 0.5) b.add(G.box(0.04, 0.004, 0.24), '#e9e6da', { at: [cx, P + 0.002, z] });
-  // blue and white railings, stopping at the towers
+  // the bascules between the towers: a darker deck, with the joint across the middle and at the pivots
+  const zb0 = zF + tz / 2;
+  const zb1 = zN - tz / 2;
+  b.add(G.box(w - 0.6, 0.003, zb1 - zb0), '#50545b', { at: [cx, P + 0.0015, (zb0 + zb1) / 2] });
+  for (const z of [zc, zb0 + 0.015, zb1 - 0.015]) b.add(G.box(w + 0.02, 0.006, z === zc ? 0.018 : 0.012), '#25272b', { at: [cx, P + 0.003, z] });
+  // blue and white railings, the whole length
   for (const s of [-1, 1]) {
-    for (const [za, zb] of [[z0, zc - 0.24], [zc + 0.24, z1]]) {
-      const l = zb - za;
-      const x = cx + s * (w / 2 + 0.03);
-      b.add(G.box(0.022, 0.02, l), C.white, { at: [x, P + 0.125, (za + zb) / 2], mat: 'paint' });
-      b.add(G.box(0.016, 0.014, l), C.blue, { at: [x, P + 0.065, (za + zb) / 2], mat: 'paint' });
-      const n = Math.max(2, Math.round(l / 0.22));
-      for (let i = 0; i <= n; i++) b.add(G.box(0.02, 0.125, 0.02, { base: true }), C.blue, { at: [x, P, za + (l * i) / n], mat: 'paint' });
+    const x = cx + s * (hw + 0.03);
+    b.add(G.box(0.022, 0.02, len), C.white, { at: [x, P + 0.125, zc], mat: 'paint' });
+    b.add(G.box(0.016, 0.014, len), C.blue, { at: [x, P + 0.065, zc], mat: 'paint' });
+    const n = Math.max(4, Math.round(len / 0.2));
+    for (let i = 0; i <= n; i++) b.add(G.box(0.018, 0.125, 0.018, { base: true }), C.blue, { at: [x, P, z0 + (len * i) / n], mat: 'paint' });
+  }
+  // the river piers with pointed cutwaters, upstream and downstream
+  const L = X + 0.32;
+  const pd = tz + 0.22;
+  const pier = [[-L, 0], [-L + 0.26, -pd / 2], [L - 0.26, -pd / 2], [L, 0], [L - 0.26, pd / 2], [-L + 0.26, pd / 2]];
+  const ph = P - 0.08 - (WY - 0.04);
+  for (const z of [zF, zN]) {
+    b.add(G.extrude(pier, ph), C.tbDk, { at: [cx, WY - 0.04 + ph / 2, z], rot: [-Math.PI / 2, 0, 0], to: C.tb });
+    b.add(G.extrude(pier.map(([x, y]) => [x * 1.01, y * 1.06]), 0.03), C.tbHi, { at: [cx, P - 0.08, z], rot: [-Math.PI / 2, 0, 0] });
+  }
+  // the abutment turrets at either bank, where the chains come down
+  for (const z of [z0 + 0.1, z1 - 0.1]) {
+    for (const s of [-1, 1]) {
+      const ax = cx + s * xs;
+      b.add(G.box(0.2, P + 0.28 - WY, 0.18, { base: true }), C.tb, { at: [ax, WY, z], to: C.tbHi });
+      b.add(G.box(0.23, 0.03, 0.21, { base: true }), C.tbHi, { at: [ax, P + 0.27, z] });
+      b.add(frustum(0.04, 0.2, 0.16, 0.9), C.slate, { at: [ax, P + 0.3, z], to: C.slateHi });
+      b.add(G.sphere(0.014, 5, 4), C.gold, { at: [ax, P + 0.475, z], mat: 'paint' });
     }
   }
-  const TE = P + 1.85; // the eaves of the towers
-  const half = w / 2 + 0.3; // tower centres either side of the walkway
+
+  // ----- what can stand between the camera and the walker: it fades -----
+  const far = new Bake();
+  const near = new Bake();
+  far.sub({ at: [cx, P, zF] }, (p) => tbTower(p, X, ai, tz, rng));
+  near.sub({ at: [cx, P, zN] }, (p) => tbTower(p, X, ai, tz, rng));
+  // the two high-level walkways, open lattice girders along the road
+  const wy0 = P + 1.08;
+  const wy1 = P + 1.26;
+  const wl = zb1 - zb0;
   for (const s of [-1, 1]) {
-    const tx = cx + s * half;
-    // river pier with pointed cutwaters
-    b.add(G.cyl(0.3, 0.34, P - WY, 8, { base: true }), C.tbDk, { at: [tx, WY - 0.02, zc], scale: [1, 1, 1.3], to: C.tb });
-    b.add(G.cyl(0.32, 0.32, 0.03, 8), C.tbHi, { at: [tx, P - 0.015, zc], scale: [1, 1, 1.3] });
-    // the tower
-    b.add(G.box(0.44, 0.16, 0.44, { base: true }), C.tbDk, { at: [tx, P, zc], to: C.tb });
-    b.add(G.box(0.36, TE - P, 0.36, { base: true }), C.tb, { at: [tx, P, zc], to: C.tbHi });
-    b.add(G.extrude(archPts(0.2, 0.36), 0.372), '#25262a', { at: [tx, P + 0.16, zc], rot: [0, Math.PI / 2, 0] });
-    const zf = zc + 0.181;
-    b.add(G.extrude(archPts(0.2, 0.66), 0.016), C.tbDk, { at: [tx, P + 0.62, zf] });
-    b.add(G.extrude(archPts(0.12, 0.26), 0.022), C.warm, { at: [tx, P + 0.98, zf + 0.002], mat: 'glow' });
-    b.add(G.extrude(archPts(0.12, 0.24), 0.022), '#2b323c', { at: [tx, P + 0.68, zf + 0.002] });
-    winF(b, tx, P + 0.4, zf + 0.004, 3, 0.09, 0.04, 0.1, rng);
-    winF(b, tx, P + 1.5, zf + 0.004, 3, 0.09, 0.04, 0.1, rng);
-    for (const k of [0.56, 1.34]) b.add(G.box(0.4, 0.028, 0.4), C.tbHi, { at: [tx, P + k, zc] });
-    b.add(G.box(0.45, 0.045, 0.45, { base: true }), C.tbHi, { at: [tx, TE, zc] });
-    for (const ax of [-1, 1]) {
-      for (const az of [-1, 1]) {
-        const px = tx + ax * 0.175;
-        const pz = zc + az * 0.175;
-        b.add(G.cyl(0.05, 0.055, TE - P + 0.26, 6, { base: true }), C.tb, { at: [px, P, pz], to: C.tbHi });
-        b.add(G.cone(0.06, 0.24, 6, { base: true }), C.slate, { at: [px, TE + 0.26, pz], to: C.slateHi });
-        b.add(G.sphere(0.016, 5, 4), C.gold, { at: [px, TE + 0.51, pz], mat: 'paint' });
+    const x = cx + s * xs;
+    near.add(G.box(0.15, 0.02, wl), C.blueHi, { at: [x, wy0, (zb0 + zb1) / 2], mat: 'paint' });
+    near.add(G.box(0.16, 0.02, wl), C.blue, { at: [x, wy1, (zb0 + zb1) / 2], mat: 'paint' });
+    for (const e of [-1, 1]) {
+      const xe = x + e * 0.07;
+      near.add(G.box(0.022, 0.026, wl), C.blue, { at: [xe, wy0 + 0.01, (zb0 + zb1) / 2], mat: 'paint' });
+      near.add(G.box(0.022, 0.026, wl), C.blue, { at: [xe, wy1 - 0.01, (zb0 + zb1) / 2], mat: 'paint' });
+      const n = Math.max(4, Math.round(wl / 0.13));
+      for (let i = 0; i < n; i++) {
+        const za = zb0 + (wl * i) / n;
+        const zb = zb0 + (wl * (i + 1)) / n;
+        strut(near, [xe, wy0 + 0.01, za], [xe, wy1 - 0.01, zb], 0.0065, C.white, { mat: 'paint', seg: 4 });
+        strut(near, [xe, wy1 - 0.01, za], [xe, wy0 + 0.01, zb], 0.0065, C.white, { mat: 'paint', seg: 4 });
       }
     }
-    b.add(frustum(0.09, 0.33, 0.5), C.slate, { at: [tx, TE + 0.045, zc], to: C.slateHi });
-    b.add(G.box(0.1, 0.13, 0.05), C.tbHi, { at: [tx, TE + 0.13, zc + 0.14] });
-    b.add(G.box(0.05, 0.07, 0.01), C.warm, { at: [tx, TE + 0.13, zc + 0.167], mat: 'glow' });
-    b.add(G.box(0.11, 0.025, 0.11, { base: true }), C.gold, { at: [tx, TE + 0.545, zc], mat: 'paint' });
-    b.add(G.cyl(0.008, 0.012, 0.16, 5, { base: true }), C.gold, { at: [tx, TE + 0.57, zc], mat: 'paint' });
-    b.add(G.sphere(0.022, 6, 5), C.gold, { at: [tx, TE + 0.74, zc], mat: 'paint' });
-  }
-  // the two high-level walkways: open lattice girders, far above the walker's head
-  const wx0 = cx - half + 0.18;
-  const wx1 = cx + half - 0.18;
-  const wl = wx1 - wx0;
-  const wy = P + 1.84; // high enough that the walker's hat never meets them, however deep the rows
-  for (const sz of [-1, 1]) {
-    const z = zc + sz * 0.1;
-    b.add(G.box(wl, 0.024, 0.03), C.blue, { at: [cx, wy + 0.07, z], mat: 'paint' });
-    b.add(G.box(wl, 0.024, 0.03), C.blue, { at: [cx, wy - 0.07, z], mat: 'paint' });
-    const n = Math.max(6, Math.round(wl / 0.24));
-    for (let i = 0; i < n; i++) {
-      const xa = wx0 + (wl * i) / n;
-      const xb = wx0 + (wl * (i + 1)) / n;
-      strut(b, [xa, wy - 0.07, z], [xb, wy + 0.07, z], 0.007, C.white, { mat: 'paint', seg: 4 });
-      strut(b, [xa, wy + 0.07, z], [xb, wy - 0.07, z], 0.007, C.white, { mat: 'paint', seg: 4 });
+    // curved brackets under the walkways at the tower faces
+    for (const [zt, dz] of [[zb0, 1], [zb1, -1]]) {
+      near.add(G.tube([[x, wy0 - 0.3, zt], [x, wy0 - 0.12, zt + dz * 0.03], [x, wy0 - 0.01, zt + dz * 0.2]], 0.012, 8, 4), C.blue, { mat: 'paint' });
     }
+  }
+  // the suspension chains: from each tower down to its bank, with hangers to the deck
+  const chain = (bk, zT, zA) => {
     for (const s of [-1, 1]) {
-      const ex = s < 0 ? wx0 : wx1;
-      b.add(G.tube([[ex, wy - 0.42, z], [ex - s * 0.04, wy - 0.2, z], [ex - s * 0.26, wy - 0.085, z]], 0.013, 8, 4), C.blue, { mat: 'paint' });
-    }
-  }
-  // side spans hung from the blue suspension chains
-  for (const s of [-1, 1]) {
-    const S = chainSpan(s < 0 ? gapL : gapR);
-    if (!S) continue;
-    const xT = cx + s * (half + 0.18);
-    const xA = cx + s * (half + S);
-    const mx = (xT + xA) / 2;
-    const l = Math.abs(xA - xT);
-    b.add(G.box(l, 0.06, 0.26), tar, { at: [mx, P - 0.05, zc] });
-    for (const sz of [-1, 1]) {
-      b.add(G.box(l, 0.1, 0.022), C.blue, { at: [mx, P - 0.04, zc + sz * 0.14], to: C.blueHi, mat: 'paint' });
-      const z = zc + sz * 0.125;
+      const x = cx + s * xs;
       const up = [];
       const lo = [];
-      const n = 8;
+      const n = 7;
       for (let i = 0; i <= n; i++) {
         const k = i / n;
-        const q = (1 - k) * (1 - k);
-        const x = xT + (xA - xT) * k;
-        up.push([x, P + 0.2 + 1.2 * q, z]);
-        lo.push([x, P + 0.1 + 0.78 * q + 0.07 * k * k, z]);
+        const q = (1 - k) ** 1.7;
+        const z = zT + (zA - zT) * k;
+        up.push([x, P + 0.3 + 0.74 * q, z]);
+        lo.push([x, P + 0.2 + 0.58 * q, z]);
       }
-      b.add(G.tube(up, 0.016, 20, 5), C.blue, { to: C.blueHi, mat: 'paint' });
-      b.add(G.tube(lo, 0.016, 20, 5), C.blue, { to: C.blueHi, mat: 'paint' });
+      bk.add(G.tube(up, 0.022, 16, 6), C.blue, { to: C.blueHi, mat: 'paint' });
+      bk.add(G.tube(lo, 0.016, 16, 5), C.blue, { to: C.blueHi, mat: 'paint' });
       for (let i = 0; i < n; i++) {
-        strut(b, up[i], lo[i + 1], 0.006, C.blueHi, { mat: 'paint', seg: 4 });
-        strut(b, lo[i], up[i + 1], 0.006, C.blueHi, { mat: 'paint', seg: 4 });
-        if (i > 0) strut(b, lo[i], [lo[i][0], P, z], 0.005, C.white, { mat: 'paint', seg: 4 });
+        strut(bk, up[i], lo[i + 1], 0.005, C.white, { mat: 'paint', seg: 4 });
+        if (i > 0) strut(bk, lo[i], [x, P + 0.02, lo[i][2]], 0.005, C.white, { mat: 'paint', seg: 4 });
       }
     }
-    // the abutment turret
-    const ax = xA + s * 0.1;
-    b.add(G.cyl(0.17, 0.2, P - WY, 8, { base: true }), C.tbDk, { at: [ax, WY - 0.02, zc], scale: [1, 1, 1.25], to: C.tb });
-    b.add(G.box(0.22, 0.3, 0.32, { base: true }), C.tb, { at: [ax, P - 0.02, zc], to: C.tbHi });
-    b.add(G.extrude(archPts(0.13, 0.2), 0.225), '#25262a', { at: [ax, P, zc], rot: [0, Math.PI / 2, 0] });
-    b.add(G.box(0.26, 0.03, 0.36, { base: true }), C.tbHi, { at: [ax, P + 0.28, zc] });
-    b.add(frustum(0.06, 0.24, 0.15, 1.4), C.slate, { at: [ax, P + 0.31, zc], to: C.slateHi });
-  }
+  };
+  chain(far, zF - tz / 2, z0 + 0.1);
+  chain(near, zN + tz / 2, z1 - 0.1);
+
+  const object = new THREE.Group();
+  object.name = 'london-tower-bridge';
+  const gFar = fadeGroup(far);
+  const gNear = fadeGroup(near);
+  object.add(gFar.object, gNear.object);
+
+  // which cells put the walker behind a tower or under the walkways
+  const inCols = (c) => c >= f.c0 - 1 && c <= f.c1 + 1;
+  const hides = (lo, hi) => {
+    const p = game.player;
+    if (game.demo) return false;
+    if (inCols(p.col) && p.row >= lo && p.row <= hi) return true;
+    return p.hop > 0 && inCols(p.fc) && p.fr >= lo && p.fr <= hi;
+  };
+  const ease = (g, want, dt) => {
+    if (!(dt > 0)) {
+      setFade(g, want);
+      return;
+    }
+    const step = ((1 - FADE_TO) * dt) / FADE_TIME;
+    setFade(g, g.k < want ? Math.min(want, g.k + step) : Math.max(want, g.k - step));
+  };
+  return {
+    object,
+    update(t, dt) {
+      ease(gNear, hides(f.r0 - 1, f.r1) ? FADE_TO : 1, dt);
+      ease(gFar, hides(f.r0 - 1, f.r0 - 1) ? FADE_TO : 1, dt);
+    },
+  };
 }
 
 // a slender Gothic lamp standard with three globes
@@ -2590,11 +2743,7 @@ export default {
   // The three bridges go into the field's shared baker.
   feature(f, box, ctx) {
     if (f.type !== 'bridge') return undefined;
-    if (f.id === 'tower') {
-      const [gl, gr] = bridgeGaps(ctx, f, box);
-      towerBridge(ctx.bake, box, gl, gr);
-      return true;
-    }
+    if (f.id === 'tower') return towerBridge(ctx.bake, box, f, ctx.game);
     if (f.id === 'westminster') {
       westminsterBridge(ctx.bake, box);
       return true;
@@ -2648,14 +2797,8 @@ export default {
       // stretches of open water between the bridges
       const spans = bridges.map((f) => {
         const bx = ctx.box(f);
-        let m0 = 0.6;
-        let m1 = 0.6;
-        if (f.id === 'tower') {
-          const g = bridgeGaps(ctx, f, bx);
-          m0 = 0.75 + chainSpan(g[0]);
-          m1 = 0.75 + chainSpan(g[1]);
-        }
-        return [bx.x0 - m0, bx.x1 + m1, f.id];
+        const m = f.id === 'tower' ? 0.8 : 0.6; // Tower Bridge's piers reach out into the stream
+        return [bx.x0 - m, bx.x1 + m, f.id];
       }).sort((p, q) => p[0] - q[0]);
       const open = [];
       let x = xL;

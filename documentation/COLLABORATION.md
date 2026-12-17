@@ -73,7 +73,7 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 - [ ] Buenos Aires: the Puente de la Mujer's deck is plain at game size; the Puerto Madero towers are a uniform row.
 - [ ] Santiago: the Cathedral reads almost white. Tbilisi: St George is crude close up. Lima: the Puente de los Suspiros and La Ermita are small at game size.
 - [ ] Copenhagen and London: with many landmarks in the band each is small on desktop, and several fall off the sides on an upright phone (Copenhagen: Nimb, the roller coaster, City Hall, Rosenborg; London: the Shard, the Gherkin, the Tower of London, Trafalgar Square).
-- [ ] London: Tower Bridge's towers hide a narrow strip of water behind them; Westminster Bridge's arch plates lean outwards to read from above.
+- [ ] London: Tower Bridge now runs the right way, with towers that fade while the walker crosses; but the Thames is only two rows wide, so the towers sit close together and the high walkways are mostly hidden behind the near tower at game size. A wider river (three rows) would let it read better. Westminster Bridge's arch plates lean outwards to read from above.
 - [ ] Bicycles are small at game-camera size (Copenhagen).
 - [ ] The walker's straw hat is low-contrast on pale pavement.
 - [ ] The walker's death fade is a shrink, not a real fade; the camera-to-eye photo pose is hidden from behind.
