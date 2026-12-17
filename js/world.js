@@ -135,7 +135,7 @@ export function buildStream(spec, path, rng) {
     vehicles: [],
     L: 0,
     phase0: 0,
-    lat: spec.lat || 0, // sideways shift of the vehicles, for two streams sharing one road
+    lat: spec.lat || 0, // how far the vehicles keep to the right of their direction of travel (negative: to the left), for two streams sharing one road
     deck: spec.deck || null, // { a, b }: between these z the stream runs on a raised deck
     zebra: null, // set when the stream gives way at a crossing
     delay: 0, // seconds this stream has spent standing at a crossing
@@ -266,9 +266,9 @@ function buildLayout(game, city, view) {
       info.lane = st;
       info.streams = [st];
       if (spec.twoWay) {
-        // a second stream the other way on the same strip, each keeping to its side
-        st.lat = -0.2 * spec.dir;
-        const back = buildStream({ ...spec, dir: -spec.dir, lat: 0.2 * spec.dir }, rowPath(r), rng);
+        // a second stream the other way on the same strip, each keeping to its own side
+        st.lat = city.leftHand ? -0.2 : 0.2;
+        const back = buildStream({ ...spec, dir: -spec.dir, lat: st.lat }, rowPath(r), rng);
         streams.push(back);
         info.streams.push(back);
         info.twoWay = true;
@@ -351,7 +351,7 @@ function buildLayout(game, city, view) {
   }
   for (const s of spots) cells[s.row][s.col] = makeCell('walk', 'spot', { spot: s });
 
-  if (city.build) city.build({ cells, rows, streams, features, spots, near, last, half: view.half, rng, CENTER, makeCell, buildStream, rowPath, colPath, polyPath });
+  if (city.build) city.build({ cells, rows, streams, features, spots, near, last, half: view.half, rng, seed: game.seed, CENTER, makeCell, buildStream, rowPath, colPath, polyPath });
   return { R, last, near, cells, rows, streams, features, spots };
 }
 

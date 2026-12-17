@@ -518,11 +518,13 @@ export class Stage {
         const hx = b.x - a.x;
         const hz = (b.z - a.z) * d;
         const cz = (a.z + b.z) / 2;
+        // keep to one side of the road where two streams share it
+        const hl = Math.hypot(hx, hz) || 1;
         obj.visible = true;
         obj.position.set(
-          sceneX((a.x + b.x) / 2) + (st.path.kind === 'col' ? st.lat : 0),
+          sceneX((a.x + b.x) / 2) - (hz / hl) * st.lat,
           deck ? deckY(deck, cz) : 0,
-          cz * d + (st.path.kind === 'row' ? st.lat : 0),
+          cz * d + (hx / hl) * st.lat,
         );
         obj.rotation.y = Math.atan2(-hz, hx);
         if (obj.userData.update) obj.userData.update(t, st.speed);
