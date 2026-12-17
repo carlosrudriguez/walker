@@ -1556,7 +1556,7 @@ function fieldTileTex() {
 
 function fountainWaterTex() {
   return canvasTex(128, 128, (c, w, h) => {
-    c.fillStyle = '#3fb4c0';
+    c.fillStyle = '#3fc4cc';
     c.fillRect(0, 0, w, h);
     const rng = mulberry(31337);
     for (let i = 0; i < 26; i++) {
@@ -1584,7 +1584,7 @@ function fieldMats() {
     FIELD_MATS = {
       walls: new THREE.MeshStandardMaterial({ map: fieldFacadeTex(), vertexColors: true, roughness: 0.92 }),
       roofs: new THREE.MeshStandardMaterial({ map: fieldTileTex(), vertexColors: true, roughness: 0.86 }),
-      water: new THREE.MeshStandardMaterial({ map: fountainWaterTex(), roughness: 0.18, metalness: 0.05, emissive: new THREE.Color('#1c6f7c'), emissiveIntensity: 0.35 }),
+      water: new THREE.MeshStandardMaterial({ map: fountainWaterTex(), roughness: 0.18, metalness: 0.05, emissive: new THREE.Color('#1f8f9a'), emissiveIntensity: 0.5 }),
     };
     FIELD_MATS.walls.map.wrapS = THREE.RepeatWrapping;
   }
@@ -2002,14 +2002,13 @@ function giardino(K, x0, x1, z0, z1, P, tall) {
   S.box(x0 + t, x0 + t + 0.05, FY, FY + 0.1, z0 + t + 0.05, z1 - t - 0.05, hg0, hg1, hg1);
   S.box(x1 - t - 0.05, x1 - t, FY, FY + 0.1, z0 + t + 0.05, z1 - t - 0.05, hg0, hg1, hg1);
   const gravel = rgb('#d9c9a6');
-  S.flat(mx - 0.045, mx + 0.045, z0 + t, z1 - t, FY + 0.007, gravel);
-  S.flat(x0 + t, x1 - t, mz - 0.045, mz + 0.045, FY + 0.007, gravel);
+  S.flat(mx - 0.14, mx + 0.14, mz - 0.14, mz + 0.14, FY + 0.007, gravel);
   S.rev(mx, FY, mz, [[0.085, 0], [0.09, 0.04], [0.07, 0.04], [0.065, 0.02]], 8, rgb('#cfc2a6'), rgb('#efe6d0'));
   S.rev(mx, FY + 0.025, mz, [[0.068, 0], [0.001, 0.001]], 8, rgb('#4fb0bd'), rgb('#63c0c8'));
   const trunk = rgb('#6e4a34');
   const W = x1 - x0 - t * 2;
   const D = z1 - z0 - t * 2;
-  for (const [ex, ez] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+  for (const [ex, ez] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1.15], [0, 1.15], [-1.15, 0], [1.15, 0]]) {
     const px = mx + ex * W * (0.27 + rng() * 0.06);
     const pz = mz + ez * D * (0.27 + rng() * 0.06);
     if (ez < 0 && ex < 0 && tall) {
@@ -2269,7 +2268,7 @@ function cityBlocks(K) {
         cortile(K, x0, x1, z0, z1, P);
       } else if (cw * ch <= 2 && pickS > 0.96) {
         chiesa(K, x0, x1, z0, z1, P, false);
-      } else if (cw * ch <= 2 && x1 - x0 > 0.8 && pickS > 0.88) {
+      } else if (cw * ch <= 2 && x1 - x0 > 0.8 && pickS > 0.915) {
         giardino(K, x0, x1, z0, z1, P, tall);
       } else {
         lots(K, x0, x1, z0, z1, P);
@@ -2417,76 +2416,93 @@ function seaHorse(add, x, y, z, side) {
 }
 
 const PIAZZAS = {
-  // The Trevi Fountain: the palace front with its triumphal arch, Oceanus in
-  // the niche, rocks, sea horses, and the wide basin.
+  // The Trevi Fountain: the white palace front right across the square, its
+  // triumphal arch, Oceanus in the niche, rocks, sea horses, and the wide basin.
   trevi(K, b, f, box, back) {
     const d = K.d;
     const cx = (box.x0 + box.x1) / 2;
     const zN = box.z0;
-    const add = local(b, cx, PY, zN);
     const rng = mulberry(1762);
     const t0 = '#d6c8a8';
     const t1 = '#f5eedc';
     const white = '#f8f3e7';
     if (back) {
-      // Palazzo Poli, right across the back of the square
-      const H = 0.5;
+      // Palazzo Poli: the wings stand a little back, the arch comes forward
+      const H = 0.6;
       const zb = zN - d + 0.02;
-      const zf = zN - 0.05;
+      const zf = zN - 0.2;
       const S = K.solid;
-      wallsOf(K, box.x0, box.x1, zb, zf, FY, FY + H, rgb('#f1dfba'), 1, rng, 0.24);
-      S.box(box.x0, box.x1, FY + H, FY + H + 0.03, zb, zf + 0.025, rgb(t0), rgb(t1), rgb(t1));
-      roofOn(K, box.x0 + 0.04, box.x1 - 0.04, zb + 0.04, zf - 0.06, FY + H + 0.03, 0.07, rgb(F_ROOFS[1]), 0.9, rgb(t1));
-      for (const px of [0.6, 0.92, 1.24, 1.44]) {
-        for (const e of [-1, 1]) add(G.box(0.036, H - 0.05, 0.016, { base: true }), white, { at: [e * px, -0.02, -0.045] });
+      wallsOf(K, box.x0, box.x1, zb, zf, FY, FY + H, rgb('#f7ecd4'), 1, rng, 0.24);
+      S.box(box.x0, box.x1, FY + H, FY + H + 0.035, zb, zf + 0.03, rgb(t0), rgb(t1), rgb(t1));
+      roofOn(K, box.x0 + 0.04, box.x1 - 0.04, zb + 0.04, zf - 0.05, FY + H + 0.035, 0.07, rgb(F_ROOFS[1]), 0.9, rgb(t1));
+      S.flat(box.x0, box.x1, zf, zN, FY + 0.003, rgb('#dccfb2'));
+      const addW = local(b, cx, FY, zf);
+      for (const px of [0.8, 1.02, 1.24, 1.45]) {
+        for (const e of [-1, 1]) addW(G.box(0.04, H, 0.02, { base: true }), white, { at: [e * px, 0, 0.01] });
       }
-      // the triumphal arch
-      add(G.box(1.0, 0.6, 0.24, { base: true }), t0, { at: [0, -0.03, -0.09], to: t1 });
-      for (const x of [-0.42, -0.17, 0.17, 0.42]) {
-        add(G.box(0.07, 0.13, 0.06, { base: true }), t1, { at: [x, 0, 0.055] });
-        add(G.cyl(0.022, 0.025, 0.3, 8, { base: true }), white, { at: [x, 0.13, 0.055] });
-        add(G.box(0.062, 0.03, 0.062, { base: true }), white, { at: [x, 0.43, 0.055] });
-        figure(add, x, 0.53, 0.06, 0.1);
-      }
-      add(G.box(1.04, 0.07, 0.14, { base: true }), white, { at: [0, 0.46, 0.02] });
-      add(G.box(0.96, 0.17, 0.2, { base: true }), t0, { at: [0, 0.53, -0.07], to: t1 });
-      add(G.box(1.0, 0.025, 0.23, { base: true }), white, { at: [0, 0.7, -0.065] });
-      add(G.box(0.3, 0.09, 0.012), '#dccdae', { at: [0, 0.615, 0.032] });
-      // the arms of Clement XII held up by two Fames
-      add(G.sphere(0.055, 8, 6), white, { at: [0, 0.775, -0.02], scale: [1.1, 1.25, 0.5] });
-      add(G.box(0.05, 0.02, 0.02), '#e2b84a', { at: [0, 0.855, -0.02] });
-      for (const e of [-1, 1]) figure(add, e * 0.1, 0.725, -0.02, 0.09);
-      // the great niche, and the bays either side with their statues and reliefs
-      add(archPanelSolid(0.25, 0.32), '#9a8a72', { at: [0, 0.12, 0.034] });
+      // rocks along the whole foot of the palace, and water running under them
       for (const e of [-1, 1]) {
-        add(G.box(0.11, 0.18, 0.012), '#b3a288', { at: [e * 0.3, 0.22, 0.034] });
-        figure(add, e * 0.3, 0.13, 0.05, 0.13);
-        add(G.box(0.11, 0.07, 0.012), '#e6dabe', { at: [e * 0.3, 0.385, 0.034] });
+        for (let i = 0; i < 9; i++) {
+          const sz = 0.045 + rng() * 0.04;
+          addW(G.ico(sz, 0), t0, { at: [e * (0.72 + i * 0.085 + rng() * 0.03), sz * 0.5, 0.05 + rng() * 0.05], scale: [1.3, 0.9 + rng() * 0.5, 1], rot: [rng() * 3, rng() * 3, rng() * 3], to: t1, mat: 'flat' });
+        }
+        const xa = cx + e * 0.66;
+        const xb = cx + e * 1.46;
+        waterPoly(K, [[xa, zN - 0.105], [xb, zN - 0.105], [xb, zN - 0.02], [xa, zN - 0.02]], FY + 0.022);
+        S.box(Math.min(xa, xb), Math.max(xa, xb), FY, FY + 0.045, zN - 0.02, zN, rgb('#e2d7be'), rgb('#f8f1df'));
+        addW(G.box(0.16, 0.01, 0.05), '#eefafa', { at: [e * 0.95, 0.045, 0.085], rot: [0.5, 0, 0] });
+        addW(G.box(0.14, 0.01, 0.05), '#eefafa', { at: [e * 1.25, 0.045, 0.085], rot: [0.5, 0, 0] });
       }
+      b.sub({ at: [cx, PY, zN - 0.14], scale: 1.35 }, (p) => {
+        const add = (g, c, o) => p.add(g, c, o);
+        add(G.box(1.0, 0.6, 0.24, { base: true }), t0, { at: [0, -0.03, -0.09], to: t1 });
+        for (const x of [-0.42, -0.17, 0.17, 0.42]) {
+          add(G.box(0.07, 0.13, 0.06, { base: true }), t1, { at: [x, 0, 0.055] });
+          add(G.cyl(0.022, 0.025, 0.3, 8, { base: true }), white, { at: [x, 0.13, 0.055] });
+          add(G.box(0.062, 0.03, 0.062, { base: true }), white, { at: [x, 0.43, 0.055] });
+          figure(add, x, 0.53, 0.06, 0.1);
+        }
+        add(G.box(1.04, 0.07, 0.14, { base: true }), white, { at: [0, 0.46, 0.02] });
+        add(G.box(0.96, 0.17, 0.2, { base: true }), t0, { at: [0, 0.53, -0.07], to: t1 });
+        add(G.box(1.0, 0.025, 0.23, { base: true }), white, { at: [0, 0.7, -0.065] });
+        add(G.box(0.3, 0.09, 0.012), '#d6c6a4', { at: [0, 0.615, 0.032] });
+        // the arms of Clement XII held up by two Fames
+        add(G.sphere(0.055, 8, 6), white, { at: [0, 0.775, -0.02], scale: [1.1, 1.25, 0.5] });
+        add(G.box(0.05, 0.02, 0.02), '#e2b84a', { at: [0, 0.855, -0.02] });
+        for (const e of [-1, 1]) figure(add, e * 0.1, 0.725, -0.02, 0.09);
+        // the great niche, and the bays either side with their statues and reliefs
+        add(archPanelSolid(0.25, 0.32), '#8f7f68', { at: [0, 0.12, 0.034] });
+        for (const e of [-1, 1]) {
+          add(G.box(0.11, 0.18, 0.012), '#a8977e', { at: [e * 0.3, 0.22, 0.034] });
+          figure(add, e * 0.3, 0.13, 0.05, 0.13);
+          add(G.box(0.11, 0.07, 0.012), '#e3d6b8', { at: [e * 0.3, 0.385, 0.034] });
+        }
+      });
     }
-    // Oceanus on his shell
-    add(G.sphere(0.07, 8, 5), white, { at: [0, 0.125, 0.1], scale: [1, 0.4, 0.75] });
-    figure(add, 0, 0.14, 0.085, 0.17, white);
-    // the rocks, and the water coming down over them
-    for (let i = 0; i < 11; i++) {
-      const rx0 = (rng() - 0.5) * 0.88;
-      const rz0 = 0.07 + rng() * 0.17;
-      const sz = 0.05 + rng() * 0.045;
-      add(G.ico(sz, 0), t0, { at: [rx0, sz * 0.45, rz0], scale: [1.35, 0.85, 1], rot: [rng() * 3, rng() * 3, rng() * 3], to: t1, mat: 'flat' });
-    }
-    add(G.ico(0.13, 0), t0, { at: [0, 0.04, 0.13], scale: [1.7, 0.75, 0.75], rot: [0.4, 0.8, 0.2], to: t1, mat: 'flat' });
-    const foam = '#e9f8f8';
-    add(G.box(0.2, 0.01, 0.09), foam, { at: [0, 0.1, 0.19], rot: [0.6, 0, 0] });
-    add(G.box(0.3, 0.01, 0.08), foam, { at: [0, 0.06, 0.255], rot: [0.45, 0, 0] });
-    for (const e of [-1, 1]) add(G.box(0.1, 0.01, 0.08), foam, { at: [e * 0.31, 0.065, 0.245], rot: [0.6, 0, 0] });
-    seaHorse(add, -0.2, 0.06, 0.22, -1);
-    seaHorse(add, 0.2, 0.06, 0.22, 1);
-    // the basin
-    const zB = d - 0.07;
-    add(slab(basinPts(0.49, 0.2, zB + 0.025, 0.22), 0.014), '#cfc2a6');
-    const inner = basinPts(0.435, 0.24, zB - 0.035, 0.17);
-    add(slab(basinPts(0.47, 0.22, zB, 0.2), 0.055, inner), '#e2d7be', { to: '#f6efdd' });
-    waterPoly(K, inner.map(([x, z]) => [cx + x, zN + z]), PY + 0.038);
+    // Oceanus, the rocks, the water coming down over them, the sea horses
+    b.sub({ at: [cx, PY, zN + (back ? -0.1 : 0.02)], scale: 1.3 }, (p) => {
+      const add = (g, c, o) => p.add(g, c, o);
+      add(G.sphere(0.07, 8, 5), white, { at: [0, 0.125, 0.1], scale: [1, 0.4, 0.75] });
+      figure(add, 0, 0.14, 0.085, 0.2, white);
+      for (let i = 0; i < 11; i++) {
+        const rx0 = (rng() - 0.5) * 0.72;
+        const rz0 = 0.07 + rng() * 0.17;
+        const sz = 0.05 + rng() * 0.045;
+        add(G.ico(sz, 0), t0, { at: [rx0, sz * 0.45, rz0], scale: [1.35, 0.85, 1], rot: [rng() * 3, rng() * 3, rng() * 3], to: t1, mat: 'flat' });
+      }
+      add(G.ico(0.13, 0), t0, { at: [0, 0.04, 0.13], scale: [1.7, 0.75, 0.75], rot: [0.4, 0.8, 0.2], to: t1, mat: 'flat' });
+      const foam = '#eefafa';
+      add(G.box(0.2, 0.01, 0.09), foam, { at: [0, 0.1, 0.19], rot: [0.6, 0, 0] });
+      add(G.box(0.3, 0.01, 0.08), foam, { at: [0, 0.06, 0.255], rot: [0.45, 0, 0] });
+      for (const e of [-1, 1]) add(G.box(0.1, 0.01, 0.08), foam, { at: [e * 0.27, 0.065, 0.245], rot: [0.6, 0, 0] });
+      seaHorse(add, -0.2, 0.06, 0.22, -1);
+      seaHorse(add, 0.2, 0.06, 0.22, 1);
+    });
+    // the basin, as wide as the cell
+    const add = local(b, cx, PY, zN);
+    const zB = d - 0.045;
+    add(slab(basinPts(0.488, 0.14, zB, 0.2), 0.06, basinPts(0.452, 0.17, zB - 0.035, 0.17)), '#e2d7be', { to: '#f8f1df' });
+    waterPoly(K, basinPts(0.452, 0.17, zB - 0.035, 0.17).map(([x, z]) => [cx + x, zN + z]), PY + 0.042);
   },
 
   // The Spanish Steps: the Barcaccia at the foot, the flights climbing between
@@ -2499,11 +2515,11 @@ const PIAZZAS = {
     const rng = mulberry(1725);
     const t0 = '#ddd0b6';
     const t1 = '#f4ebd8';
-    const zBot = d - 0.42;
-    const zTop = back ? -0.26 : 0.08;
-    const top = back ? 0.34 : 0.2;
+    const zBot = d - 0.4;
+    const zTop = back ? -0.3 : 0.08;
+    const top = back ? 0.36 : 0.2;
     const RISE = [1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1];
-    const WIDE = [0.92, 0.9, 0.86, 0.8, 0.8, 0.62, 0.58, 0.58, 0.62, 0.86, 0.86, 0.8, 0.74, 0.7];
+    const WIDE = [0.95, 0.93, 0.89, 0.83, 0.83, 0.66, 0.62, 0.62, 0.66, 0.9, 0.96, 1.04, 1.12, 1.2];
     const N = RISE.length;
     const run = (zBot - zTop) / N;
     let lvl = 0;
@@ -2511,72 +2527,75 @@ const PIAZZAS = {
       lvl += RISE[i];
       const h = (top * lvl) / 12;
       const zc = zBot - run * (i + 0.5);
-      const w = WIDE[i];
-      add(G.box(w, h + 0.03, run + 0.002, { base: true }), i % 2 ? '#e2d7bf' : '#f3ead7', { at: [0, -0.03, zc] });
-      for (const e of [-1, 1]) add(G.box(0.026, h + 0.065, run + 0.002, { base: true }), t0, { at: [e * (w / 2 + 0.005), -0.03, zc], to: t1 });
-      if (!RISE[i] || i === 0) {
-        // azaleas in tubs on the landings
+      // only the flights inside the far wall may be wider than the cell
+      const w = zc + run / 2 > 0 ? Math.min(WIDE[i], 0.95) : WIDE[i];
+      add(G.box(w, h + 0.03, run + 0.002, { base: true }), i % 2 ? '#d3c6aa' : '#fbf5e6', { at: [0, -0.03, zc] });
+      for (const e of [-1, 1]) add(G.box(0.028, h + 0.06, run + 0.002, { base: true }), t0, { at: [e * (w / 2 - 0.014), -0.03, zc], to: t1 });
+      if (i % 2 === 0) {
+        // azaleas in tubs all the way up
         for (const e of [-1, 1]) {
-          add(G.box(0.045, 0.035, 0.045, { base: true }), '#b9663f', { at: [e * (w / 2 - 0.07), h, zc] });
-          add(G.ico(0.04, 0), i % 2 ? '#d9508f' : '#e86aa6', { at: [e * (w / 2 - 0.07), h + 0.06, zc], to: '#f6a8cc', mat: 'flat' });
+          add(G.box(0.05, 0.035, 0.045, { base: true }), '#b9663f', { at: [e * (w / 2 - 0.075), h, zc] });
+          add(G.ico(0.05, 0), i % 4 ? '#d9508f' : '#ee6aa8', { at: [e * (w / 2 - 0.075), h + 0.065, zc], to: '#f9b4d2', mat: 'flat' });
         }
       }
     }
     if (back) {
       const S = K.solid;
       // the terrace at the top, its balustrade and the obelisk
-      add(G.box(1.24, top + 0.03, 0.27, { base: true }), t0, { at: [0, -0.03, -0.395], to: t1 });
-      for (const e of [-1, 1]) add(G.box(0.26, 0.04, 0.022, { base: true }), '#f6efdd', { at: [e * 0.49, top, -0.275] });
-      add(G.box(0.075, 0.07, 0.075, { base: true }), '#ece2cc', { at: [0, top, -0.37] });
-      obelisk(add, 0, top + 0.07, -0.37, 0.36, 0.07, '#bd927c', '#e2bea6');
-      add(G.box(0.008, 0.05, 0.008, { base: true }), '#e2b84a', { at: [0, top + 0.47, -0.37] });
-      add(G.box(0.03, 0.008, 0.008), '#e2b84a', { at: [0, top + 0.5, -0.37] });
+      add(G.box(1.56, top + 0.03, 0.34, { base: true }), t0, { at: [0, -0.03, -0.47], to: t1 });
+      for (const e of [-1, 1]) add(G.box(0.2, 0.04, 0.022, { base: true }), '#f6efdd', { at: [e * 0.69, top, -0.31] });
+      add(G.box(0.09, 0.08, 0.09, { base: true }), '#ece2cc', { at: [0, top, -0.4] });
+      obelisk(add, 0, top + 0.08, -0.4, 0.46, 0.09, '#bd927c', '#e6c2aa');
+      add(G.box(0.01, 0.06, 0.01, { base: true }), '#e2b84a', { at: [0, top + 0.6, -0.4] });
+      add(G.box(0.04, 0.01, 0.01), '#e2b84a', { at: [0, top + 0.635, -0.4] });
       // Trinita dei Monti
-      const zf = -0.53;
-      const depth = Math.max(0.3, d - 0.6);
-      const cy = top + 0.4;
-      const c0 = '#e6dac0';
-      const c1 = '#f8f1e0';
+      const sc = 1.25;
+      const depth = Math.max(0.24, (d - 0.68) / sc);
+      const c0 = '#e9ddc4';
+      const c1 = '#fbf5e6';
       const dark = '#4a3a30';
-      add(G.box(0.84, cy + 0.03, depth, { base: true }), c0, { at: [0, -0.03, zf - depth / 2], to: c1 });
-      add(G.box(0.1, 0.17, 0.012), dark, { at: [0, top + 0.085, zf + 0.004] });
-      add(G.box(0.14, 0.022, 0.02), c1, { at: [0, top + 0.18, zf + 0.008] });
-      add(archPanelSolid(0.16, 0.11), dark, { at: [0, top + 0.24, zf + 0.004] });
-      for (const e of [-0.4, -0.17, 0.17, 0.4]) add(G.box(0.03, 0.4, 0.014, { base: true }), c1, { at: [e, top, zf + 0.006] });
-      add(G.box(0.9, 0.03, depth + 0.04, { base: true }), c1, { at: [0, cy, zf - depth / 2 + 0.01] });
-      add(G.box(0.3, 0.04, 0.02, { base: true }), c1, { at: [0, cy + 0.03, zf] });
-      for (const e of [-1, 1]) {
-        const tx = e * 0.29;
-        const tz = zf - 0.12;
-        add(G.box(0.25, 0.3, 0.24, { base: true }), c0, { at: [tx, cy + 0.03, tz], to: c1 });
-        add(G.box(0.085, 0.15, 0.012), dark, { at: [tx, cy + 0.19, tz + 0.121] });
-        add(G.box(0.012, 0.15, 0.085), dark, { at: [tx + e * 0.126, cy + 0.19, tz] });
-        add(G.cyl(0.03, 0.03, 0.008, 10), '#fbf7ea', { at: [tx, cy + 0.08, tz + 0.123], rot: [Math.PI / 2, 0, 0] });
-        add(G.box(0.28, 0.025, 0.27, { base: true }), c1, { at: [tx, cy + 0.33, tz] });
-        add(G.cyl(0.075, 0.085, 0.06, 8, { base: true }), c0, { at: [tx, cy + 0.355, tz], to: c1 });
-        add(G.dome(0.09, 8, 4), '#7f93a2', { at: [tx, cy + 0.415, tz], scale: [1, 1.1, 1], to: '#c0cdd4' });
-        add(G.sphere(0.016, 6, 4), '#e2b84a', { at: [tx, cy + 0.525, tz] });
-        add(G.box(0.008, 0.06, 0.008, { base: true }), '#e2b84a', { at: [tx, cy + 0.535, tz] });
-        add(G.box(0.03, 0.008, 0.008), '#e2b84a', { at: [tx, cy + 0.575, tz] });
-      }
-      const rt = rgb(F_ROOFS[0]);
-      const zr0 = zN + zf - depth + 0.02;
-      const zr1 = zN + zf - 0.26;
-      if (zr1 - zr0 > 0.08) roofOn(K, cx - 0.4, cx + 0.4, zr0, zr1, PY + cy + 0.03, 0.07, rt, 0.5, rgb(c1));
+      b.sub({ at: [cx, PY + top, zN - 0.64], scale: sc }, (p) => {
+        const ad = (g, c, o) => p.add(g, c, o);
+        const cy = 0.38;
+        ad(G.box(0.84, cy + 0.3, depth, { base: true }), c0, { at: [0, -0.3, -depth / 2], to: c1 });
+        ad(G.box(0.1, 0.17, 0.012), dark, { at: [0, 0.085, 0.004] });
+        ad(G.box(0.14, 0.022, 0.02), c1, { at: [0, 0.18, 0.008] });
+        ad(archPanelSolid(0.17, 0.12), dark, { at: [0, 0.22, 0.004] });
+        for (const e of [-0.4, -0.17, 0.17, 0.4]) ad(G.box(0.03, cy, 0.014, { base: true }), c1, { at: [e, 0, 0.006] });
+        ad(G.box(0.9, 0.03, depth + 0.04, { base: true }), c1, { at: [0, cy, -depth / 2 + 0.01] });
+        ad(G.box(0.3, 0.04, 0.02, { base: true }), c1, { at: [0, cy + 0.03, 0] });
+        for (const e of [-1, 1]) {
+          const tx = e * 0.29;
+          const tz = -0.12;
+          ad(G.box(0.25, 0.28, 0.24, { base: true }), c0, { at: [tx, cy + 0.03, tz], to: c1 });
+          ad(G.box(0.09, 0.15, 0.012), dark, { at: [tx, cy + 0.18, tz + 0.121] });
+          ad(G.box(0.012, 0.15, 0.09), dark, { at: [tx + e * 0.126, cy + 0.18, tz] });
+          ad(G.cyl(0.03, 0.03, 0.008, 10), '#fbf7ea', { at: [tx, cy + 0.07, tz + 0.123], rot: [Math.PI / 2, 0, 0] });
+          ad(G.box(0.28, 0.025, 0.27, { base: true }), c1, { at: [tx, cy + 0.31, tz] });
+          ad(G.cyl(0.075, 0.085, 0.05, 8, { base: true }), c0, { at: [tx, cy + 0.335, tz], to: c1 });
+          ad(G.dome(0.09, 8, 4), '#6f8798', { at: [tx, cy + 0.385, tz], scale: [1, 1.1, 1], to: '#b6c6d0' });
+          ad(G.sphere(0.016, 6, 4), '#e2b84a', { at: [tx, cy + 0.495, tz] });
+          ad(G.box(0.008, 0.05, 0.008, { base: true }), '#e2b84a', { at: [tx, cy + 0.505, tz] });
+          ad(G.box(0.03, 0.008, 0.008), '#e2b84a', { at: [tx, cy + 0.54, tz] });
+        }
+      });
+      const zr0 = zN - 0.64 - depth * sc + 0.03;
+      const zr1 = zN - 0.64 - 0.3;
+      if (zr1 - zr0 > 0.1) roofOn(K, cx - 0.5, cx + 0.5, zr0, zr1, PY + top + 0.41 * sc, 0.07, rgb(F_ROOFS[0]), 0.5, rgb(c1));
       // the houses either side of the steps
-      house(K, box.x0, cx - 0.63, zN - d + 0.02, zN - INSET, { rng, tint: '#dc9a82', eaves: 0.44, kind: 'hip', row: 1 });
-      house(K, cx + 0.63, box.x1, zN - d + 0.02, zN - INSET, { rng, tint: '#e9bd7c', eaves: 0.4, kind: 'hip', row: 1 });
-      S.flat(cx - 0.63, cx + 0.63, zN - d + 0.02, zN, FY + 0.002, rgb('#cdbf9f'));
+      house(K, box.x0, cx - 0.8, zN - d + 0.02, zN - INSET, { rng, tint: '#dc9a82', eaves: 0.44, kind: 'hip', row: 1 });
+      house(K, cx + 0.8, box.x1, zN - d + 0.02, zN - INSET, { rng, tint: '#e9bd7c', eaves: 0.4, kind: 'hip', row: 1 });
+      S.flat(cx - 0.8, cx + 0.8, zN - d + 0.02, zN, FY + 0.002, rgb('#cdbf9f'));
     }
     // the Barcaccia: a stone boat awash in its basin
     const bz = d - 0.2;
     const w0 = '#e9e0cb';
     const w1 = '#f8f2e4';
-    add(loft([[0.33, 0.16, 0], [0.33, 0.16, 0.03], [0.3, 0.135, 0.03], [0.3, 0.135, 0.008]], circle(20)), w0, { at: [0, 0, bz], to: w1 });
-    waterDisc(K, cx, PY + 0.018, zN + bz, 0.3, 0.135, 18);
-    add(loft([[0.03, 0.012, 0.0], [0.19, 0.055, 0.03], [0.205, 0.062, 0.052], [0.185, 0.048, 0.052], [0.17, 0.04, 0.04]], circle(16)), w0, { at: [0, 0.012, bz], to: w1 });
-    waterDisc(K, cx, PY + 0.05, zN + bz, 0.17, 0.04, 12);
-    for (const e of [-1, 1]) add(G.sphere(0.03, 6, 4), w1, { at: [e * 0.2, 0.065, bz], scale: [1.1, 0.8, 0.8] });
+    add(loft([[0.39, 0.165, 0], [0.39, 0.165, 0.03], [0.355, 0.14, 0.03], [0.355, 0.14, 0.008]], circle(20)), w0, { at: [0, 0, bz], to: w1 });
+    waterDisc(K, cx, PY + 0.02, zN + bz, 0.355, 0.14, 18);
+    add(loft([[0.03, 0.012, 0.0], [0.22, 0.06, 0.03], [0.24, 0.068, 0.055], [0.215, 0.052, 0.055], [0.2, 0.044, 0.04]], circle(16)), w0, { at: [0, 0.012, bz], to: w1 });
+    waterDisc(K, cx, PY + 0.053, zN + bz, 0.2, 0.044, 12);
+    for (const e of [-1, 1]) add(G.sphere(0.035, 6, 4), w1, { at: [e * 0.235, 0.07, bz], scale: [1.1, 0.8, 0.8] });
     add(G.cyl(0.011, 0.018, 0.06, 6, { base: true }), w1, { at: [0, 0.04, bz] });
     add(G.cyl(0.04, 0.014, 0.014, 8, { base: true }), w1, { at: [0, 0.1, bz] });
     add(G.cone(0.01, 0.05, 5, { base: true }), '#eaf8fa', { at: [0, 0.112, bz], mat: 'glow' });
@@ -2587,41 +2606,44 @@ const PIAZZAS = {
     const d = K.d;
     const cx = (box.x0 + box.x1) / 2;
     const zc = box.z0 + d / 2;
-    const add = local(b, cx, PY, zc);
     const rng = mulberry(1651);
-    const k = Math.min(1.2, d);
+    const k = Math.min(1.15, d);
     const t0 = '#d5c9ae';
     const t1 = '#f2ead6';
-    add(G.cyl(0.44, 0.44, 0.012, 24, { base: true }), '#cfc2a6', { scale: [1, 1, k] });
-    add(turn([[0.41, 0.012], [0.415, 0.06], [0.385, 0.066], [0.375, 0.03]], 24, false), '#e2d7be', { scale: [1, 1, k], to: '#f6efdd' });
-    waterDisc(K, cx, PY + 0.042, zc, 0.38, 0.38 * k, 20);
-    // the travertine rock, hollow through the middle
-    add(G.box(0.09, 0.13, 0.26), '#5e5040', { at: [0, 0.11, 0] });
-    add(G.box(0.26, 0.13, 0.09), '#5e5040', { at: [0, 0.11, 0] });
-    for (const [ex, ez] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-      add(G.ico(0.1, 0), t0, { at: [ex * 0.115, 0.11, ez * 0.095], scale: [0.95, 1.6, 0.9], rot: [rng() * 3, rng() * 3, rng() * 3], to: t1, mat: 'flat' });
-      add(G.ico(0.06, 0), t0, { at: [ex * 0.215, 0.06, ez * 0.16], scale: [1.2, 0.9, 1], rot: [rng() * 3, rng() * 3, rng() * 3], to: t1, mat: 'flat' });
-    }
-    add(G.ico(0.135, 0), t0, { at: [0, 0.25, 0], scale: [1.3, 0.62, 1.1], rot: [0.3, 0.5, 0.1], to: t1, mat: 'flat' });
-    // the four river gods on its corners
-    const w = '#fbf8f0';
-    for (let i = 0; i < 4; i++) {
-      const a = Math.PI / 4 + (i * Math.PI) / 2;
-      const gx = Math.cos(a) * 0.225;
-      const gz = Math.sin(a) * 0.18;
-      add(G.sphere(0.042, 6, 5), w, { at: [gx, 0.185, gz], scale: [0.95, 1.35, 0.95] });
-      add(G.sphere(0.025, 6, 4), w, { at: [gx * 1.04, 0.26, gz * 1.04] });
-      add(G.sphere(0.03, 6, 4), w, { at: [gx * 1.22 - Math.sin(a) * 0.03, 0.135, gz * 1.22 + Math.cos(a) * 0.03], scale: [1.5, 0.7, 1.5] });
-      add(G.cyl(0.009, 0.01, 0.09, 4), w, { at: [gx * 0.96, 0.265, gz * 0.96], rot: [0, 0, i % 2 ? 0.6 : -0.6] });
-      add(G.cone(0.012, 0.09, 5, { base: true }), '#eaf8fa', { at: [Math.cos(a + 0.8) * 0.3, 0.04, Math.sin(a + 0.8) * 0.26], mat: 'glow' });
-    }
-    // a palm on the rock for the Nile
-    add(G.cyl(0.007, 0.009, 0.12, 4, { base: true }), '#8a6a48', { at: [-0.16, 0.2, 0.0] });
-    add(G.ico(0.045, 0), '#4f7a3c', { at: [-0.16, 0.335, 0], scale: [1.3, 0.5, 1.3], to: '#8fb45e', mat: 'flat' });
-    // the obelisk, a dove on its tip
-    add(G.box(0.11, 0.08, 0.11, { base: true }), '#ece2cc', { at: [0, 0.31, 0] });
-    obelisk(add, 0, 0.39, 0, 0.56, 0.1, '#b07a64', '#dcae96');
-    add(G.sphere(0.016, 6, 4), '#e2b84a', { at: [0, 0.39 + 0.56 + 0.08, 0], scale: [1.5, 0.8, 0.8] });
+    const base = local(b, cx, PY, zc);
+    base(G.cyl(0.485, 0.485, 0.012, 24, { base: true }), '#cfc2a6', { scale: [1, 1, k] });
+    base(turn([[0.46, 0.012], [0.465, 0.065], [0.432, 0.07], [0.422, 0.03]], 24, false), '#e2d7be', { scale: [1, 1, k], to: '#f8f1df' });
+    waterDisc(K, cx, PY + 0.045, zc, 0.428, 0.428 * k, 20);
+    b.sub({ at: [cx, PY, zc], scale: 1.35 }, (p) => {
+      const add = (g, c, o) => p.add(g, c, o);
+      // the travertine rock, hollow through the middle
+      add(G.box(0.09, 0.13, 0.26), '#5e5040', { at: [0, 0.11, 0] });
+      add(G.box(0.26, 0.13, 0.09), '#5e5040', { at: [0, 0.11, 0] });
+      for (const [ex, ez] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        add(G.ico(0.1, 0), t0, { at: [ex * 0.115, 0.11, ez * 0.095], scale: [0.95, 1.6, 0.9], rot: [rng() * 3, rng() * 3, rng() * 3], to: t1, mat: 'flat' });
+        add(G.ico(0.06, 0), t0, { at: [ex * 0.2, 0.06, ez * 0.15], scale: [1.2, 0.9, 1], rot: [rng() * 3, rng() * 3, rng() * 3], to: t1, mat: 'flat' });
+      }
+      add(G.ico(0.135, 0), t0, { at: [0, 0.25, 0], scale: [1.3, 0.62, 1.1], rot: [0.3, 0.5, 0.1], to: t1, mat: 'flat' });
+      // the four river gods on its corners
+      const w = '#fdfaf2';
+      for (let i = 0; i < 4; i++) {
+        const a = Math.PI / 4 + (i * Math.PI) / 2;
+        const gx = Math.cos(a) * 0.215;
+        const gz = Math.sin(a) * 0.175;
+        add(G.sphere(0.045, 6, 5), w, { at: [gx, 0.185, gz], scale: [0.95, 1.35, 0.95] });
+        add(G.sphere(0.027, 6, 4), w, { at: [gx * 1.04, 0.265, gz * 1.04] });
+        add(G.sphere(0.032, 6, 4), w, { at: [gx * 1.2 - Math.sin(a) * 0.03, 0.135, gz * 1.2 + Math.cos(a) * 0.03], scale: [1.5, 0.7, 1.5] });
+        add(G.cyl(0.01, 0.011, 0.09, 4), w, { at: [gx * 0.96, 0.27, gz * 0.96], rot: [0, 0, i % 2 ? 0.6 : -0.6] });
+        add(G.cone(0.012, 0.09, 5, { base: true }), '#eaf8fa', { at: [Math.cos(a + 0.8) * 0.27, 0.03, Math.sin(a + 0.8) * 0.24], mat: 'glow' });
+      }
+      // a palm on the rock for the Nile
+      add(G.cyl(0.007, 0.009, 0.12, 4, { base: true }), '#8a6a48', { at: [-0.16, 0.2, 0.0] });
+      add(G.ico(0.045, 0), '#4f7a3c', { at: [-0.16, 0.335, 0], scale: [1.3, 0.5, 1.3], to: '#8fb45e', mat: 'flat' });
+      // the obelisk, a dove on its tip
+      add(G.box(0.11, 0.08, 0.11, { base: true }), '#ece2cc', { at: [0, 0.31, 0] });
+      obelisk(add, 0, 0.39, 0, 0.6, 0.1, '#a86a54', '#dba88e');
+      add(G.sphere(0.016, 6, 4), '#e2b84a', { at: [0, 0.39 + 0.6 + 0.08, 0], scale: [1.5, 0.8, 0.8] });
+    });
   },
 
   // The Pantheon: brick drum, stepped saucer dome and its oculus, the granite
@@ -2630,52 +2652,54 @@ const PIAZZAS = {
     const d = K.d;
     const cx = (box.x0 + box.x1) / 2;
     const zN = box.z0;
-    const s = Math.min(1.3, d * 1.05);
+    const s = Math.min(1.5, 1.15 * d);
     const br0 = '#a8764e';
     const br1 = '#d9b084';
-    const stone = '#f1e6cc';
-    const lead0 = '#70777a';
-    const lead1 = '#aab0ac';
+    const stone = '#f3e8ce';
+    const lead0 = '#6c7376';
+    const lead1 = '#a9afab';
     b.sub({ at: [cx, PY, zN], scale: s }, (p) => {
       const add = (g, c, o) => p.add(g, c, o);
-      const zr = 0.335;
-      add(G.cyl(0.33, 0.33, 0.012, 20, { base: true }), '#d5c8ac', { at: [0, 0, zr] });
+      const zr = 0.325;
+      add(G.cyl(0.325, 0.325, 0.012, 20, { base: true }), '#d5c8ac', { at: [0, 0, zr] });
       add(G.cyl(0.31, 0.31, 0.24, 20, { base: true }), br0, { at: [0, 0.01, zr], to: br1 });
       for (const y of [0.1, 0.175]) add(G.cyl(0.316, 0.316, 0.012, 20, { base: true }), '#ecd9b8', { at: [0, y, zr] });
-      add(G.cyl(0.328, 0.318, 0.02, 20, { base: true }), stone, { at: [0, 0.25, zr] });
-      add(G.cyl(0.3, 0.3, 0.025, 20, { base: true }), lead0, { at: [0, 0.27, zr], to: lead1 });
-      add(G.cyl(0.272, 0.272, 0.022, 20, { base: true }), lead0, { at: [0, 0.295, zr], to: lead1 });
-      add(G.cyl(0.244, 0.244, 0.02, 20, { base: true }), lead0, { at: [0, 0.317, zr], to: lead1 });
+      add(G.cyl(0.328, 0.318, 0.022, 20, { base: true }), stone, { at: [0, 0.25, zr] });
+      add(G.cyl(0.298, 0.298, 0.028, 20, { base: true }), lead0, { at: [0, 0.272, zr], to: '#8d9494' });
+      add(G.cyl(0.264, 0.264, 0.026, 20, { base: true }), '#7a8183', { at: [0, 0.3, zr], to: '#9ba2a0' });
+      add(G.cyl(0.232, 0.232, 0.024, 20, { base: true }), '#868d8e', { at: [0, 0.326, zr], to: '#a7adaa' });
       const prof = [];
       for (let i = 0; i <= 6; i++) {
-        const ph = (i / 6) * 1.34;
-        prof.push([0.218 * Math.cos(ph), 0.337 + 0.078 * Math.sin(ph)]);
+        const ph = (i / 6) * 1.3;
+        prof.push([0.205 * Math.cos(ph), 0.35 + 0.085 * Math.sin(ph)]);
       }
-      add(turn(prof, 20), lead0, { at: [0, 0, zr], to: lead1 });
-      add(G.cyl(0.05, 0.05, 0.006, 12, { base: true }), '#241c18', { at: [0, 0.41, zr] });
+      add(turn(prof, 20), '#949b9b', { at: [0, 0, zr], to: '#c4c9c3' });
+      add(G.cyl(0.062, 0.062, 0.008, 12, { base: true }), '#1c1613', { at: [0, 0.428, zr] });
       // the block between the drum and the porch
-      add(G.box(0.5, 0.27, 0.14, { base: true }), br0, { at: [0, 0.01, 0.655], to: br1 });
-      add(G.box(0.52, 0.02, 0.16, { base: true }), stone, { at: [0, 0.28, 0.655] });
+      add(G.box(0.5, 0.28, 0.12, { base: true }), br0, { at: [0, 0.01, 0.62], to: br1 });
+      add(G.box(0.52, 0.02, 0.14, { base: true }), stone, { at: [0, 0.29, 0.62] });
       // the porch
-      add(G.box(0.62, 0.02, 0.22, { base: true }), '#e3d6ba', { at: [0, 0, 0.755] });
-      const gc = G.cyl(0.013, 0.015, 0.2, 6, { base: true });
-      for (let i = 0; i < 8; i++) add(gc, '#989189', { at: [-0.245 + i * 0.07, 0.02, 0.83], to: '#cfc9be' });
-      for (const x of [-0.245, -0.105, 0.105, 0.245]) add(gc, '#989189', { at: [x, 0.02, 0.76], to: '#cfc9be' });
-      add(G.box(0.1, 0.17, 0.006), '#3a2c22', { at: [0, 0.105, 0.728] });
-      add(G.box(0.58, 0.04, 0.2, { base: true }), stone, { at: [0, 0.22, 0.755] });
-      add(G.box(0.42, 0.012, 0.004), '#9a8868', { at: [0, 0.24, 0.857] });
-      add(G.prism(0.6, 0.1, 0.21), stone, { at: [0, 0.26, 0.755] });
-      add(G.prism(0.6, 0.1, 0.19), lead0, { at: [0, 0.268, 0.75], to: lead1 });
-      add(G.prism(0.46, 0.07, 0.006), '#cdbd9b', { at: [0, 0.268, 0.862] });
+      add(G.box(0.66, 0.02, 0.15, { base: true }), '#e3d6ba', { at: [0, 0, 0.705] });
+      const gc = G.cyl(0.014, 0.016, 0.22, 6, { base: true });
+      for (let i = 0; i < 8; i++) add(gc, '#8f8880', { at: [-0.259 + i * 0.074, 0.02, 0.75], to: '#d2ccc1' });
+      for (const x of [-0.259, -0.111, 0.111, 0.259]) add(gc, '#8f8880', { at: [x, 0.02, 0.685], to: '#d2ccc1' });
+      add(G.box(0.11, 0.19, 0.006), '#3a2c22', { at: [0, 0.115, 0.682] });
+      add(G.box(0.62, 0.045, 0.14, { base: true }), stone, { at: [0, 0.24, 0.705] });
+      add(G.box(0.44, 0.014, 0.004), '#8a7858', { at: [0, 0.262, 0.777] });
+      add(G.prism(0.64, 0.115, 0.15), stone, { at: [0, 0.285, 0.705] });
+      add(G.prism(0.64, 0.115, 0.13), lead0, { at: [0, 0.293, 0.698], to: lead1 });
+      add(G.prism(0.5, 0.08, 0.006), '#cdbd9b', { at: [0, 0.293, 0.781] });
     });
     // the fountain with its obelisk
     const add = local(b, cx, PY, zN);
-    const zf = Math.min(d - 0.075, 0.87 * s + 0.1);
-    add(turn([[0.001, 0], [0.066, 0], [0.07, 0.03], [0.056, 0.03], [0.052, 0.014], [0.001, 0.014]], 10, false), '#e2d7be', { at: [0, 0, zf], to: '#f6efdd' });
-    waterDisc(K, cx, PY + 0.022, zN + zf, 0.052, 0.052, 10);
-    add(G.cyl(0.022, 0.03, 0.06, 6, { base: true }), '#ece2cc', { at: [0, 0.01, zf] });
-    obelisk(add, 0, 0.07, zf, 0.19, 0.045, '#b07a64', '#dcae96');
-    add(G.box(0.006, 0.035, 0.006, { base: true }), '#e2b84a', { at: [0, 0.29, zf] });
+    const rf = Math.max(0.045, Math.min(0.09, (d - 0.78 * s - 0.05) / 2));
+    const zf = d - 0.04 - rf;
+    const q = rf / 0.07;
+    add(turn([[0.001, 0], [0.066 * q, 0], [0.07 * q, 0.03], [0.056 * q, 0.03], [0.052 * q, 0.014], [0.001, 0.014]], 10, false), '#e2d7be', { at: [0, 0, zf], to: '#f6efdd' });
+    waterDisc(K, cx, PY + 0.022, zN + zf, 0.052 * q, 0.052 * q, 10);
+    add(G.cyl(0.02 * q, 0.028 * q, 0.06, 6, { base: true }), '#ece2cc', { at: [0, 0.01, zf] });
+    obelisk(add, 0, 0.07, zf, 0.2 + 0.08 * q, 0.05, '#a86a54', '#dba88e');
+    add(G.box(0.006, 0.035, 0.006, { base: true }), '#e2b84a', { at: [0, 0.31 + 0.08 * q, zf] });
   },
 };
 
