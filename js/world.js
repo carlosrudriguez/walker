@@ -186,6 +186,32 @@ export function vehicleSpan(st, v, off, near) {
   return st.dir > 0 ? rear : -(rear + v.len);
 }
 
+// Sample both axles so the model and its hitbox turn together at bends.
+// mid is measured in the direction of travel. Only row spacing stretches.
+export function vehiclePose(st, mid, len, d) {
+  const a = pathPoint(st.path, along(st, mid - len * 0.3));
+  const b = pathPoint(st.path, along(st, mid + len * 0.3));
+  const dx = b.x - a.x;
+  const dz = (b.z - a.z) * d;
+  const norm = Math.hypot(dx, dz) || 1;
+  return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, tx: dx / norm, tz: dz / norm };
+}
+
+function stretchedHit(st, t, s, x, z, half, d) {
+  const off = streamOffset(st, t);
+  const u = along(st, s);
+  for (const v of st.vehicles) {
+    const mid = v.x0 + off + v.len / 2;
+    const nearest = mid + Math.round((u - mid) / st.L) * st.L;
+    const pose = vehiclePose(st, nearest, v.len, d);
+    const dx = x - pose.x;
+    const dz = (z - pose.z) * d;
+    if (Math.abs(dx * pose.tz - dz * pose.tx + st.lat) >= LANE_HALF) continue;
+    if (Math.abs(dx * pose.tx + dz * pose.tz) < v.len / 2 - VEHICLE_INSET + half) return v;
+  }
+  return null;
+}
+
 export function streamHit(st, t, s, half) {
   const off = streamOffset(st, t);
   const u = along(st, s);
@@ -457,7 +483,9 @@ export class Game {
       } else if (deck) {
         continue;
       }
-      const v = streamHit(st, t, p.s, half);
+      const v = this.view.d > 1 && st.path.kind !== 'row'
+        ? stretchedHit(st, t, p.s, x, z, half, this.view.d)
+        : streamHit(st, t, p.s, half);
       if (v) return { stream: st, vehicle: v };
     }
     return null;

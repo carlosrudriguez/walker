@@ -58,7 +58,6 @@ const PRIMARY = { menu: 'btn-play', clear: 'btn-next', over: 'btn-retry', win: '
 
 function show(name) {
   for (const s of SCREENS) $(`screen-${s}`).classList.toggle('hidden', s !== name);
-  document.body.classList.toggle('playing', mode === 'play' || mode === 'intro');
   document.body.classList.toggle('in-game', mode !== 'menu');
   document.body.dataset.mode = mode; // the stylesheet shows and hides HUD parts by mode
   const pause = $('btn-pause');
@@ -69,6 +68,7 @@ function show(name) {
 }
 
 function setMode(m) {
+  drag = null;
   mode = m;
   show(m === 'play' ? null : m);
 }
@@ -156,6 +156,7 @@ function makeGame(city, opts = {}) {
 }
 
 function setGame(g) {
+  drag = null;
   game = g;
   stage.setGame(g);
   hudCache = {};
@@ -353,6 +354,7 @@ function handleEvents() {
         break;
       }
       case 'die':
+        drag = null;
         if (e.cause === 'hit') {
           sfx.play('die');
           fx.shake = 1;
@@ -365,6 +367,7 @@ function handleEvents() {
         }
         break;
       case 'photo': {
+        drag = null;
         sfx.play('photo');
         fx.flash = 0.85;
         const s = cellScreen(e.col, e.row, 0.9);
@@ -456,60 +459,32 @@ window.addEventListener('keyup', (e) => {
   if (KEY_DIR[e.key] === held) held = null;
 });
 
-// swipe to move, tap to step forward
-let swipe = null;
+// Drag steps are sampled only while idle. Never queue a step behind a hop.
+let drag = null;
 const canvas = $('game');
 canvas.addEventListener('pointerdown', (e) => {
   sfx.unlock();
-  if (e.pointerType === 'mouse') return;
-  if (!document.body.classList.contains('touch')) {
-    document.body.classList.add('touch');
-    layout();
-  }
-  swipe = { x: e.clientX, y: e.clientY, t: performance.now(), fired: false, id: e.pointerId };
-  try {
-    canvas.setPointerCapture(e.pointerId);
-  } catch {
-    // capture is a nicety; swipes still work without it
-  }
+  if (drag || !e.isPrimary || e.pointerType === 'mouse') return;
+  if (mode !== 'play' || !['idle', 'hop'].includes(game.player.state)) return;
+  drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove', (e) => {
-  if (!swipe || e.pointerId !== swipe.id) return;
-  const dx = e.clientX - swipe.x;
-  const dy = e.clientY - swipe.y;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
-  move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
-  swipe.x = e.clientX;
-  swipe.y = e.clientY;
-  swipe.fired = true;
+  if (e.pointerId !== drag?.id) return;
+  const dx = e.clientX - drag.x;
+  const dy = e.clientY - drag.y;
+  if (game.player.state === 'idle') {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return;
+    move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  }
+  drag.x = e.clientX;
+  drag.y = e.clientY;
 });
-const endSwipe = (e) => {
-  if (!swipe || e.pointerId !== swipe.id) return;
-  if (!swipe.fired && performance.now() - swipe.t < 350 && e.type === 'pointerup') move('up');
-  swipe = null;
-};
-canvas.addEventListener('pointerup', endSwipe);
-canvas.addEventListener('pointercancel', endSwipe);
-
-for (const pad of document.querySelectorAll('.pad')) {
-  const dir = pad.dataset.dir;
-  pad.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    sfx.unlock();
-    pad.classList.add('active');
-    held = dir;
-    holdT = 0;
-    move(dir);
+for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  canvas.addEventListener(event, (e) => {
+    if (e.pointerId === drag?.id) drag = null;
   });
-  const up = () => {
-    pad.classList.remove('active');
-    if (held === dir) held = null;
-  };
-  pad.addEventListener('pointerup', up);
-  pad.addEventListener('pointercancel', up);
-  pad.addEventListener('pointerleave', up);
 }
-if (window.matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
 
 $('btn-play').addEventListener('click', () => startCity(save.unlocked, 0));
 $('btn-next').addEventListener('click', () => startCity(cityIndex + 1, game.score));
@@ -600,12 +575,11 @@ function frame(now) {
 }
 
 // The scene keeps the landmarks clear of the HUD; below that, the field runs
-// to the bottom and both sides of the screen. The touch pad sits over it.
+// to the bottom and both sides of the screen.
 let refitTimer = 0;
 function layout() {
   const w = window.innerWidth;
   const h = window.innerHeight;
-  document.body.classList.toggle('upright', w / h < 0.75);
   const top = $('hud').offsetHeight || 56;
   stage.resize(w, h, { top, bottom: 0 });
   clearTimeout(refitTimer);

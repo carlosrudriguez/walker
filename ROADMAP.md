@@ -6,6 +6,8 @@ This is the development plan from the original planning session. See the [curren
 
 ## 1. Review every city
 
+**Completed 17 December 2026.** See the [stage tracker](documentation/roadmap.md) for the work delivered and verification coverage.
+
 **Claude Fable 5.2** leads the artistic review. **6.3 Astra** owns reproducible captures and the review index (task `review/city-baseline`). **Claude Fable 5.2** reviews composition and visual consistency alongside the owner's notes. Keep the owner's feedback distinct from model suggestions.
 
 - From one recorded commit, capture **20 gameplay screenshots**. Pair a 1280 × 800 desktop view with a 420 × 860 portrait view using touch emulation for each city. Show the actual HUD, controls, walker, traffic and goals after the intro. Use the same starting position and simulation time per pair. Record the browser and label emulation clearly.
@@ -29,6 +31,8 @@ This is the development plan from the original planning session. See the [curren
 The last column uses existing safe rows in [cities.js](js/cities.js), counting from the far pavement at row 0 toward the start at 11. Prefer the nearer resting place when two are equally central. London's rows 8 and 3 give uneven legs. Playtest both before deciding whether to adjust the road layout.
 
 ## 2. Settle mobile controls and revise the art
+
+**Mobile controls completed 17 December 2026.** The collision fixes and continuous drag controls are in place. Real-device testing and further art feedback remain separate follow-up items.
 
 After sharing the baseline, start the following two tasks in parallel. Land mobile first because removing the pad changes the visible playfield.
 

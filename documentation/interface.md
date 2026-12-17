@@ -1,6 +1,6 @@
 # Interface (`index.html`, `css/style.css`, UI parts of `js/main.js`)
 
-Everything the player reads or presses that is not the 3D world: title screen, city picker, how-to-play, HUD, arrival card, pause, results, touch pad.
+Everything the player reads or presses that is not the 3D world: title screen, city picker, how-to-play, HUD, arrival card, pause and results.
 
 ## Design idea
 
@@ -15,7 +15,7 @@ The trip as travel documents. Live information sits on dark **departure-board gl
 
 ```
 #app > #stage
-  canvas#game            the 3D scene (WebGL). Receives swipes and taps.
+  canvas#game            the 3D scene (WebGL). Receives drags.
   canvas#fx              2D effects. pointer-events: none. Must stay that way.
   header#hud             city count and name, lives, clock, score, sound and pause buttons
   section#screen-menu    title panel, city picker (#city-picker), how-to panel (#how)
@@ -24,10 +24,9 @@ The trip as travel documents. Live information sits on dark **departure-board gl
   section#screen-clear   passport page with the stamp, score tally
   section#screen-over
   section#screen-win     two-page passport spread
-#dpad                    four .pad buttons with data-dir
 ```
 
-Only one `.screen` is visible at a time; `show()` in `main.js` toggles the `hidden` class. The stylesheet also reads `body.playing`, `body.in-game`, `body[data-mode]`, `body.touch` and `body.upright`.
+Only one `.screen` is visible at a time; `show()` in `main.js` toggles the `hidden` class. The stylesheet also reads `body.in-game` and `body[data-mode]`.
 
 ## The HUD
 
@@ -37,7 +36,7 @@ The HUD is one row (56 px; 66 px on large desktops) or two rows on narrow screen
 
 ## Layout and the 3D scene
 
-`layout()` in `main.js` measures the HUD height and passes it to `stage.resize(w, h, { top, bottom: 0 })` so the camera keeps landmarks out from under the HUD. Below the HUD and the landmark band, the playing field runs to the bottom and both sides of the screen; the touch pad floats over its bottom-right corner. A moment after a resize, `refit()` rebuilds the field for the new window shape (see [rendering.md](rendering.md)). **If you change the height of the HUD, check that `layout()` still measures it.**
+`layout()` in `main.js` measures the HUD height and passes it to `stage.resize(w, h, { top, bottom: 0 })` so the camera keeps landmarks out from under the HUD. Below the HUD and the landmark band, the playing field runs to the bottom and both sides of the screen. A moment after a resize, `refit()` rebuilds the field for the new window shape (see [rendering.md](rendering.md)). **If you change the height of the HUD, check that `layout()` still measures it.**
 
 ## Screens
 

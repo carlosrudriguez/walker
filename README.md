@@ -23,7 +23,7 @@ Each city has its own skyline, its own traffic (bicycles in Copenhagen, double-d
 
 ## How to play
 
-- **Move** with the arrow keys or WASD. On a phone, swipe, tap to step forward, or use the on-screen pad.
+- **Move** with the arrow keys or WASD. On a phone, drag anywhere on the field to move. Keep dragging to turn or reverse. Lift to stop.
 - Reach every glowing **camera spot** on the far pavement to finish a city.
 - Collect **souvenirs** for points. Stepping out of a lane just ahead of a bumper earns a **close-call** bonus.
 - You get **three lives** per city and a clock on every crossing. Run out of lives and you retry that city.

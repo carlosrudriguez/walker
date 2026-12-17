@@ -78,3 +78,9 @@ Wait for the game to be ready first: `await page.waitForFunction(() => window.wa
 Verified in an emulated browser: the level verifier passes for all ten cities on four screen shapes; the bot clears Paris and Lima on the new engine. Before the engine was rebuilt for the level review: all ten cities loaded without errors, every screen was checked at five sizes, and the touch pad and keyboard worked. Those last checks have not been repeated since.
 
 Not verified by anyone yet: real phones and tablets, frame rate on real hardware, Safari and Firefox, the sound by ear, and how the difficulty feels to a human. Say so plainly when you report; do not claim these.
+
+## Collision and touch regression checks
+
+Run `node tools/collisions.test.mjs` to check bumper positions in both traffic directions on stretched and ordinary roads.
+
+Start the local server and run `node tools/touch.mjs http://127.0.0.1:3000` for Chromium touch emulation. This checks taps, drags, reversals, extra fingers, cancellation, pause, focus loss and keyboard input. Both this script and the play-through accept `CHROMIUM_PATH` for a locally installed Chromium executable.

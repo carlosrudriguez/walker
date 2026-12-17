@@ -6,7 +6,7 @@ import { THREE, MAT, Bake, canvasTex } from './kit.js';
 import { buildGround, cellTop, deckY, PAVE_H, FAR_Z, sceneX } from './ground.js';
 import * as fallback from './fallback.js';
 import { CITY_GFX } from './cities/index.js';
-import { CENTER, MIN_HALF, streamOffset, pathPoint, expressWarning } from '../world.js';
+import { CENTER, MIN_HALF, streamOffset, vehiclePose, expressWarning } from '../world.js';
 
 export const DEFAULT_ENV = {
   skyTop: '#4f9be0',
@@ -518,20 +518,10 @@ export class Stage {
         if (rear + v.len < uMin) continue;
         const obj = copies[used++];
         const mid = rear + v.len / 2;
-        const a = pathPoint(st.path, st.dir > 0 ? mid - v.len * 0.3 : -(mid - v.len * 0.3));
-        const b = pathPoint(st.path, st.dir > 0 ? mid + v.len * 0.3 : -(mid + v.len * 0.3));
-        const hx = b.x - a.x;
-        const hz = (b.z - a.z) * d;
-        const cz = (a.z + b.z) / 2;
-        // keep to one side of the road where two streams share it
-        const hl = Math.hypot(hx, hz) || 1;
+        const { x, z, tx, tz } = vehiclePose(st, mid, v.len, d);
         obj.visible = true;
-        obj.position.set(
-          sceneX((a.x + b.x) / 2) - (hz / hl) * st.lat,
-          deck ? deckY(deck, cz) : 0,
-          cz * d + (hx / hl) * st.lat,
-        );
-        obj.rotation.y = Math.atan2(-hz, hx);
+        obj.position.set(sceneX(x) - tz * st.lat, deck ? deckY(deck, z) : 0, z * d + tx * st.lat);
+        obj.rotation.y = Math.atan2(-tz, tx);
         if (obj.userData.update) obj.userData.update(t, st.speed);
       }
       for (; used < copies.length; used++) copies[used].visible = false;

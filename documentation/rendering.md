@@ -32,7 +32,7 @@ Game positions convert to the scene with `sceneX(x)` and `z * d` (`ground.js`); 
 
 When the window changes shape, `main.js` `refit()` asks for a new view and, if it differs, builds a new `Game` for it and carries progress over. The stage then rebuilds the whole city, so everything in the field must be placed from the view, never from fixed numbers.
 
-The HUD height is the only inset; the touch pad floats over the bottom-right corner of the field.
+The HUD height is the only inset. The whole field accepts drags.
 
 The numbers artists need about the landmark band, and the rules about what may stand in the field, are in [art-guide.md](art-guide.md).
 

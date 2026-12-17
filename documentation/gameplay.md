@@ -24,6 +24,8 @@ Stream options: `dir`, `speed` (cells per second), a weighted mix of vehicle `ty
 
 Collision (`game.hazard(t, x, z, deck)`): the walker is on a road if within half a cell of its centre line, and is hit if a vehicle covers that point. The walker is 0.54 cells wide (`PLAYER_HALF = 0.27`) and vehicles are shrunk by 0.07 at both ends, so near misses are forgiving.
 
+On tall screens the distance between rows increases. On Rome’s streets and Lima’s bridge, `vehiclePose` gives both the renderer and the collision check the same centre and heading. The collision check measures distance along and across the vehicle in scene units, keeping its length fixed even as the road stretches.
+
 ## Features that change the rules
 
 | Feature | What it does |

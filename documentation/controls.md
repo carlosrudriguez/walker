@@ -16,11 +16,9 @@ Browser key repeat is ignored (`e.repeat`); the game does its own repeat in `ste
 
 ## Touch
 
-- **Swipe** on the scene (`#game`): every 22 px of travel in one direction is one move, so a long drag makes several moves without lifting.
-- **Tap** (under 350 ms, no swipe): step forward.
-- **Pad** (`#dpad`, buttons `.pad[data-dir]`): press to move, hold to repeat. The empty corners of the pad let touches through to the scene.
+Drag anywhere on the scene with one finger or a pen. A movement of 16 CSS pixels along the dominant axis starts a hop. Keep dragging to take more steps, turn or reverse. During a hop the origin follows the pointer, so stopping or lifting leaves no queued step. Taps and small tremors leave the walker still.
 
-The first touch adds `body.touch`, which shows the pad. It floats over the bottom-right corner of the playing field (the field runs to the bottom of the screen; the walker starts in the middle, clear of it). Devices that report a coarse pointer get `body.touch` at start-up.
+Only the primary pointer controls the walker. Release, cancellation, lost capture, a change of mode or field, a hit or a photo ends the gesture. Start a fresh drag after resuming.
 
 Mouse clicks on the scene do nothing; the mouse is for buttons.
 

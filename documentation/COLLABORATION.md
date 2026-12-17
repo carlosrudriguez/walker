@@ -50,7 +50,7 @@ The owner's brief is in [level-review.md](level-review.md).
 - [x] Engine: a two-way lane (Santiago); a raised bridge with traffic along it (Lima) (2026-12-17).
 - [x] Verifier and play-through bot updated for all of the above (2026-12-17).
 - [x] Difficulty tuned by solver so the ten cities rise in order (2026-12-17); see `levels.md`. Still needs a human play-test.
-- [ ] Collision boxes on Rome's vertical street segments and on Lima's bridge are longer than the models on tall screens, because rows are stretched there (`view.d`) and vehicle models are not.
+- [x] Rome and Lima use the rendered vehicle position and heading for collisions on stretched roads (2026-12-17).
 - [x] Art: Paris reworked (Louvre, Notre-Dame, three bridge models, boats) (2026-12-17).
 - [x] Art: Copenhagen reworked (green copper skyline, Tivoli, Amalienborg, Opera, Black Diamond, Børsen) (2026-12-17).
 - [x] Art: London reworked (Westminster Abbey, St Paul's, Buckingham Palace, the City; Tower, Westminster and Millennium bridge models; Abbey Road sign) (2026-12-17).
@@ -117,6 +117,12 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-17, tall screens and touch controls
+- Started at `569fe53`. Shared vehicle geometry between the simulation and stage for stretched roads. Replaced the pad and tap-to-step with continuous drag in the game, help and documentation.
+- All ten cities passed `npm run verify`. The bumper tests and Chromium touch emulation passed. See `tooling.md` for the new checks.
+- Inspected 420×860 captures of Copenhagen, Rome and Lima and 1280×800 captures of Copenhagen and Rome. A fixed-step browser bot cleared all three at 420×860 with drawing disabled. The initial rendered run stalled. With accelerated 2D canvas and GPU rasterisation disabled, the rendered bot cleared Copenhagen. It lost three lives in Lima at the default 0.25-cell safety margin, then won with all three lives at 0.4 cells. The game settings were unchanged.
+- Still needs a real phone play-test for drag sensitivity, reversals and frame rate.
 
 ### 2026-12-17, branch consolidation
 - Did, at the owner's request: made `main` the only branch to work on. Rewrote `deployment.md`, the branch rule in `AGENTS.md` and the branch advice in `ROADMAP.md`. Brought `gh-pages` level with `main`. Deleted the stale session branch.
