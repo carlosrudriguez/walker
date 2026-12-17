@@ -3,10 +3,10 @@
 // game state every frame and mirrors it.
 
 import { THREE, MAT, canvasTex } from './kit.js';
-import { buildGround, rowHeight, PAVE_H, FAR_Z } from './ground.js';
+import { buildGround, cellTop, deckY, PAVE_H, FAR_Z, sceneX } from './ground.js';
 import * as fallback from './fallback.js';
 import { CITY_GFX } from './cities/index.js';
-import { COLS, ROWS, laneOffset, vehicleX, expressWarning } from '../world.js';
+import { CENTER, MIN_HALF, streamOffset, pathPoint, expressWarning } from '../world.js';
 
 export const DEFAULT_ENV = {
   skyTop: '#4f9be0',
@@ -19,6 +19,7 @@ export const DEFAULT_ENV = {
   wet: 0, // 0 dry .. 1 soaked: glossy road
   rain: 0, // 0 none .. 1 heavy
   ground: null, // colour of the ground behind the far pavement (defaults to the plaza colour)
+  water: null, // colour of rivers and docks in the playing field
 };
 
 const WALL_W = 96;
@@ -30,6 +31,9 @@ const CAM_FOV = 30;
 // The camera always keeps this point (a landmark top) on screen.
 export const TOP_Y = 5.4;
 export const TOP_Z = -2.6;
+const CX = 6.5; // scene x of the middle of the field
+const BAND_MAX = 0.36; // on tall screens the landmark band takes at most this much of the height
+const ROW_D_MAX = 1.7; // and rows are stretched at most this much to fill the rest
 
 // The model modules are loaded defensively: if one fails to load, or one of its
 // factories throws, the plain stand-in from fallback.js is used instead.
@@ -80,12 +84,6 @@ export class Stage {
     const small = Math.min(window.innerWidth, window.innerHeight) < 700;
     this.sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
     const sc = this.sun.shadow.camera;
-    sc.left = -24;
-    sc.right = 24;
-    sc.top = 22;
-    sc.bottom = -22;
-    sc.near = 1;
-    sc.far = 120;
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.03;
     this.sun.shadow.radius = 2.5;
@@ -101,8 +99,12 @@ export class Stage {
     this.insets = { top: 0, bottom: 0 };
     this.shake = 0;
     this.camBase = new THREE.Vector3();
-    this.visX = [-10, COLS + 10];
+    this.view = { d: 1, R: 12, half: [] };
     this._v = new THREE.Vector3();
+    this._v2 = new THREE.Vector2();
+    this._m = new THREE.Matrix4();
+    this._ray = new THREE.Raycaster();
+    this.span = { x0: -20, x1: 33, z0: FAR_Z, z1: 16 };
     this.viewOverride = null;
     this.quality = 1; // lowered automatically on slow devices
   }
@@ -116,6 +118,8 @@ export class Stage {
     const gfx = CITY_GFX[game.city.id] || {};
     const env = (this.env = mergeEnv(DEFAULT_ENV, gfx.env || {}));
     this.gfx = gfx;
+    this.featureParts = null;
+    const view0 = game.view.d ? game.view : { ...game.view, d: 1, R: game.R };
 
     // sky wall, lights, fog, reflections
     this.scene.background = new THREE.Color(env.skyTop);
@@ -127,7 +131,7 @@ export class Stage {
       c.fillStyle = g;
       c.fillRect(0, 0, w, h);
       if (gfx.backdrop) {
-        const sx = (x) => ((x - (COLS / 2 - WALL_W / 2)) / WALL_W) * w;
+        const sx = (x) => ((x - (CX - WALL_W / 2)) / WALL_W) * w;
         const sy = (y) => h - (y / WALL_H) * h;
         gfx.backdrop(c, { w, h, sx, sy, unit: w / WALL_W, env });
       }
@@ -136,7 +140,7 @@ export class Stage {
       new THREE.PlaneGeometry(WALL_W, WALL_H),
       new THREE.MeshBasicMaterial({ map: skyTex, fog: false, toneMapped: false }),
     );
-    wall.position.set(COLS / 2, WALL_H / 2, FAR_Z);
+    wall.position.set(CX, WALL_H / 2, FAR_Z);
     this.world.add(wall);
 
     this.hemi.color.set(env.hemi.sky);
@@ -144,9 +148,9 @@ export class Stage {
     this.hemi.intensity = env.hemi.intensity;
     this.sun.color.set(env.sun.color);
     this.sun.intensity = env.sun.intensity;
-    const d = new THREE.Vector3(...env.sun.dir).normalize();
-    this.sun.target.position.set(COLS / 2, 0, 2);
-    this.sun.position.copy(this.sun.target.position).addScaledVector(d, 60);
+    const sunDir = new THREE.Vector3(...env.sun.dir).normalize();
+    this.sun.target.position.set(CX, 0, (view0.R * view0.d) / 2);
+    this.sun.position.copy(this.sun.target.position).addScaledVector(sunDir, 60);
     this.renderer.toneMappingExposure = env.exposure;
 
     const envTex = canvasTex(64, 32, (c, w, h) => {
@@ -165,13 +169,46 @@ export class Stage {
     this.scene.environment = this.envRT.texture;
     this.scene.environmentIntensity = 0.55;
 
-    this.world.add(buildGround(game, env));
+    const view = (this.view = game.view.d ? game.view : { ...game.view, d: 1, R: game.R });
+    const d = view.d;
+    const X = sceneX;
+    const Z = (z) => z * d;
+
+    // what a city's art module is told about the field
+    const ctx = {
+      game, env, city: game.city, theme: game.city.theme,
+      field: {
+        d, rows: game.R, half: game.half, near: game.near,
+        x: (col) => X(col + 0.5), // scene x of the centre of a column
+        z: (row) => Z(row + 0.5), // scene z of the centre of a row
+        x0: X(CENTER - game.near), x1: X(CENTER + game.near + 1), // playable width at the near row
+        z1: Z(game.R), // the bottom edge of the field
+      },
+    };
+    // a city may supply its own model for any named feature; the plain one is then left out
+    const skip = new Set();
+    if (gfx.feature) {
+      for (const f of game.features) {
+        const box = { x0: X(f.c0), x1: X(f.c1 + 1), z0: Z(f.r0), z1: Z(f.r1 + 1) };
+        try {
+          const obj = gfx.feature(f, box, ctx);
+          if (obj) {
+            this.world.add(obj.object || obj);
+            if (obj.update) (this.featureParts || (this.featureParts = [])).push(obj);
+            skip.add(f.id);
+          }
+        } catch (err) {
+          console.error(`Feature ${f.id} failed`, err);
+        }
+      }
+    }
+    this.world.add(buildGround(game, env, view, skip));
 
     // the city's landmarks and street dressing
     this.cityPart = null;
     if (gfx.build) {
       try {
-        this.cityPart = gfx.build({ game, env, city: game.city, theme: game.city.theme });
+        this.cityPart = gfx.build(ctx);
         if (this.cityPart && this.cityPart.object) this.world.add(this.cityPart.object);
       } catch (err) {
         console.error(`Building ${game.city.id} failed`, err);
@@ -179,49 +216,52 @@ export class Stage {
       }
     }
 
-    // traffic: each vehicle gets a few copies so the pattern continues off-field
+    // traffic: enough copies of every vehicle to carry its stream across the whole view
+    this.fit();
+    const deckOf = new Map();
+    for (const f of game.features) if (f.type === 'deck') for (const st of f.streams) deckOf.set(st, f);
     this.traffic = [];
-    for (const lane of game.lanes) {
-      for (const v of lane.vehicles) {
+    for (const st of game.streams) {
+      const range = this.streamRange(st);
+      const copiesNeeded = Math.ceil((range[1] - range[0] + 5) / st.L) + 1;
+      for (const v of st.vehicles) {
         const copies = [];
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < copiesNeeded; i++) {
           const obj = parts.createVehicle(v, game.city.theme, env);
-          obj.rotation.y = lane.dir > 0 ? 0 : Math.PI;
-          obj.position.z = lane.row + 0.5;
           obj.visible = false;
           this.world.add(obj);
           copies.push(obj);
         }
-        this.traffic.push({ lane, v, copies });
+        this.traffic.push({ st, v, copies, range, deck: deckOf.get(st) || null });
       }
     }
 
     this.spots = game.spots.map((spot) => {
-      const s = parts.createSpot(game.city);
-      s.object.position.set(spot.col + 0.5, PAVE_H, 0.5);
-      this.world.add(s.object);
-      return { spot, prop: s };
+      const sp = parts.createSpot(game.city);
+      sp.object.position.set(X(spot.col + 0.5), PAVE_H, Z(spot.row + 0.5));
+      this.world.add(sp.object);
+      return { spot, prop: sp };
     });
     this.items = new Map();
-    this.warnings = game.lanes.filter((l) => l.express).map((lane) => {
+    this.warnings = game.streams.filter((st) => st.express && st.row >= 0).map((st) => {
       const w = parts.createWarning();
-      w.object.position.set(lane.dir > 0 ? -0.75 : COLS + 0.75, 0, lane.row + 0.5);
+      const h = game.half[st.row];
+      w.object.position.set(X(st.dir > 0 ? CENTER - h - 0.25 : CENTER + h + 1.25), 0, Z(st.row + 0.5));
       this.world.add(w.object);
       const glow = new THREE.Mesh(
-        new THREE.PlaneGeometry(COLS + 60, 0.98),
+        new THREE.PlaneGeometry(140, d * 0.98),
         new THREE.MeshBasicMaterial({ color: 0xff3a22, transparent: true, opacity: 0, depthWrite: false }),
       );
       glow.rotation.x = -Math.PI / 2;
-      glow.position.set(COLS / 2, 0.012, lane.row + 0.5);
+      glow.position.set(6.5, 0.012, Z(st.row + 0.5));
       this.world.add(glow);
-      return { lane, prop: w, glow };
+      return { st, prop: w, glow, s0: CENTER - h - 1, s1: CENTER + h + 2 };
     });
     this.walker = parts.createWalker();
     this.walker.object.visible = !game.demo;
     this.world.add(this.walker.object);
 
     if (env.rain > 0) this.makeRain(env.rain);
-    this.fit();
   }
 
   disposeWorld() {
@@ -262,8 +302,8 @@ export class Stage {
 
   place(dist, tz) {
     const cam = this.camera;
-    cam.position.set(COLS / 2, Math.sin(CAM_PITCH) * dist, tz + Math.cos(CAM_PITCH) * dist);
-    cam.lookAt(COLS / 2, 0, tz);
+    cam.position.set(CX, Math.sin(CAM_PITCH) * dist, tz + Math.cos(CAM_PITCH) * dist);
+    cam.lookAt(CX, 0, tz);
     cam.updateMatrixWorld();
   }
 
@@ -271,67 +311,171 @@ export class Stage {
     return this._v.set(x, y, z).project(this.camera);
   }
 
-  // Pull the camera in as far as possible while keeping the whole crossing,
-  // the landmarks behind it and a strip of foreground on screen.
+  // Half the width of ground visible at scene depth z, with the camera as placed.
+  halfWidthAt(z) {
+    const y = this.ndc(CX, 0, z).y;
+    this._ray.setFromCamera(this._v2.set(1, y), this.camera);
+    const o = this._ray.ray.origin;
+    const dir = this._ray.ray.direction;
+    return o.x + dir.x * (-o.y / dir.y) - CX;
+  }
+
+  // Slide the view along z until the near edge of the field sits on the bottom of the screen.
+  anchor(dist, zNear) {
+    const botLim = -1 + (2 * this.insets.bottom) / this.height;
+    let lo = -60;
+    let hi = 120;
+    for (let i = 0; i < 30; i++) {
+      const mid = (lo + hi) / 2;
+      this.place(dist, mid);
+      if (this.ndc(CX, 0, zNear).y > botLim) hi = mid;
+      else lo = mid;
+    }
+    this.place(dist, (lo + hi) / 2);
+  }
+
+  // Closest camera at which the field reaches the bottom of the screen and the
+  // landmarks still fit under the HUD.
+  distToFill(zNear) {
+    const topLim = 1 - (2 * (this.insets.top + 8)) / this.height;
+    const topY = (this.gfx && this.gfx.topY) || TOP_Y;
+    let lo = 6;
+    let hi = 240;
+    for (let i = 0; i < 28; i++) {
+      const mid = (lo + hi) / 2;
+      this.anchor(mid, zNear);
+      if (this.ndc(CX, topY, TOP_Z).y <= topLim) hi = mid;
+      else lo = mid;
+    }
+    return hi;
+  }
+
+  // Closest camera at which `need` units either side of the centre show at the near edge.
+  distForWidth(zNear, need) {
+    let lo = 6;
+    let hi = 400;
+    for (let i = 0; i < 28; i++) {
+      const mid = (lo + hi) / 2;
+      this.anchor(mid, zNear);
+      if (this.halfWidthAt(zNear) >= need) hi = mid;
+      else lo = mid;
+    }
+    return hi;
+  }
+
+  // Works out the playing field for this screen: how deep a row is (`d`) and
+  // how many columns either side of the centre are visible, and so playable,
+  // in each row. The field always reaches the bottom and both sides of the
+  // screen; the landmarks take the band above it.
+  viewFor(R) {
+    const cam = this.camera;
+    cam.aspect = this.width / this.height;
+    cam.updateProjectionMatrix();
+    const need = MIN_HALF + 0.5 + 0.06;
+    let d = 1;
+    let dist = this.distToFill(R * d);
+    this.anchor(dist, R * d);
+    if (this.halfWidthAt(R * d) < need) {
+      // A tall screen: fix the width at the narrowest field, then deepen the rows
+      // until the landmark band is no more than BAND_MAX of the height.
+      const band = (dd) => {
+        dist = this.distForWidth(R * dd, need);
+        this.anchor(dist, R * dd);
+        return (1 - this.ndc(CX, 0, 0).y) / 2;
+      };
+      if (band(1) > BAND_MAX) {
+        let lo = 1;
+        let hi = ROW_D_MAX;
+        for (let i = 0; i < 18; i++) {
+          const mid = (lo + hi) / 2;
+          if (band(mid) > BAND_MAX) lo = mid;
+          else hi = mid;
+        }
+        d = hi;
+      }
+      band(d);
+    }
+    const half = [];
+    for (let r = 0; r < R; r++) {
+      const hw = this.halfWidthAt((r + 1) * d);
+      half.push(Math.max(MIN_HALF, Math.min(28, Math.floor(hw - 0.5 - 0.02))));
+    }
+    const view = { R, d, dist, half };
+    this.fit();
+    return view;
+  }
+
+  // Point the camera at the current game's field.
   fit() {
     const cam = this.camera;
     cam.aspect = this.width / this.height;
     cam.updateProjectionMatrix();
+    const view = this.view;
     if (this.viewOverride) {
       const o = this.viewOverride;
       cam.position.set(...o.pos);
       cam.lookAt(...o.look);
       cam.updateMatrixWorld();
       this.camBase.copy(cam.position);
-      this.visX = [-30, COLS + 30];
+      this.span = { x0: CX - 34, x1: CX + 34, z0: FAR_Z, z1: view.R * view.d + 4 };
+      this.fitShadow();
       return;
     }
-    const topLim = 1 - (2 * (this.insets.top + 8)) / this.height;
-    const botLim = -1 + (2 * (this.insets.bottom + 6)) / this.height;
-    const topY = (this.gfx && this.gfx.topY) || TOP_Y;
-    // slide the view along z until the near kerb sits on the bottom limit
-    const solveTz = (dist) => {
-      let lo = -40;
-      let hi = 60;
-      for (let i = 0; i < 28; i++) {
-        const mid = (lo + hi) / 2;
-        this.place(dist, mid);
-        if (this.ndc(COLS / 2, 0, ROWS + 0.8).y > botLim) hi = mid;
-        else lo = mid;
-      }
-      return (lo + hi) / 2;
-    };
-    const fits = (dist) => {
-      this.place(dist, solveTz(dist));
-      const top = this.ndc(COLS / 2, topY, TOP_Z).y;
-      const side = this.ndc(COLS + 0.55, 0, ROWS).x;
-      return top <= topLim && side <= 0.985;
-    };
-    let lo = 8;
-    let hi = 160;
-    for (let i = 0; i < 26; i++) {
-      const mid = (lo + hi) / 2;
-      if (fits(mid)) hi = mid;
-      else lo = mid;
-    }
-    this.dist = hi;
-    this.place(hi, solveTz(hi));
+    const zNear = view.R * view.d;
+    const dist = view.dist || this.distToFill(zNear);
+    this.dist = dist;
+    this.anchor(dist, zNear);
     this.camBase.copy(cam.position);
-    this.scene.fog = new THREE.Fog(this.env.fog.color, hi * (1.25 - this.env.fog.amount * 0.5), hi * (4.2 - this.env.fog.amount * 2.6));
-    // how far the traffic must be drawn either side of the crossing
-    const p = this.ndc(COLS / 2, 0, 0);
-    const ray = new THREE.Raycaster();
-    ray.setFromCamera(new THREE.Vector2(1, p.y), cam);
-    const t = -ray.ray.origin.y / ray.ray.direction.y;
-    const xr = ray.ray.origin.x + ray.ray.direction.x * t;
-    const half = Math.max(COLS / 2 + 2, xr - COLS / 2) + 4;
-    this.visX = [COLS / 2 - half, COLS / 2 + half];
+    const fog = this.env.fog;
+    this.scene.fog = new THREE.Fog(fog.color, dist * (1.25 - fog.amount * 0.5), dist * (4.2 - fog.amount * 2.6));
+    // the stretch of ground on screen, for drawing traffic and fitting the shadows
+    const hw = this.halfWidthAt(FAR_Z) + 3;
+    this.span = { x0: CX - hw, x1: CX + hw, z0: FAR_Z, z1: zNear + 2 };
+    this.fitShadow();
   }
 
-  // World position to CSS pixels, for the 2D effects layer.
+  // Fit the sun's shadow box round what is on screen.
+  fitShadow() {
+    const sun = this.sun;
+    sun.updateMatrixWorld();
+    sun.target.updateMatrixWorld();
+    const sc = sun.shadow.camera;
+    sc.position.copy(sun.position);
+    sc.lookAt(sun.target.position);
+    sc.updateMatrixWorld();
+    const inv = this._m.copy(sc.matrixWorld).invert();
+    const { x0, x1, z0, z1 } = this.span;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const x of [x0, x1]) for (const y of [0, 7]) for (const z of [z0, z1]) {
+      const p = this._v.set(x, y, z).applyMatrix4(inv);
+      minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+      minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+      minZ = Math.min(minZ, p.z); maxZ = Math.max(maxZ, p.z);
+    }
+    sc.left = minX; sc.right = maxX; sc.bottom = minY; sc.top = maxY;
+    sc.near = Math.max(0.5, -maxZ - 2);
+    sc.far = -minZ + 2;
+    sc.updateProjectionMatrix();
+  }
+
+  // The stretch of a stream's path that can be on screen, as distances along it.
+  streamRange(st) {
+    const { x0, x1, z0, z1 } = this.span;
+    const d = this.view.d;
+    if (st.path.kind === 'row') return [x0 - sceneX(0), x1 - sceneX(0)];
+    if (st.path.kind === 'col') return [z0 / d, z1 / d];
+    return [-(x1 - x0), st.path.len + (x1 - x0)];
+  }
+
+  // Scene position to CSS pixels, for the 2D effects layer.
   toScreen(x, y, z) {
     const v = this.ndc(x, y, z);
     return { x: (v.x * 0.5 + 0.5) * this.width, y: (-v.y * 0.5 + 0.5) * this.height };
+  }
+
+  // Game cell position (x, z in cells, y in scene units) to CSS pixels.
+  cellToScreen(x, z, y = 0) {
+    return this.toScreen(sceneX(x), y, z * this.view.d);
   }
 
   // ---------- per frame ----------
@@ -339,18 +483,33 @@ export class Stage {
   update(t, dt) {
     const game = this.game;
     if (!game) return;
-    const [x0, x1] = this.visX;
+    const d = this.view.d;
     for (const tr of this.traffic) {
-      const { lane, v, copies } = tr;
-      const base = vehicleX(lane, v, laneOffset(lane, game.t));
+      const { st, v, copies, range, deck } = tr;
+      const off = streamOffset(st, game.t);
+      // work in the stream's own direction of travel
+      const uMin = st.dir > 0 ? range[0] : -range[1];
+      const uMax = st.dir > 0 ? range[1] : -range[0];
+      const pos = v.x0 + off;
+      let rear = uMin - (((uMin - pos) % st.L) + st.L) % st.L;
       let used = 0;
-      const kMin = Math.ceil((x0 - v.len - base) / lane.L);
-      const kMax = Math.floor((x1 - base) / lane.L);
-      for (let k = kMin; k <= kMax && used < copies.length; k++) {
+      for (; rear < uMax && used < copies.length; rear += st.L) {
+        if (rear + v.len < uMin) continue;
         const obj = copies[used++];
+        const mid = rear + v.len / 2;
+        const a = pathPoint(st.path, st.dir > 0 ? mid - v.len * 0.3 : -(mid - v.len * 0.3));
+        const b = pathPoint(st.path, st.dir > 0 ? mid + v.len * 0.3 : -(mid + v.len * 0.3));
+        const hx = b.x - a.x;
+        const hz = (b.z - a.z) * d;
+        const cz = (a.z + b.z) / 2;
         obj.visible = true;
-        obj.position.x = base + k * lane.L + v.len / 2;
-        if (obj.userData.update) obj.userData.update(t, lane.speed);
+        obj.position.set(
+          sceneX((a.x + b.x) / 2) + (st.path.kind === 'col' ? st.lat : 0),
+          deck ? deckY(deck, cz) : 0,
+          cz * d + (st.path.kind === 'row' ? st.lat : 0),
+        );
+        obj.rotation.y = Math.atan2(-hz, hx);
+        if (obj.userData.update) obj.userData.update(t, st.speed);
       }
       for (; used < copies.length; used++) copies[used].visible = false;
     }
@@ -360,7 +519,7 @@ export class Stage {
     for (const it of game.items) {
       if (!this.items.has(it)) {
         const prop = parts.createItem(it.kind, game.city);
-        prop.object.position.set(it.col + 0.5, rowHeight(game, it.row), it.row + 0.5);
+        prop.object.position.set(sceneX(it.col + 0.5), cellTop(game, it.col, it.row), (it.row + 0.5) * d);
         this.world.add(prop.object);
         this.items.set(it, prop);
       }
@@ -375,7 +534,7 @@ export class Stage {
     }
 
     for (const w of this.warnings) {
-      const k = expressWarning(w.lane, game.t);
+      const k = expressWarning(w.st, game.t, w.s0, w.s1);
       w.prop.update(t, k);
       w.glow.material.opacity = k > 0 ? (0.1 + 0.14 * (0.5 + 0.5 * Math.sin(t * 22))) * k : 0;
     }
@@ -384,18 +543,19 @@ export class Stage {
     this.walker.object.visible = !game.demo;
     if (!game.demo) {
       const pos = game.playerPos();
-      const yFrom = rowHeight(game, p.fr);
-      const yTo = rowHeight(game, p.row);
+      const yFrom = cellTop(game, p.fc, p.fr);
+      const yTo = cellTop(game, p.col, p.row);
       this.walker.update({
         t, dt,
-        x: pos.x, z: pos.y, y: yFrom + (yTo - yFrom) * pos.k,
+        x: sceneX(pos.x), z: pos.y * d, y: yFrom + (yTo - yFrom) * pos.k,
         k: pos.k, hopping: p.hop > 0, face: p.face,
         state: p.state, stateT: p.stateT, cause: p.cause, knock: p.knock,
-        deadX: p.deadX, deadZ: p.deadY, deadY: rowHeight(game, p.row),
+        deadX: sceneX(p.deadX || 0), deadZ: (p.deadY || 0) * d, deadY: cellTop(game, p.col, p.row),
       });
     }
 
     if (this.cityPart && this.cityPart.update) this.cityPart.update(t, dt);
+    if (this.featureParts) for (const f of this.featureParts) f.update(t, dt);
 
     if (this.rain) {
       const a = this.rain.geometry.attributes.position;

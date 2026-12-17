@@ -13,16 +13,21 @@
 //   pos=x,y,z&look=x,y,z                            fully custom camera
 //   spots=1           mark every photo spot as taken
 import { CITIES } from '../js/cities.js';
-import { Game } from '../js/world.js';
+import { Game, CENTER } from '../js/world.js';
 import { Stage, loadParts } from '../js/gfx/stage.js';
 import { loadCity } from '../js/gfx/cities/index.js';
 const q = new URLSearchParams(location.search);
 const city = CITIES.find((c) => c.id === (q.get('city') || 'copenhagen')) || CITIES[0];
-const game = new Game(city, { demo: !q.has('player') });
+
+await loadParts();
+await loadCity(city.id);
+const stage = new Stage(document.getElementById('c'));
+stage.resize(innerWidth, innerHeight, { top: +(q.get('top') || 56), bottom: 0 });
+const game = new Game(city, { demo: !q.has('player'), view: stage.viewFor(city.rows.length + 2) });
 if (q.has('player')) {
   const p = game.player;
-  p.col = p.fc = +(q.get('col') || 6);
-  p.row = p.fr = +(q.get('row') || 11);
+  p.col = p.fc = CENTER + +(q.get('col') || 0); // col is counted from the centre column
+  p.row = p.fr = q.has('row') ? +q.get('row') : game.last;
   if (q.get('face')) p.face = q.get('face');
   if (q.get('state') === 'hop') { p.fr = p.row + 1; p.hop = 0.055; p.state = 'hop'; }
   if (q.get('state') === 'photo') { p.state = 'photo'; p.stateT = 0.6; }
@@ -30,9 +35,6 @@ if (q.has('player')) {
   if (q.has('items')) game.spawnItems();
 }
 if (q.has('spots')) game.spots.forEach((s) => (s.taken = true));
-await loadParts();
-await loadCity(city.id);
-const stage = new Stage(document.getElementById('c'));
 const VIEWS = {
   landmarks: { pos: [6.5, 5.5, 9], look: [6.5, 2.2, -4] },
   close: { pos: [6.5, 3.2, 3.2], look: [6.5, 2.0, -4] },
@@ -46,7 +48,7 @@ const VIEWS = {
 if (q.get('pos')) stage.viewOverride = { pos: q.get('pos').split(',').map(Number), look: (q.get('look') || '6.5,1,0').split(',').map(Number) };
 else if (VIEWS[q.get('view')]) stage.viewOverride = VIEWS[q.get('view')];
 stage.setGame(game);
-const size = () => stage.resize(innerWidth, innerHeight, { top: +(q.get('top') || 0), bottom: 0 });
+const size = () => stage.resize(innerWidth, innerHeight, { top: +(q.get('top') || 56), bottom: 0 });
 addEventListener('resize', size);
 size();
 const t0 = +(q.get('t') || 6);

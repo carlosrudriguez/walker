@@ -1,17 +1,36 @@
-// The ten cities, easiest first. Each city is ten rows between the far
-// pavement (the goal) and the near pavement (the start), listed top to bottom.
+// The ten cities, easiest first. Each city lists the rows between the far
+// pavement (the goal) and the near pavement (the start), top to bottom, and
+// any features laid over them. See documentation/levels.md.
 //
-// Lane fields: dir (+1 moves right, -1 moves left), speed in cells per second,
-// types (weighted vehicle mix), gap (min and max cells between vehicles),
-// wave (stop-and-go pulsing), express (a rare, very fast vehicle with a
-// warning light). Right-hand traffic puts the left-moving lanes on the far
-// side of each road; London does the opposite.
+// Row helpers:
+//   lane(dir, speed, types, gap, extra)  dir +1 moves right, -1 left; speed in cells per
+//       second; types a weighted vehicle mix; gap the min and max cells between vehicles.
+//       extra: BIKE or BUS (surface), wave(depth, period) for stop-and-go traffic,
+//       TWO_WAY for a strip carrying traffic in both directions.
+//   express(dir, speed, every)  a rare, very fast vehicle with a warning light.
+//   safe(style)     no traffic: 'pave', 'grass', 'quay', 'rambla', 'malecon', ...
+//   water(style)    cannot be walked on; cross it on a bridge feature.
+//   barrier(style)  cannot be walked on; cross it at an island feature.
+//
+// Features (rows are indices into `rows`; `at` runs from -1, the left edge of the
+// narrowest field, to +1, the right edge):
+//   { type: 'bridge', id, rows: [a, b], at, width }   a way over water
+//   { type: 'island', id, row, at, width }            a refuge in a barrier, monument in the middle
+//   { type: 'zebra',  id, rows: [a, b], at, width }   traffic on these lanes stops for the walker
+//   { type: 'deck',   id, rows: [a, b], at, width, bikes: { speed, gap } }
+//                                                     a raised bridge with cyclists riding along it
+//
+// Right-hand traffic puts the left-moving lanes on the far side of each road;
+// London does the opposite.
 
 const lane = (dir, speed, types, gap, extra = {}) => ({ kind: 'lane', dir, speed, types, gap, ...extra });
 const safe = (style = 'pave') => ({ kind: 'safe', style });
+const water = (style = 'river') => ({ kind: 'water', style });
+const barrier = (style = 'planter') => ({ kind: 'barrier', style });
 const express = (dir, speed, every) => ({ kind: 'lane', dir, speed, express: { every } });
 const BIKE = { surface: 'bike' };
 const BUS = { surface: 'bus' };
+const TWO_WAY = { twoWay: true };
 const wave = (depth, period) => ({ wave: { depth, period } });
 
 const CAR_COLORS = ['#d9534f', '#3b82c4', '#f2f2f2', '#2f3640', '#9aa5b1', '#3f9b6b', '#e8b53a', '#7d5ba6'];
@@ -50,14 +69,20 @@ export const CITIES = [
     rows: [
       lane(-1, 2.3, { car: 4, taxi: 1 }, [3.6, 6]),
       lane(1, 2.5, { car: 4, moto: 2 }, [3.6, 6]),
-      safe('grass'),
+      safe('quay'),
+      water('river'),
+      water('river'),
+      safe('quay'),
       lane(-1, 2.7, { car: 3, taxi: 1, bus: 1 }, [3.6, 6]),
       lane(-1, 3.3, { moto: 3, car: 1 }, [4, 7]),
       lane(1, 2.4, { car: 4, van: 1 }, [3.6, 6]),
       safe('pave'),
-      lane(1, 1.8, { bike: 3, moto: 1 }, [3, 5], BIKE),
-      safe('pave'),
       lane(1, 2.2, { car: 4, taxi: 1 }, [4, 6.5]),
+    ],
+    features: [
+      { type: 'bridge', id: 'alexandre', rows: [3, 4], at: -0.72, width: 2 },
+      { type: 'bridge', id: 'neuf', rows: [3, 4], at: 0, width: 2 },
+      { type: 'bridge', id: 'arts', rows: [3, 4], at: 0.75, width: 1 },
     ],
     theme: {
       pave: '#d3ccc0', paveLine: '#bdb5a6', grass: '#7fae66', road: '#44474e', plaza: '#e0d8c8',
@@ -75,14 +100,21 @@ export const CITIES = [
     rows: [
       lane(1, 2.2, { bus: 2, taxi: 1 }, [4, 6.5], BUS),
       lane(-1, 2.9, { car: 3, taxi: 2 }, [3.5, 6]),
-      safe('pave'),
+      safe('embankment'),
+      water('river'),
+      water('river'),
+      safe('embankment'),
       lane(1, 3.1, { car: 3, taxi: 1, van: 1 }, [3.5, 6]),
-      lane(1, 2.5, { bus: 1, car: 2 }, [3.6, 6]),
       lane(-1, 2.7, { car: 3, taxi: 2 }, [3.5, 5.6]),
       lane(-1, 3.4, { car: 2, moto: 2 }, [4, 6.5]),
       safe('pave'),
       lane(-1, 2.3, { bus: 1, taxi: 1, car: 1 }, [3.6, 6], BUS),
-      safe('pave'),
+    ],
+    features: [
+      { type: 'bridge', id: 'westminster', rows: [3, 4], at: -0.72, width: 2 },
+      { type: 'bridge', id: 'millennium', rows: [3, 4], at: 0, width: 1 },
+      { type: 'bridge', id: 'tower', rows: [3, 4], at: 0.72, width: 2 },
+      { type: 'zebra', id: 'abbey-road', rows: [6, 8], at: -0.9, width: 2 },
     ],
     theme: {
       pave: '#c5c3bf', paveLine: '#aeaca8', grass: '#6ea35a', road: '#3f4248', plaza: '#cfcbc3',
@@ -101,7 +133,8 @@ export const CITIES = [
       lane(-1, 2.8, { car: 3, taxi: 2 }, [3.3, 5.6]),
       lane(-1, 3.8, { moto: 4 }, [3.2, 6]),
       lane(1, 3.0, { car: 3, taxi: 1, bus: 1 }, [3.3, 5.6]),
-      safe('grass'),
+      safe('rambla'),
+      safe('rambla'),
       lane(-1, 3.3, { car: 3, taxi: 2 }, [3.3, 5.6]),
       lane(1, 2.2, { bike: 2, moto: 1 }, [2.8, 4.6], BIKE),
       safe('pave'),
@@ -125,14 +158,19 @@ export const CITIES = [
     rows: [
       lane(-1, 3.0, { car: 3, taxi: 2 }, [3.1, 5.3]),
       lane(-1, 3.6, { car: 3, taxi: 1, moto: 1 }, [3.2, 5.6]),
-      lane(-1, 2.6, { car: 2, truck: 1, taxi: 1 }, [3.2, 5.3]),
-      safe('grass'),
+      safe('quay'),
+      water('dock'),
+      water('dock'),
+      safe('quay'),
       lane(-1, 2.8, { bus: 2, artic: 1 }, [4, 6.5], BUS),
       lane(1, 2.8, { bus: 2, artic: 1 }, [4, 6.5], BUS),
       safe('grass'),
       lane(1, 2.7, { car: 2, taxi: 2, truck: 1 }, [3.2, 5.3]),
       lane(1, 3.7, { car: 3, taxi: 1, moto: 1 }, [3.2, 5.6]),
       lane(1, 3.1, { car: 3, taxi: 2 }, [3.1, 5.3]),
+    ],
+    features: [
+      { type: 'bridge', id: 'mujer', rows: [3, 4], at: 0, width: 2 },
     ],
     theme: {
       pave: '#d2cbbd', paveLine: '#bcb4a4', grass: '#74aa5c', road: '#45484e', plaza: '#ddd5c4',
@@ -149,15 +187,21 @@ export const CITIES = [
     time: 50, spots: 4,
     rows: [
       lane(-1, 3.2, { car: 2, taxi: 2, beetle: 1 }, [3, 5.2]),
-      lane(-1, 3.9, { car: 3, moto: 1, taxi: 1 }, [3.2, 5.4], wave(0.6, 5)),
-      safe('pave'),
-      lane(-1, 2.8, { artic: 1, bus: 1 }, [4, 6.5], BUS),
-      lane(-1, 3.5, { car: 2, taxi: 2, beetle: 1, van: 1 }, [3, 5.2]),
-      lane(1, 3.4, { car: 2, taxi: 2, van: 1 }, [3.1, 5.2], wave(0.6, 4.2)),
+      lane(-1, 2.6, { bike: 4, cargo: 1 }, [2.6, 4.6], BIKE),
       safe('grass'),
-      lane(1, 3.0, { van: 2, car: 2, beetle: 1 }, [3, 5.2]),
+      lane(-1, 3.9, { car: 3, moto: 1, taxi: 1 }, [3.2, 5.4], wave(0.6, 5)),
+      lane(-1, 2.9, { bus: 2, car: 1 }, [4, 6.5], BUS),
+      barrier('planter'),
+      lane(1, 3.4, { car: 2, taxi: 2, van: 1 }, [3.1, 5.2], wave(0.6, 4.2)),
       lane(1, 4.1, { car: 3, taxi: 2, moto: 1 }, [3.3, 5.6]),
+      safe('grass'),
+      lane(1, 2.6, { bike: 4, cargo: 1 }, [2.6, 4.6], BIKE),
       lane(1, 3.3, { taxi: 2, car: 2, truck: 1 }, [3.1, 5.2], wave(0.55, 4.6)),
+    ],
+    features: [
+      { type: 'island', id: 'diana', row: 5, at: -0.72, width: 3, narrowWidth: 1 },
+      { type: 'island', id: 'angel', row: 5, at: 0, width: 3, narrowWidth: 1 },
+      { type: 'island', id: 'palma', row: 5, at: 0.72, width: 3, narrowWidth: 1 },
     ],
     theme: {
       pave: '#d4c9b6', paveLine: '#beb29d', grass: '#7aa955', road: '#46484d', plaza: '#e0d5c0',
@@ -229,11 +273,12 @@ export const CITIES = [
       lane(-1, 3.2, { bus: 2, artic: 1 }, [3.8, 6], BUS),
       lane(1, 4.2, { car: 2, taxi: 2, van: 1 }, [3, 5.1], wave(0.55, 4.6)),
       safe('grass'),
+      lane(1, 6.2, { bike: 1 }, [6.5, 10], { ...BIKE, ...TWO_WAY }),
+      safe('pave'),
       lane(-1, 4.4, { car: 3, taxi: 1, truck: 1 }, [3, 5.1]),
       express(-1, 9.5, 5),
       lane(1, 3.4, { bus: 2, car: 1 }, [3.6, 5.6], BUS),
       lane(1, 4.9, { car: 3, taxi: 2, moto: 1 }, [3.1, 5.4]),
-      lane(1, 3.9, { car: 2, taxi: 1, van: 1 }, [2.9, 5], wave(0.55, 4)),
     ],
     theme: {
       pave: '#cfc8bb', paveLine: '#b8b1a2', grass: '#7ba75a', road: '#44474d', plaza: '#dbd3c3',
@@ -249,16 +294,19 @@ export const CITIES = [
     souvenir: '🍋', stamp: '#d91023',
     time: 45, spots: 4,
     rows: [
+      safe('malecon'),
       lane(-1, 4.0, { van: 2, car: 2, taxi: 2, mototaxi: 1 }, [2.9, 4.9], wave(0.55, 4.2)),
       lane(-1, 5.0, { car: 3, taxi: 2, moto: 1 }, [3.1, 5.3]),
       lane(-1, 3.4, { artic: 1, bus: 2 }, [3.7, 5.8], BUS),
       express(1, 10, 4.6),
       lane(1, 4.4, { van: 3, mototaxi: 2, taxi: 1 }, [2.9, 4.9], wave(0.55, 5)),
-      safe('pave'),
       lane(-1, 4.6, { car: 2, taxi: 2, van: 2 }, [3, 5], wave(0.5, 3.8)),
       lane(-1, 3.6, { mototaxi: 3, van: 1, truck: 1 }, [2.8, 4.8]),
       lane(1, 5.2, { car: 3, taxi: 2, moto: 1 }, [3.2, 5.4]),
       lane(1, 4.1, { van: 2, taxi: 2, mototaxi: 2 }, [2.9, 4.9], wave(0.55, 4.4)),
+    ],
+    features: [
+      { type: 'deck', id: 'paz', rows: [1, 9], at: 0.8, width: 2, bikes: { speed: 4.6, gap: [4.5, 8] } },
     ],
     theme: {
       pave: '#cbc4b6', paveLine: '#b4ad9d', grass: '#7fa35c', road: '#46474b', plaza: '#d8cfbd',

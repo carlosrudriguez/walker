@@ -1,10 +1,10 @@
 // Game loop, input, menus and saved progress.
 
 import { CITIES } from './cities.js';
-import { Game, expressWarning } from './world.js';
+import { Game, expressWarning, CENTER } from './world.js';
 import { Stage, loadParts } from './gfx/stage.js';
 import { loadCity } from './gfx/cities/index.js';
-import { rowHeight } from './gfx/ground.js';
+import { cellTop } from './gfx/ground.js';
 import { Fx } from './fx2d.js';
 import { Sfx } from './audio.js';
 
@@ -150,14 +150,41 @@ function setHow(open) {
   (open ? $('btn-how-close') : $('btn-how')).focus({ preventScroll: true });
 }
 
+// Every game is built for the screen as it is now: the field fills it.
+function makeGame(city, opts = {}) {
+  return new Game(city, { ...opts, view: stage.viewFor(city.rows.length + 2) });
+}
+
 function setGame(g) {
   game = g;
   stage.setGame(g);
   hudCache = {};
+  const a = stage.cellToScreen(CENTER, g.last + 0.5);
+  const b = stage.cellToScreen(CENTER + 1, g.last + 0.5);
+  fx.resize(window.innerWidth, window.innerHeight, b.x - a.x);
+}
+
+// When the window changes shape the field must change with it. The city is
+// rebuilt for the new screen and play carries on from the start pavement with
+// the same score, lives and photos.
+function refit() {
+  if (!game) return;
+  const view = stage.viewFor(game.R);
+  const same = view.half.length === game.half.length && view.half.every((h, i) => h === game.half[i]) && Math.abs(view.d - (game.view.d || 1)) < 0.01;
+  if (same) {
+    stage.fit();
+    return;
+  }
+  const old = game;
+  const g = new Game(old.city, { view, demo: old.demo, carry: old.demo ? null : old.snapshot() });
+  g.done = old.done;
+  g.clearBonus = old.clearBonus;
+  if (!old.demo) g.timeLeft = old.city.time;
+  setGame(g);
 }
 
 function toMenu() {
-  setGame(new Game(CITIES[save.unlocked], { demo: true }));
+  setGame(makeGame(CITIES[save.unlocked], { demo: true }));
   buildPicker();
   if (howOpen) {
     howOpen = false;
@@ -174,7 +201,7 @@ function startCity(i, score) {
   cityIndex = i;
   startScore = score;
   const city = CITIES[i];
-  setGame(new Game(city, { score }));
+  setGame(makeGame(city, { score }));
   fx.clear();
   held = null;
   sirenOn = false;
@@ -293,7 +320,7 @@ function syncSoundButton() {
 
 // Screen position of the middle of a cell, for the 2D effects.
 function cellScreen(col, row, lift = 0.4) {
-  return stage.toScreen(col + 0.5, rowHeight(game, row) + lift, row + 0.5);
+  return stage.cellToScreen(col + 0.5, row + 0.5, cellTop(game, col, row) + lift);
 }
 
 function handleEvents() {
@@ -329,18 +356,18 @@ function handleEvents() {
         if (e.cause === 'hit') {
           sfx.play('die');
           fx.shake = 1;
-          const s = stage.toScreen(e.x, 0.4, e.y);
+          const s = stage.cellToScreen(e.x, e.y, 0.4);
           fx.burst(s.x, s.y, ['#fff', '#ffd84a', '#ff5a4a'], 18, 220);
         } else {
           sfx.play('timeout');
-          const s = stage.toScreen(e.x, 0.9, e.y);
+          const s = stage.cellToScreen(e.x, e.y, 0.9);
           fx.text(s.x, s.y, "TIME'S UP", '#fff');
         }
         break;
       case 'photo': {
         sfx.play('photo');
         fx.flash = 0.85;
-        const s = cellScreen(e.col, 0, 0.9);
+        const s = cellScreen(e.col, e.row, 0.9);
         fx.burst(s.x, s.y, ['#fff', '#ffd84a', '#7fe3ff'], 20, 200);
         fx.text(s.x, s.y + 10, `PHOTO +${e.bonus}`, '#fff');
         break;
@@ -541,7 +568,11 @@ function step(dt) {
   handleEvents();
   // sounds driven by the state of the road
   let warn = false;
-  for (const lane of game.lanes) if (lane.express && expressWarning(lane, game.t) > 0) warn = true;
+  for (const st of game.streams) {
+    if (!st.express || st.row < 0) continue;
+    const h = game.half[st.row];
+    if (expressWarning(st, game.t, CENTER - h - 1, CENTER + h + 2) > 0) warn = true;
+  }
   if (warn && !sirenOn) sfx.play('siren');
   sirenOn = warn;
   if (game.timeLeft < 8 && game.player.state !== 'dead' && game.player.state !== 'photo') {
@@ -568,24 +599,17 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-// Space the scene must leave free: the HUD on top and, on a phone held
-// upright, the touch pad underneath.
+// The scene keeps the landmarks clear of the HUD; below that, the field runs
+// to the bottom and both sides of the screen. The touch pad sits over it.
+let refitTimer = 0;
 function layout() {
   const w = window.innerWidth;
   const h = window.innerHeight;
-  const touch = document.body.classList.contains('touch');
-  const upright = w / h < 0.75;
-  document.body.classList.toggle('upright', upright);
-  // Measured rather than fixed: the HUD is one row (56px) on wide screens and
-  // two (92px) on narrow ones, and the pad (200px plus its margin, 214px in
-  // all) moves up with the safe area on phones with a home indicator.
+  document.body.classList.toggle('upright', w / h < 0.75);
   const top = $('hud').offsetHeight || 56;
-  const pad = $('dpad').getBoundingClientRect();
-  const bottom = touch && upright ? Math.max(214, Math.round(h - pad.top) + 4) : 0;
-  stage.resize(w, h, { top, bottom });
-  const a = stage.toScreen(0, 0, 11);
-  const b = stage.toScreen(1, 0, 11);
-  fx.resize(w, h, b.x - a.x);
+  stage.resize(w, h, { top, bottom: 0 });
+  clearTimeout(refitTimer);
+  refitTimer = setTimeout(refit, 120); // wait for the resize to settle
 }
 window.addEventListener('resize', layout);
 window.addEventListener('orientationchange', layout);

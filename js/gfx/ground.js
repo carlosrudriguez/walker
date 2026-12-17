@@ -1,29 +1,56 @@
-// Builds the road itself: asphalt lanes, raised pavements and medians, kerbs,
-// lane markings, hedges around the photo spots.
+// Builds the ground of the playing field from the game's cells: asphalt,
+// pavements, kerbs, lane markings, water, plain bridges, hedges, crossings.
+//
+// These are deliberately plain versions of every feature. A city's art module
+// may replace any named feature (a bridge, a roundabout island) with its own
+// model: see documentation/art-guide.md.
 
 import { THREE, Bake, G, canvasTex, mulberry } from './kit.js';
-import { COLS, ROWS } from '../world.js';
+import { GRID_W, CENTER } from '../world.js';
 
 export const PAVE_H = 0.12; // pavements sit this far above the asphalt
-export const X_MIN = -60;
-export const X_MAX = COLS + 60;
+export const WATER_H = -0.28; // water surface
+export const DECK_H = 1.12; // a raised bridge over traffic
 export const FAR_Z = -7.5; // where the painted sky wall stands
-export const NEAR_Z = ROWS + 40; // foreground pavement runs to here
+export const X_SHIFT = 6 - CENTER; // game x (in cells) + X_SHIFT = scene x; the centre column spans x 6..7
 
+// Game cell coordinates to scene coordinates. `d` is the depth of one row in
+// scene units: 1 on wide screens, more on tall ones so the field fills them.
+export const sceneX = (x) => x + X_SHIFT;
+export const sceneZ = (z, d) => z * d;
+
+// Height of the surface the walker stands on in a cell.
+export function cellTop(game, col, row) {
+  const c = game.cellAt(col, row);
+  if (!c) return PAVE_H;
+  if (c.deck) return DECK_H;
+  if (c.ramp) return (PAVE_H + DECK_H) / 2;
+  if (c.k === 'road') return 0;
+  if (c.style === 'river' || c.style === 'dock') return WATER_H;
+  return PAVE_H;
+}
+
+// Height of a raised deck's surface at game z: level over the road, sloping
+// down to the pavement across the row at either end.
+export function deckY(f, z) {
+  if (z < f.r0) return PAVE_H + (DECK_H - PAVE_H) * Math.max(0, z - (f.r0 - 1));
+  if (z > f.r1 + 1) return PAVE_H + (DECK_H - PAVE_H) * Math.max(0, f.r1 + 2 - z);
+  return DECK_H;
+}
+
+// Kept for older art modules: height of a whole row.
 export function rowHeight(game, row) {
   const r = game.rows[row];
   return r && r.kind === 'lane' ? 0 : PAVE_H;
 }
 
-// A flat quad on the ground with world-scaled UVs.
-function quad(x0, x1, z0, z1, y, uv = 1) {
+// ---------- geometry helpers ----------
+
+function quad(x0, x1, z0, z1, y, uv = 0.5) {
   const g = new THREE.BufferGeometry();
-  const pos = new Float32Array([x0, y, z0, x0, y, z1, x1, y, z1, x0, y, z0, x1, y, z1, x1, y, z0]);
-  const nor = new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]);
-  const uvs = new Float32Array([x0 * uv, z0 * uv, x0 * uv, z1 * uv, x1 * uv, z1 * uv, x0 * uv, z0 * uv, x1 * uv, z1 * uv, x1 * uv, z0 * uv]);
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-  g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([x0, y, z0, x0, y, z1, x1, y, z1, x0, y, z0, x1, y, z1, x1, y, z0]), 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([x0 * uv, z0 * uv, x0 * uv, z1 * uv, x1 * uv, z1 * uv, x0 * uv, z0 * uv, x1 * uv, z1 * uv, x1 * uv, z0 * uv]), 2));
   return g;
 }
 
@@ -44,6 +71,8 @@ function shade(hex, k) {
   return `#${c.getHexString()}`;
 }
 
+// ---------- textures ----------
+
 function asphaltTex(color) {
   return canvasTex(256, 256, (c, w, h) => {
     c.fillStyle = color;
@@ -54,7 +83,6 @@ function asphaltTex(color) {
       c.fillStyle = v > 0.5 ? `rgba(255,255,255,${0.02 + rng() * 0.05})` : `rgba(0,0,0,${0.04 + rng() * 0.1})`;
       c.fillRect(rng() * w, rng() * h, 1 + rng() * 2, 1 + rng() * 2);
     }
-    // faint patches and cracks
     for (let i = 0; i < 5; i++) {
       c.fillStyle = `rgba(0,0,0,${0.03 + rng() * 0.04})`;
       c.fillRect(rng() * w, rng() * h, 30 + rng() * 60, 14 + rng() * 26);
@@ -76,12 +104,11 @@ function asphaltTex(color) {
   }, { repeat: [1, 1] });
 }
 
-function paveTex(color, line) {
+function paveTex(color, line, n = 4) {
   return canvasTex(256, 256, (c, w, h) => {
     c.fillStyle = color;
     c.fillRect(0, 0, w, h);
     const rng = mulberry(9);
-    const n = 4;
     const s = w / n;
     for (let i = 0; i < n; i++) {
       for (let j = 0; j < n; j++) {
@@ -133,6 +160,26 @@ function grassTex(color) {
   }, { repeat: [1, 1] });
 }
 
+function waterTex(color) {
+  return canvasTex(256, 256, (c, w, h) => {
+    c.fillStyle = color;
+    c.fillRect(0, 0, w, h);
+    const rng = mulberry(21);
+    c.lineCap = 'round';
+    for (let i = 0; i < 90; i++) {
+      c.strokeStyle = rng() > 0.5 ? `rgba(255,255,255,${0.05 + rng() * 0.12})` : `rgba(0,20,50,${0.05 + rng() * 0.1})`;
+      c.lineWidth = 1.5 + rng() * 1.5;
+      const x = rng() * w;
+      const y = rng() * h;
+      const l = 10 + rng() * 26;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.quadraticCurveTo(x + l / 2, y - 3, x + l, y);
+      c.stroke();
+    }
+  }, { repeat: [1, 1] });
+}
+
 function decalTex(kind) {
   return canvasTex(256, 128, (c, w, h) => {
     c.clearRect(0, 0, w, h);
@@ -174,135 +221,245 @@ function arrowGeo(x, z, dir, y) {
   return g;
 }
 
-export function buildGround(game, env) {
+// ---------- the ground ----------
+
+// Which surface material a cell uses, and how high it sits.
+function surfaceOf(cell) {
+  const s = cell.style;
+  if (cell.k === 'road') return { mat: s === 'bike' ? 'bike' : s === 'bus' ? 'bus' : 'road', y: 0 };
+  if (s === 'river' || s === 'dock') return { mat: 'water', y: WATER_H };
+  if (s === 'grass') return { mat: 'grass', y: PAVE_H };
+  if (s === 'rambla') return { mat: 'rambla', y: PAVE_H };
+  if (s === 'hedge' || s === 'spot' || s === 'plaza') return { mat: 'plaza', y: PAVE_H };
+  if (s === 'bridge') return { mat: 'bridge', y: PAVE_H };
+  return { mat: 'pave', y: PAVE_H };
+}
+
+// `skip` is a set of feature ids whose plain version should not be drawn,
+// because the city's art supplies its own.
+export function buildGround(game, env, view, skip = new Set()) {
   const city = game.city;
   const th = city.theme;
+  const d = view.d || 1;
   const group = new THREE.Group();
   const wet = env.wet || 0;
-  const surfaces = { road: [], bike: [], bus: [], pave: [], grass: [], plaza: [] };
+  const surfaces = {};
+  const add = (mat, q) => (surfaces[mat] || (surfaces[mat] = [])).push(q);
   const b = new Bake();
   const decals = { bike: [], bus: [] };
   const kerb = '#e9e3d6';
   const kerbSide = '#bdb6a6';
   const line = '#f2f0e8';
   const yLine = 0.006;
+  const R = game.R;
+  const X0 = sceneX(0);
+  const X1 = sceneX(GRID_W);
+  const drawn = (cell) => !(cell.feature && skip.has(cell.feature.id));
 
-  for (let row = 0; row < ROWS; row++) {
-    const r = game.rows[row];
-    const z0 = row;
-    const z1 = row + 1;
-    const above = row > 0 ? game.rows[row - 1] : null;
-    const below = row < ROWS - 1 ? game.rows[row + 1] : null;
-    if (r.kind === 'lane') {
-      const lane = r.lane;
-      surfaces[lane.surface === 'bike' ? 'bike' : lane.surface === 'bus' ? 'bus' : 'road'].push(quad(X_MIN, X_MAX, z0, z1, 0, 0.5));
+  for (let r = 0; r < R; r++) {
+    const z0 = r * d;
+    const z1 = (r + 1) * d;
+    const row = game.cells[r];
+    // surfaces, merged along runs of the same kind
+    let start = 0;
+    for (let c = 1; c <= GRID_W; c++) {
+      const a = surfaceOf(row[start]);
+      const same = c < GRID_W && surfaceOf(row[c]).mat === a.mat && surfaceOf(row[c]).y === a.y && !!row[c].deck === !!row[start].deck;
+      if (same) continue;
+      // the outermost runs carry on well past the grid, so the ground never ends on screen
+      const x0 = start === 0 ? X0 - 40 : sceneX(start);
+      const x1 = c === GRID_W ? X1 + 40 : sceneX(c);
+      const cell = row[start];
+      if (cell.deck) {
+        // the road runs on underneath a raised deck
+        const info = game.rows[r];
+        add(info.lane && info.lane.surface === 'bike' ? 'bike' : info.lane && info.lane.surface === 'bus' ? 'bus' : 'road', quad(x0, x1, z0, z1, 0));
+      } else if (r === R - 1 && a.mat !== 'bike') {
+        add(a.mat, quad(x0, x1, z0, z1 + 60, a.y)); // the near pavement runs off the bottom of the screen
+      } else {
+        add(a.mat, quad(x0, x1, z0, z1, a.y));
+      }
+      start = c;
+    }
+    // kerb faces and kerb stones where a row meets a lower one
+    for (const [nr, zEdge, dz] of [[r - 1, z0, 1], [r + 1, z1, -1]]) {
+      if (nr < 0 || nr >= R) continue;
+      let s0 = 0;
+      const key = (c) => {
+        const here = surfaceOf(row[c]);
+        const there = surfaceOf(game.cells[nr][c]);
+        return here.y > there.y + 0.01 && !row[c].deck ? `${here.y}|${there.y}|${here.mat}` : '';
+      };
+      for (let c = 1; c <= GRID_W; c++) {
+        if (c < GRID_W && key(c) === key(s0)) continue;
+        const k = key(s0);
+        if (k) {
+          const [hy, ty, mat] = k.split('|');
+          const top = +hy;
+          const bot = +ty;
+          const x0 = s0 === 0 ? X0 - 40 : sceneX(s0);
+          const x1 = c === GRID_W ? X1 + 40 : sceneX(c);
+          b.add(G.box(x1 - x0, top - bot, 0.02), bot < 0 ? '#9a958a' : kerbSide, { at: [(x0 + x1) / 2, (top + bot) / 2, zEdge + dz * 0.01] });
+          if (mat !== 'grass') b.add(quad(x0, x1, dz > 0 ? zEdge : zEdge - 0.09, dz > 0 ? zEdge + 0.09 : zEdge, top + 0.001), kerb);
+        }
+        s0 = c;
+      }
+    }
+    // kerb faces between neighbouring cells of different height in the same row (bridges, islands)
+    for (let c = 1; c < GRID_W; c++) {
+      const a = surfaceOf(row[c - 1]);
+      const e = surfaceOf(row[c]);
+      if (Math.abs(a.y - e.y) < 0.01) continue;
+      const top = Math.max(a.y, e.y);
+      const bot = Math.min(a.y, e.y);
+      b.add(G.box(0.02, top - bot, d), bot < 0 ? '#9a958a' : kerbSide, { at: [sceneX(c), (top + bot) / 2, (z0 + z1) / 2] });
+    }
+
+    const info = game.rows[r];
+    if (info.kind === 'lane') {
+      const lane = info.lane;
+      const above = r > 0 ? game.rows[r - 1] : null;
       if (above && above.kind === 'lane') {
-        if (above.lane.dir === lane.dir) {
-          for (let x = X_MIN; x < X_MAX; x += 0.74) b.add(quad(x, x + 0.4, z0 - 0.025, z0 + 0.025, yLine), line);
+        if (above.lane.dir === lane.dir && !above.twoWay && !info.twoWay) {
+          for (let x = X0 - 40; x < X1 + 40; x += 0.74) b.add(quad(x, x + 0.4, z0 - 0.025, z0 + 0.025, yLine), line);
         } else {
-          b.add(quad(X_MIN, X_MAX, z0 - 0.065, z0 - 0.025, yLine), '#e8c94f');
-          b.add(quad(X_MIN, X_MAX, z0 + 0.025, z0 + 0.065, yLine), '#e8c94f');
+          b.add(quad(X0 - 40, X1 + 40, z0 - 0.065, z0 - 0.025, yLine), '#e8c94f');
+          b.add(quad(X0 - 40, X1 + 40, z0 + 0.025, z0 + 0.065, yLine), '#e8c94f');
         }
       }
-      // dotted edge of the crossing
-      for (const x of [0, COLS]) {
-        for (let z = z0 + 0.08; z < z1; z += 0.25) b.add(quad(x - 0.03, x + 0.03, z, z + 0.1, yLine), '#d9d6cc');
+      const zc = (z0 + z1) / 2;
+      if (info.twoWay) {
+        for (let x = X0 - 40; x < X1 + 40; x += 0.5) b.add(quad(x, x + 0.25, zc - 0.02, zc + 0.02, yLine), line);
       }
       if (lane.surface === 'bike' || lane.surface === 'bus') {
-        for (let x = -12.5; x < COLS + 14; x += 5) decals[lane.surface].push(quad(x - 0.42, x + 0.42, z0 + 0.29, z1 - 0.29, yLine + 0.002));
+        for (let x = 6.5 - 40; x < 6.5 + 41; x += 5) decals[lane.surface].push(quad(x - 0.42, x + 0.42, zc - 0.21 + (info.twoWay ? 0.22 : 0), zc + 0.21 + (info.twoWay ? 0.22 : 0), yLine + 0.002));
       } else if (lane.express) {
-        for (let x = X_MIN; x < X_MAX; x += 1) {
+        for (let x = X0 - 40; x < X1 + 40; x += 1) {
           b.add(quad(x, x + 0.5, z0 + 0.05, z0 + 0.13, yLine), '#f2c230');
           b.add(quad(x + 0.5, x + 1, z1 - 0.13, z1 - 0.05, yLine), '#f2c230');
         }
       } else {
-        for (let x = -14.5; x < COLS + 16; x += 6) b.add(arrowGeo(x, z0 + 0.5, lane.dir, yLine), '#c9c7c0');
+        for (let x = 6.5 - 39; x < 6.5 + 40; x += 6) b.add(arrowGeo(x, zc, lane.dir, yLine), '#c9c7c0');
       }
-      continue;
     }
-    // raised pavement, median or plaza
-    const style = r.kind === 'goal' ? 'plaza' : r.kind === 'safe' && r.style === 'grass' ? 'grass' : 'pave';
-    const nearEdge = r.kind === 'start' ? NEAR_Z : z1;
-    const inset = style === 'grass' ? 0.1 : 0;
-    surfaces[style].push(quad(X_MIN, X_MAX, z0 + inset, nearEdge - (r.kind === 'start' ? 0 : inset), PAVE_H, 0.5));
-    if (style === 'grass') {
-      b.add(quad(X_MIN, X_MAX, z0, z0 + inset, PAVE_H), kerb);
-      b.add(quad(X_MIN, X_MAX, z1 - inset, z1, PAVE_H), kerb);
+
+    // things standing on the ground in this row
+    let run = null;
+    const flush = (c) => {
+      if (!run) return;
+      const x0 = sceneX(run.c);
+      const x1 = sceneX(c);
+      const w = x1 - x0 - 0.16;
+      const cx = (x0 + x1) / 2;
+      const zc = (z0 + z1) / 2;
+      if (run.style === 'hedge') {
+        const rng = mulberry(city.seed + run.c);
+        b.add(G.rbox(w, 0.46, Math.min(0.62, d * 0.62), 0.16, { base: true }), '#2f6a36', { at: [cx, PAVE_H, zc], to: '#5fa850' });
+        for (let i = 0; i < w * 5; i++) {
+          const fc = rng() > 0.6 ? city.stamp : rng() > 0.5 ? '#fff6c8' : '#ffffff';
+          b.add(G.ico(0.035, 0), fc, { at: [cx - w / 2 + 0.15 + rng() * (w - 0.3), PAVE_H + 0.44 + rng() * 0.03, zc - 0.24 + rng() * 0.48], mat: 'flat' });
+        }
+      } else if (run.style === 'planter') {
+        b.add(G.rbox(w, 0.2, d * 0.5, 0.06, { base: true }), '#b9b1a1', { at: [cx, PAVE_H, zc] });
+        b.add(G.rbox(w - 0.1, 0.22, d * 0.36, 0.1, { base: true }), '#2f6a36', { at: [cx, PAVE_H + 0.18, zc], to: '#5fa850' });
+      }
+      run = null;
+    };
+    for (let c = 0; c <= GRID_W; c++) {
+      const cell = c < GRID_W ? row[c] : null;
+      const style = cell && (cell.style === 'hedge' || cell.style === 'planter') ? cell.style : null;
+      // hedges are cut into lengths so that they look planted, not extruded
+      if (run && (style !== run.style || c - run.c >= 6)) flush(c);
+      if (style && !run) run = { c, style };
     }
-    // kerb faces
-    if (above && above.kind === 'lane') {
-      b.add(G.box(X_MAX - X_MIN, PAVE_H, 0.02), kerbSide, { at: [(X_MIN + X_MAX) / 2, PAVE_H / 2, z0 + 0.01] });
-      if (style !== 'grass') b.add(quad(X_MIN, X_MAX, z0, z0 + 0.09, PAVE_H + 0.001), kerb);
+    flush(GRID_W);
+
+    for (let c = 0; c < GRID_W; c++) {
+      const cell = row[c];
+      if (cell.style === 'monument' && drawn(cell)) {
+        b.add(G.cyl(0.3, 0.36, 0.3, 12, { base: true }), '#d9cdb3', { at: [sceneX(c) + 0.5, PAVE_H, (z0 + z1) / 2] });
+        b.add(G.cyl(0.07, 0.09, 1.2, 8, { base: true }), '#e6dbc2', { at: [sceneX(c) + 0.5, PAVE_H + 0.3, (z0 + z1) / 2] });
+      }
+      if (cell.zebra) {
+        for (let k = 0; k < 4; k++) b.add(quad(sceneX(c) + 0.06 + k * 0.25, sceneX(c) + 0.19 + k * 0.25, z0 + 0.04, z1 - 0.04, yLine + 0.001), '#f4f2ea');
+      }
     }
-    if (below && below.kind === 'lane') {
-      b.add(G.box(X_MAX - X_MIN, PAVE_H, 0.02), kerbSide, { at: [(X_MIN + X_MAX) / 2, PAVE_H / 2, z1 - 0.01] });
-      if (style !== 'grass') b.add(quad(X_MIN, X_MAX, z1 - 0.09, z1, PAVE_H + 0.001), kerb);
-    }
-    if (r.kind === 'goal') {
-      // hedges fence off everything except the photo spots
-      const open = new Set(game.spots.map((s) => s.col));
-      const rng = mulberry(city.seed);
-      let start = null;
-      for (let c = -6; c <= COLS + 6; c++) {
-        const blocked = c < COLS + 6 && !open.has(c);
-        if (blocked && start === null) start = c;
-        if (!blocked && start !== null) {
-          const w = c - start - 0.16;
-          const cx = (start + c) / 2;
-          b.add(G.rbox(w, 0.46, 0.62, 0.16, { base: true }), '#2f6a36', { at: [cx, PAVE_H, 0.5], to: '#5fa850' });
-          for (let i = 0; i < w * 5; i++) {
-            const fc = rng() > 0.6 ? city.stamp : rng() > 0.5 ? '#fff6c8' : '#ffffff';
-            b.add(G.ico(0.035, 0), fc, {
-              at: [cx - w / 2 + 0.15 + rng() * (w - 0.3), PAVE_H + 0.44 + rng() * 0.03, 0.26 + rng() * 0.48],
-              mat: 'flat',
-            });
-          }
-          start = null;
+  }
+
+  // plain versions of the named features
+  for (const f of game.features) {
+    if (skip.has(f.id)) continue;
+    const x0 = sceneX(f.c0);
+    const x1 = sceneX(f.c1 + 1);
+    const z0 = f.r0 * d;
+    const z1 = (f.r1 + 1) * d;
+    if (f.type === 'bridge') {
+      // low parapets either side of the walkway
+      for (const x of [x0 + 0.04, x1 - 0.04]) b.add(G.box(0.07, 0.16, z1 - z0 + 0.3, { base: true }), '#cfc6b2', { at: [x, PAVE_H, (z0 + z1) / 2] });
+      b.add(G.box(x1 - x0, 0.3, z1 - z0), '#b9b0a0', { at: [(x0 + x1) / 2, PAVE_H - 0.16, (z0 + z1) / 2] });
+    } else if (f.type === 'zebra') {
+      // flashing beacons at the four corners
+      for (const x of [x0 - 0.12, x1 + 0.12]) {
+        for (const z of [z0 - 0.2, z1 + 0.2]) {
+          for (let k = 0; k < 5; k++) b.add(G.cyl(0.022, 0.022, 0.16, 6, { base: true }), k % 2 ? '#f4f2ea' : '#1c1f23', { at: [x, PAVE_H + k * 0.16, z] });
+          b.add(G.sphere(0.07, 10, 8), '#ffb52e', { at: [x, PAVE_H + 0.86, z], mat: 'glow' });
         }
       }
+    } else if (f.type === 'deck') {
+      const slab = '#a9c9e0';
+      b.add(G.box(x1 - x0, 0.1, z1 - z0), slab, { at: [(x0 + x1) / 2, DECK_H - 0.05, (z0 + z1) / 2] });
+      // ramps down to the pavement at each end
+      const rise = DECK_H - PAVE_H;
+      const len = Math.hypot(d, rise);
+      const ang = Math.atan2(rise, d);
+      b.add(G.box(x1 - x0, 0.1, len), slab, { at: [(x0 + x1) / 2, (DECK_H + PAVE_H) / 2 - 0.05, z0 - d / 2], rot: [-ang, 0, 0] });
+      b.add(G.box(x1 - x0, 0.1, len), slab, { at: [(x0 + x1) / 2, (DECK_H + PAVE_H) / 2 - 0.05, z1 + d / 2], rot: [ang, 0, 0] });
+      for (const x of [x0 + 0.03, x1 - 0.03]) b.add(G.box(0.05, 0.2, z1 - z0, { base: true }), '#7fb6dc', { at: [x, DECK_H, (z0 + z1) / 2] });
+      for (let z = z0 + 0.5; z < z1; z += 3) {
+        for (const x of [x0 + 0.1, x1 - 0.1]) b.add(G.cyl(0.07, 0.09, DECK_H - 0.1, 8, { base: true }), '#8f9aa3', { at: [x, 0, z] });
+      }
+      // centre line of the cycle track
+      for (let z = z0; z < z1; z += 0.5) b.add(quad((x0 + x1) / 2 - 0.02, (x0 + x1) / 2 + 0.02, z, z + 0.25, DECK_H + 0.002), '#f4f2ea');
     }
   }
 
   // ground beyond the far pavement, up to the sky wall
   const far = new THREE.Mesh(
-    quad(X_MIN - 40, X_MAX + 40, FAR_Z - 2, 0, PAVE_H - 0.002, 0.5),
+    quad(X0 - 60, X1 + 60, FAR_Z - 2, 0, PAVE_H - 0.002),
     new THREE.MeshStandardMaterial({ color: env.ground || th.plaza, roughness: 0.95 }),
   );
   far.receiveShadow = true;
   group.add(far);
 
-  const mats = {
-    road: new THREE.MeshStandardMaterial({ map: asphaltTex(th.road), roughness: 0.92 - wet * 0.72, metalness: wet * 0.25 }),
-    bike: new THREE.MeshStandardMaterial({ map: asphaltTex('#3f6c9c'), roughness: 0.9 - wet * 0.7, metalness: wet * 0.25 }),
-    bus: new THREE.MeshStandardMaterial({ map: asphaltTex('#8a4d46'), roughness: 0.9 - wet * 0.7, metalness: wet * 0.25 }),
-    pave: new THREE.MeshStandardMaterial({ map: paveTex(th.pave, shade(th.pave, 0.84)), roughness: 0.95 - wet * 0.5 }),
-    plaza: new THREE.MeshStandardMaterial({ map: paveTex(th.plaza, shade(th.plaza, 0.86)), roughness: 0.95 - wet * 0.5 }),
-    grass: new THREE.MeshStandardMaterial({ map: grassTex(th.grass), roughness: 1 }),
+  const road = (color) => new THREE.MeshStandardMaterial({ map: asphaltTex(color), roughness: 0.92 - wet * 0.72, metalness: wet * 0.25 });
+  const paving = (color, n) => new THREE.MeshStandardMaterial({ map: paveTex(color, shade(color, 0.85), n), roughness: 0.95 - wet * 0.5 });
+  const makers = {
+    road: () => road(th.road),
+    bike: () => road('#3f6c9c'),
+    bus: () => road('#8a4d46'),
+    pave: () => paving(th.pave, 4),
+    plaza: () => paving(th.plaza, 4),
+    rambla: () => paving(shade(th.plaza, 1.04), 8),
+    bridge: () => paving(shade(th.pave, 0.94), 6),
+    grass: () => new THREE.MeshStandardMaterial({ map: grassTex(th.grass), roughness: 1 }),
+    water: () => new THREE.MeshStandardMaterial({ map: waterTex(env.water || '#3f7fa8'), roughness: 0.18, metalness: 0.35 }),
   };
   for (const [name, list] of Object.entries(surfaces)) {
-    if (!list.length) continue;
-    const mesh = new THREE.Mesh(mergeQuads(list), mats[name]);
+    const mesh = new THREE.Mesh(mergeQuads(list), makers[name]());
     mesh.receiveShadow = true;
     group.add(mesh);
   }
   for (const [name, list] of Object.entries(decals)) {
     if (!list.length) continue;
-    // decal UVs: one full texture per quad
     const g = mergeQuads(list);
     const uv = g.attributes.uv;
     for (let i = 0; i < list.length; i++) {
-      const base = i * 6;
-      const set = [[0, 1], [0, 0], [1, 0], [0, 1], [1, 0], [1, 1]];
-      set.forEach(([u, v], k) => uv.setXY(base + k, u, v));
+      [[0, 1], [0, 0], [1, 0], [0, 1], [1, 0], [1, 1]].forEach(([u, v], k) => uv.setXY(i * 6 + k, u, v));
     }
-    const mesh = new THREE.Mesh(
-      g,
-      new THREE.MeshStandardMaterial({ map: decalTex(name), transparent: true, opacity: 0.55, roughness: 0.9, depthWrite: false }),
-    );
+    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: decalTex(name), transparent: true, opacity: 0.55, roughness: 0.9, depthWrite: false }));
     mesh.receiveShadow = true;
     group.add(mesh);
   }
-  const details = b.build({ castShadow: true });
-  group.add(details);
+  group.add(b.build({ castShadow: true }));
   return group;
 }
