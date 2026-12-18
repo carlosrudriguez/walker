@@ -12,14 +12,14 @@ In [pass-and-play](pass-and-play.md), use Tab between option groups and the arro
 | Hold a direction | Repeats after 0.2 s, then every 0.11 s (one hop) |
 | Enter, Space | Confirm: skip the arrival card, or press the screen's primary button |
 | P, Esc | Pause and resume (on the title screen, Esc closes how-to) |
-| C | Collect a visible [city star](city-stars.md) |
+| C | Collect a gold star while a [City Star](city-stars.md) is visible |
 | M | Sound on and off |
 
 Browser key repeat is ignored (`e.repeat`); the game does its own repeat in `step()` using `held` and `holdT`, so the pace matches the hop time on every system. Keys combined with Ctrl, Alt or Cmd are left to the browser. Losing window focus clears any held direction.
 
 ## Touch
 
-Drag anywhere on the scene with one finger or a pen. A movement of 16 CSS pixels along the dominant axis starts a hop. Keep dragging to take more steps, turn or reverse. During a hop the origin follows the pointer, so stopping or lifting leaves no queued step. Taps and small tremors leave the walker still. Tap or click a visiting character or the star above them to collect it. Moving 10 CSS pixels cancels the tap, even if the pointer returns.
+Drag anywhere on the scene with one finger or a pen. A movement of 16 CSS pixels along the dominant axis starts a hop. Keep dragging to take more steps, turn or reverse. During a hop the origin follows the pointer, so stopping or lifting leaves no queued step. Taps and small tremors leave the walker still. Tap or click a City Star or the star above them to collect it. Moving 10 CSS pixels cancels the tap, even if the pointer returns.
 
 Only the primary pointer controls the walker. Release, cancellation, lost capture, a change of mode or field, a hit or a photo ends the gesture. Start a fresh drag after resuming.
 

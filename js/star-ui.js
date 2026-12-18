@@ -37,7 +37,7 @@ export function cityStars(stage, stars, reward) {
     }
     if (!spot) return hide();
     if (guest.hidden) {
-      status.textContent = `${guest.firstChild.getAttribute('aria-label')} appeared. Press C for a star.`;
+      status.textContent = `City Star ${guest.firstChild.getAttribute('aria-label')} appeared. Press C to collect a gold star.`;
     }
     const {col, row} = spot;
     const ground = cellTop(game, col, row);
@@ -61,7 +61,7 @@ export function cityStars(stage, stars, reward) {
   function collect() {
     if (guest.hidden || !visit.collect()) return;
     hide();
-    status.textContent = 'City star collected';
+    status.textContent = 'Gold star collected';
     reward(x, y);
   }
   return { start, hide, update, hit, collect };

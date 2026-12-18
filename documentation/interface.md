@@ -15,9 +15,9 @@ The trip as travel documents. Live information sits on dark **departure-board gl
 
 ```
 #app > #stage
-  canvas#game            the 3D scene (WebGL). Receives drags and visitor taps.
-  div#guest              visitor on the starting pavement with a gold star overhead
-  span#guest-status      announces the visitor and collection
+  canvas#game            the 3D scene (WebGL). Receives drags and taps on City Stars.
+  div#guest              City Star on the starting pavement with a gold star overhead
+  span#guest-status      announces the City Star and the reward
   canvas#fx              2D effects. pointer-events: none. Must stay that way.
   header#hud             city count and name, lives, clock, score, sound and pause buttons
   section#screen-menu    title panel, city picker (#city-picker), how-to panel (#how)
@@ -47,7 +47,7 @@ The HUD is one row (56 px; 66 px on large desktops) or two rows on narrow screen
 - **Title**: logo, pitch, solo or [two-player](pass-and-play.md) selection, primary button ("Start in Copenhagen" or "Continue in <city>"), best score, stamps collected, how-to. `buildPicker()` draws the route of ink stamps: stamped (completed), next (pulsing) and locked. The how-to panel swaps places with the title panel (`setHow`).
 - **Arrival** (`intro`): a boarding pass with "City 3 of 10", city, country, tip, three-letter code and souvenir. Shown for 2.3 s; it must stay compact and must not cover the walker at the bottom.
 - **City complete**: the stamp slams down (`stampSvg`), the score counts up (`countUp`).
-- **Game over** and **victory**: passport pages; the victory spread shows all ten stamps. Collected [city stars](city-stars.md) add a visitor portrait beside each earned star in the picker and victory spread. The route header shows the collection total.
+- **Game over** and **victory**: passport pages; the victory spread shows all ten stamps. Each gold star unlocks the corresponding [City Star](city-stars.md) portrait in the picker and victory spread. The route header shows the collection total.
 
 Each result screen has a primary button (`PRIMARY` in `main.js`) that Enter and Space press, and that receives focus when the screen appears.
 

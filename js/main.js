@@ -75,7 +75,7 @@ function show(name) {
 const bonus = cityStars(stage, save.stars, (x, y) => {
   persist();
   fx.burst(x, y, ['#ffb600', '#fff09c', '#ffdc42'], 26);
-  fx.text(x, y, 'City star!', '#ffe170');
+  fx.text(x, y, 'Star collected!', '#ffe170');
   sfx.play('souvenir');
 });
 
@@ -150,7 +150,7 @@ function buildPicker() {
   });
   $('menu-best').textContent = save.best ? fmt(save.best) : '\u2013';
   $('menu-stamps').textContent = `${stamps} / ${CITIES.length}`;
-  $('route-note').textContent = `★ ${save.stars.length} / ${CITIES.length} city stars`;
+  $('route-note').textContent = `★ ${save.stars.length} / ${CITIES.length} stars`;
   $('btn-play-label').textContent = save.unlocked > 0 ? `Continue in ${CITIES[save.unlocked].name}` : 'Start in Copenhagen';
 }
 

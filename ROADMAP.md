@@ -8,7 +8,7 @@ The owner sets the roadmap. Keep the plan and progress together in this file.
 | 1 | Level review | Completed 17 December 2026 |
 | 2 | Mobile controls | Completed 17 December 2026 |
 | 3 | Two-player pass-and-play | Completed and published 17 December 2026 |
-| 4 | Collect one city star per level | Completed and published 18 December 2026 |
+| 4 | City Stars | Completed and published 18 December 2026 |
 | 5 | Expand the itinerary | **Next** |
 
 The [collaboration notes](documentation/COLLABORATION.md) cover verification, real-device testing and remaining art feedback. The original task descriptions below provide context for the completed stages.
@@ -84,15 +84,15 @@ Each player starts with three lives. A hit costs the active player one life and 
 3. **Fable · `coop/setup`** builds the mode picker, two selections, starter choice, turn prompts and lives display in isolated UI modules and styles using sample states. Start after the event contract is agreed. Check that keyboard and touch users can complete setup.
 4. **Astra · `coop/play`** integrates the finished pieces in the game loop, stage, menus, input and saving. Require a fresh gesture after handoff. Test both starter orders, both players losing lives on either leg, timeout, last-life loss, pause, retry, shared positions and victory in every city. Replay solo to check for regressions.
 
-## 4. Collect one city star per level
+## 4. City Stars
 
-Each city has a visitor who appears once per attempt until you collect their star. All ten stand still on the starting pavement, with a shadow at their feet and a gold star above them. Tap or click the visitor or press **C** during the three-second window. Stars stay in the passport across solo and two-player games. Missing a visitor never blocks progress.
+Each city has a City Star who appears once per attempt until you collect the gold star. All ten stand still on the starting pavement, with a shadow at their feet and a gold star above them. Tap or click the City Star or press **C** during the three-second window. Stars stay in the passport across solo and two-player games. Missing a City Star never blocks progress.
 
-See the [visitor gallery](dev/visitors.html) and [city star rules and tests](documentation/city-stars.md). Physical phone testing remains open.
+See the [City Stars gallery](dev/visitors.html) and [City Stars rules and tests](documentation/city-stars.md). Physical phone testing remains open.
 
 ## 5. Expand the itinerary last
 
-Once the existing ten pass the full review and both modes and stars work, pilot one new city. **Astra** owns `levels/<id>` for traffic, checkpoint, stable ID, registration, progression and route checks. **Fable** owns `art/<id>` for scenery and the visitor. Agree on the ID, theme and lane plan first. Land registration with a working preview fallback, then art, then review the combined city before release. Preserve existing city order, unlocks and stars. Repeat the desktop/phone review and both-mode checks before adding another batch.
+Once the existing ten pass the full review and both modes and stars work, pilot one new city. **Astra** owns `levels/<id>` for traffic, checkpoint, stable ID, registration, progression and route checks. **Fable** owns `art/<id>` for scenery and the City Star. Agree on the ID, theme and lane plan first. Land registration with a working preview fallback, then art, then review the combined city before release. Preserve existing city order, unlocks and stars. Repeat the desktop/phone review and both-mode checks before adding another batch.
 
 ## How to coordinate
 

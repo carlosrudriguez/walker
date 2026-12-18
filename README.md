@@ -1,6 +1,6 @@
 # Walker
 
-A road-crossing arcade game set in ten cities. Guide a tourist across ever busier roads, photograph the landmarks, and fill your passport with stamps and city stars.
+A road-crossing arcade game set in ten cities. Guide a tourist across ever busier roads, photograph the landmarks, and fill your passport with stamps and gold stars.
 
 **Play it:** https://carlosrudriguez.github.io/walker/
 
@@ -29,7 +29,7 @@ Each city has its own skyline, its own traffic (bicycles in Copenhagen, double-d
 - In pairs, each player has three lives and a separate timer. A hit or timeout sends that player back to the start with a fresh clock. If either runs out of lives, retry together. Both must finish to earn the stamp.
 - Collect **souvenirs** for points. Stepping out of a lane just ahead of a bumper earns a **close-call** bonus.
 - In solo you get **three lives** per city and a clock on every crossing. Run out of lives and you retry that city.
-- **City stars** are optional. Watch the pavement near the starting point for a visitor with a gold star. You have three seconds to tap or click the visitor or press **C**. Each city has one star shared across solo and pairs. Replay a city for another chance. [Meet the ten visitors](https://carlosrudriguez.github.io/walker/dev/visitors.html).
+- **City Stars** represent their home cities. Look for one on the starting pavement. Tap or click the character within three seconds, or press **C** to earn an optional gold star. Each city has one star shared across solo and pairs. Replay a city for another chance. [Meet the ten City Stars](https://carlosrudriguez.github.io/walker/dev/visitors.html).
 - Tap **Pause** or press **P** or **Esc** to pause. Switching apps or tabs pauses play automatically. Choose **Resume** when you return.
 - **M** mutes the sound. Progress and best score are saved in your browser.
 

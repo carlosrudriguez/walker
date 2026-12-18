@@ -55,7 +55,7 @@ Everything lives in [`documentation/`](documentation/).
 | Page | Covers |
 | --- | --- |
 | [architecture.md](documentation/architecture.md) | The three layers, one frame of data flow, file map, coordinates |
-| [city-stars.md](documentation/city-stars.md) | City visitors, gestures, collection, passport and tests |
+| [city-stars.md](documentation/city-stars.md) | City Stars, gestures, collection, passport and tests |
 | [pass-and-play.md](documentation/pass-and-play.md) | Two-player rules, checkpoints, setup, handoffs and tests |
 | [gameplay.md](documentation/gameplay.md) | Rules: field, traffic, the walker, lives, clock, pick-ups, scoring, events |
 | [levels.md](documentation/levels.md) | The ten cities as levels, how difficulty rises, how to tune and verify |

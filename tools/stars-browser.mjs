@@ -45,6 +45,7 @@ try {
     assert.equal(await page.evaluate(() => walker.mode), 'play');
     for (let i=0; i<13 && !await guest.isVisible(); i++) await tick(10);
     assert(await guest.isVisible());
+    assert.match(await page.locator('#guest-status').textContent(), /City Star Little Mermaid appeared/);
     await tick(1,true);
     const size = team ? 'phone' : 'desktop';
     await page.screenshot({path:'/tmp/guest-'+size+'.png'});
@@ -78,6 +79,7 @@ try {
     } else await key('c');
     await key('c');
     assert.deepEqual(await saved(), ['copenhagen']);
+    assert.equal(await page.locator('#guest-status').textContent(), 'Gold star collected');
     assert.equal(await page.evaluate(() => walker.game.player.state), 'idle');
     await page.reload();
     await page.waitForFunction(() => window.walker, null, {polling:100});
