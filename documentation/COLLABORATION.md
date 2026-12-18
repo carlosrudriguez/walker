@@ -43,6 +43,7 @@ Collected from the owner's requests so far. Treat these as the brief.
 
 ### Stage 4 — city stars
 - [x] Ten city visitors, input, shared saves and passport portraits (2026-12-18).
+- [x] Revised five portraits and placed all ten visitors on the starting pavement (2026-12-18).
 - [ ] Try collection during a crossing on a physical phone.
 
 ### Stage 3 — pass-and-play
@@ -127,8 +128,12 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Notes
 
+### 2026-12-18, visitor portrait revisions
+- Revised the London bearskin, Gaudí’s smile, Gardel’s black fedora and suit, the Roman helmet, armour and shield, and the Lima alpaca’s face.
+- Checked desktop and portrait gallery captures and ran the star tests. The owner approved the five designs. All ten guests now use the same stationary pose on the near pavement. Tested pavement placement in solo and pairs across six field widths. Checked all ten routes and verified collection, pause, handoff and reload in Chromium. Physical phone testing remains open.
+
 ### 2026-12-18, city stars
-- Added optional city stars to both modes from main at 1b22113. The four historical portraits stay still. The other six visitors move, and the gold star sparkles above all ten.
+- Added optional city stars to both modes from main at 1b22113. The first version animated six visitors. The pavement revision above supersedes that behaviour.
 - Checked all ten routes, team and collision tests, star tests, touch emulation and browser playthroughs of cities 1 and 10 at a 0.4-cell margin. Inspected desktop and portrait phone captures. See [city stars](city-stars.md).
 - The owner requested publication after the portrait review. Physical phone testing remains open.
 

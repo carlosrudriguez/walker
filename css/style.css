@@ -1095,11 +1095,11 @@ kbd {
 #guest-status { position: absolute; clip-path: inset(50%); pointer-events: none; }
 #guest {
   position: absolute;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -100%);
   width: 0.89em;
   padding-top: 0.72em;
   pointer-events: none;
-  filter: drop-shadow(0 1px 2px #121934) drop-shadow(0 0 3px #fff6c4);
+  filter: drop-shadow(0 1px 1px #12193477);
 }
 #guest svg, .guest-badge svg { display: block; width: 100%; }
 #guest svg:last-child {
@@ -1133,9 +1133,11 @@ kbd {
 #guest::before {
   content: "";
   position: absolute;
-  inset: 0.6em -0.18em -0.10em;
+  inset: auto 4% -0.06em;
+  height: 0.17em;
+  border-radius: 50%;
   z-index: -1;
-  background: radial-gradient(circle, #fff9da 28%, #ffe39aaa 60%, transparent 72%);
+  background: #16203366;
 }
 #guest::after {
   content: "✦";
@@ -1148,13 +1150,4 @@ kbd {
 }
 @media (prefers-reduced-motion: no-preference) {
   #guest::after { animation: glint 0.35s infinite alternate; }
-  #guest:is([data-city=copenhagen],[data-city=lima],[data-city=santiago]) svg:first-child {
-    animation: bob-guest 0.55s infinite alternate ease-in-out;
-  }
-  #guest:is([data-city=london],[data-city=rome],[data-city=tbilisi]) svg:first-child {
-    transform-origin: bottom;
-    animation: sway-guest 0.6s infinite alternate ease-in-out;
-  }
 }
-@keyframes bob-guest { to { transform: translateY(-7%); } }
-@keyframes sway-guest { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }

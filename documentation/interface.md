@@ -16,7 +16,7 @@ The trip as travel documents. Live information sits on dark **departure-board gl
 ```
 #app > #stage
   canvas#game            the 3D scene (WebGL). Receives drags and visitor taps.
-  div#guest              city visitor and gold star above the road
+  div#guest              visitor on the starting pavement with a gold star overhead
   span#guest-status      announces the visitor and collection
   canvas#fx              2D effects. pointer-events: none. Must stay that way.
   header#hud             city count and name, lives, clock, score, sound and pause buttons

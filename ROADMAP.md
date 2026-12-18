@@ -86,7 +86,7 @@ Each player starts with three lives. A hit costs the active player one life and 
 
 ## 4. Collect one city star per level
 
-Each city has a visitor who appears once per attempt until you collect their star. Tap or click the visitor or press **C** during the three-second window. Stars stay in the passport across solo and two-player games. Missing a visitor never blocks progress.
+Each city has a visitor who appears once per attempt until you collect their star. All ten stand still on the starting pavement, with a shadow at their feet and a gold star above them. Tap or click the visitor or press **C** during the three-second window. Stars stay in the passport across solo and two-player games. Missing a visitor never blocks progress.
 
 See the [visitor gallery](dev/visitors.html) and [city star rules and tests](documentation/city-stars.md). Physical phone testing remains open.
 

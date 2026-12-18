@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Visit, savedStars } from '../js/stars.js';
+import { Game, CENTER } from '../js/world.js';
+import { Visit, savedStars, pavementSpot } from '../js/stars.js';
 import { CITIES } from '../js/cities.js';
 import { visitor } from '../js/gfx/visitors.js';
 
@@ -44,4 +45,22 @@ test('every city has a unique portrait and a permanent star shared between modes
   }
   assert.equal(portraits.size, CITIES.length);
   assert.deepEqual(stars, CITIES.map(c => c.id));
+});
+
+test('all visitor positions stay on the pavement in solo and pairs, including Lima', () => {
+  for (const city of CITIES) {
+    for (const width of [4, 5, 6, 10, 16, 24]) {
+      for (const team of [null, { starter: 1, characters: ['Woman', 'Man'] }]) {
+        const game = new Game(city, {team, view: {half: Array(city.rows.length + 2).fill(width), d: 1}});
+        for (let i = 0; i < 100; i++) {
+          const {row, col} = pavementSpot(game, i / 100);
+          assert(game.inView(col, row));
+          assert(Math.abs(col - CENTER) >= 2);
+          assert.equal(game.cellAt(col, row).k, 'walk');
+          assert(!game.cellAt(col, row).ramp);
+          assert(!game.team?.atStop({col, row}));
+        }
+      }
+    }
+  }
 });
