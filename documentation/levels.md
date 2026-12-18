@@ -10,6 +10,7 @@
   tip: 'They drive on the left. Look right first!',   // shown on the arrival card
   souvenir: '☕', stamp: '#012169',                    // pick-up emoji, accent colour
   leftHand: true,                                      // optional, London only
+  trafficSpeed: 0.80,                    // fraction of base vehicle speed
   time: 55, spots: 3,                                  // seconds per crossing, photo spots (3 or 4)
   rows: [ /* exactly ten rows, far side first */ ],
   theme: { /* colours for ground and vehicles */ },
@@ -60,6 +61,12 @@ The owner's brief for each city is in [level-review.md](level-review.md).
 
 The levers for difficulty, roughly in order of effect: number of consecutive lanes without a safe row, `speed`, the lower bound of `gap`, `wave`, `express`, how few crossings a barrier has, and `time`.
 
+## Traffic speed
+
+Each city's `trafficSpeed` multiplies every stream's base speed after the layout is built. It defaults to 1. This includes Rome's winding streets, both directions of cycle traffic, express vehicles and Lima's bridge. Stop-and-go traffic keeps its rhythm and scales its speed throughout the cycle. Vehicle spacing stays fixed, so the interval between express vehicles increases as they slow down.
+
+The target for Lima is the feel of Barcelona before the speed reductions. Barcelona itself now runs at 70% of its old speed, so a gap in its fastest lane lasts about 43% longer. The walker, clocks and layouts are unchanged.
+
 ## Checking a change
 
 ```bash
@@ -70,17 +77,22 @@ For every photo spot, twelve starting moments and four screen shapes (phone, tab
 
 The search stays off the zebra crossing, so the proof never relies on traffic reacting to the player.
 
-The levels were tuned on 17 December 2026 so the slack falls in order through the ten cities:
+The full route check gave these results before and after the 18 December 2026 speed changes. Slack is measured in cells.
 
-| City | Slack | City | Slack |
-| --- | --- | --- | --- |
-| Copenhagen | 2.0 | México City | 1.0 |
-| Paris | 1.75 | Rome | 0.9 |
-| London | 1.5 | Tbilisi | 0.9 |
-| Barcelona | 1.3 | Santiago | 0.7 |
-| Buenos Aires | 1.15 | Lima | 0.7 |
+| City | Speed reduction | Original slack | Revised slack |
+| --- | ---: | ---: | ---: |
+| Copenhagen | 5% | 2.0 | 2.0 |
+| Paris | 15% | 1.75 | 1.75 |
+| London | 20% | 1.5 | 1.5 |
+| Barcelona | 30% | 1.3 | 1.3 |
+| Buenos Aires | 30% | 1.15 | 1.15 |
+| México City | 35% | 1.0 | 1.0 |
+| Rome | 40% | 0.9 | 1.0 |
+| Tbilisi | 45% | 0.9 | 1.0 |
+| Santiago | 45% | 0.7 | 1.0 |
+| Lima | 50% | 0.7 | 1.0 |
 
-These are a solver's numbers: they prove a city is beatable and rank the cities, but they do not say how hard a city feels to a person. **No human has play-tested the reworked levels.** When the owner or a player reports a city as too easy or too hard, adjust it and keep this order.
+Slack measures physical clearance. Slower traffic gives players more time to react even when the distance between vehicles stays the same. Compare the new Barcelona and Lima in a human play-test to judge whether the difficulty target has been met.
 
 `MARGINS` in `tools/verify.mjs` is the scale of slack values tried; it is finer than it used to be, so a full run takes several minutes.
 

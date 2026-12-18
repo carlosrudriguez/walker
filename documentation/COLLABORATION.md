@@ -70,7 +70,7 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ### Not yet verified by anyone
 - [ ] **Mobile pause on a real phone.** Try repeated sideways and downward drags, then switch apps and return. Only switching apps should pause play (2026-12-18).
-- [ ] **Human play-test of difficulty.** The curve is a solver's estimate (see `levels.md`). Needs a person to say which cities are too easy or too cruel.
+- [ ] **Human play-test of difficulty.** Check that Barcelona feels manageable as city four and Lima feels at most as difficult as the original Barcelona.
 - [ ] **Frame rate on real phones and tablets.** Scenes are heavy (up to about 270,000 triangles). Only software rendering has been seen.
 - [ ] **Safari and Firefox.** Only Chromium has been run. The import map needs Safari 16.4 or later.
 - [ ] **Sound by ear.** Nobody has listened to the effects.
@@ -127,6 +127,10 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-18, traffic speed review
+
+The owner found Barcelona too difficult for city four. Applied the agreed speed reductions, from 5% in Copenhagen to 50% in Lima, across all traffic including custom streets and cycle paths. Layouts, gaps and clocks are unchanged. In an extra route check with 0.4 seconds per move and 0.2 cells of clearance, the original Barcelona and the six revised later cities all passed on all four screen shapes. Human comparison is still open.
 
 ### 2026-12-18, City Stars terminology
 - The owner chose **City Stars** for the characters who represent each city. The collectible reward is a **gold star**. Updated the help, announcements, gallery and documentation. Existing links and saves are unchanged.

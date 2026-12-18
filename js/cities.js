@@ -42,6 +42,7 @@ export const CITIES = [
     id: 'copenhagen', name: 'Copenhagen', country: 'Denmark', seed: 101,
     tip: 'Bicycles rule here. They are slow, but they are everywhere.',
     souvenir: '🥐', stamp: '#c8102e',
+    trafficSpeed: 0.95,
     time: 60, spots: 3,
     rows: [
       lane(-1, 1.4, { bike: 3, cargo: 1 }, [3.8, 6.3], BIKE),
@@ -67,6 +68,7 @@ export const CITIES = [
     id: 'paris', name: 'Paris', country: 'France', seed: 202,
     tip: 'The Seine cuts the city in two. Cross it on a bridge.',
     souvenir: '🥖', stamp: '#0055a4',
+    trafficSpeed: 0.85,
     time: 60, spots: 3,
     rows: [
       lane(-1, 2.3, { car: 4, taxi: 1 }, [3.6, 6]),
@@ -98,6 +100,7 @@ export const CITIES = [
     id: 'london', name: 'London', country: 'United Kingdom', seed: 303,
     tip: 'They drive on the left. At Abbey Road, the cars stop for you.',
     souvenir: '☕', stamp: '#012169', leftHand: true,
+    trafficSpeed: 0.80,
     time: 55, spots: 3,
     rows: [
       lane(1, 2.2, { bus: 2, taxi: 1 }, [4, 6.5], BUS),
@@ -130,6 +133,7 @@ export const CITIES = [
     id: 'barcelona', name: 'Barcelona', country: 'Spain', seed: 404,
     tip: 'Catch your breath on La Rambla. Mopeds come in packs.',
     souvenir: '🥘', stamp: '#da121a',
+    trafficSpeed: 0.70,
     time: 55, spots: 3,
     rows: [
       lane(-1, 2.8, { car: 3, taxi: 2 }, [3.3, 5.6]),
@@ -156,6 +160,7 @@ export const CITIES = [
     id: 'buenosaires', name: 'Buenos Aires', country: 'Argentina', seed: 505,
     tip: 'There is one way over the dock: the Puente de la Mujer.',
     souvenir: '🧉', stamp: '#4a9ad4',
+    trafficSpeed: 0.70,
     time: 50, spots: 4,
     // Puerto Madero's dock lies along the top of the field, right in front of
     // the dock district in the landmark band, with the Puente de la Mujer on the right.
@@ -188,6 +193,7 @@ export const CITIES = [
     id: 'mexico', name: 'México City', country: 'México', seed: 606,
     tip: 'Cross Reforma at its roundabouts: the Diana, the Ángel or the Palma.',
     souvenir: '🌮', stamp: '#006847',
+    trafficSpeed: 0.65,
     time: 50, spots: 4,
     rows: [
       lane(-1, 3.67, { car: 2, taxi: 2, beetle: 1 }, [2.8, 5]),
@@ -220,6 +226,7 @@ export const CITIES = [
     id: 'rome', name: 'Rome', country: 'Italy', seed: 707,
     tip: 'No street runs straight. Find your way to every piazza.',
     souvenir: '🍕', stamp: '#008c45',
+    trafficSpeed: 0.60,
     time: 60, spots: 4,
     // Rome is not rows of lanes: js/rome.js lays out a labyrinth of winding
     // streets, alleys and piazzas over these blank rows.
@@ -237,6 +244,7 @@ export const CITIES = [
     id: 'tbilisi', name: 'Tbilisi', country: 'Georgia', seed: 808,
     tip: 'A flashing light means something very fast is coming.',
     souvenir: '🥟', stamp: '#da291c',
+    trafficSpeed: 0.55,
     time: 45, spots: 4,
     rows: [
       lane(-1, 4.24, { car: 3, taxi: 2, van: 1 }, [2.9, 5]),
@@ -262,6 +270,7 @@ export const CITIES = [
     id: 'santiago', name: 'Santiago', country: 'Chile', seed: 909,
     tip: 'The cycle track runs both ways, and fast. Look both ways.',
     souvenir: '🍇', stamp: '#0039a6',
+    trafficSpeed: 0.55,
     time: 45, spots: 4,
     rows: [
       lane(-1, 3.95, { car: 3, taxi: 2 }, [2.8, 4.9]),
@@ -288,6 +297,7 @@ export const CITIES = [
     id: 'lima', name: 'Lima', country: 'Perú', seed: 1010,
     tip: 'Through the traffic, or over the Puente de la Paz? Mind the bikes.',
     souvenir: '🍋', stamp: '#d91023',
+    trafficSpeed: 0.50,
     time: 45, spots: 4,
     rows: [
       safe('malecon'),

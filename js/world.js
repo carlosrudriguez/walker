@@ -379,6 +379,14 @@ function buildLayout(game, city, view) {
   for (const s of spots) cells[s.row][s.col] = makeCell('walk', 'spot', { spot: s });
 
   if (city.build) city.build({ cells, rows, streams, features, spots, near, last, half: view.half, rng, seed: game.seed, CENTER, makeCell, buildStream, rowPath, colPath, polyPath });
+
+  // Scale motion after building every stream, keeping seeded vehicle patterns and
+  // distances between vehicles (including express vehicles) unchanged.
+  const factor = city.trafficSpeed ?? 1;
+  for (const stream of streams) {
+    stream.speed *= factor;
+    if (stream.wave) stream.wave.amp *= factor;
+  }
   return { R, last, near, cells, rows, streams, features, spots };
 }
 
