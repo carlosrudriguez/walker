@@ -20,7 +20,7 @@
 `rows` lists the rows between the far pavement and the near pavement, far side first. A city may have as many as it needs. Helpers defined at the top of the file:
 
 - `lane(dir, speed, types, gap, extra)`: `dir` +1 moves right, -1 left; `speed` in cells per second; `types` a weighted mix such as `{ car: 3, taxi: 1 }`; `gap` the min and max cells between vehicles. `extra` can be `BIKE` or `BUS` (lane surface), `wave(depth, period)` for stop-and-go traffic and `TWO_WAY` for a strip carrying traffic in both directions.
-- `tram(speed, gap)` runs an articulated tram on a dedicated rail lane. The red and yellow trams share a collision length of 4.4 cells.
+- `tram(speed, gap)` runs an articulated tram on a dedicated rail lane. Geneve uses a red two-section tram measuring 4.4 cells. Berlin's rail lane uses `longTram` with three sections, a length of 7.6 cells and gaps of 8.4 to 11.4 cells.
 - `express(dir, speed, every)`: a nearly empty lane with one very fast vehicle every `every` seconds.
 - `safe(style)`: a row with no traffic: `'pave'`, `'grass'`, `'quay'`, `'rambla'`, `'malecon'` and so on.
 - `water(style)`: cannot be walked on; needs a `bridge` feature.
@@ -53,7 +53,7 @@ Right-hand traffic puts left-moving lanes on the far side of each road. London d
 | Amsterdam | Four cycle lanes and one car lane. Two canals have staggered bridges, so walk along the middle quay to change bridges |
 | London | Left-hand traffic; the Thames with three bridges; the Abbey Road zebra crossing, where traffic stops for the walker |
 | Barcelona | La Rambla: a two-row pedestrian promenade through the middle |
-| Berlin | Yellow trams, a blue cycle lane and traffic waves at dusk |
+| Berlin | Long yellow trams, a blue cycle lane and traffic waves at dusk |
 | Buenos Aires | The Puerto Madero dock, crossed only on the Puente de la Mujer |
 | México City | Paseo de la Reforma: bike lanes both sides, and a central barrier that can only be crossed at three roundabout islands |
 | Belgrade | Three bridges over the Sava and surges of traffic on both banks |

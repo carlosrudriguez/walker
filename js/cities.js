@@ -205,7 +205,7 @@ export const CITIES = [
     rows: [
       lane(-1, 3.7, { car: 4, taxi: 1 }, [3, 5.3]),
       lane(1, 3.2, { car: 4, van: 1 }, [3, 5.2]),
-      safe(), tram(4.6, [5.6, 8]), safe(),
+      safe(), lane(1, 4.6, { longTram: 1 }, [8.4, 11.4], { surface: 'rail', minPeriod: 32 }), safe(),
       lane(-1, 3.9, { car: 4, taxi: 1 }, [3.2, 5], wave(0.45, 5)),
       lane(1, 3.5, { car: 4, taxi: 2 }, [3.1, 5.2]),
       safe(), lane(1, 3, { bike: 1 }, [2.8, 4.4], BIKE),

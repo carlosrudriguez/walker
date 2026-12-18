@@ -131,14 +131,45 @@ export function horizon(hills, snow = false) {
   };
 }
 
-// Amsterdam timber decks and the Sava's riveted, open trusses.
+// Fade the upper part of a piece of street furniture when either walker
+// passes behind it. Each prop needs its own opacity, leaving kit materials alone.
+export function walkThrough(b, { game, field }, overlaps) {
+  const object = b.build();
+  for (const mesh of object.children) {
+    mesh.material = mesh.material.clone();
+    mesh.material.transparent = true;
+  }
+  const covers = ({ col, row }) => overlaps(field.x(col), field.z(row));
+  let opacity = 1;
+  return {
+    object,
+    update(t, dt) {
+      const p = game.player;
+      const occupied =
+        !game.demo &&
+        (covers(p) ||
+          (p.hop > 0 && overlaps(field.x(p.fc), field.z(p.fr))) ||
+          (game.team && covers(game.team.waiting.position)));
+      const next = occupied ? 0.09 : Math.min(1, opacity + dt * 5);
+      if (next === opacity) return;
+      opacity = next;
+      for (const mesh of object.children) {
+        mesh.material.opacity = next;
+        mesh.material.depthWrite = next === 1;
+        mesh.castShadow = next === 1 && !mesh.material.isMeshBasicMaterial;
+      }
+    },
+  };
+}
+
+// Timber bridge decks shared by Amsterdam and Belgrade.
 export function crossing(f, { x0, x1, z0, z1 }, { bake: b, city }) {
   const canal = city.id === 'amsterdam';
   const x = (x0 + x1) / 2,
     z = (z0 + z1) / 2,
     d = z1 - z0,
     w = x1 - x0;
-  const rail = canal ? '#282931' : '#3e7661';
+  const rail = '#282931';
   const count = Math.round(d * 8);
   box(b, '#634634', x, PAVE_H - 0.1, z, w, 0.18, d);
   for (let i = 0; i < count; i++) {
@@ -155,27 +186,14 @@ export function crossing(f, { x0, x1, z0, z1 }, { bake: b, city }) {
   }
   for (const side of [-1, 1]) {
     const u = x + side * (w / 2 - 0.045);
-    const y = (t) => (canal ? 0.345 : 0.47 + 0.19 * Math.sin(t * Math.PI));
-    const n = canal ? 4 : 6;
     box(b, canal ? '#f3cdad' : '#839c7d', u, 0.109, z, 0.098, 0.095, d);
-    for (let i = 0; i <= n; i++) {
-      const a = i / n,
-        v = z0 + a * d,
-        top = y(a);
-      drum(b, rail, u, 0.095, v, 0.035, top - 0.07, 0.029, 8);
-      if (i < n) {
-        const v2 = v + d / n,
-          end = y((i + 1) / n);
-        beam(b, rail, [u, top, v], [u, end, v2], canal ? 0.022 : 0.044);
-        beam(b, canal ? rail : '#b9cfa7', [u, canal ? 0.235 : top + 0.024, v], [u, canal ? 0.235 : end + 0.024, v2], 0.016);
-        if (!canal) {
-          beam(b, '#689476', [u, top, v], [u, 0.16, v2], 0.026);
-          beam(b, '#93af83', [u, 0.16, v], [u, end, v2], 0.026);
-          drum(b, stone, u, top + 0.02, v, 0.031, 0.032);
-        }
-      }
-      if (i === 0 || i === n) {
-        box(b, canal ? ink : '#cdb187', u, 0.233, v, 0.126, 0.35, 0.126);
+    if (!canal) continue;
+    for (const h of [0.235, 0.345]) beam(b, rail, [u, h, z0], [u, h, z1], h === 0.345 ? 0.022 : 0.016);
+    for (let i = 0; i <= 4; i++) {
+      const v = z0 + (i * d) / 4;
+      drum(b, rail, u, 0.095, v, 0.035, 0.275, 0.029, 8);
+      if (i === 0 || i === 4) {
+        box(b, ink, u, 0.233, v, 0.126, 0.35, 0.126);
         box(b, stone, u, 0.409, v, 0.14, 0.046, 0.14);
         drum(b, '#e9b563', u, 0.433, v, 0.053, 0.045, 0.02);
       }

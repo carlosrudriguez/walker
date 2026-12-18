@@ -1,6 +1,6 @@
 import { skyline } from './skyline.js';
 import { Bake, G, PROPS } from '../kit.js';
-import { arch, box, drum, beam, stone, ink, horizon, blocks, promenade, crossing, boats } from './streets.js';
+import { arch, box, drum, beam, stone, ink, horizon, blocks, promenade, crossing, walkThrough, boats } from './streets.js';
 
 function dome(b, x, y, z, r) {
   const copper = '#559687';
@@ -42,6 +42,48 @@ function fortress(b) {
   beam(b, bronze, [2.32, 3.05, -1.09], [2.63, 3.1, -1.09], 0.048);
   b.add(G.ico(0.08), bronze, { at: [2.63, 3.2, -1.09] });
 }
+// Keep the deck and footings in view while a walker passes under the steelwork.
+function savaBridge(f, bounds, ctx) {
+  crossing(f, bounds, ctx);
+  const { x0, x1, z0, z1 } = bounds;
+  const b = new Bake(),
+    steel = '#47765f',
+    edge = '#9eaf80';
+  const stations = [];
+  for (let i = 0; i <= 4; i++) {
+    const k = i / 4,
+      z = z0 + (z1 - z0) * k;
+    const y = 0.92 + 0.21 * Math.sin(Math.PI * k);
+    const left = [x0 + 0.035, y, z],
+      right = [x1 - 0.035, y, z];
+    stations.push([left, right]);
+    beam(b, steel, left, right, 0.033);
+    for (const [x] of [left, right]) {
+      box(b, steel, x, (y + 0.14) / 2, z, 0.074, y - 0.13, 0.079, edge);
+      box(b, '#43654f', x, y, z, 0.111, 0.081, 0.108, edge);
+      drum(b, '#ecd997', x, y + 0.042, z, 0.021, 0.019, 0.016, 6);
+      if (i === 0 || i === 4) {
+        const u = x + (x === left[0] ? -0.18 : 0.18);
+        box(ctx.bake, '#b39571', u, 0.129, z, 0.229, 0.47, 0.238, stone);
+        box(ctx.bake, stone, u, 0.38, z, 0.254, 0.083, 0.257);
+        drum(ctx.bake, '#ce9142', u, 0.422, z, 0.073, 0.074, 0.054, 8);
+      }
+    }
+    if (!i) continue;
+    for (const side of [0, 1]) {
+      const a = stations[i - 1][side],
+        end = stations[i][side];
+      const [x, h, v] = a;
+      beam(b, steel, a, end, 0.063);
+      beam(b, edge, [x, h + 0.04, v], [x, y + 0.04, z], 0.032);
+      beam(b, steel, a, [x, 0.171, z], 0.035);
+      beam(b, steel, [x, 0.171, v], end, 0.035);
+      beam(b, '#779870', a, stations[i][1 - side], 0.036);
+    }
+  }
+  return walkThrough(b, ctx, (x, z) => x > x0 - 0.43 && x < x1 + 0.43 && z > z0 - ctx.field.d && z < z1 + 0.27);
+}
+
 export default {
   skyline: await skyline('belgrade', '#d57780', 1.42),
   env: {
@@ -51,7 +93,7 @@ export default {
     sun: { color: '#ffddac', intensity: 3.05, dir: [0.82, 1, 0.5] },
   },
   backdrop: horizon(['#b79b97', '#9b8f87']),
-  feature: crossing,
+  feature: savaBridge,
   field: boats,
   build() {
     const b = new Bake();

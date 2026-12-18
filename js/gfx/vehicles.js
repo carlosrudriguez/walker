@@ -2592,7 +2592,150 @@ function buildTram({ body }, night) {
   b.add(G.box(0.065, 0.032, 0.54), TRIM, { at: [0.55, 1.27, 0] });
   return { geo: finish(b), decal: groundDecal(4.4, 0.66, night, { dark: 0.5 }) };
 }
+
+// Berlin's low-floor cars share a continuous window band. The two cabs
+// taper towards the roof, leaving the full collision length at sill height.
+function buildLongTram({ body }, night) {
+  const b = new Bake();
+  const black = '#161829',
+    steel = '#515465';
+  const panel = (x, y, z, w, h, d, color, mat = 'plastic') => b.add(G.box(w, h, d), color, { at: [x, y, z], mat });
+  const cab = [
+    [1.49, 0.17],
+    [3.62, 0.17],
+    [3.74, 0.22],
+    [3.76, 0.34],
+    [3.64, 0.91],
+    [3.56, 1.015],
+    [3.44, 1.045],
+    [1.49, 1.045],
+  ];
+  panel(0, 0.15, 0, 7.21, 0.12, 0.6, TRIM);
+  panel(0, 0.607, 0, 2.32, 0.95, 0.72, body, 'lit');
+  for (const s of [-1, 1]) {
+    b.add(
+      G.extrude(
+        cab.map(([x, y]) => [x * s, y]),
+        0.72,
+        { bevel: 0.04 }
+      ),
+      body,
+      { mat: 'lit' }
+    );
+    // Curved windscreen, headlamps and the concertina between cars.
+    const screen = [
+      [3.789, 0.43],
+      [3.684, 0.92],
+      [3.6, 1.042],
+      [3.46, 1.08],
+    ];
+    for (let i = 1; i < screen.length; i++) {
+      const [x, y] = screen[i - 1],
+        [u, v] = screen[i];
+      b.add(G.box(0.02, Math.hypot(x - u, y - v) + 0.01, 0.603), black, {
+        at: [(s * (x + u)) / 2, (y + v) / 2, 0],
+        rot: [0, 0, s * Math.atan2(x - u, v - y)],
+        mat: 'glass',
+      });
+    }
+    const joint = s * 1.305;
+    panel(joint, 0.6, 0, 0.306, 0.9, 0.66, black);
+    for (let j = -2; j <= 2; j++) panel(joint + j * 0.056, 0.607, 0, 0.031, 0.946, 0.736, steel);
+    for (const side of [-1, 1]) {
+      panel(s * 3.783, 0.335, side * 0.239, 0.028, 0.074, 0.114, s > 0 ? HEAD : '#ff3925', 'glow');
+      const face = side > 0 ? 'zp' : 'zn';
+      facePoly(
+        b,
+        face,
+        [0, 0, side * 0.363],
+        [
+          [3.31, 0.413],
+          [3.724, 0.413],
+          [3.614, 0.883],
+          [3.546, 0.913],
+          [3.31, 0.913],
+        ].map(([x, y]) => [x * s * side, y]),
+        black,
+        'glass'
+      );
+      sidePanel(b, s * 3.243, 0.605, side * 0.363, 0.025, 0.89, TRIM);
+      sidePanel(b, s * 3.705, 0.34, side * 0.363, 0.065, 0.056, s > 0 ? HEAD : '#ff4339', 'glow');
+    }
+  }
+  for (const section of [-1, 0, 1]) {
+    const x = section * 2.322,
+      span = section ? 1.75 : 2.31;
+    const roof = section * 2.468;
+    panel(roof, 1.085, 0, 2.03, 0.038, 0.587, '#c6c8d5', 'lit');
+    for (const offset of [-0.562, 0.562]) {
+      const u = roof + offset;
+      panel(u, 1.133, 0, 0.743, 0.068, 0.402, black);
+      faceRect(b, 'yp', [u, 1.17, 0], -0.343, 0.343, -0.171, 0.171, steel);
+      for (let j = -2; j <= 2; j++) faceRect(b, 'yp', [u + j * 0.108, 1.172, 0], -0.01, 0.01, -0.161, 0.161, '#888b99');
+      b.add(G.cyl(0.125, 0.125, 0.59, 10), TRIM, { at: [u, 0.148, 0], rot: [Math.PI / 2, 0, 0] });
+    }
+    for (const s of [-1, 1]) {
+      const strip = (u, y, w, h, color, depth = 0, mat) => sidePanel(b, u, y, s * (0.364 + depth), w, h, color, mat);
+      strip(x, 0.662, span, 0.507, black);
+      strip(x, 0.647, span - 0.08, 0.385, '#422c35', 0.002, 'lit');
+      strip(x, 0.843, span - 0.084, 0.026, '#f9b854', 0.004, 'lit');
+      strip(x, 0.275, span, 0.243, '#ffbd01', 0.002, 'lit');
+      strip(x, 0.98, span, 0.115, '#ffbd01', 0.002, 'lit');
+      const n = section ? 3 : 4,
+        step = span / n;
+      for (let j = 0; j < n; j++) {
+        const u = x + (j - (n - 1) / 2) * step;
+        if (s === 1)
+          for (const k of [-1, 1]) {
+            const index = 8 * (section + 1) + 2 * j + (k + 1) / 2,
+              px = u + k * 0.138;
+            const y = 0.647 + (index % 3) * 0.021;
+            const shirt = ['#9a3646', '#5263a1', '#b56733', '#4e4073'][index % 4];
+            facePoly(
+              b,
+              'zp',
+              [px, 0, 0.37],
+              [
+                [-0.112, 0.459],
+                [0.107, 0.459],
+                [0.067, y - 0.058],
+                [-0.062, y - 0.058],
+              ],
+              shirt,
+              'lit'
+            );
+            facePoly(b, 'zp', [px, y, 0.372], ngon(0, 0, 0.066, 0.077, 8), index % 4 ? '#e9a055' : '#b97246', 'lit');
+            facePoly(
+              b,
+              'zp',
+              [px, y, 0.374],
+              [
+                [-0.07, 0.002],
+                [0.067, 0.04],
+                [0.05, 0.085],
+                [-0.044, 0.084],
+                [-0.069, 0.05],
+              ],
+              riderColours(index).hair
+            );
+          }
+        if (j) strip(u - step / 2, 0.662, 0.043, 0.485, black, 0.014);
+      }
+      for (const edge of [-1, 1]) strip(x + edge * (section ? step * 0.5 : step), 0.59, 0.02, 0.908, black, 0.016);
+    }
+  }
+  // Single-arm pantograph with two parallel struts and a contact shoe.
+  for (const z of [-0.099, 0.099]) {
+    const elbow = [-0.617, 1.361, z];
+    limb(b, [-1.132, 1.12, z], elbow, 0.033, 0.033, black);
+    limb(b, elbow, [-1.211, 1.623, z], 0.027, 0.027, black);
+  }
+  panel(-1.211, 1.633, 0, 0.079, 0.039, 0.55, TRIM);
+  return { geo: finish(b), decal: groundDecal(7.6, 0.72, night, { dark: 0.6, beam: 0.82 }) };
+}
+
 const TYPES = {
+  longTram: { look: (v, theme) => ({ body: theme.tram, key: theme.tram }), build: buildLongTram },
   tram: { look: (v, theme) => ({ body: theme.tram, key: theme.tram }), build: buildTram },
   car: {
     look(v, theme) {

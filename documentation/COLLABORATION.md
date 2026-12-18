@@ -42,6 +42,7 @@ Collected from the owner's requests so far. Treat these as the brief.
 ## Open items
 
 ### Five new stops
+- [x] Match Rio’s wave paving and tropical planting, Belgrade’s green bridge trusses and Berlin’s three-section tram to the approved illustrations.
 - [x] Add Geneve, Amsterdam, Berlin, Belgrade and Rio de Janeiro with portraits, treats and shared passport progress.
 - [ ] Check bridge readability, touch controls and the three-row albums on a physical phone.
 
@@ -136,6 +137,11 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-18, Rio promenades, Sava bridges and Berlin tram
+- Added raised tropical planters, a central crossing, beach palms and striped deckchairs in Rio. Built overhead X-bracing on all three Sava bridges, keeping both playable columns on the centre deck. The scenery fades around walkers, including the waiting partner.
+- Berlin’s `longTram` spans 7.6 cells and uses wider gaps at the same speed. Geneve keeps its 4.4-cell tram. Added a regression check for both rail lanes and their adjacent platforms.
+- Checked the route, two-player simulation and Chromium views. Physical phone testing remains open.
 
 ### 2026-12-18, illustrated skylines and street detail
 - Matched the five new skylines to the approved illustrations on the gameplay camera and kept the 3D field. Added Geneve spray, Berlin reflections, timber and steel bridges, houseboats and barges. Rio has a moving tram, planted median, beach and black-and-white stone waves across the promenades.

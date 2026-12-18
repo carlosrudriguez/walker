@@ -81,3 +81,22 @@ test('Amsterdam requires a lateral walk between canals, even on phones', () => {
     assert.equal(new Set(spans).size, 5);
   }
 });
+
+test('tram collisions follow the full carriages and leave the platforms clear', () => {
+  for (const [id, type, length] of [['geneve', 'tram', 4.4], ['berlin', 'longTram', 7.6]]) {
+    const game = new Game(CITIES.find((city) => city.id === id));
+    const track = game.streams.find((s) => s.surface === 'rail');
+    const z = track.path.z;
+    for (const car of track.vehicles) {
+      assert.equal(car.type, type);
+      const rear = track.phase0 + car.x0;
+      for (const x of [rear + 0.1, rear + length / 2, rear + length - 0.1]) {
+        assert.equal(game.hazard(0, x, z, false)?.vehicle, car);
+        assert.equal(game.hazard(0, x, z - 1, false), null);
+        assert.equal(game.hazard(0, x, z + 1, false), null);
+      }
+      assert.equal(game.hazard(0, rear - 0.25, z, false), null);
+      assert.equal(game.hazard(0, rear + length + 0.25, z, false), null);
+    }
+  }
+});

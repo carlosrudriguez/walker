@@ -24,7 +24,7 @@ import { canvasTex } from '../js/gfx/kit.js';
 const q = new URLSearchParams(location.search);
 const night = +(q.get('night') || 0);
 const env = { night };
-const ALL = ['car', 'taxi', 'beetle', 'van', 'bus', 'tram', 'artic', 'truck', 'express', 'bike', 'cargo', 'moto', 'mototaxi'];
+const ALL = ['car', 'taxi', 'beetle', 'van', 'bus', 'tram', 'longTram', 'artic', 'truck', 'express', 'bike', 'cargo', 'moto', 'mototaxi'];
 const types = q.get('types') ? q.get('types').split(',') : ALL;
 const N = +(q.get('n') || 10);
 const WRAP = +(q.get('wrap') || 9);
@@ -45,7 +45,7 @@ function entries(type) {
   const base = (byId[q.get('city')] || byId.copenhagen).theme;
   if (type === 'taxi') return uniq('taxi').map((theme) => ({ theme, variant: 0.3 }));
   if (type === 'bus') return uniq('bus').map((theme) => ({ theme, variant: 0.3 }));
-  if (type === 'tram') return [byId.geneve, byId.berlin].map(({ theme }) => ({ theme, variant: 0.5 }));
+  if (type === 'tram' || type === 'longTram') return [{ theme: (type === 'tram' ? byId.geneve : byId.berlin).theme, variant: 0.5 }];
   if (type === 'artic') return [byId.buenosaires, byId.mexico, byId.santiago, byId.lima].map((c) => ({ theme: c.theme, variant: 0.6 }));
   if (type === 'van') return uniq('van').map((theme, i) => ({ theme, variant: (i + 0.5) / 8 }));
   if (type === 'beetle') return variants(4).map((variant) => ({ theme: byId.mexico.theme, variant }));

@@ -1,6 +1,24 @@
 import { skyline } from './skyline.js';
 import { THREE, Bake, G, canvasTex, mulberry } from '../kit.js';
-import { box, drum, beam, stone, ink, blocks, horizon, promenade, tracks } from './streets.js';
+import { box, drum, beam, stone, ink, blocks, horizon, promenade, tracks, walkThrough } from './streets.js';
+
+// Small glass shelters sit along the back of the boarding edge. At
+// this height the canopy stays below the kerb of the next traffic lane.
+function shelter(ctx, x, z) {
+  const b = new Bake(),
+    frame = '#232234';
+  for (const sign of [-1, 1]) {
+    const u = x + sign * 0.82;
+    box(b, frame, u, 0.464, z, 0.079, 0.728, 0.117);
+    box(b, '#ffdc76', u - sign * 0.09, 0.613, z + 0.061, 0.098, 0.189, 0.084, null, 'glow');
+    box(b, frame, x + sign * 0.376, 0.19, z, 0.063, 0.201, 0.173);
+  }
+  box(b, '#cb7328', x, 0.277, z, 1.091, 0.078, 0.213, '#ffbd55');
+  box(b, frame, x, 0.832, z, 1.952, 0.075, 0.427);
+  for (let i = -1; i <= 1; i++) box(b, '#758bb0', x + i * 0.619, 0.879, z, 0.576, 0.023, 0.349);
+  box(b, '#ffe598', x, 0.733, z + 0.156, 1.467, 0.024, 0.035, null, 'glow');
+  return walkThrough(b, ctx, (u, v) => Math.abs(x - u) < 1.27 && Math.abs(z - v) < ctx.field.d * 0.83);
+}
 
 // A soft pool of coloured light broken into streaks by the wet tarmac.
 // Instance one surface per reflection so the beams cost one draw call.
@@ -30,7 +48,7 @@ function platform(ctx) {
     toneMapped: false,
     fog: false,
   });
-  const lights = new THREE.InstancedMesh(G.plane(1, 1), material, 24);
+  const lights = new THREE.InstancedMesh(G.plane(1, 1), material, 26);
   const mark = new THREE.Object3D();
   mark.rotation.x = -Math.PI / 2;
   let n = 0;
@@ -55,7 +73,38 @@ function platform(ctx) {
       if (i % 9 === 0) box(b, '#ffed97', x, 0.14, z, 0.27, 0.013, 0.083, null, 'glow');
     }
   }
-  return { object: lights };
+  const stops = [];
+  const object = new THREE.Group();
+  object.add(lights);
+  const near = field.z(5);
+  for (let j = -3; j <= 3; j++)
+    box(b, j % 2 ? '#ae998c' : '#f5e4cf', 6.5, 0.134, near + (j * field.d) / 8, 1.537, 0.02, field.d / 8);
+  for (const s of [-1, 1]) {
+    const x = 6.5 + s * field.half[3] * 0.74,
+      z = field.z(4) - 0.608 * field.d;
+    const stop = shelter(ctx, x, z);
+    stops.push(stop);
+    object.add(stop.object);
+    mark.position.set(x, 0.151, z);
+    mark.scale.set(2.813, 1.24, 1);
+    mark.updateMatrix();
+    lights.setMatrixAt(n, mark.matrix);
+    lights.setColorAt(n++, new THREE.Color('#ffa329'));
+    for (const [u, v] of [
+      [6.5 + s * 0.88, near],
+      [x - s * 1.371, z],
+    ]) {
+      box(b, '#3f3340', u, 0.246, v, 0.097, 0.251, 0.099);
+      box(b, '#ffd059', u, 0.398, v, 0.084, 0.086, 0.088, null, 'glow');
+      box(b, ink, u, 0.451, v, 0.105, 0.026, 0.106);
+    }
+  }
+  return {
+    object,
+    update(t, dt) {
+      for (const stop of stops) stop.update(t, dt);
+    },
+  };
 }
 
 function nightlife(group, h) {
