@@ -43,7 +43,7 @@ Collected from the owner's requests so far. Treat these as the brief.
 
 ### Stage 4 — city stars
 - [x] Ten city visitors, input, shared saves and passport portraits (2026-12-18).
-- [ ] Review the portraits and try collection during a crossing on a physical phone.
+- [ ] Try collection during a crossing on a physical phone.
 
 ### Stage 3 — pass-and-play
 - [x] Two-player setup, turn rules, walker variants, joint results and timed routes (2026-12-17).
@@ -130,7 +130,7 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ### 2026-12-18, city stars
 - Added optional city stars to both modes from main at 1b22113. The four historical portraits stay still. The other six visitors move, and the gold star sparkles above all ten.
 - Checked all ten routes, team and collision tests, star tests, touch emulation and browser playthroughs of cities 1 and 10 at a 0.4-cell margin. Inspected desktop and portrait phone captures. See [city stars](city-stars.md).
-- Real-device play and owner review remain open.
+- The owner requested publication after the portrait review. Physical phone testing remains open.
 
 ### 2026-12-18, mobile pause
 

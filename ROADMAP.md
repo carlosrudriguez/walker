@@ -8,8 +8,8 @@ The owner sets the roadmap. Keep the plan and progress together in this file.
 | 1 | Level review | Completed 17 December 2026 |
 | 2 | Mobile controls | Completed 17 December 2026 |
 | 3 | Two-player pass-and-play | Completed and published 17 December 2026 |
-| 4 | Collect one city star per level | Implemented 18 December 2026, pending review |
-| 5 | Expand the itinerary | Planned after city stars |
+| 4 | Collect one city star per level | Completed and published 18 December 2026 |
+| 5 | Expand the itinerary | **Next** |
 
 The [collaboration notes](documentation/COLLABORATION.md) cover verification, real-device testing and remaining art feedback. The original task descriptions below provide context for the completed stages.
 
@@ -86,16 +86,9 @@ Each player starts with three lives. A hit costs the active player one life and 
 
 ## 4. Collect one city star per level
 
-See [city stars](documentation/city-stars.md) for the implementation and checks. The original brief follows.
+Each city has a visitor who appears once per attempt until you collect their star. Tap or click the visitor or press **C** during the three-second window. Stars stay in the passport across solo and two-player games. Missing a visitor never blocks progress.
 
-Build on the settled tap handling and turn rules. During active play, briefly show a local character in a random visible location. Tapping or clicking the character earns a reward. The collection goal is every city's star.
-
-- **Fable · `bonus/locals`** proposes a locally meaningful visitor for each city and previews the set at phone scale. Review the concepts for recognisability and respectful representation. Own separate visitor art modules. Start alongside co-op integration once the art direction and target size are agreed.
-- **Astra · `bonus/stars`** owns spawning, hit testing, saves, collection UI and integration. Start with a placeholder and land final art before release. Choose from safe visible positions clear of the route, HUD and controls. A drag across a visitor must never count as a tap. Provide a keyboard action too.
-
-**Proposed defaults** are one random three-second opportunity per city attempt, one permanent star per city ID shared across modes, and no repeat points. A miss allows another try on replay. Show collected stars in the passport and derive the total from the city list.
-
-**Check** with a fixed random seed and clock. Cover appearance, expiry, pause, handoff, double taps, drag cancellation, reload, old saves and storage being unavailable. Verify a miss never blocks completion and collecting never moves the walker.
+See the [visitor gallery](dev/visitors.html) and [city star rules and tests](documentation/city-stars.md). Physical phone testing remains open.
 
 ## 5. Expand the itinerary last
 
