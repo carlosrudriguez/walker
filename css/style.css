@@ -1271,3 +1271,8 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   #btn-spin { display: none; }
 }
+
+/* Leave room for both the mode switch and the second line of treat labels. */
+@media (min-width: 621px) and (min-height: 521px) {
+  #screen-menu { font-size: clamp(14px, 1.84vh, 20px); }
+}
