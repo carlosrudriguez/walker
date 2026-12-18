@@ -94,6 +94,8 @@ const figures = {
     + [10,20,30].map(x=>dot('#12bdae',x,58,4)).join('')],
 };
 
+export const visitorName = id => figures[id][0];
+
 export function visitor(id) {
   const [name, draw] = figures[id];
   return `<svg viewBox="0 0 64 72" role="img" aria-label="${name}">${draw()}</svg>`;

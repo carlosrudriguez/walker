@@ -63,4 +63,4 @@ Recipes for forcing each screen in a test are in [tooling.md](tooling.md).
 
 ## Treat collection
 
-The route panel switches between the city picker and a treat album. Grey icons show missing items. Gold backgrounds mark collected items. The HUD shows coin progress until the third coin, then the saved treat and a tick. A short spin appears below the HUD when a treat is earned for the first time. Select a gold treat in the album to inspect it and replay the spin. Reduced motion keeps the first frame and hides the replay button.
+The route panel offers Your route, Treats and Encounters. Encounters shows each City Star’s portrait, name and city. Select a gold portrait for a close-up, or a missing portrait in an unlocked city to play there. Grey icons show missing items. Gold backgrounds mark collected items. The HUD shows coin progress until the third coin, then the saved treat and a tick. A short spin appears below the HUD when a treat is earned for the first time. Select a gold treat in the album to inspect it and replay the spin. Reduced motion keeps the first frame and hides the replay button.

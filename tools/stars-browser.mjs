@@ -88,6 +88,19 @@ try {
     assert.equal(await page.locator('.guest-badge').count(), 1);
     await tick(1,true);
     await page.screenshot({path:'/tmp/menu-'+size+'.png'});
+    const click = selector => page.locator(selector).evaluate(button => button.click());
+    await click('#btn-encounters');
+    assert.equal(await page.textContent('#encounter-count'), '1 / 10');
+    assert.equal(await page.locator('.owned').count(), 1);
+    assert.equal(await page.locator('.missing:disabled').count(), 9);
+    await page.screenshot({path:'/tmp/encounters-'+size+'.png'});
+    await click('.owned');
+    assert.equal(await page.textContent('#keepsake-name'), 'Little Mermaid');
+    assert(await page.locator('#keepsake-art svg').isVisible());
+    assert(!await page.locator('#btn-spin').isVisible());
+    await key('Escape');
+    await click('#btn-treats');
+    assert.equal(await page.locator('.owned').count(), 0);
     await page.close();
   }
   // Storage access can throw in private browsing. Keep this attempt usable.

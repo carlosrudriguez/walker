@@ -42,6 +42,7 @@ Collected from the owner's requests so far. Treat these as the brief.
 ## Open items
 
 ### Stage 4 — City Stars
+- [x] Add the Encounters album for collected City Stars (2026-12-18).
 - [x] Ten City Stars, input, shared saves and passport portraits (2026-12-18).
 - [x] Revised five portraits and placed all ten City Stars on the starting pavement (2026-12-18).
 - [ ] Try collection during a crossing on a physical phone.
@@ -127,6 +128,10 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-18, Encounters album
+- Added Encounters beside Treats. Existing star IDs unlock the same portraits in both modes, including stars collected before the album was added.
+- Checked collection, reload and portrait inspection in Chromium at desktop and emulated phone sizes. Physical phone testing remains open.
 
 ### 2026-12-18, Treats release integration
 - Integrated the updated Paris croissant and Buenos Aires choripán with City Stars, pass-and-play and the revised traffic speeds. Both players contribute to the same three-coin goal. The route and Treats tabs respect the selected mode.

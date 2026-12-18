@@ -1,5 +1,6 @@
 // Game loop, input, menus and saved progress.
 
+import { visitor, visitorName } from './gfx/visitors.js';
 import { savedStars } from './stars.js';
 import { cityStars, badge } from './star-ui.js';
 import { setupTeam, handoff } from './team-ui.js';
@@ -136,10 +137,11 @@ function miniature(city) {
   return `<span aria-hidden="true" class="miniature" style="background-image:url('assets/souvenirs/${city.id}.webp')"></span>`;
 }
 
-function inspectTreat(city) {
+function inspectKeepsake(city, name, art, canSpin) {
   $('keepsake-city').textContent = city.name;
-  $('keepsake-name').textContent = city.treatName;
-  const spin = () => { $('keepsake-art').innerHTML = miniature(city); };
+  $('keepsake-name').textContent = name;
+  $('btn-spin').hidden = !canSpin;
+  const spin = () => { $('keepsake-art').innerHTML = art; };
   $('btn-spin').onclick = spin;
   spin();
   $('keepsake').showModal();
@@ -153,14 +155,18 @@ function revealTreat(city) {
   rewardTimer = setTimeout(() => reward.replaceChildren(), 2600);
 }
 
-function buildPicker(inventory = false) {
-  $('btn-route').setAttribute('aria-pressed', String(!inventory));
-  $('btn-treats').setAttribute('aria-pressed', String(inventory));
+function buildPicker(view = 'route') {
+  const inventory = view !== 'route';
+  const encounters = view === 'encounters';
+  for (const tab of ['route', 'treats', 'encounters']) {
+    $('btn-' + tab).setAttribute('aria-pressed', String(tab === view));
+  }
+  $('encounter-count').textContent = save.stars.length + ' / ' + CITIES.length;
   $('treat-count').textContent = save.souvenirs.length + ' / ' + CITIES.length;
   const picker = $('city-picker');
   picker.innerHTML = '';
   picker.classList.toggle('inventory', inventory);
-  picker.setAttribute('aria-label', inventory ? 'Treat collection' : 'Choose a city');
+  picker.setAttribute('aria-label', encounters ? 'Encounter collection' : inventory ? 'Treat collection' : 'Choose a city');
   let stamps = 0;
   CITIES.forEach((city, i) => {
     const open = i <= save.unlocked;
@@ -169,13 +175,18 @@ function buildPicker(inventory = false) {
     const b = document.createElement('button');
     b.type = 'button';
     b.disabled = !open;
+    let select = () => chooseCity(i);
     if (inventory) {
-      const owned = collected(city);
+      const owned = encounters ? save.stars.includes(city.id) : collected(city);
+      const name = encounters ? visitorName(city.id) : city.treatName;
+      const art = encounters ? visitor(city.id) : miniature(city);
+      const action = encounters ? 'View portrait' : 'View treat';
       b.disabled = !owned && !open;
       b.className = 'dest ' + (owned ? 'owned' : 'missing');
-      b.innerHTML = `<span class="dest-mark" aria-hidden="true">${miniature(city)}</span>
-        <span class="dest-name">${city.treatName}</span><span class="dest-name">${city.name}</span>`;
-      b.setAttribute('aria-label', `${city.name}, ${city.treatName}, ${owned ? 'collected' : 'missing'}. ${owned ? 'View treat' : open ? 'Play' : 'City locked'}`);
+      b.innerHTML = `<span class="dest-mark" aria-hidden="true">${art}</span>
+        <span class="dest-name">${name}</span><span class="dest-name">${city.name}</span>`;
+      b.setAttribute('aria-label', `${city.name}, ${name}, ${owned ? 'collected' : 'missing'}. ${owned ? action : open ? 'Play' : 'City locked'}`);
+      if (owned) select = () => inspectKeepsake(city, name, art, !encounters);
     } else {
       b.className = `dest ${done ? 'is-done' : open ? 'is-next' : 'is-locked'}`;
       b.style.setProperty('--c', city.stamp);
@@ -185,10 +196,7 @@ function buildPicker(inventory = false) {
       b.setAttribute('aria-label', done ? `${city.name}, stamped. Play it again` : open ? `Start in ${city.name}` : `${city.name}, locked`);
       if (save.stars.includes(city.id)) b.setAttribute('aria-label', b.getAttribute('aria-label') + ', star collected');
     }
-    b.addEventListener('click', () => {
-      if (inventory && collected(city)) inspectTreat(city);
-      else chooseCity(i);
-    });
+    b.addEventListener('click', select);
     picker.appendChild(b);
   });
   $('menu-best').textContent = save.best ? fmt(save.best) : '\u2013';
@@ -196,7 +204,9 @@ function buildPicker(inventory = false) {
   const albumNote = save.souvenirs.length
     ? 'Select a gold treat to see it up close'
     : `Collect ${SOUVENIR_COST} coins in one city attempt to keep its treat`;
-  $('route-note').textContent = inventory ? albumNote
+  $('route-note').textContent = encounters
+    ? (save.stars.length ? 'Select a gold portrait to see it up close' : 'Tap a City Star or press C to collect a portrait')
+    : inventory ? albumNote
     : `★ ${save.stars.length} / ${CITIES.length} stars`;
   $('btn-play-label').textContent = save.unlocked > 0 ? `Continue in ${CITIES[save.unlocked].name}` : 'Start in Copenhagen';
 }
@@ -630,7 +640,8 @@ for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
 }
 
 $('btn-route').addEventListener('click', () => buildPicker());
-$('btn-treats').addEventListener('click', () => buildPicker(true));
+$('btn-treats').addEventListener('click', () => buildPicker('treats'));
+$('btn-encounters').addEventListener('click', () => buildPicker('encounters'));
 $('btn-play').addEventListener('click', () => chooseCity(save.unlocked));
 $('btn-ready').addEventListener('click', () => {
   game.team.ready = false;

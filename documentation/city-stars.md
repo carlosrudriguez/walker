@@ -24,7 +24,7 @@ Open [the portrait sheet](../dev/visitors.html) on the local server to compare f
 - `js/stars.js` tracks a single attempt across lost lives and turns. Only idle and hopping time advances the timer. Pauses, photos, deaths and handoffs hide it and freeze the timer.
 - `js/star-ui.js` anchors the City Star to the near pavement at the projected ground height, with a contact shadow. The position excludes the starting area, cycle ramps and checkpoint cells. The City Star hides during a pause or handoff and returns to the same spot. If rotation changes the grid, the game picks a spot on the new pavement and preserves the remaining time. The target is at least 48 CSS pixels square. The canvas retains pointer capture so a drag can start on a City Star.
 - `js/main.js` saves a unique city ID in the `stars` array of `walker.save.v1` immediately on collection. Both modes share it. Older saves start with an empty collection. Blocked storage keeps progress in memory until reload. Stars grant no points and have no effect on traffic or progression.
-- The route shows the total and a portrait beside each collected city. The victory passport repeats the portraits.
+- The route shows the total and a portrait beside each collected city. The victory passport repeats the portraits. The Encounters album reads the same saved stars, so earlier encounters count automatically. Each gold portrait opens a larger view.
 
 ## Checks
 

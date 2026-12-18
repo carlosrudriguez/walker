@@ -29,7 +29,7 @@ Each city has its own skyline, its own traffic (bicycles in Copenhagen, double-d
 - In pairs, each player has three lives and a separate timer. A hit or timeout sends that player back to the start with a fresh clock. If either runs out of lives, retry together. Both must finish to earn the stamp.
 - Collect **three gold coins** in one city attempt to keep its treat. View your collection under **Treats** on the main menu. Select an earned treat for a close-up and a spin. Each coin earns 100 points. Stepping out of a lane just ahead of a bumper earns a **close-call** bonus.
 - In solo you get **three lives** per city and a clock on every crossing. Run out of lives and you retry that city.
-- **City Stars** represent their home cities. Look for one on the starting pavement. Tap or click the character within three seconds, or press **C** to earn an optional gold star. Each city has one star shared across solo and pairs. Replay a city for another chance. [Meet the ten City Stars](https://carlosrudriguez.github.io/walker/dev/visitors.html).
+- **City Stars** represent their home cities. Look for one on the starting pavement. Tap or click the character within three seconds, or press **C** to earn an optional gold star. Each city has one star shared across solo and pairs. Open **Encounters** on the main menu to see the portraits you have collected. Replay a city for another chance. [Meet the ten City Stars](https://carlosrudriguez.github.io/walker/dev/visitors.html).
 - Tap **Pause** or press **P** or **Esc** to pause. Switching apps or tabs pauses play automatically. Choose **Resume** when you return.
 - **M** mutes the sound. Progress and best score are saved in your browser.
 
