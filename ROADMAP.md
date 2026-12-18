@@ -8,7 +8,7 @@ The owner sets the roadmap. Keep the plan and progress together in this file.
 | 1 | Level review | Completed 17 December 2026 |
 | 2 | Mobile controls | Completed 17 December 2026 |
 | 3 | Two-player pass-and-play | Completed and published 17 December 2026 |
-| 4 | Collect one city star per level | **Next** |
+| 4 | Collect one city star per level | Implemented 18 December 2026, pending review |
 | 5 | Expand the itinerary | Planned after city stars |
 
 The [collaboration notes](documentation/COLLABORATION.md) cover verification, real-device testing and remaining art feedback. The original task descriptions below provide context for the completed stages.
@@ -85,6 +85,8 @@ Each player starts with three lives. A hit costs the active player one life and 
 4. **Astra · `coop/play`** integrates the finished pieces in the game loop, stage, menus, input and saving. Require a fresh gesture after handoff. Test both starter orders, both players losing lives on either leg, timeout, last-life loss, pause, retry, shared positions and victory in every city. Replay solo to check for regressions.
 
 ## 4. Collect one city star per level
+
+See [city stars](documentation/city-stars.md) for the implementation and checks. The original brief follows.
 
 Build on the settled tap handling and turn rules. During active play, briefly show a local character in a random visible location. Tapping or clicking the character earns a reward. The collection goal is every city's star.
 

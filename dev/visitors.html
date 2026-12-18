@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Walker · City stars</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  html { touch-action:auto; }
+  body { overflow:auto; touch-action:auto; background:#f9efd8; color:#19243c; padding:4vw; }
+  main { margin:auto; max-width:1080px; }
+  h1 { font:700 2.6rem var(--display); text-transform:uppercase; margin:0 0 1rem; }
+  section { display:grid; grid-template-columns:repeat(5,1fr); gap:1rem; }
+  article { text-align:center; border-top:1px dashed #bd997d; padding:1.3rem 0; }
+  b,small { display:block; }
+  small { text-transform:uppercase; letter-spacing:0.1em; color:#80431c; margin:1rem 0 0.2rem; }
+  svg { width:6rem; vertical-align:bottom; filter:drop-shadow(0 1px 1px #1c263755); }
+  svg + svg { width:1.6rem; }
+  @media(max-width:820px) { section {grid-template-columns:repeat(2,1fr)} }
+</style>
+<main>
+  <h1>Walker · City stars</h1>
+  <section></section>
+</main>
+<script type="module">
+  import { CITIES } from '../js/cities.js';
+  import { visitor } from '../js/gfx/visitors.js';
+  for (const city of CITIES) {
+    const tile = document.createElement('article');
+    tile.innerHTML = visitor(city.id).repeat(2);
+    const name = tile.firstChild.getAttribute('aria-label');
+    tile.insertAdjacentHTML('beforeend', `<small>${city.name}</small><b>${name}</b>`);
+    document.querySelector('section').append(tile);
+  }
+</script>
+</html>

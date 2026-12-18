@@ -1,5 +1,7 @@
 // Game loop, input, menus and saved progress.
 
+import { savedStars } from './stars.js';
+import { cityStars, badge } from './star-ui.js';
 import { setupTeam, handoff } from './team-ui.js';
 import { CITIES } from './cities.js';
 import { Game, expressWarning, CENTER } from './world.js';
@@ -19,10 +21,11 @@ function loadSave() {
       unlocked: Math.max(0, Math.min(CITIES.length - 1, s.unlocked | 0)),
       finished: !!s.finished,
       best: s.best | 0,
+      stars: savedStars(s.stars, CITIES),
       sound: s.sound !== false,
     };
   } catch {
-    return { unlocked: 0, finished: false, best: 0, sound: true };
+    return { unlocked: 0, finished: false, best: 0, stars: [], sound: true };
   }
 }
 
@@ -69,7 +72,15 @@ function show(name) {
   if (name && name !== 'menu' && PRIMARY[name]) $(PRIMARY[name]).focus({ preventScroll: true });
 }
 
+const bonus = cityStars(stage, save.stars, (x, y) => {
+  persist();
+  fx.burst(x, y, ['#ffb600', '#fff09c', '#ffdc42'], 26);
+  fx.text(x, y, 'City star!', '#ffe170');
+  sfx.play('souvenir');
+});
+
 function setMode(m) {
+  bonus.hide();
   drag = null;
   if (game?.team) held = null;
   if (m === 'ready') handoff(game);
@@ -131,15 +142,15 @@ function buildPicker() {
     b.style.setProperty('--c', city.stamp);
     b.style.setProperty('--r', tiltOf(i));
     const mark = done ? stampSvg(city, i) : open ? `<span class="dest-code">${codeOf(city)}</span>` : icon('lock');
-    b.innerHTML = `<span class="dest-mark">${mark}</span><span class="dest-name">${city.name}</span>`;
+    b.innerHTML = `<span class="dest-mark">${mark}</span>${badge(city.id, save.stars)}<span class="dest-name">${city.name}</span>`;
     b.setAttribute('aria-label', done ? `${city.name}, stamped. Play it again` : open ? `Start in ${city.name}` : `${city.name}, locked`);
+    if (save.stars.includes(city.id)) b.setAttribute('aria-label', b.getAttribute('aria-label') + ', star collected');
     b.addEventListener('click', () => chooseCity(i));
     picker.appendChild(b);
   });
   $('menu-best').textContent = save.best ? fmt(save.best) : '\u2013';
   $('menu-stamps').textContent = `${stamps} / ${CITIES.length}`;
-  $('route-note').textContent = stamps === CITIES.length ? 'Passport full. Replay any city'
-    : stamps ? 'Choose a stamped city to replay it' : 'Ten stamps to collect';
+  $('route-note').textContent = `★ ${save.stars.length} / ${CITIES.length} city stars`;
   $('btn-play-label').textContent = save.unlocked > 0 ? `Continue in ${CITIES[save.unlocked].name}` : 'Start in Copenhagen';
 }
 
@@ -234,6 +245,7 @@ function startCity(i, score) {
   cityIndex = i;
   startScore = score;
   const city = CITIES[i];
+  bonus.start(city);
   setGame(makeGame(city, { score, team: party }));
   fx.clear();
   held = null;
@@ -288,7 +300,7 @@ function onClear() {
     $('win-passport').innerHTML = [0, 5].map((first) => `<div class="pp-page">${
       CITIES.slice(first, first + 5).map((c, k) => {
         const i = first + k;
-        return `<div class="pp-stamp" style="--c:${c.stamp};--r:${tiltOf(i)};--i:${i}"><div class="mark">${stampSvg(c, i)}</div><span class="dest-name">${c.name}</span></div>`;
+        return `<div class="pp-stamp" style="--c:${c.stamp};--r:${tiltOf(i)};--i:${i}"><div class="mark">${stampSvg(c, i)}</div>${badge(c.id, save.stars)}<span class="dest-name">${c.name}</span></div>`;
       }).join('')}</div>`).join('');
     $('win-score').innerHTML = field('Final score', fmt(game.score)) + field(game.team ? 'Solo best' : 'Best', fmt(save.best));
     setMode('win');
@@ -490,6 +502,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (e.repeat && mode === 'ready') { e.preventDefault(); return; }
+  if (mode === 'play' && e.key.toLowerCase() === 'c' && !e.repeat) bonus.collect();
   const dir = KEY_DIR[e.key];
   if (dir) {
     e.preventDefault();
@@ -521,25 +534,34 @@ let drag = null;
 const canvas = $('game');
 canvas.addEventListener('pointerdown', (e) => {
   sfx.unlock();
-  if (drag || !e.isPrimary || e.pointerType === 'mouse') return;
+  if (drag || !e.isPrimary || e.button !== 0) return;
   if (mode !== 'play' || !['idle', 'hop'].includes(game.player.state)) return;
-  drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  const tap = bonus.hit(e);
+  const mouse = e.pointerType === 'mouse';
+  if (mouse && !tap) return;
+  drag = { x: e.clientX, y: e.clientY, id: e.pointerId, tap, mouse };
   canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerId !== drag?.id) return;
   const dx = e.clientX - drag.x;
   const dy = e.clientY - drag.y;
+  if (Math.hypot(dx, dy) >= 10) drag.tap = false;
+  if (drag.mouse) return;
   if (game.player.state === 'idle') {
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return;
     move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
   }
+  if (drag.tap) return;
   drag.x = e.clientX;
   drag.y = e.clientY;
 });
 for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
   canvas.addEventListener(event, (e) => {
-    if (e.pointerId === drag?.id) drag = null;
+    if (e.pointerId !== drag?.id) return;
+    if (event === 'pointerup' && drag.tap && bonus.hit(e)
+        && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 10) bonus.collect();
+    drag = null;
   });
 }
 
@@ -647,6 +669,10 @@ function frame(now) {
     pin.style.top = y + 'px';
     pin.classList.toggle('current', i === game.team.active);
   });
+  if (mode === 'play') {
+    bonus.update(game, dt);
+    if (drag && $('guest').hidden) drag.tap = false;
+  }
   stage.render();
   fx.draw();
   updateHud();
@@ -657,6 +683,7 @@ function frame(now) {
 // to the bottom and both sides of the screen.
 let refitTimer = 0;
 function layout() {
+  bonus.hide();
   const w = window.innerWidth;
   const h = window.innerHeight;
   const top = $('hud').offsetHeight || 56;
