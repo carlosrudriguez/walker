@@ -90,9 +90,9 @@ try {
     await page.screenshot({path:'/tmp/menu-'+size+'.png'});
     const click = selector => page.locator(selector).evaluate(button => button.click());
     await click('#btn-encounters');
-    assert.equal(await page.textContent('#encounter-count'), '1 / 10');
+    assert.equal(await page.textContent('#encounter-count'), '1 / 15');
     assert.equal(await page.locator('.owned').count(), 1);
-    assert.equal(await page.locator('.missing:disabled').count(), 9);
+    assert.equal(await page.locator('.missing:disabled').count(), 14);
     await page.screenshot({path:'/tmp/encounters-'+size+'.png'});
     await click('.owned');
     assert.equal(await page.textContent('#keepsake-name'), 'Little Mermaid');
@@ -113,7 +113,7 @@ try {
     const response = await route.fetch();
     await route.fulfill({response, body:(await response.text()).replace('this.renderer.render(', 'if(false) this.renderer.render(')});
   });
-  await page.goto((process.argv[2] || 'http://127.0.0.1:3000') + '/?city=2&debug');
+  await page.goto((process.argv[2] || 'http://127.0.0.1:3000') + '/?city=3&debug');
   await page.waitForFunction(() => window.walker);
   await page.keyboard.press('Enter');
   const guest = page.locator('#guest');

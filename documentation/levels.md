@@ -1,6 +1,6 @@
 # Levels and difficulty (`js/cities.js`)
 
-`CITIES` is the ordered list of the ten levels, easiest first: Copenhagen, Paris, London, Barcelona, Buenos Aires, México City, Rome, Tbilisi, Santiago, Lima.
+`CITIES` is the ordered list of fifteen levels. The route runs through Copenhagen, Geneve, Paris, Amsterdam, London, Barcelona, Berlin, Buenos Aires, México City, Belgrade, Rome, Tbilisi, Rio de Janeiro, Santiago, Lima.
 
 ## A city entry
 
@@ -12,7 +12,7 @@
   leftHand: true,                                      // optional, London only
   trafficSpeed: 0.80,                    // fraction of base vehicle speed
   time: 55, spots: 3,                                  // seconds per crossing, photo spots (3 or 4)
-  rows: [ /* exactly ten rows, far side first */ ],
+  rows: [ /* rows between pavements, far side first */ ],
   theme: { /* colours for ground and vehicles */ },
 }
 ```
@@ -20,6 +20,7 @@
 `rows` lists the rows between the far pavement and the near pavement, far side first. A city may have as many as it needs. Helpers defined at the top of the file:
 
 - `lane(dir, speed, types, gap, extra)`: `dir` +1 moves right, -1 left; `speed` in cells per second; `types` a weighted mix such as `{ car: 3, taxi: 1 }`; `gap` the min and max cells between vehicles. `extra` can be `BIKE` or `BUS` (lane surface), `wave(depth, period)` for stop-and-go traffic and `TWO_WAY` for a strip carrying traffic in both directions.
+- `tram(speed, gap)` runs an articulated tram on a dedicated rail lane. The red and yellow trams share a collision length of 4.4 cells.
 - `express(dir, speed, every)`: a nearly empty lane with one very fast vehicle every `every` seconds.
 - `safe(style)`: a row with no traffic: `'pave'`, `'grass'`, `'quay'`, `'rambla'`, `'malecon'` and so on.
 - `water(style)`: cannot be walked on; needs a `bridge` feature.
@@ -38,7 +39,7 @@ Rome is the exception: its rows are blank and `build: buildRome` (from `js/rome.
 
 Right-hand traffic puts left-moving lanes on the far side of each road. London does the opposite.
 
-`theme` holds ground colours (`pave`, `grass`, `road`, `plaza`) and vehicle liveries: `cars` (colour list), `taxi` (`body`, `roof`, optional `doors`, `hood`, `sign`), `bus` (`body`, `roof`, `stripe`, optional `double` for double-deckers), `van`, optional `beetle` colours. The 3D models read these; see [vehicles.md](vehicles.md).
+`theme` holds ground colours (`pave`, `grass`, `road`, `plaza`) and vehicle liveries: `cars` (colour list), `taxi` (`body`, `roof`, optional `doors`, `hood`, `sign`), `bus` (`body`, `roof`, `stripe`, optional `double` for double-deckers), `van`, optional `beetle`, `tram` and `cycle` colours. The 3D models read these; see [vehicles.md](vehicles.md).
 
 `seed` fixes the traffic pattern (and Rome's maze). Changing it reshuffles them without changing difficulty much.
 
@@ -47,13 +48,18 @@ Right-hand traffic puts left-moving lanes on the far side of each road. London d
 | City | Twist |
 | --- | --- |
 | Copenhagen | None: slow bicycles, wide gaps |
+| Geneve | A red tram between two platforms |
 | Paris | The Seine lies across the field; cross on one of three bridges |
+| Amsterdam | Four cycle lanes and one car lane. Two canals have staggered bridges, so walk along the middle quay to change bridges |
 | London | Left-hand traffic; the Thames with three bridges; the Abbey Road zebra crossing, where traffic stops for the walker |
 | Barcelona | La Rambla: a two-row pedestrian promenade through the middle |
+| Berlin | Yellow trams, a blue cycle lane and traffic waves at dusk |
 | Buenos Aires | The Puerto Madero dock, crossed only on the Puente de la Mujer |
 | México City | Paseo de la Reforma: bike lanes both sides, and a central barrier that can only be crossed at three roundabout islands |
+| Belgrade | Three bridges over the Sava and surges of traffic on both banks |
 | Rome | A labyrinth of winding streets, alleys and piazzas; the photo spots are in the piazzas |
 | Tbilisi | The first express lane |
+| Rio de Janeiro | Scooters and buses along the Copacabana wave mosaic |
 | Santiago | A very fast two-way cycle track; five lanes without a rest |
 | Lima | One great avenue; go through nine lanes of traffic, or over the Puente de la Paz among fast cyclists |
 
@@ -77,7 +83,7 @@ For every photo spot, twelve starting moments and four screen shapes (phone, tab
 
 The search stays off the zebra crossing, so the proof never relies on traffic reacting to the player.
 
-The full route check gave these results before and after the 18 December 2026 speed changes. Slack is measured in cells.
+The original ten-city route check gave these results before and after the 18 December 2026 speed changes. Slack is measured in cells.
 
 | City | Speed reduction | Original slack | Revised slack |
 | --- | ---: | ---: | ---: |
@@ -91,6 +97,8 @@ The full route check gave these results before and after the 18 December 2026 sp
 | Tbilisi | 45% | 0.9 | 1.0 |
 | Santiago | 45% | 0.7 | 1.0 |
 | Lima | 50% | 0.7 | 1.0 |
+
+On the expanded route, Geneve and Amsterdam each measure 1.75 cells of slack. Berlin, Belgrade and Rio de Janeiro each measure 1.3.
 
 Slack measures physical clearance. Slower traffic gives players more time to react even when the distance between vehicles stays the same. Compare the new Barcelona and Lima in a human play-test to judge whether the difficulty target has been met.
 

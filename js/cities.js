@@ -1,4 +1,4 @@
-// The ten cities, easiest first. Each city lists the rows between the far
+// The fifteen cities, easiest first. Each city lists the rows between the far
 // pavement (the goal) and the near pavement (the start), top to bottom, and
 // any features laid over them. See documentation/levels.md.
 //
@@ -37,6 +37,16 @@ const wave = (depth, period) => ({ wave: { depth, period } });
 
 const CAR_COLORS = ['#d9534f', '#3b82c4', '#f2f2f2', '#2f3640', '#9aa5b1', '#3f9b6b', '#e8b53a', '#7d5ba6'];
 
+const boulevard = (accent, taxi, bus, cycle = '#ba5348') => ({
+  pave: '#d8cfc3', paveLine: '#b9ac9e', grass: '#79b15e', road: '#454650', plaza: '#e4d9cc',
+  cars: CAR_COLORS, cycle,
+  taxi: { body: taxi, roof: taxi, sign: '#ffda43' },
+  bus: { body: bus, roof: '#f5eee2', stripe: accent },
+  van: { body: '#f3ede2', roof: '#e8e5df', stripe: accent },
+});
+const tram = (speed, gap) => lane(1, speed, { tram: 1 }, gap, { surface: 'rail' });
+const bridge = (id, start, at, width = 1) => ({ type: 'bridge', id, rows: [start, start + 1], at, width });
+
 export const CITIES = [
   {
     id: 'copenhagen', name: 'Copenhagen', country: 'Denmark', seed: 101,
@@ -63,6 +73,20 @@ export const CITIES = [
       bus: { body: '#f6c81f', roof: '#fbe07a', stripe: '#2f3640' },
       van: { body: '#f2f2f2', roof: '#e0e0e0', stripe: '#c8102e' },
     },
+  },
+  {
+    id: 'geneve', name: 'Geneve', country: 'Switzerland', seed: 151,
+    tip: 'Wait on the platform until the whole tram has passed.',
+    treatName: 'Chocolate bar', stamp: '#d72e35', trafficSpeed: 0.9, time: 60, spots: 3,
+    rows: [
+      lane(-1, 2.1, { car: 4, taxi: 1 }, [4.3, 6.8]),
+      lane(1, 2.3, { car: 4, van: 1 }, [4.2, 6.5]),
+      safe(), safe(), tram(2.7, [8, 12]), safe(), safe(),
+      lane(-1, 2.4, { car: 4, taxi: 1 }, [4.2, 6.3]),
+      lane(1, 2.2, { car: 4, van: 1 }, [4.2, 6.6]),
+      safe(),
+    ],
+    theme: { ...boulevard('#bd2728', '#f4edda', '#cf372e'), tram: '#c52c26' },
   },
   {
     id: 'paris', name: 'Paris', country: 'France', seed: 202,
@@ -95,6 +119,24 @@ export const CITIES = [
       bus: { body: '#f4f4f0', roof: '#dfe8e3', stripe: '#3aa88a' },
       van: { body: '#f2f2f2', roof: '#dddddd', stripe: '#ffd400' },
     },
+  },
+  {
+    id: 'amsterdam', name: 'Amsterdam', country: 'Netherlands', seed: 252,
+    tip: 'Follow the quay sideways to the next bridge. Watch for bikes on both banks.',
+    treatName: 'Stroopwafel', stamp: '#dc5426', trafficSpeed: 0.85, time: 60, spots: 3,
+    rows: [
+      lane(-1, 2.9, { car: 1 }, [5, 7]), safe(),
+      lane(-1, 2.65, { bike: 4, cargo: 1 }, [3, 5], BIKE),
+      lane(1, 2.45, { bike: 1 }, [3, 5], BIKE),
+      safe('quay'), water(), water(), safe('quay'), water(), water(), safe('quay'),
+      lane(-1, 2.55, { bike: 1 }, [3, 5.3], BIKE),
+      lane(1, 2.35, { bike: 4, cargo: 1 }, [3, 5], BIKE),
+    ],
+    features: [
+      bridge('west', 5, -0.76), bridge('centre', 5, 0), bridge('east', 5, 0.76),
+      bridge('keizers', 8, -0.38), bridge('heren', 8, 0.38),
+    ],
+    theme: boulevard('#b3412b', '#eaca48', '#eb763f'),
   },
   {
     id: 'london', name: 'London', country: 'United Kingdom', seed: 303,
@@ -155,6 +197,21 @@ export const CITIES = [
       bus: { body: '#d7261e', roof: '#f1eeee', stripe: '#ffffff' },
       van: { body: '#f2f2f2', roof: '#dddddd', stripe: '#f6c81f' },
     },
+  },
+  {
+    id: 'berlin', name: 'Berlin', country: 'Germany', seed: 454,
+    tip: 'The yellow tram has a long tail. Wait beside the tracks for a gap.',
+    treatName: 'Pretzel', stamp: '#7841b0', trafficSpeed: 0.72, time: 50, spots: 4,
+    rows: [
+      lane(-1, 3.7, { car: 4, taxi: 1 }, [3, 5.3]),
+      lane(1, 3.2, { car: 4, van: 1 }, [3, 5.2]),
+      safe(), tram(4.6, [5.6, 8]), safe(),
+      lane(-1, 3.9, { car: 4, taxi: 1 }, [3.2, 5], wave(0.45, 5)),
+      lane(1, 3.5, { car: 4, taxi: 2 }, [3.1, 5.2]),
+      safe(), lane(1, 3, { bike: 1 }, [2.8, 4.4], BIKE),
+      safe(),
+    ],
+    theme: { ...boulevard('#fcbd18', '#ffeaba', '#f3be21', '#3973ae'), tram: '#ffbf0a' },
   },
   {
     id: 'buenosaires', name: 'Buenos Aires', country: 'Argentina', seed: 505,
@@ -223,6 +280,21 @@ export const CITIES = [
     },
   },
   {
+    id: 'belgrade', name: 'Belgrade', country: 'Serbia', seed: 656,
+    tip: 'Pick a bridge over the Sava and watch the traffic speed up on the far bank.',
+    treatName: 'Ćevapi', stamp: '#264e93', trafficSpeed: 0.65, time: 50, spots: 4,
+    rows: [
+      lane(-1, 4.6, { car: 4, taxi: 1 }, [2.8, 5], wave(0.58, 4)),
+      lane(1, 4.1, { car: 4, van: 1 }, [2.9, 5.2]),
+      safe('quay'), water(), water(), safe('quay'),
+      lane(-1, 3.75, { bus: 2, car: 2 }, [3.1, 5.4]),
+      lane(1, 4.4, { car: 4, taxi: 1 }, [2.9, 5]),
+      safe(), lane(1, 4.65, { car: 4, taxi: 1 }, [2.8, 4.9], wave(0.45, 4)),
+    ],
+    features: [bridge('old', 3, -0.74), bridge('sava', 3, 0, 2), bridge('ada', 3, 0.74)],
+    theme: boulevard('#f6eace', '#f7efe1', '#c6332c'),
+  },
+  {
     id: 'rome', name: 'Rome', country: 'Italy', seed: 707,
     tip: 'No street runs straight. Find your way to every piazza.',
     treatName: 'Carbonara pasta', stamp: '#008c45',
@@ -265,6 +337,21 @@ export const CITIES = [
       bus: { body: '#4aa84f', roof: '#dfe9df', stripe: '#ffffff' },
       van: { body: '#f2c21a', roof: '#f7dc74', stripe: '#2f3640' },
     },
+  },
+  {
+    id: 'rio', name: 'Rio de Janeiro', country: 'Brazil', seed: 858,
+    tip: 'Rest on the wave mosaic between crossings. Scooters race along the beach.',
+    treatName: 'Brigadeiro', stamp: '#068072', trafficSpeed: 0.55, time: 45, spots: 4,
+    rows: [
+      lane(-1, 4.9, { car: 3, taxi: 2 }, [2.8, 5]),
+      lane(1, 5.3, { car: 3, taxi: 1 }, [2.95, 5], wave(0.5, 4.3)),
+      safe('copacabana'), safe('copacabana'),
+      lane(-1, 4.25, { bus: 2, moto: 3 }, [3, 5.1]),
+      lane(1, 4.9, { car: 4, bus: 1 }, [2.9, 5.3]),
+      lane(1, 5.7, { moto: 4, car: 1 }, [3.2, 5.2], wave(0.55, 4.7)),
+      safe(), lane(-1, 4.2, { bike: 1 }, [2.7, 4.6], BIKE), safe('copacabana'),
+    ],
+    theme: boulevard('#1866b6', '#f8c32b', '#fff8eb'),
   },
   {
     id: 'santiago', name: 'Santiago', country: 'Chile', seed: 909,

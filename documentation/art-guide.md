@@ -1,8 +1,8 @@
 # Walker 3D art guide
 
-Everything visual in the game is built in code with three.js (vendored in `vendor/`, imported as `three` through an import map). The ten treat models also have pre-rendered WebP strips for the interface. This guide is the contract every art module follows.
+Everything visual in the game is built in code with three.js (vendored in `vendor/`, imported as `three` through an import map). The fifteen treat models also have pre-rendered WebP strips for the interface. This guide is the contract every art module follows.
 
-Related pages: [city-art.md](city-art.md) (the ten cities), [vehicles.md](vehicles.md), [walker-and-props.md](walker-and-props.md), [rendering.md](rendering.md) (how the stage uses these modules) and [tooling.md](tooling.md) (the viewer and screenshot script).
+Related pages: [city-art.md](city-art.md) (the fifteen cities), [vehicles.md](vehicles.md), [walker-and-props.md](walker-and-props.md), [rendering.md](rendering.md) (how the stage uses these modules) and [tooling.md](tooling.md) (the viewer and screenshot script).
 
 ## The look: a premium miniature diorama
 

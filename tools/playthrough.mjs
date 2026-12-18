@@ -5,7 +5,7 @@
 // search as tools/verify.mjs, and presses the arrow keys at the right moments.
 // A city passes when the bot reaches the "city complete" (or victory) screen.
 //
-//   node tools/playthrough.mjs            all ten cities
+//   node tools/playthrough.mjs            all cities
 //   node tools/playthrough.mjs 1,10       only these cities
 //   node tools/playthrough.mjs 3 0.3 0.2  city 3, safety margin 0.3 cells, one action per 0.2 s
 //
@@ -14,6 +14,7 @@
 // not affect the result. An occasional lost life is normal: frames are long.
 
 import { createRequire } from 'module';
+import { CITIES } from '../js/cities.js';
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
@@ -22,7 +23,7 @@ import { fileURLToPath } from 'url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
-const cities = (process.argv[2] || '1,2,3,4,5,6,7,8,9,10').split(',').map(Number);
+const cities = process.argv[2] ? process.argv[2].split(',').map(Number) : CITIES.map((_, i) => i + 1);
 const margin = +(process.argv[3] || 0.25);
 const stepT = +(process.argv[4] || 0.2);
 

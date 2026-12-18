@@ -7,8 +7,8 @@ import { VTYPES } from '../world.js';
 export function createVehicle(v, theme) {
   const b = new Bake();
   const w = VTYPES[v.type].h * 0.92;
-  const h = v.type === 'bus' || v.type === 'artic' || v.type === 'truck' ? 0.9 : v.type === 'bike' || v.type === 'moto' || v.type === 'cargo' ? 0.6 : 0.5;
-  const colour = v.type === 'taxi' ? theme.taxi.body : v.type === 'bus' || v.type === 'artic' ? theme.bus.body : theme.cars[(v.variant * theme.cars.length) | 0];
+  const h = ['bus', 'artic', 'tram', 'truck'].includes(v.type) ? 0.9 : v.type === 'bike' || v.type === 'moto' || v.type === 'cargo' ? 0.6 : 0.5;
+  const colour = v.type === 'tram' ? theme.tram : v.type === 'taxi' ? theme.taxi.body : v.type === 'bus' || v.type === 'artic' ? theme.bus.body : theme.cars[(v.variant * theme.cars.length) | 0];
   b.add(G.rbox(v.len, h, w, 0.08, { base: true }), colour, { at: [0, 0.06, 0], mat: 'paint' });
   return b.build();
 }

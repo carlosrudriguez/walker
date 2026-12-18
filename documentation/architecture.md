@@ -33,18 +33,19 @@ index.html              page, menus, HUD, inline SVG icons, import map for three
 css/style.css           all styling
 assets/fonts/           self-hosted fonts and their licences
 js/main.js              game loop, input, menus, HUD, saved progress
-js/cities.js            the ten levels and each city's colours
+js/cities.js            the fifteen levels and each city's colours
+js/progress.js          passport stamps, legacy saves and next destination
 js/world.js             rules and simulation (browser-free)
 js/audio.js             synthesised sound effects
 js/fx2d.js              screen-space effects on the #fx canvas
 js/gfx/stage.js         3D stage: renderer, camera, light, sky, traffic, per-frame sync
 js/gfx/ground.js        roads, pavements, kerbs, markings, hedges
 js/gfx/kit.js           shared modelling toolkit and materials
-js/gfx/vehicles.js      the twelve vehicle models
+js/gfx/vehicles.js      the thirteen vehicle models
 js/gfx/walker.js        the player character and its animation
 js/gfx/props.js         photo spots, souvenirs, hearts, warning signs
 js/gfx/fallback.js      plain stand-in models used if a real one fails
-js/gfx/cities/*.js      one file of 3D art per city, plus index.js (loader)
+js/gfx/cities/*.js      one file of 3D art per city, plus index.js (loader) and streets.js (shared scenery)
 vendor/                 three.js r170 and two of its add-ons (MIT)
 tools/                  Node scripts: level verifier, play-through bot
 dev/                    viewer pages and a screenshot script for working on the art

@@ -1992,7 +1992,7 @@ export function buildGround(game, env, view, skip = new Set(), plain = {}) {
   const paveM = (kind, color) => std(paveTex(kind, color), 0.95 - wet * 0.5);
   const makers = {
     road: () => roadM(th.road),
-    bike: () => roadM('#3f6c9c'),
+    bike: () => roadM(th.cycle || '#3f6c9c'),
     bus: () => roadM('#8a4d46'),
     pave: () => paveM('pave', th.pave),
     plaza: () => paveM('plaza', th.plaza),

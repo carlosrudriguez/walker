@@ -4,9 +4,9 @@ const path = (fill, d) => `<path fill="${fill}" d="${d}"/>`;
 const dot = (fill, x, y, r) => `<circle fill="${fill}" cx="${x}" cy="${y}" r="${r}"/>`;
 const pair = shape => shape + `<g transform="translate(64 0) scale(-1 1)">${shape}</g>`;
 const shoes = pair(path(ink,'M21 51h10v20H17v-5l4-3Z'));
-function person(coat, hair, skin, trim, skirt = false, legs = shoes) {
+function person(coat, hair, skin, trim, skirt = false, legs = shoes, hands = pair(dot(skin,15,51,4))) {
   return legs + path(coat,'M19 31L31 28 45 31 52 48 46 52 43 45 44 58H20L21 45 18 52 12 48Z')
-    + pair(dot(skin,15,51,4)) + (skirt ? path(coat,'M22 44H42L53 66H11Z') : '')
+    + hands + (skirt ? path(coat,'M22 44H42L53 66H11Z') : '')
     + path('#0003','M32 32L44 36 41 46 44 58H32Z')
     + path(hair,'M13 24V12L22 3H41L51 13V30L40 36H22Z')
     + path(skin,'M17 16L27 10 47 15V27L39 35H25L17 28Z')
@@ -14,7 +14,111 @@ function person(coat, hair, skin, trim, skirt = false, legs = shoes) {
     + pair(dot(ink,25,22,2.2)) + path('#a03937','M28 28H36L32 31Z') + trim;
 }
 const peach = '#ffc190', bronze = '#da8653';
+const chestnut = '#522d31',
+  slate = '#405980',
+  silver = '#c6d0d9',
+  lime = '#bbec36';
+const rect = (c, x, y, w, h) => path(c, 'M' + x + ' ' + y + 'h' + w + 'v' + h + 'h-' + w + 'Z');
+const shades = path(ink, 'M16 19H48L46 25 39 27 35 25 33 22H31L29 25 22 27 18 25Z') + pair(path('#677595', 'M20 20H26L21 23Z'));
 const figures = {
+  geneve: [
+    'Watchmaker',
+    () =>
+      person(
+        white,
+        silver,
+        peach,
+        path('#93502b', 'M22 35H25V41H39V35H42L45 60H19Z') +
+          rect(chestnut, 19, 51, 26, 3) +
+          path(white, 'M22 27L30 26 32 28 34 26 42 27 39 30 32 29 25 30Z') +
+          dot(ink, 39, 21, 6) +
+          dot('#80b6c3', 39, 21, 4) +
+          path(white, 'M36 21L39 18H41L37 22Z') +
+          dot(gold, 20, 43, 2.8) +
+          dot(gold, 20, 53, 9) +
+          dot(white, 20, 53, 7) +
+          path(ink, 'M19 48H21V52L25 54 24 56 19 54Z') +
+          dot('#b34622', 20, 53, 1.3)
+      ),
+  ],
+  amsterdam: [
+    'Anne Frank',
+    () =>
+      path(chestnut, 'M12 14L19 7 44 6 52 14 51 25 56 36 50 41H14L8 36 13 26Z') +
+      person(
+        slate,
+        chestnut,
+        peach,
+        path('#301e2a', 'M12 23V14L21 3H40L51 13V26L44 17 27 11 22 17 16 20V26Z') +
+          path(white, 'M23 34L32 36 41 34 37 41 32 37 27 41Z') +
+          rect('#a02033', 23, 42, 18, 16) +
+          [26, 32, 38].map((x) => rect('#f1796c', x, 42, 2, 16)).join('') +
+          [44, 50, 56].map((y) => rect('#ffe8bcaa', 23, y, 18, 1.5)).join('') +
+          pair(dot(peach, 22, 51, 4)),
+        true,
+        shoes,
+        pair(path(slate, 'M11 47H23V55H14Z'))
+      ),
+  ],
+  berlin: [
+    'Raver',
+    () =>
+      person(
+        ink,
+        ink,
+        peach,
+        path(lime, 'M13 16V12L22 3H41L51 13V16L27 10 17 17Z') +
+          shades +
+          path('#454563', 'M12 13L20 3H44L52 13 47 10 40 6H24L17 11Z') +
+          pair(rect(ink, 9, 15, 8, 14) + rect('#9368ff', 9, 17, 4, 9)) +
+          path('#9f71ff', 'M21 34L44 50V55L18 37Z') +
+          path('#7345d8', 'M22 39L40 47 35 56 18 48Z') +
+          path('#decbff', 'M24 42L34 47 33 48 23 43Z') +
+          pair(rect('#494663', 17, 56, 10, 5))
+      ),
+  ],
+  belgrade: [
+    'Tito',
+    () =>
+      person(
+        '#16386c',
+        silver,
+        peach,
+        shades +
+          path('#193e75', 'M10 9L16 3H48L54 9 48 14H16Z') +
+          path(ink, 'M14 12H50L45 17H19Z') +
+          rect(gold, 15, 11, 34, 1.8) +
+          path(gold, 'M32 2L34 5H39L35 8 37 12 32 10 27 12 29 8 25 5H30Z') +
+          path(red, 'M32 3L33 6H37L34 8 35 11 32 9 29 11 30 8 27 6H31Z') +
+          pair(rect(gold, 17, 34, 9, 3)) +
+          path(white, 'M26 35H38L32 45Z') +
+          path(ink, 'M30 35H34L33 38 34 42 32 45 30 42 31 38Z') +
+          rect(ink, 20, 53, 24, 3) +
+          rect(gold, 30, 53, 5, 3) +
+          pair(rect('#16386c', 21, 58, 10, 6)) +
+          pair(rect(gold, 21, 58, 1, 6)) +
+          [red, '#2885bb', gold].map((c, i) => rect(c, 35 + i * 3, 41, 3, 4)).join('')
+      ),
+  ],
+  rio: [
+    'Samba dancer',
+    () =>
+      path('#06a896', 'M22 50L3 34 1 14 16 24 10 6 29 18H35L54 6 48 24 63 14 61 34 42 50Z') +
+      pair(path('#f9bc2d', 'M18 40L3 25 6 37 19 46Z')) +
+      person(
+        '#068479',
+        ink,
+        '#b96a40',
+        path(gold, 'M13 16L18 8 32 11 46 8 51 16 32 13Z') +
+          dot(gold, 32, 11, 6) +
+          dot('#1acfc3', 32, 11, 3.6) +
+          pair(dot(gold, 16, 29, 3.5)) +
+          path(gold, 'M21 35L32 41 43 35 32 45ZM17 54H47L50 59H14Z') +
+          path('#18c9aa', 'M13 60H51L54 66H10Z') +
+          dot(gold, 32, 49, 3),
+        true
+      ),
+  ],
   copenhagen: ['Little Mermaid', () => person('#42d9c8','#a44224',peach,
     path('#c85928','M9 43L12 13 22 3 42 2 52 13 55 43 46 34 43 16 27 11 19 20 18 33Z')
     + path('#087c88','M19 45H45L35 59 47 57 57 46 59 60 49 63 55 72 42 70 38 64 24 64 16 55Z')

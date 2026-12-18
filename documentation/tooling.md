@@ -18,12 +18,12 @@ Then open http://localhost:8000. Modules do not load from `file://`.
 node tools/verify.mjs
 ```
 
-Pure Node, takes a couple of minutes for all ten cities (`node tools/verify.mjs paris` checks one). Searches for a safe route to every photo spot on four screen shapes and fails if any city is too tight. Run it after any change to `js/world.js` or `js/cities.js`. Details in [levels.md](levels.md).
+Pure Node, takes a couple of minutes for all fifteen cities (`node tools/verify.mjs paris` checks one). Searches for a safe route to every photo spot on four screen shapes and fails if any city is too tight. Run it after any change to `js/world.js` or `js/cities.js`. Details in [levels.md](levels.md).
 
 ## `tools/playthrough.mjs`: does the real game work end to end?
 
 ```bash
-node tools/playthrough.mjs          # all ten cities
+node tools/playthrough.mjs          # all fifteen cities
 node tools/playthrough.mjs 1,10     # just these
 ```
 
@@ -65,7 +65,7 @@ Load `index.html?city=3&debug` and use `window.walker` (`{ game, mode, save }`) 
 ```js
 // pause
 await page.keyboard.press('p');
-// city complete (victory if the city is 10)
+// city complete (victory when this fills the passport)
 await page.evaluate(() => { const g = walker.game; g.spots.forEach((s) => (s.taken = true)); g.player.state = 'photo'; g.player.stateT = 0.1; });
 // game over (wait about 2.5 s afterwards)
 await page.evaluate(() => { const g = walker.game; g.lives = 1; g.timeLeft = 0.05; });
@@ -75,7 +75,7 @@ Wait for the game to be ready first: `await page.waitForFunction(() => window.wa
 
 ## What has and has not been verified
 
-Verified in an emulated browser: the level verifier passes for all ten cities on four screen shapes; the bot clears Paris and Lima on the new engine. Before the engine was rebuilt for the level review: all ten cities loaded without errors, every screen was checked at five sizes, and the touch pad and keyboard worked. Those last checks have not been repeated since.
+The level verifier covers all fifteen cities on four screen shapes. Run `node tools/route.test.mjs` to check the route, collection pairings, legacy passport migration and Amsterdam bridge placement. The fifteen-city release was checked in Chromium at desktop and emulated phone sizes, including the route, Treats, Encounters and the full passport.
 
 Not verified by anyone yet: real phones and tablets, frame rate on real hardware, Safari and Firefox, the sound by ear, and how the difficulty feels to a human. Say so plainly when you report; do not claim these.
 

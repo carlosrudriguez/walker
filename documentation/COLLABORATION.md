@@ -41,6 +41,10 @@ Collected from the owner's requests so far. Treat these as the brief.
 
 ## Open items
 
+### Five new stops
+- [x] Add Geneve, Amsterdam, Berlin, Belgrade and Rio de Janeiro with portraits, treats and shared passport progress.
+- [ ] Check bridge readability, touch controls and the three-row albums on a physical phone.
+
 ### Stage 4 — City Stars
 - [x] Add the Encounters album for collected City Stars (2026-12-18).
 - [x] Ten City Stars, input, shared saves and passport portraits (2026-12-18).
@@ -108,6 +112,8 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Decisions
 
+- Store individual stamp IDs so an expanded route can preserve old unlocks without awarding unplayed cities.
+
 - **2026-12-16: 3D diorama with three.js, fixed camera.** After the owner rejected the 2D look. A fixed camera at 47° keeps all twelve rows readable, which the game needs, while still showing the landmarks as real models behind the road. A camera that follows the walker was considered and rejected because the player must see every lane at once.
 - **2026-12-16: three.js is vendored; no CDN.** The site stays self-contained and loads from one host.
 - **2026-12-16: traffic is deterministic.** Each lane is a looping pattern on one clock. This is what lets `tools/verify.mjs` prove every city is beatable. Do not add gameplay randomness without replacing that proof.
@@ -128,6 +134,10 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-18, fifteen-city route
+- Added five stops in both modes, with animated scenery, trams, portraits and spinning treats. Amsterdam has four cycle lanes, one car lane and five staggered bridges across two canals.
+- Verified all fifteen routes, both starting orders, collection screens and the migration of a completed ten-city passport. Checked the artwork in Chromium at desktop and emulated phone sizes. Physical phone checks remain open.
 
 ### 2026-12-18, Encounters album
 - Added Encounters beside Treats. Existing star IDs unlock the same portraits in both modes, including stars collected before the album was added.

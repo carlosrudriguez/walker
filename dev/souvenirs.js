@@ -17,6 +17,98 @@ function model(id) {
   const herb = (x,y,z) => around(3, a => ball(leaf, [x+.09*Math.sin(a),y,z+.09*Math.cos(a)], [.07,.035,.135], [0,a,0], '#a6df42'));
 
   switch (id) {
+    case 'geneve': {
+      const bar = (w, h, d, c, x, y, z) => add(G.rbox(w, h, d, 0.035), c, [x, y, z]);
+      bar(1.18, 0.16, 2.03, '#612517', 0, 0, 0);
+      for (let i = -1; i <= 1; i++)
+        for (let j = 0; j < 2; j++) {
+          bar(0.37, 0.15, 0.36, '#81331e', i * 0.39, 0.13, -0.81 + j * 0.39);
+          bar(0.29, 0.03, 0.28, '#9b4924', i * 0.39, 0.206, -0.81 + j * 0.39);
+        }
+      bar(1.26, 0.32, 1.29, '#d3d9e3', 0, 0.025, 0.39);
+      bar(1.28, 0.34, 1.14, '#d91e2d', 0, 0.025, 0.47);
+      bar(0.18, 0.03, 0.61, white, 0, 0.2, 0.47);
+      bar(0.61, 0.03, 0.18, white, 0, 0.2, 0.47);
+      for (let i = 0; i < 9; i++)
+        add(
+          G.box(0.15, 0.04, 0.14),
+          i % 2 ? '#b8becf' : '#e3ebff',
+          [i * 0.14 - 0.56, 0.2, -0.18],
+          [random() * 0.5, 0, (random() - 0.5) * 0.5]
+        );
+      break;
+    }
+    case 'amsterdam': {
+      disc('#8a300d', 0, 0.97, 0.09);
+      for (const y of [-0.093, 0.093]) disc('#db7216', y, 1, 0.11);
+      for (let i = -8; i <= 8; i++) {
+        let v = i * 0.113,
+          l = 2 * Math.sqrt(0.985 - v * v);
+        for (let a of [0, 1]) add(G.box(l, 0.052, 0.042), '#ffb245', a ? [0, 0.167, v] : [v, 0.167, 0], [0, a ? 0 : pi / 2, 0]);
+      }
+      rim('#f89a29', 0.15, 0.988, 0.036);
+      break;
+    }
+    case 'berlin': {
+      const pts = [
+        [-0.65, 0, 0.52],
+        [0.02, 0.17, -0.19],
+        [0.62, 0, -0.72],
+        [1, 0, -0.51],
+        [0.99, 0, 0.08],
+        [0.55, 0, 0.56],
+        [0, 0, 0.68],
+        [-0.55, 0, 0.56],
+        [-0.99, 0, 0.08],
+        [-1, 0, -0.51],
+        [-0.62, 0, -0.72],
+        [0, -0.08, -0.18],
+        [0.65, 0.13, 0.52],
+      ];
+      add(G.tube(pts, 0.164, 80, 10), '#88310b', [0, 0, 0], undefined, undefined, '#ce6017');
+      const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+      for (let i = 0; i < 84; i++) {
+        const p = curve.getPoint(random()),
+          a = random() * 2 - 1;
+        add(G.box(0.048, 0.043, 0.055), white, [p.x, p.y + 0.162 * Math.cos(a), p.z + 0.162 * Math.sin(a)], [a, i, 0]);
+      }
+      break;
+    }
+    case 'belgrade': {
+      disc('#f1e9c8', -0.16, 1.21, 0.1);
+      rim('#275ba1', -0.1, 1.14, 0.029);
+      ball('#c7681c', [0, 0, 0], [1.04, 0.2, 0.89], undefined, '#ffca68');
+      for (let j = -2; j < 3; j++) {
+        let x = j * 0.29 - 0.14;
+        add(G.rbox(0.278, 0.28, 1.12 - random() * 0.16, 0.13), '#662416', [x, 0.27, 0], undefined, undefined, '#b35428');
+        for (let i = 0; i < 12; i++)
+          ball('#642311', [x + random() * 0.14 - 0.07, 0.41, random() * 0.8 - 0.4], [0.05, 0.013, 0.028], [0, i, 0]);
+      }
+      for (let i = 0; i < 23; i++)
+        add(
+          G.box(0.12, 0.105, 0.125),
+          i % 4 ? white : '#ce93b1',
+          [0.6 + random() * 0.28, 0.16 + random() * 0.16, random() * 0.8 - 0.4],
+          [i, i * 0.4, 0]
+        );
+      herb(0.67, 0.39, 0.02);
+      break;
+    }
+    case 'rio': {
+      ball('#481811', [0, 0.08, 0], [0.79, 0.79, 0.79], undefined, '#883b23');
+      for (let i = 0; i < 545; i++) {
+        let a = i * 2.399963,
+          t = Math.acos(1 - (2 * (i + 0.5)) / 545),
+          s = 0.79 * Math.sin(t);
+        add(
+          G.cyl(0.033, 0.033, 0.154, 6),
+          ['#542017', '#6e2a14', '#3a110c', '#963e21'][i % 4],
+          [s * Math.cos(a), 0.08 + 0.79 * Math.cos(t), s * Math.sin(a)],
+          [random() * pi, random() * pi, random() * pi]
+        );
+      }
+      break;
+    }
     case 'copenhagen': {
       // Royal blue tin, gilded bands, Danish flag and fluted vanilla rings.
       disc(blue, 0, .91, .7);
@@ -321,11 +413,11 @@ export function turntable() {
     pivot.add(item);
     const bounds = new THREE.Box3().setFromObject(item);
     item.position.copy(bounds.getCenter(new THREE.Vector3())).negate();
-    const elevation = { paris:.98, rome:.95, mexico:1.04, barcelona:.8, lima:.69, buenosaires:.92, london:.26, santiago:.13 }[id] ?? .55;
+    const elevation = { geneve:1, amsterdam:.73, berlin:1.11, belgrade:.86, rio:.45, paris:.98, rome:.95, mexico:1.04, barcelona:.8, lima:.69, buenosaires:.92, london:.26, santiago:.13 }[id] ?? .55;
     camera.position.set(0,10*Math.sin(elevation),10*Math.cos(elevation));
     camera.lookAt(0,0,0);
     camera.updateMatrixWorld();
-    const start = {buenosaires:-.4, rome:-.36, paris:-.91}[id] ?? 0;
+    const start = {geneve:-.5, amsterdam:.74, berlin:-.11, belgrade:.55, buenosaires:-.4, rome:-.36, paris:-.91}[id] ?? 0;
     const rotate = i => {
       pivot.rotation.y = start + 2*pi*i/frames;
       pivot.updateMatrixWorld();

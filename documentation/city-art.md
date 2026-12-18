@@ -4,22 +4,29 @@ One file per city holds everything that makes it that city: light and weather, t
 
 `index.js` loads a city on demand (`loadCity(id)`) and caches it in `CITY_GFX`. A file that fails to load is replaced by an empty module, so the level still plays on bare ground.
 
-## The ten cities
+`streets.js` shares the building, bridge, watercraft and track helpers used by the new cities.
+
+## The fifteen cities
 
 | File | Mood (`night` / `wet` / `rain`) | Landmark band | In the field (`feature`, `field`) |
 | --- | --- | --- | --- |
 | `copenhagen.js` | Crisp morning (0 / 0 / 0) | Marble Church dome, Christiansborg, City Hall, Rosenborg, Church of Our Saviour, Tivoli (Nimb, Pagoda, turning Star Flyer, roller coaster with a moving train), Amalienborg, the Opera, the Black Diamond, Børsen, Round Tower, a short Nyhavn, the Little Mermaid, wind turbines | Chalk drawings, leaves, green cycle-lane lights; parked bikes and lamps on hedge cells |
+| `geneve.js` | Alpine daylight (0 / 0 / 0) | Jet d’Eau, flower clock and lakeside roofs | Tram tracks |
 | `paris.js` | Golden hour (0.15 / 0 / 0) | Louvre and its pyramid, Arc de Triomphe, Eiffel Tower, Notre-Dame, Sacré-Cœur, Moulin Rouge (turning sails), Haussmann blocks with corner domes | Pont Alexandre III, Pont Neuf, Pont des Arts; boats and houseboats on the Seine |
+| `amsterdam.js` | Warm daylight (0 / 0 / 0) | Gabled houses, Westerkerk and tulips | Two canals, five bridges and boats |
 | `london.js` | Drizzly afternoon (0.3 / 0.85 / 0.5) | Palace of Westminster and Elizabeth Tower (honey limestone), Westminster Abbey, London Eye (turning), St Paul's, Buckingham Palace, Trafalgar Square, Tower of London, the City with the Shard and the Gherkin, terraces, pubs, a Tube station | Tower Bridge (towers fade while the walker crosses), Westminster and Millennium bridges; clippers, tug and barges, HMS Belfast; LOOK RIGHT paint; Abbey Road NW8 sign |
 | `barcelona.js` | Mediterranean midday (0 / 0 / 0) | Sagrada Família with crane, Casa Batlló, Casa Amatller, La Pedrera, Torre Glòries, the Cathedral and Gothic Quarter with the Carrer del Bisbe bridge, Plaça Reial, Park Güell (wide screens), W Hotel, beach | La Rambla: Miró mosaic, tree grilles and shade, stall outlines, chalk, pigeons |
+| `berlin.js` | Wet dusk (0.68 / 0.64 / 0) | Brandenburg Gate, TV tower and club | Tram tracks and blue cycle lane |
 | `buenosaires.js` | Late-spring afternoon (0 / 0 / 0) | Casa Rosada and the Pirámide de Mayo, Obelisco, Caminito, Biblioteca Nacional, Floralis Genérica, Palacio de Aguas Corrientes, Puerto Madero's warehouses, cranes and towers along the far bank, Belle Époque blocks | Puerto Madero's dock (brick and granite walls, the frigate Sarmiento, yachts) with the Puente de la Mujer; jacarandas in the far hedges; tram rails |
 | `mexico.js` | Sunset (0.35 / 0 / 0) | Chapultepec Castle above its lake with rowing boats, Torre Reforma, Torre BBVA, Bellas Artes, Torre Latinoamericana, the Zócalo with flag, Cathedral and Palacio Nacional, the Monumento a la Revolución, the volcanoes | The Diana, Ángel and Palma roundabouts; Reforma's planted reservation with young jacarandas; jacarandas in the far hedges; green Ecobici lanes |
+| `belgrade.js` | Sunset (0 / 0 / 0) | Fortress, Saint Sava and Genex Tower | Sava bridges and boats |
 | `rome.js` | Golden dusk (0.2 / 0 / 0) | Colosseum, St Peter's, the Vittoriano, Castel Sant'Angelo, Trajan's Column, umbrella pines | Palazzo rooftops over the whole labyrinth (`plain: { palazzo: false, fountain: false }`); the Trevi Fountain, Spanish Steps, Four Rivers fountain and Pantheon in their piazzas |
 | `tbilisi.js` | Blue hour (0.75 / 0 / 0) | Narikala, Kartlis Deda, Bridge of Peace, Sameba, Freedom Square and St George, Rustaveli with the Opera and Parliament, the sulphur baths, the leaning clock tower, Metekhi, Rike Park's tubes, cable car (moving); Mtatsminda on the sky wall | Lamp-light pools, leaves, painted crosses; lamps on hedge cells |
+| `rio.js` | Tropical daylight (0 / 0 / 0) | Corcovado, Sugarloaf cable cars, the Bondinho on the Arcos da Lapa behind the cathedral | Copacabana wave mosaics, striped parasols and the sandy starting row |
 | `santiago.js` | Clear winter morning (0 / 0.15 / 0) | Gran Torre Costanera and its mall, the Sanhattan towers, La Moneda and its flag, Plaza de Armas and the Cathedral, Santa Lucía, the GAM, Cerro San Cristóbal with the Virgin and cable car, the Andes | "MIRE A AMBOS LADOS" at the two-way cycle track, puddles |
 | `lima.js` | Misty evening (0.6 / 0.4 / 0) | Barranco (Bajada de los Baños, Puente de los Suspiros, La Ermita, painted casonas, the library park), the Miraflores cliffs with lighthouse, paragliders and Parque del Amor; the Cathedral and Archbishop's Palace small in the haze; Cerro San Cristóbal | The Puente de la Paz (celeste tube truss, red two-way cycle track, glass strip); sodium light pools, puddles, PARADERO boxes |
 
-`night` above 0.4 switches vehicle headlights on (Tbilisi and Lima).
+`night` above 0.4 switches vehicle headlights on (Berlin, Tbilisi and Lima).
 
 ## How the files are organised
 

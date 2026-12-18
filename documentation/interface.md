@@ -45,9 +45,9 @@ The HUD is one row (56 px; 66 px on large desktops) or two rows on narrow screen
 ## Screens
 
 - **Title**: logo, pitch, solo or [two-player](pass-and-play.md) selection, primary button ("Start in Copenhagen" or "Continue in <city>"), best score, stamps collected, how-to. `buildPicker()` draws the route of ink stamps: stamped (completed), next (pulsing) and locked. The how-to panel swaps places with the title panel (`setHow`).
-- **Arrival** (`intro`): a boarding pass with "City 3 of 10", city, country, tip, three-letter code and treat. Shown for 2.3 s; it must stay compact and must not cover the walker at the bottom.
+- **Arrival** (`intro`): a boarding pass with "City 3 of 15", city, country, tip, three-letter code and treat. Shown for 2.3 s; it must stay compact and must not cover the walker at the bottom.
 - **City complete**: the stamp slams down (`stampSvg`), the score counts up (`countUp`).
-- **Game over** and **victory**: passport pages; the victory spread shows all ten stamps. Each gold star unlocks the corresponding [City Star](city-stars.md) portrait in the picker and victory spread. The route header shows the collection total.
+- **Game over** and **victory**: passport pages; the victory spread shows all fifteen stamps across pages of eight and seven. Each gold star unlocks the corresponding [City Star](city-stars.md) portrait in the picker and victory spread. The route header shows the collection total.
 
 Each result screen has a primary button (`PRIMARY` in `main.js`) that Enter and Space press, and that receives focus when the screen appears.
 

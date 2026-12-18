@@ -1,6 +1,6 @@
 # Vehicles (`js/gfx/vehicles.js`)
 
-All twelve vehicle types as toy-scale 3D models, built in code.
+All thirteen vehicle types as toy-scale 3D models, built in code.
 
 ## Contract
 
@@ -15,7 +15,7 @@ createVehicle(v, theme, env) // returns a THREE.Object3D
 
 Size limits, so vehicles do not hide the lane behind them: cars about 0.48 high, vans 0.7, buses and lorries about 0.95, the double-decker at most 1.15; width up to about 0.66.
 
-## The twelve types
+## The thirteen types
 
 | Type | Model | Livery source |
 | --- | --- | --- |
@@ -24,6 +24,7 @@ Size limits, so vehicles do not hide the lane behind them: cars about 0.48 high,
 | `beetle` | Rounded classic "bug" | `theme.beetle` or `theme.cars` |
 | `van` | Minibus / panel van | `theme.van` |
 | `bus` | City bus; double-decker when `theme.bus.double` | `theme.bus` |
+| `tram` | Articulated tram with roof pantograph | `theme.tram` |
 | `artic` | Articulated bus | `theme.bus` |
 | `truck` | Cab and box body | by variant |
 | `bike` | Cyclist | by variant |

@@ -13,10 +13,10 @@ Pass `team: { characters: ['Man', 'Woman'], starter: 0 }` to the Game options. T
 
 ## Stops and presentation
 
-Rows start at zero on the far edge. The game marks safe pavement in Copenhagen, Paris and London on row 6, Barcelona on 5, Buenos Aires on 9, México City on the islands in row 6, Tbilisi and Santiago on 5. Rome uses safe alleys and piazzas on rows 6–8. In two-player Lima a pavement replaces lane 6. Bridge users can also hand off after leaving the cycle ramp on row 1. The solo city definitions remain unchanged.
+Rows start at zero on the far edge. The game marks safe pavement in Copenhagen, Geneve, Paris, London and Belgrade on row 6, Amsterdam on the middle quay on 8, Barcelona and Berlin on 5, Rio de Janeiro on 4, Buenos Aires on 9, México City on the islands in row 6, Tbilisi and Santiago on 5. Rome uses safe alleys and piazzas on rows 6–8. In two-player Lima a pavement replaces lane 6. Bridge users can also hand off after leaving the cycle ramp on row 1. The solo city definitions remain unchanged.
 
 The stage displays one model per seat. Numbers and a small visual offset distinguish walkers sharing a cell. The offset never affects collisions. Preview the three models at `dev/walker-test.html?team&n=3&face=down`. The setup form and handoff messages live in `js/team-ui.js` and use `css/team.css`.
 
 ## Checks
 
-Run `node tools/team.test.mjs` for timed routes through all ten cities, both starting orders, handoffs, retries and shared finishes. With the local server running, use `node tools/team-browser.mjs` for Chromium keyboard setup, pause, rotation during handoff, team loss and retry. Set CHROMIUM_PATH to the Chromium executable when using a system installation.
+Run `node tools/team.test.mjs` for timed routes through all fifteen cities, both starting orders, handoffs, retries and shared finishes. With the local server running, use `node tools/team-browser.mjs` for Chromium keyboard setup, pause, rotation during handoff, team loss and retry. Set CHROMIUM_PATH to the Chromium executable when using a system installation.

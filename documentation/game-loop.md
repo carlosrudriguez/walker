@@ -5,7 +5,7 @@
 ## Start-up
 
 1. Create the `Stage` (3D), `Fx` (2D effects) and `Sfx` (sound).
-2. `await` the model modules (`loadParts()`) and all ten city art modules (`loadCity`). Each loads defensively: a broken file logs an error and falls back, it does not stop the game.
+2. `await` the model modules (`loadParts()`) and all fifteen city art modules (`loadCity`). Each loads defensively: a broken file logs an error and falls back, it does not stop the game.
 3. `toMenu()`, `layout()`, then start `requestAnimationFrame(frame)`.
 
 ## Modes
@@ -29,7 +29,7 @@
 ## Flow
 
 - `startCity(i, score)` builds a `Game`, hands it to the stage (`setGame`), fills the arrival card and enters `intro`.
-- When `game.done === 'clear'`: `onClear()` updates the save, then shows the city-complete screen, or the victory screen after city 10. "Next" calls `startCity(i + 1, game.score)`.
+- When `game.done === 'clear'`: `onClear()` updates the save, then shows the city-complete screen, or the victory screen when the passport fills. "Next" carries the score to the following destination. After Lima it offers any missing stops.
 - When `game.done === 'over'`: `onOver()`. "Try again" restarts the same city with the score the player arrived with (`startScore`) and fresh lives.
 
 ## The frame
@@ -46,10 +46,14 @@ See the diagram in [architecture.md](architecture.md). Details worth knowing:
 `localStorage` key `walker.save.v1`:
 
 ```js
-{ unlocked: 0..9, finished: boolean, best: number, sound: boolean, stars: string[], souvenirs: string[] }
+{ unlocked: 0..14, stamps: string[], finished: boolean, best: number, sound: boolean, stars: string[], souvenirs: string[] }
 ```
 
-`unlocked` is the highest city index the player may start; `finished` is set after Lima. Reading and writing are wrapped in `try` so private browsing just plays without saving. If you change the shape, bump the key or migrate in `loadSave()`.
+`unlocked` is the highest city index the player may start. `stamps` holds the IDs of completed cities. Only a full passport sets `finished`.
+
+`js/progress.js` translates saves without `stamps` using the original ten-city order. Returning players keep access to their previous destination. Players who already finished Lima can visit just the five new cities, beginning in Geneve. Stars and treats are independent of stamps.
+
+Reading and writing are wrapped in `try` so private browsing just plays without saving. If you change the shape, bump the key or migrate in `loadSave()`.
 
 `stars` holds unique city IDs shared by both modes. Collection saves immediately, even if the attempt later ends in a loss. `loadSave()` starts older saves with an empty collection and filters duplicates and unknown IDs. See [City Stars](city-stars.md).
 
@@ -57,5 +61,5 @@ The Treats collection keeps the original `souvenirs` field and stores city IDs s
 
 ## Developer parameters
 
-- `?city=N` (1 to 10) starts straight in that city, ignoring locks.
+- `?city=N` (1 to 15) starts straight in that city, ignoring locks.
 - `?debug` exposes `window.walker = { game, mode, save }` for tests. See [tooling.md](tooling.md) for recipes to force each screen.

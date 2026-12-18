@@ -10,6 +10,7 @@ import { Stage, loadParts } from './gfx/stage.js';
 import { loadCity } from './gfx/cities/index.js';
 import { cellTop } from './gfx/ground.js';
 import { Fx } from './fx2d.js';
+import { routeProgress, nextStop } from './progress.js';
 import { Sfx } from './audio.js';
 
 const SAVE_KEY = 'walker.save.v1';
@@ -19,15 +20,14 @@ function loadSave() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY)) || {};
     return {
-      unlocked: Math.max(0, Math.min(CITIES.length - 1, s.unlocked | 0)),
-      finished: !!s.finished,
+      ...routeProgress(s, CITIES),
       souvenirs: CITIES.filter(c => Array.isArray(s.souvenirs) && s.souvenirs.includes(c.id)).map(c => c.id),
       best: s.best | 0,
       stars: savedStars(s.stars, CITIES),
       sound: s.sound !== false,
     };
   } catch {
-    return { unlocked: 0, finished: false, best: 0, stars: [], souvenirs: [], sound: true };
+    return { ...routeProgress({}, CITIES), best: 0, stars: [], souvenirs: [], sound: true };
   }
 }
 
@@ -95,8 +95,9 @@ function setMode(m) {
 
 // Three-letter city codes for stamps and the boarding pass.
 const CODES = {
-  copenhagen: 'CPH', paris: 'PAR', london: 'LON', barcelona: 'BCN', buenosaires: 'BUE',
-  mexico: 'MEX', rome: 'ROM', tbilisi: 'TBS', santiago: 'SCL', lima: 'LIM',
+  copenhagen: 'CPH', geneve: 'GVA', paris: 'PAR', amsterdam: 'AMS', london: 'LON',
+  barcelona: 'BCN', berlin: 'BER', buenosaires: 'BUE', mexico: 'MEX', belgrade: 'BEG',
+  rome: 'ROM', tbilisi: 'TBS', rio: 'RIO', santiago: 'SCL', lima: 'LIM',
 };
 const codeOf = (city) => CODES[city.id] || city.name.replace(/\s/g, '').slice(0, 3).toUpperCase();
 const fmt = (n) => n.toLocaleString('en-GB');
@@ -170,7 +171,7 @@ function buildPicker(view = 'route') {
   let stamps = 0;
   CITIES.forEach((city, i) => {
     const open = i <= save.unlocked;
-    const done = i < save.unlocked || save.finished;
+    const done = save.stamps.includes(city.id);
     if (done) stamps += 1;
     const b = document.createElement('button');
     b.type = 'button';
@@ -208,7 +209,7 @@ function buildPicker(view = 'route') {
     ? (save.stars.length ? 'Select a gold portrait to see it up close' : 'Tap a City Star or press C to collect a portrait')
     : inventory ? albumNote
     : `★ ${save.stars.length} / ${CITIES.length} stars`;
-  $('btn-play-label').textContent = save.unlocked > 0 ? `Continue in ${CITIES[save.unlocked].name}` : 'Start in Copenhagen';
+  $('btn-play-label').textContent = save.unlocked > 0 ? `Continue in ${CITIES[nextStop(save, CITIES)].name}` : 'Start in Copenhagen';
 }
 
 // The how-to-play panel swaps places with the title panel.
@@ -260,7 +261,7 @@ function refit() {
 
 function toMenu() {
   party = null;
-  setGame(makeGame(CITIES[save.unlocked], { demo: true }));
+  setGame(makeGame(CITIES[nextStop(save, CITIES)], { demo: true }));
   buildPicker();
   if (howOpen) {
     howOpen = false;
@@ -289,7 +290,7 @@ function closeSetup() {
 function describeMode() {
   $('menu-intro').textContent = $('two').checked
     ? 'Share one device. Take turns crossing the city and earn a passport stamp together.'
-    : 'Get your tourist across the road, snap every landmark and collect all ten passport stamps.';
+    : 'Get your tourist across the road, snap every landmark and collect all 15 passport stamps.';
 }
 $('mode-choice').addEventListener('change', describeMode);
 
@@ -347,16 +348,20 @@ function countUp(el, from, to, delay) {
 
 const field = (label, value) => `<div class="field"><span class="label">${label}</span><span class="value">${value}</span></div>`;
 
+let followingCity;
 function onClear() {
   const city = game.city;
   if (!game.team) save.best = Math.max(save.best, game.score);
-  if (cityIndex === CITIES.length - 1) {
-    save.finished = true;
-    persist();
+  const fresh = !save.stamps.includes(city.id);
+  if (fresh) save.stamps.push(city.id);
+  save.unlocked = Math.max(save.unlocked, Math.min(CITIES.length - 1, cityIndex + 1));
+  save.finished = save.stamps.length === CITIES.length;
+  persist();
+  if (save.finished && (fresh || cityIndex === CITIES.length - 1)) {
     sfx.play('win');
-    // a passport spread: five stamps on each page
-    $('win-passport').innerHTML = [0, 5].map((first) => `<div class="pp-page">${
-      CITIES.slice(first, first + 5).map((c, k) => {
+    const pageSize = Math.ceil(CITIES.length / 2);
+    $('win-passport').innerHTML = [0, pageSize].map((first) => `<div class="pp-page">${
+      CITIES.slice(first, first + pageSize).map((c, k) => {
         const i = first + k;
         return `<div class="pp-stamp" style="--c:${c.stamp};--r:${tiltOf(i)};--i:${i}"><div class="mark">${stampSvg(c, i)}</div>${badge(c.id, save.stars)}<span class="dest-name">${c.name}</span></div>`;
       }).join('')}</div>`).join('');
@@ -364,8 +369,10 @@ function onClear() {
     setMode('win');
     return;
   }
-  save.unlocked = Math.max(save.unlocked, cityIndex + 1);
-  persist();
+  followingCity = cityIndex + 1;
+  if (followingCity === CITIES.length || (fresh && save.stamps.includes(CITIES[followingCity].id))) {
+    followingCity = nextStop(save, CITIES);
+  }
   sfx.play('clear');
   const stamp = $('clear-stamp');
   stamp.style.setProperty('--c', city.stamp);
@@ -384,7 +391,7 @@ function onClear() {
     <dt style="--i:1">City bonus</dt><dd style="--i:1">+500</dd>
     <dt style="--i:2">Lives left (${remaining} × 200)</dt><dd style="--i:2">+${lives}</dd>
     <dt class="total" style="--i:3">Score</dt><dd class="total" style="--i:3" id="clear-total">${fmt(game.score)}</dd>`;
-  $('btn-next-label').textContent = `Next: ${CITIES[cityIndex + 1].name}`;
+  $('btn-next-label').textContent = `Next: ${CITIES[followingCity].name}`;
   setMode('clear');
   countUp($('clear-total'), startScore, game.score, 1400);
 }
@@ -642,13 +649,13 @@ for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
 $('btn-route').addEventListener('click', () => buildPicker());
 $('btn-treats').addEventListener('click', () => buildPicker('treats'));
 $('btn-encounters').addEventListener('click', () => buildPicker('encounters'));
-$('btn-play').addEventListener('click', () => chooseCity(save.unlocked));
+$('btn-play').addEventListener('click', () => chooseCity(nextStop(save, CITIES)));
 $('btn-ready').addEventListener('click', () => {
   game.team.ready = false;
   setMode('play');
 });
 $('ready-quit').addEventListener('click', toMenu);
-$('btn-next').addEventListener('click', () => startCity(cityIndex + 1, game.score));
+$('btn-next').addEventListener('click', () => startCity(followingCity, game.score));
 $('btn-retry').addEventListener('click', () => startCity(cityIndex, startScore));
 $('btn-over-menu').addEventListener('click', toMenu);
 $('btn-win-menu').addEventListener('click', toMenu);

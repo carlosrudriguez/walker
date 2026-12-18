@@ -2552,7 +2552,43 @@ const idx = (v, n) => Math.min(n - 1, Math.max(0, Math.floor(v * n)));
 // London drives on the left: the driver sits on the right
 const isRhd = (theme) => !!(theme.bus && theme.bus.double);
 
+// Two bogies, a bellows joint and a diamond pantograph above the lead car.
+function buildTram({ body }, night) {
+  const b = new Bake();
+  const trim = night ? '#ffce27' : '#ffebc5';
+  for (const sign of [-1, 1]) {
+    const x = sign * 1.13;
+    b.add(G.rbox(2.14, 0.69, 0.66, 0.095), body, { at: [x, 0.49, 0], mat: 'paint' });
+    b.add(G.rbox(2.13, 0.38, 0.67, 0.06), trim, { at: [x, 0.595, 0] });
+    b.add(G.rbox(2.16, 0.09, 0.7, 0.04), trim, { at: [x, 0.85, 0] });
+    b.add(G.box(0.64, 0.05, 0.44), SILVER, { at: [x, 0.92, 0] });
+    for (const side of [-1, 1]) {
+      for (let i = -3; i <= 3; i++) {
+        const door = i === sign * 2;
+        b.add(G.box(0.238, door ? 0.54 : 0.29, 0.018), GLASS, {
+          at: [x + i * 0.28, door ? 0.47 : 0.6, side * 0.34],
+          mat: 'glass',
+        });
+        if (door) b.add(G.box(0.025, 0.54, 0.023), trim, { at: [x + i * 0.28, 0.47, side * 0.35] });
+        else if (side > 0) faceFigure(b, 'zp', [x + i * 0.28, 0.55, 0.355], 0.043, riderColours(i + 4), false);
+      }
+      for (const axle of [-0.61, 0.61])
+        b.add(G.cyl(0.13, 0.13, 0.09, 12), TRIM, { at: [x + axle, 0.135, side * 0.23], rot: [Math.PI / 2, 0, 0] });
+      b.add(G.box(0.024, 0.07, 0.09), HEAD, { at: [sign * 2.2, 0.32, side * 0.2], mat: 'glow' });
+    }
+    b.add(G.box(0.018, 0.29, 0.53), GLASS, { at: [sign * 2.2, 0.6, 0], mat: 'glass' });
+  }
+  b.add(G.box(0.14, 0.6, 0.61), TRIM, { at: [0, 0.49, 0] });
+  for (const side of [-1, 1]) {
+    const elbow = [0.55 + side * 0.32, 1.084, 0];
+    limb(b, [0.55, 0.89, 0], elbow, 0.02, 0.02, TRIM);
+    limb(b, elbow, [0.55, 1.27, 0], 0.02, 0.02, TRIM);
+  }
+  b.add(G.box(0.065, 0.032, 0.54), TRIM, { at: [0.55, 1.27, 0] });
+  return { geo: finish(b), decal: groundDecal(4.4, 0.66, night, { dark: 0.5 }) };
+}
 const TYPES = {
+  tram: { look: (v, theme) => ({ body: theme.tram, key: theme.tram }), build: buildTram },
   car: {
     look(v, theme) {
       const ci = idx(v.variant, theme.cars.length);

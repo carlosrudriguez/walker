@@ -35,7 +35,7 @@ try {
       g.respawn(false);
     });
   }
-  await page.goto(url + '&city=2');
+  await page.goto(url + '&city=3');
   await start();
   await pickup();
   await pickup();
@@ -49,7 +49,7 @@ try {
   await page.click('#btn-treats');
   assert.equal(await page.locator('.owned').count(), 1);
   assert.equal((await page.locator('.owned').textContent()).replaceAll(/\s/g, ''), 'CroissantParis');
-  assert.equal(await page.locator('#menu-stamps').textContent(), '1 / 10');
+  assert.equal(await page.locator('#menu-stamps').textContent(), '1 / 15');
   assert.equal(await page.evaluate(() => window.walker.save.best), 750);
   assert.deepEqual(await page.evaluate(() => window.walker.save.stars), ['copenhagen']);
   await page.click('.owned');
@@ -57,7 +57,7 @@ try {
   await page.click('#btn-spin');
   await page.keyboard.press('Escape');
   await page.click('#btn-route');
-  await page.click('.dest.is-next');
+  await page.click('.dest[aria-label^="Start in Paris"]');
   await start();
   await pickup();
   await pickup();

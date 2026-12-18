@@ -1,6 +1,6 @@
 # Walker
 
-A road-crossing arcade game set in ten cities. Guide a tourist across ever busier roads, photograph the landmarks, and fill your passport with stamps and gold stars.
+A road-crossing arcade game set in fifteen cities. Guide a tourist across ever busier roads, photograph the landmarks, and fill your passport with stamps and gold stars.
 
 **Play it:** https://carlosrudriguez.github.io/walker/
 
@@ -9,17 +9,22 @@ A road-crossing arcade game set in ten cities. Guide a tourist across ever busie
 From easiest to hardest:
 
 1. Copenhagen
-2. Paris
-3. London
-4. Barcelona
-5. Buenos Aires
-6. México City
-7. Rome
-8. Tbilisi
-9. Santiago
-10. Lima
+2. Geneve
+3. Paris
+4. Amsterdam
+5. London
+6. Barcelona
+7. Berlin
+8. Buenos Aires
+9. México City
+10. Belgrade
+11. Rome
+12. Tbilisi
+13. Rio de Janeiro
+14. Santiago
+15. Lima
 
-Each city has its own skyline, its own traffic (bicycles in Copenhagen, double-deckers in London, mototaxis in Lima) and something new to learn: left-hand traffic, stop-and-go waves, and express lanes with a warning light.
+Each city has its own skyline, its own traffic (trams in Geneve, bicycles in Amsterdam, double-deckers in London, mototaxis in Lima) and something new to learn: left-hand traffic, stop-and-go waves, and express lanes with a warning light.
 
 ## How to play
 
@@ -29,7 +34,7 @@ Each city has its own skyline, its own traffic (bicycles in Copenhagen, double-d
 - In pairs, each player has three lives and a separate timer. A hit or timeout sends that player back to the start with a fresh clock. If either runs out of lives, retry together. Both must finish to earn the stamp.
 - Collect **three gold coins** in one city attempt to keep its treat. View your collection under **Treats** on the main menu. Select an earned treat for a close-up and a spin. Each coin earns 100 points. Stepping out of a lane just ahead of a bumper earns a **close-call** bonus.
 - In solo you get **three lives** per city and a clock on every crossing. Run out of lives and you retry that city.
-- **City Stars** represent their home cities. Look for one on the starting pavement. Tap or click the character within three seconds, or press **C** to earn an optional gold star. Each city has one star shared across solo and pairs. Open **Encounters** on the main menu to see the portraits you have collected. Replay a city for another chance. [Meet the ten City Stars](https://carlosrudriguez.github.io/walker/dev/visitors.html).
+- **City Stars** represent their home cities. Look for one on the starting pavement. Tap or click the character within three seconds, or press **C** to earn an optional gold star. Each city has one star shared across solo and pairs. Open **Encounters** on the main menu to see the portraits you have collected. Replay a city for another chance. [Meet the fifteen City Stars](https://carlosrudriguez.github.io/walker/dev/visitors.html).
 - Tap **Pause** or press **P** or **Esc** to pause. Switching apps or tabs pauses play automatically. Choose **Resume** when you return.
 - **M** mutes the sound. Progress and best score are saved in your browser.
 
@@ -42,8 +47,8 @@ The world is rendered in real 3D with [three.js](https://threejs.org) (vendored 
 | File | Purpose |
 | --- | --- |
 | `index.html`, `css/style.css` | Page, menus, HUD and layout |
-| `js/main.js` | Game loop, input, menus, saved progress |
-| `js/cities.js` | The ten levels: lanes, speeds, traffic mix, colours |
+| `js/main.js`, `js/progress.js` | Game loop, input, menus, saved progress |
+| `js/cities.js` | The fifteen levels: lanes, speeds, traffic mix, colours |
 | `js/team.js`, `js/team-ui.js`, `css/team.css` | [Pass-and-play](documentation/pass-and-play.md) rules and interface |
 | `js/world.js` | Game rules and simulation (no browser code) |
 | `js/gfx/stage.js` | The 3D stage: camera, light, sky, and everything that moves |
@@ -67,7 +72,7 @@ node tools/verify.mjs
 
 It searches for a safe route to every camera spot from a spread of starting moments, using a deliberately slow player with a safety margin, and fails if any city has become too tight for human play.
 
-To try a city directly, add `?city=7` (any number from 1 to 10) to the address.
+To try a city directly, add `?city=7` (any number from 1 to 15) to the address.
 
 ## Running locally
 

@@ -1,7 +1,10 @@
 // Field rows count from the cameras at the far edge. Rome uses its alleys
 // and piazzas. Lima's bridge users must step clear of the cycle path.
-const ROW = { copenhagen: 6, paris: 6, london: 6, barcelona: 5, buenosaires: 9,
-  mexico: 6, rome: 8, tbilisi: 5, santiago: 5, lima: 6 };
+const ROW = {
+  copenhagen: 6, geneve: 6, paris: 6, amsterdam: 8, london: 6,
+  barcelona: 5, berlin: 5, buenosaires: 9, mexico: 6, belgrade: 6,
+  rome: 8, tbilisi: 5, rio: 4, santiago: 5, lima: 6,
+};
 
 export function teamLayout(city) {
   if (city.id !== 'lima') return city;

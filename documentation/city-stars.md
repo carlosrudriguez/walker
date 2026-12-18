@@ -4,18 +4,23 @@ A **City Star** is a character who represents a city. Each City Star appears onc
 
 ## Meet the City Stars
 
-Open [the portrait sheet](../dev/visitors.html) on the local server to compare full and small sizes. The artwork in `js/gfx/visitors.js` consists of original SVG shapes. All ten City Stars stand still on the pavement. Only the star and its sparkle animate, unless reduced motion is enabled.
+Open [the portrait sheet](../dev/visitors.html) on the local server to compare full and small sizes. The artwork in `js/gfx/visitors.js` consists of original SVG shapes. All fifteen City Stars stand still on the pavement. Only the star and its sparkle animate, unless reduced motion is enabled.
 
 | City | City Star |
 | --- | --- |
 | Copenhagen | Little Mermaid |
+| Geneve | Watchmaker |
 | Paris | Édith Piaf |
+| Amsterdam | Anne Frank |
 | London | King's Guard |
 | Barcelona | Antoni Gaudí |
+| Berlin | Raver |
 | Buenos Aires | Carlos Gardel |
 | México City | Frida Kahlo |
+| Belgrade | Tito |
 | Rome | Roman centurion |
 | Tbilisi | Georgian dancer |
+| Rio de Janeiro | Samba dancer |
 | Santiago | Andean condor |
 | Lima | Alpaca |
 
@@ -28,4 +33,4 @@ Open [the portrait sheet](../dev/visitors.html) on the local server to compare f
 
 ## Checks
 
-Run `node tools/stars.test.mjs` for expiry, retry, save handling and City Star placement across ten cities, six field widths and both modes. With Walker running locally, run `node tools/stars-browser.mjs` for pause, handoff, drag rejection, keyboard, touch, mouse, storage failure and reload. It advances controlled frames and draws selected frames for screenshots. Set `CHROMIUM_PATH` to the installed browser if needed.
+Run `node tools/stars.test.mjs` for expiry, retry, save handling and City Star placement across fifteen cities, six field widths and both modes. With Walker running locally, run `node tools/stars-browser.mjs` for pause, handoff, drag rejection, keyboard, touch, mouse, storage failure and reload. It advances controlled frames and draws selected frames for screenshots. Set `CHROMIUM_PATH` to the installed browser if needed.

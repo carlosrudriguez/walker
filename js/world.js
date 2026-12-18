@@ -29,6 +29,7 @@ export const VTYPES = {
   beetle: { len: 1.3, h: 0.64 },
   van: { len: 1.9, h: 0.68 },
   bus: { len: 3.0, h: 0.76 },
+  tram: { len: 4.4, h: 0.75 },
   artic: { len: 4.4, h: 0.76 },
   truck: { len: 2.7, h: 0.74 },
   express: { len: 1.7, h: 0.66 },

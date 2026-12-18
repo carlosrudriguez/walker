@@ -4,7 +4,7 @@ Start here if you are an agent (or a person) about to work on this repository.
 
 ## What this is
 
-**Walker** is an original road-crossing arcade game for the browser. A tourist crosses ever busier roads in ten cities, from Copenhagen to Lima, photographing landmarks and collecting passport stamps. The world is a 3D low-poly diorama rendered with three.js; everything in it is built in code.
+**Walker** is an original road-crossing arcade game for the browser. A tourist crosses ever busier roads in fifteen cities, from Copenhagen to Lima, photographing landmarks and collecting passport stamps. The world is a 3D low-poly diorama rendered with three.js; everything in it is built in code.
 
 - Live: https://carlosrudriguez.github.io/walker/
 - Plain HTML, CSS and JavaScript modules. No build step, no framework, nothing to install to run it.
@@ -58,7 +58,7 @@ Everything lives in [`documentation/`](documentation/).
 | [city-stars.md](documentation/city-stars.md) | City Stars, gestures, collection, passport and tests |
 | [pass-and-play.md](documentation/pass-and-play.md) | Two-player rules, checkpoints, setup, handoffs and tests |
 | [gameplay.md](documentation/gameplay.md) | Rules: field, traffic, the walker, lives, clock, pick-ups, scoring, events |
-| [levels.md](documentation/levels.md) | The ten cities as levels, how difficulty rises, how to tune and verify |
+| [levels.md](documentation/levels.md) | The fifteen cities as levels, how difficulty rises, how to tune and verify |
 | [controls.md](documentation/controls.md) | Keyboard, swipe, tap and touch pad |
 | [interface.md](documentation/interface.md) | Title, city picker, HUD, arrival card, result screens, fonts, layout |
 | [art-guide.md](documentation/art-guide.md) | The look, scale, what the camera sees, the city art contract, the modelling toolkit, performance budget |
@@ -69,6 +69,7 @@ Everything lives in [`documentation/`](documentation/).
 | --- | --- |
 | `js/world.js` | [gameplay.md](documentation/gameplay.md) |
 | `js/cities.js` | [levels.md](documentation/levels.md) |
+| `js/progress.js` | [game-loop.md](documentation/game-loop.md) |
 | `js/main.js` | [game-loop.md](documentation/game-loop.md), [controls.md](documentation/controls.md), [interface.md](documentation/interface.md) |
 | `index.html`, `css/style.css`, `assets/fonts/` | [interface.md](documentation/interface.md) |
 | `js/gfx/stage.js`, `js/gfx/ground.js`, `js/gfx/fallback.js` | [rendering.md](documentation/rendering.md) |
