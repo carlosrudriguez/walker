@@ -4,7 +4,7 @@ import { savedStars } from './stars.js';
 import { cityStars, badge } from './star-ui.js';
 import { setupTeam, handoff } from './team-ui.js';
 import { CITIES } from './cities.js';
-import { Game, expressWarning, CENTER } from './world.js';
+import { Game, SOUVENIR_COST, expressWarning, CENTER } from './world.js';
 import { Stage, loadParts } from './gfx/stage.js';
 import { loadCity } from './gfx/cities/index.js';
 import { cellTop } from './gfx/ground.js';
@@ -20,12 +20,13 @@ function loadSave() {
     return {
       unlocked: Math.max(0, Math.min(CITIES.length - 1, s.unlocked | 0)),
       finished: !!s.finished,
+      souvenirs: CITIES.filter(c => Array.isArray(s.souvenirs) && s.souvenirs.includes(c.id)).map(c => c.id),
       best: s.best | 0,
       stars: savedStars(s.stars, CITIES),
       sound: s.sound !== false,
     };
   } catch {
-    return { unlocked: 0, finished: false, best: 0, stars: [], sound: true };
+    return { unlocked: 0, finished: false, best: 0, stars: [], souvenirs: [], sound: true };
   }
 }
 
@@ -84,6 +85,7 @@ function setMode(m) {
   drag = null;
   if (game?.team) held = null;
   if (m === 'ready') handoff(game);
+  if (m !== 'play') $('reward').replaceChildren();
   mode = m;
   show(m === 'play' ? null : m);
 }
@@ -127,9 +129,38 @@ function stampSvg(city, i) {
     + `</g></g></svg>`;
 }
 
-function buildPicker() {
+const collected = city => save.souvenirs.includes(city.id);
+
+// The strip is rendered from 24 views of the same model. Frame zero is the icon.
+function miniature(city) {
+  return `<span aria-hidden="true" class="miniature" style="background-image:url('assets/souvenirs/${city.id}.webp')"></span>`;
+}
+
+function inspectTreat(city) {
+  $('keepsake-city').textContent = city.name;
+  $('keepsake-name').textContent = city.treatName;
+  const spin = () => { $('keepsake-art').innerHTML = miniature(city); };
+  $('btn-spin').onclick = spin;
+  spin();
+  $('keepsake').showModal();
+}
+
+let rewardTimer;
+function revealTreat(city) {
+  const reward = $('reward');
+  reward.innerHTML = `${miniature(city)}<div><span>Treat collected</span><strong>${city.treatName}</strong></div>`;
+  clearTimeout(rewardTimer);
+  rewardTimer = setTimeout(() => reward.replaceChildren(), 2600);
+}
+
+function buildPicker(inventory = false) {
+  $('btn-route').setAttribute('aria-pressed', String(!inventory));
+  $('btn-treats').setAttribute('aria-pressed', String(inventory));
+  $('treat-count').textContent = save.souvenirs.length + ' / ' + CITIES.length;
   const picker = $('city-picker');
   picker.innerHTML = '';
+  picker.classList.toggle('inventory', inventory);
+  picker.setAttribute('aria-label', inventory ? 'Treat collection' : 'Choose a city');
   let stamps = 0;
   CITIES.forEach((city, i) => {
     const open = i <= save.unlocked;
@@ -137,20 +168,36 @@ function buildPicker() {
     if (done) stamps += 1;
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = `dest ${done ? 'is-done' : open ? 'is-next' : 'is-locked'}`;
     b.disabled = !open;
-    b.style.setProperty('--c', city.stamp);
-    b.style.setProperty('--r', tiltOf(i));
-    const mark = done ? stampSvg(city, i) : open ? `<span class="dest-code">${codeOf(city)}</span>` : icon('lock');
-    b.innerHTML = `<span class="dest-mark">${mark}</span>${badge(city.id, save.stars)}<span class="dest-name">${city.name}</span>`;
-    b.setAttribute('aria-label', done ? `${city.name}, stamped. Play it again` : open ? `Start in ${city.name}` : `${city.name}, locked`);
-    if (save.stars.includes(city.id)) b.setAttribute('aria-label', b.getAttribute('aria-label') + ', star collected');
-    b.addEventListener('click', () => chooseCity(i));
+    if (inventory) {
+      const owned = collected(city);
+      b.disabled = !owned && !open;
+      b.className = 'dest ' + (owned ? 'owned' : 'missing');
+      b.innerHTML = `<span class="dest-mark" aria-hidden="true">${miniature(city)}</span>
+        <span class="dest-name">${city.treatName}</span><span class="dest-name">${city.name}</span>`;
+      b.setAttribute('aria-label', `${city.name}, ${city.treatName}, ${owned ? 'collected' : 'missing'}. ${owned ? 'View treat' : open ? 'Play' : 'City locked'}`);
+    } else {
+      b.className = `dest ${done ? 'is-done' : open ? 'is-next' : 'is-locked'}`;
+      b.style.setProperty('--c', city.stamp);
+      b.style.setProperty('--r', tiltOf(i));
+      const mark = done ? stampSvg(city, i) : open ? `<span class="dest-code">${codeOf(city)}</span>` : icon('lock');
+      b.innerHTML = `<span class="dest-mark">${mark}</span>${badge(city.id, save.stars)}<span class="dest-name">${city.name}</span>`;
+      b.setAttribute('aria-label', done ? `${city.name}, stamped. Play it again` : open ? `Start in ${city.name}` : `${city.name}, locked`);
+      if (save.stars.includes(city.id)) b.setAttribute('aria-label', b.getAttribute('aria-label') + ', star collected');
+    }
+    b.addEventListener('click', () => {
+      if (inventory && collected(city)) inspectTreat(city);
+      else chooseCity(i);
+    });
     picker.appendChild(b);
   });
   $('menu-best').textContent = save.best ? fmt(save.best) : '\u2013';
   $('menu-stamps').textContent = `${stamps} / ${CITIES.length}`;
-  $('route-note').textContent = `★ ${save.stars.length} / ${CITIES.length} stars`;
+  const albumNote = save.souvenirs.length
+    ? 'Select a gold treat to see it up close'
+    : `Collect ${SOUVENIR_COST} coins in one city attempt to keep its treat`;
+  $('route-note').textContent = inventory ? albumNote
+    : `★ ${save.stars.length} / ${CITIES.length} stars`;
   $('btn-play-label').textContent = save.unlocked > 0 ? `Continue in ${CITIES[save.unlocked].name}` : 'Start in Copenhagen';
 }
 
@@ -256,7 +303,8 @@ function startCity(i, score) {
   $('intro-tip').textContent = city.tip;
   $('intro-from').textContent = i > 0 ? codeOf(CITIES[i - 1]) : 'HOME';
   $('intro-code').textContent = codeOf(city);
-  $('intro-souvenir').textContent = city.souvenir;
+  $('intro-goal').textContent = collected(city) ? 'Collected' : `Get ${SOUVENIR_COST} coins`;
+  $('intro-treat').innerHTML = miniature(city);
   $('intro-name').style.setProperty('--len', Math.max(7, city.name.length)); // long names shrink to fit
   introT = 2.3;
   setMode('intro');
@@ -321,6 +369,7 @@ function onClear() {
   const road = Math.max(0, game.score - startScore - 500 - lives);
   $('clear-title').textContent = game.team ? 'Both across!' : `${city.name}, stamped!`;
   $('clear-tally').innerHTML = `
+    <dt style="--i:0">${miniature(city)} ${city.treatName}</dt><dd style="--i:0">${collected(city) ? 'Collected' : `${game.coins}/${SOUVENIR_COST} coins`}</dd>
     <dt style="--i:0">On the road</dt><dd style="--i:0">+${fmt(road)}</dd>
     <dt style="--i:1">City bonus</dt><dd style="--i:1">+500</dd>
     <dt style="--i:2">Lives left (${remaining} × 200)</dt><dd style="--i:2">+${lives}</dd>
@@ -383,6 +432,12 @@ function handleEvents() {
         sfx.play('bump');
         break;
       case 'souvenir': {
+        const city = game.city;
+        if (e.coins === SOUVENIR_COST && !collected(city)) {
+          save.souvenirs.push(city.id);
+          persist();
+          revealTreat(city);
+        }
         sfx.play('souvenir');
         const s = cellScreen(e.col, e.row);
         fx.burst(s.x, s.y, ['#ffd84a', '#fff', '#f2b632'], 12);
@@ -454,6 +509,14 @@ function updateHud() {
       el.classList.toggle('current', active);
     });
   }
+  const owned = collected(city);
+  if (!owned) setText('hud-coins', game.coins + '/' + SOUVENIR_COST);
+  if (hudCache.owned !== owned) {
+    hudCache.owned = owned;
+    if (owned) $('hud-coins').innerHTML = miniature(city) + ' ✓';
+    $('hud-coins').classList.toggle('collected', owned);
+    $('hud-coins').title = city.treatName + (owned ? ' collected' : ` — collect ${SOUVENIR_COST} gold coins`);
+  }
   if (hudCache.lives !== game.lives) {
     hudCache.lives = game.lives;
     [...$('hud-lives').children].forEach((el, i) => el.classList.toggle('lost', i >= game.lives));
@@ -490,6 +553,7 @@ function confirm() {
 }
 
 window.addEventListener('keydown', (e) => {
+  if ($('keepsake').open) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   sfx.unlock();
   if (mode === 'setup' || (mode === 'menu' && e.target.type === 'radio')) {
@@ -565,6 +629,8 @@ for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
   });
 }
 
+$('btn-route').addEventListener('click', () => buildPicker());
+$('btn-treats').addEventListener('click', () => buildPicker(true));
 $('btn-play').addEventListener('click', () => chooseCity(save.unlocked));
 $('btn-ready').addEventListener('click', () => {
   game.team.ready = false;

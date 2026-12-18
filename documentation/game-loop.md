@@ -46,12 +46,14 @@ See the diagram in [architecture.md](architecture.md). Details worth knowing:
 `localStorage` key `walker.save.v1`:
 
 ```js
-{ unlocked: 0..9, finished: boolean, best: number, sound: boolean, stars: string[] }
+{ unlocked: 0..9, finished: boolean, best: number, sound: boolean, stars: string[], souvenirs: string[] }
 ```
 
 `unlocked` is the highest city index the player may start; `finished` is set after Lima. Reading and writing are wrapped in `try` so private browsing just plays without saving. If you change the shape, bump the key or migrate in `loadSave()`.
 
 `stars` holds unique city IDs shared by both modes. Collection saves immediately, even if the attempt later ends in a loss. `loadSave()` starts older saves with an empty collection and filters duplicates and unknown IDs. See [City Stars](city-stars.md).
+
+The Treats collection keeps the original `souvenirs` field and stores city IDs so existing saves retain their treats. Older saves start with an empty collection and retain their stamps and scores.
 
 ## Developer parameters
 

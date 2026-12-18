@@ -27,7 +27,7 @@ Each city has its own skyline, its own traffic (bicycles in Copenhagen, double-d
 - **Solo** players visit every glowing camera spot to finish a city.
 - **Two players** share a device. Choose your walkers and who starts. Take turns reaching a gold diamond, then take turns reaching any camera. Press Ready after each handoff. You can use the same camera.
 - In pairs, each player has three lives and a separate timer. A hit or timeout sends that player back to the start with a fresh clock. If either runs out of lives, retry together. Both must finish to earn the stamp.
-- Collect **souvenirs** for points. Stepping out of a lane just ahead of a bumper earns a **close-call** bonus.
+- Collect **three gold coins** in one city attempt to keep its treat. View your collection under **Treats** on the main menu. Select an earned treat for a close-up and a spin. Each coin earns 100 points. Stepping out of a lane just ahead of a bumper earns a **close-call** bonus.
 - In solo you get **three lives** per city and a clock on every crossing. Run out of lives and you retry that city.
 - **City Stars** represent their home cities. Look for one on the starting pavement. Tap or click the character within three seconds, or press **C** to earn an optional gold star. Each city has one star shared across solo and pairs. Replay a city for another chance. [Meet the ten City Stars](https://carlosrudriguez.github.io/walker/dev/visitors.html).
 - Tap **Pause** or press **P** or **Esc** to pause. Switching apps or tabs pauses play automatically. Choose **Resume** when you return.
@@ -37,7 +37,7 @@ Each city has its own skyline, its own traffic (bicycles in Copenhagen, double-d
 
 Plain HTML, CSS and JavaScript modules. There is no build step and nothing to install: GitHub Pages serves the repository root as it is.
 
-The world is rendered in real 3D with [three.js](https://threejs.org) (vendored in `vendor/`, MIT licence). Every model, from the Eiffel Tower to the mototaxis, is built in code, and all sounds are synthesised, so there are no model, image or audio files.
+The world is rendered in real 3D with [three.js](https://threejs.org) (vendored in `vendor/`, MIT licence). Every model, from the Eiffel Tower to the mototaxis, is built in code, and all sounds are synthesised. The menu and HUD reuse rendered views of the treat models from `assets/souvenirs/`.
 
 | File | Purpose |
 | --- | --- |

@@ -69,6 +69,7 @@
           <span class="heart"><svg viewBox="0 0 24 24" aria-hidden="true"><use class="heart-line" href="#i-heart"/><use class="heart-fill" href="#i-heart"/></svg></span>
           <span class="heart"><svg viewBox="0 0 24 24" aria-hidden="true"><use class="heart-line" href="#i-heart"/><use class="heart-fill" href="#i-heart"/></svg></span>
         </div>
+        <span id="hud-coins" role="status"></span>
         <div class="hud-clock" id="hud-clock" role="img" aria-label="Time left on this crossing">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
           <div id="hud-timer"><div id="hud-timer-fill"></div></div>
@@ -86,6 +87,7 @@
           <svg class="icon play" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg>
         </button>
       </div>
+      <div id="reward" role="status"></div>
     </header>
 
     <!-- Title -->
@@ -123,7 +125,11 @@
           </div>
         </div>
         <div class="paper route">
-          <div class="route-head"><span class="label">Your route</span><span class="label dim" id="route-note">Ten stamps to collect</span></div>
+          <div class="route-head">
+            <button class="label" id="btn-route" aria-pressed="true" aria-controls="city-picker">Your route</button>
+            <button class="label" id="btn-treats" aria-pressed="false" aria-controls="city-picker">Treats <span id="treat-count"></span></button>
+          </div>
+          <div class="label dim" id="route-note"></div>
           <div id="city-picker" class="picker" role="group" aria-label="Choose a city"></div>
         </div>
       </div>
@@ -146,8 +152,8 @@
           </li>
           <li>
             <span class="how-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bag"/></svg></span>
-            <div><b>Spot the City Stars</b>
-              <p>Tap or click a City Star or press <kbd>C</kbd> within three seconds. Earn one gold star per city. Souvenirs earn 100 points.</p></div>
+            <div><b>City Stars and treats</b>
+              <p>Tap or click a City Star or press <kbd>C</kbd> within three seconds. Collect three coins in a city attempt to keep its treat. Each coin earns 100 points.</p></div>
           </li>
           <li>
             <span class="how-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg></span>
@@ -177,9 +183,9 @@
           <div class="pass-stub" aria-hidden="true">
             <div class="pass-route"><span id="intro-from"></span><svg class="icon" viewBox="0 0 24 24"><use href="#i-arrow"/></svg><span id="intro-code"></span></div>
             <div class="stub-body">
-              <span class="label">Souvenir</span>
-              <span class="souvenir" id="intro-souvenir"></span>
-              <span class="label">+100 each</span>
+              <span class="label">Treat</span>
+              <span class="treat" id="intro-treat"></span>
+              <span class="label" id="intro-goal"></span>
               <span class="barcode"></span>
             </div>
           </div>
@@ -270,6 +276,13 @@
   </div>
 
 </div>
+<dialog class="paper" id="keepsake" aria-labelledby="keepsake-name">
+  <form method="dialog"><button class="icon-btn" aria-label="Close"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></form>
+  <div class="eyebrow" id="keepsake-city"></div>
+  <div id="keepsake-art"></div>
+  <h2 id="keepsake-name"></h2>
+  <button class="btn ghost small" id="btn-spin">Spin again</button>
+</dialog>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

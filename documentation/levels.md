@@ -8,7 +8,7 @@
 {
   id: 'london', name: 'London', country: 'United Kingdom', seed: 303,
   tip: 'They drive on the left. Look right first!',   // shown on the arrival card
-  souvenir: '☕', stamp: '#012169',                    // pick-up emoji, accent colour
+  treatName: 'Pint of beer', stamp: '#012169',              // album label and accent colour
   leftHand: true,                                      // optional, London only
   trafficSpeed: 0.80,                    // fraction of base vehicle speed
   time: 55, spots: 3,                                  // seconds per crossing, photo spots (3 or 4)

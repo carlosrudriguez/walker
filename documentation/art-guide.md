@@ -1,6 +1,6 @@
 # Walker 3D art guide
 
-Everything visual in the game is built in code with three.js (vendored in `vendor/`, imported as `three` through an import map). There are no model or image files. This guide is the contract every art module follows.
+Everything visual in the game is built in code with three.js (vendored in `vendor/`, imported as `three` through an import map). The ten treat models also have pre-rendered WebP strips for the interface. This guide is the contract every art module follows.
 
 Related pages: [city-art.md](city-art.md) (the ten cities), [vehicles.md](vehicles.md), [walker-and-props.md](walker-and-props.md), [rendering.md](rendering.md) (how the stage uses these modules) and [tooling.md](tooling.md) (the viewer and screenshot script).
 
@@ -189,3 +189,9 @@ Other viewer options: `t=12` (clock, for animation poses), `player=1&col=-2&row=
 Always check at least three screen shapes, because the field is different on each: `1280 800`, `1920 1080` and `390 844`.
 
 Screenshots are rendered in software, so each takes several seconds. Write your images to the scratch directory you are given, never into the repository.
+
+## Treat miniatures
+
+`dev/souvenirs.js` builds one low-poly model per city ID with the same geometry toolkit as the street scenes. Each transparent WebP in `assets/souvenirs/` contains 24 orthographic views at 15° intervals in one row. Frame zero is used as a still. CSS advances the background one frame per step during a spin. The game needs no additional renderer.
+
+After editing a model, start Walker and run `node dev/souvenirs.mjs` from the project root with Playwright available. Supply the port as an argument if different from 3000. Set `CHROMIUM_PATH` to use a system Chromium. Commit the updated strips alongside the model code. Playing the game needs no export step.

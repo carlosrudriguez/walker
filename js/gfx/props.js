@@ -2,18 +2,16 @@
 //
 // Contracts:
 //   createSpot(city)  -> { object, update(t, taken) }   photo spot, origin at the cell centre on the ground
-//   createItem(kind, city) -> { object, update(t) }     kind: 'souvenir' | 'heart'; city.souvenir is an emoji
+//   createItem(kind, city) -> { object, update(t) }     kind: 'souvenir' | 'heart'
 //   createWarning()   -> { object, update(t, strength) } roadside warning for an express lane, strength 0..1
 //
 // Each prop is at most four draw calls: a decal on the ground, one or two
-// models and a sparkle. Textures, geometry and materials are cached per colour
-// and emoji, so making a new item mid-game is cheap.
+// models and a sparkle. Textures, geometry and materials are cached per colour, so making a new item mid-game is cheap.
 
 import { THREE, Bake, G, canvasTex } from './kit.js';
 import { mergeGeometries, mergeVertices } from '../../vendor/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from '../../vendor/RoundedBoxGeometry.js';
 
-const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const TAU = Math.PI * 2;
 const AX = [Math.PI / 2, 0, 0]; // lays a cylinder along z, its top to the front
 // rounded box with a chosen number of corner segments (the kit's has three)
@@ -570,34 +568,9 @@ export function createSpot(city) {
 
 // ---------------------------------------------------------------- collectables
 
-let emojiOk = null;
-function emojiWorks(ch) {
-  if (emojiOk !== null) return emojiOk;
-  try {
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = 32;
-    const c = cv.getContext('2d', { willReadFrequently: true });
-    c.font = `24px ${EMOJI_FONT}`;
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillStyle = '#000';
-    c.fillText(ch, 16, 17);
-    const d = c.getImageData(0, 0, 32, 32).data;
-    let coloured = 0;
-    for (let i = 0; i < d.length; i += 4) {
-      if (d[i + 3] > 80 && Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 36) coloured++;
-    }
-    emojiOk = coloured > 10;
-  } catch (err) {
-    emojiOk = false;
-  }
-  return emojiOk;
-}
-
-// The face of the coin: a beaded border and the city's souvenir struck in
-// relief (a pale edge up and left, a shadow down and right, then gilded).
-function coinFaceTex(emoji) {
-  return cached(`coin:${emoji}`, () =>
+// The gold coin has a raised star. The city reward appears after three coins.
+function coinFaceTex() {
+  return cached('coin:star', () =>
     canvasTex(256, 256, (c, w) => {
       const r = w / 2;
       c.clearRect(0, 0, w, w);
@@ -652,43 +625,18 @@ function coinFaceTex(emoji) {
         c.drawImage(scratch('rgba(255,253,225,0.95)'), -w * 0.01, -w * 0.014);
         c.drawImage(scratch(null), 0, 0);
       };
-      if (emoji && emojiWorks(emoji)) {
-        relief((s) => {
-          s.font = `${Math.round(w * 0.56)}px ${EMOJI_FONT}`;
-          s.textAlign = 'center';
-          s.textBaseline = 'middle';
-          s.fillStyle = '#000';
-          s.fillText(emoji, r, r + w * 0.04);
-        });
-        // gild it: keep the picture's light and shade, take the coin's colour
-        c.save();
-        c.beginPath();
-        c.arc(r, r, r * 0.76, 0, TAU);
-        c.clip();
-        c.globalCompositeOperation = 'color';
-        c.globalAlpha = 0.72;
-        c.fillStyle = '#f5b21c';
-        c.fillRect(0, 0, w, w);
-        c.globalCompositeOperation = 'soft-light';
-        c.globalAlpha = 0.35;
-        c.fillStyle = '#fff2b0';
-        c.fillRect(0, 0, w, w);
-        c.restore();
-      } else {
-        // no emoji font: a star in relief keeps the coin handsome
-        relief((s) => {
-          s.translate(r, r + w * 0.02);
-          s.fillStyle = '#eda51c';
-          s.beginPath();
-          for (let i = 0; i < 10; i++) {
-            const a = -Math.PI / 2 + (i * Math.PI) / 5;
-            const rr = (i % 2 ? 0.25 : 0.58) * r;
-            s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr);
-          }
-          s.closePath();
-          s.fill();
-        });
-      }
+      relief((s) => {
+        s.translate(r, r + w * 0.02);
+        s.fillStyle = '#eda51c';
+        s.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const a = -Math.PI / 2 + (i * Math.PI) / 5;
+          const rr = (i % 2 ? 0.25 : 0.58) * r;
+          s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr);
+        }
+        s.closePath();
+        s.fill();
+      });
     }),
   );
 }
@@ -721,7 +669,7 @@ function coinFaceGeometry() {
   });
 }
 
-function createSouvenir(city) {
+function createCoin() {
   const object = new THREE.Group();
   const glowMat = decalMat(haloTex('#ffc21f', '#fff6c8'));
   const glow = new THREE.Mesh(groundQuad(1.05), glowMat);
@@ -734,10 +682,9 @@ function createSouvenir(city) {
   const coin = new THREE.Group();
   const body = new THREE.Mesh(coinBodyGeometry(), toyMat('coin', { roughness: 0.26, metalness: 0.5, self: 0.42, shine: 1.1 }));
   body.castShadow = true;
-  const emoji = city && city.souvenir;
   const faces = new THREE.Mesh(
     coinFaceGeometry(),
-    toyMat(`coinFace:${emoji}`, { map: coinFaceTex(emoji), roughness: 0.34, metalness: 0.3, self: 0.5, shine: 1.1 }),
+    toyMat('coinFace', { map: coinFaceTex(), roughness: 0.34, metalness: 0.3, self: 0.5, shine: 1.1 }),
   );
   coin.add(body, faces);
   tilt.add(coin);
@@ -839,7 +786,7 @@ function createHeart() {
 }
 
 export function createItem(kind, city) {
-  return kind === 'heart' ? createHeart() : createSouvenir(city);
+  return kind === 'heart' ? createHeart() : createCoin();
 }
 
 // ---------------------------------------------------------------- express-lane warning

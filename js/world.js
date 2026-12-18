@@ -392,6 +392,8 @@ function buildLayout(game, city, view) {
 
 // ---------- the game ----------
 
+export const SOUVENIR_COST = 3;
+
 export class Game {
   constructor(city, opts = {}) {
     if (opts.team) city = teamLayout(city);
@@ -420,6 +422,7 @@ export class Game {
     this.items = [];
     this.events = [];
     this.done = null;
+    this.coins = 0;
     this.crossing = 0;
     this.deaths = 0;
     this.heartGiven = false;
@@ -438,7 +441,7 @@ export class Game {
   snapshot() {
     return {
       taken: this.spots.map((s) => s.taken), lives: this.lives, score: this.score,
-      crossing: this.crossing, deaths: this.deaths, heartGiven: this.heartGiven, t: this.t,
+      coins: this.coins, crossing: this.crossing, deaths: this.deaths, heartGiven: this.heartGiven, t: this.t,
     };
   }
 
@@ -446,6 +449,7 @@ export class Game {
     this.spots.forEach((s, i) => (s.taken = !!c.taken[i]));
     this.lives = c.lives;
     this.score = c.score;
+    this.coins = c.coins;
     this.crossing = c.crossing;
     this.deaths = c.deaths;
     this.heartGiven = c.heartGiven;
@@ -603,7 +607,8 @@ export class Game {
         this.emit('heart', { col: it.col, row: it.row });
       } else {
         this.score += 100;
-        this.emit('souvenir', { col: it.col, row: it.row });
+        this.coins += 1;
+        this.emit('souvenir', { coins: this.coins, col: it.col, row: it.row });
       }
     }
     if (this.team?.leg === 1 && this.team.atStop(p)) {

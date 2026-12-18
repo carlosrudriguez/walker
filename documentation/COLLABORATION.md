@@ -128,6 +128,27 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Notes
 
+### 2026-12-18, Treats release integration
+- Integrated the updated Paris croissant and Buenos Aires choripán with City Stars, pass-and-play and the revised traffic speeds. Both players contribute to the same three-coin goal. The route and Treats tabs respect the selected mode.
+
+### 2026-12-18, Treats collection
+- Renamed the player-facing collection to Treats. The original save field and city IDs preserve existing collections. London has a pint of beer, Buenos Aires a choripán and Santiago a wine bottle.
+- Verified all ten counters and the browser test for loading, earning, inspecting and replaying a treat.
+
+### 2026-12-18, México City and Rome souvenir revisions
+- Replaced the folded taco with three tacos al pastor and a lime, and pizza with carbonara. Re-rendered only those two 24-frame strips. Checked four views and 48px icons, and ran the coin progress tests.
+
+### 2026-12-18, miniature souvenir art
+- Built the ten low-poly models in dev/souvenirs.js and rendered local 24-frame WebP strips. The album opens earned items in a spin viewer. Road coins carry a star and the first unlock shows the spinning reward above the road.
+- Inspected Chromium screenshots at 390×844 and 1280×800, including the Lima reveal on mobile. The Paris collection test covers saving, opening the viewer and replaying the spin. No physical device testing.
+
+### 2026-12-18, souvenir inventory
+- The third gold coin in a city attempt saves a unique souvenir immediately. Added the menu collection, HUD goal and city result. Paris now has the croissant. Chose a butter cookie for Copenhagen and ceviche for Lima.
+- Checked all ten city counters in Node and tested collection, reload and replay with Chromium. No physical device testing.
+
+### 2026-12-18, souvenir rules review
+- Checked all ten city icons and photo counts. Verified in Node that three souvenirs award 300 points, stay collected on a retry and refresh on a new crossing. No gameplay changes or outstanding work.
+
 ### 2026-12-18, traffic speed review
 
 The owner found Barcelona too difficult for city four. Applied the agreed speed reductions, from 5% in Copenhagen to 50% in Lima, across all traffic including custom streets and cycle paths. Layouts, gaps and clocks are unchanged. In an extra route check with 0.4 seconds per move and 0.2 cells of clearance, the original Barcelona and the six revised later cities all passed on all four screen shapes. Human comparison is still open.

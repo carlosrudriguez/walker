@@ -33,11 +33,11 @@ createWarning()         // { object, update(t, strength) }   strength 0..1
 ```
 
 - **Photo spot**: a pulsing pad with a small tripod camera in the city's accent colour. Once taken it becomes a little easel holding a Polaroid-style snapshot with a green tick. Origin is the cell centre on the ground; the stage sets it at the height of that cell (Rome's spots stand on piazza paving in the middle of the field).
-- **Souvenir**: a spinning gold coin with a milled rim, embossed with the city's emoji (`city.souvenir`) drawn on a canvas texture, and a shine that sweeps across it; a star is drawn underneath in case the device has no emoji font.
+- **Gold coin** (internal kind `souvenir`): a spinning gold coin with a milled rim, a raised star on the canvas texture and a shine that sweeps across it.
 - **Heart**: a glossy red heart, pulsing.
 - **Warning**: a striped post with a warning triangle and an amber beacon beside an express lane. Hidden at strength 0, faster and brighter towards 1.
 
-Textures are cached per colour and emoji, so creating an item mid-game is cheap.
+Textures are cached per colour, so creating an item mid-game is cheap.
 
 ## Working on them
 

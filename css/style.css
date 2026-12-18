@@ -773,7 +773,7 @@ kbd {
   padding: 0.4em 0.3em 0.6em;
 }
 .stub-body .label { font-size: max(9.5px, 0.62em); letter-spacing: 0.12em; }
-.souvenir { font-size: 2.3em; line-height: 1.15; }
+.treat { font-size: 2.3em; line-height: 1.15; }
 .barcode {
   width: 4.4em;
   height: 1.3em;
@@ -1150,4 +1150,124 @@ kbd {
 }
 @media (prefers-reduced-motion: no-preference) {
   #guest::after { animation: glint 0.35s infinite alternate; }
+}
+
+/* City coin goal and treat album */
+#hud-coins {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  color: var(--amber);
+  font: 800 16px/1 var(--display);
+}
+#hud-coins:not(.collected)::before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ffbd26;
+  border: 2px solid #ffe287;
+  box-shadow: inset 0 0 0 1px #c8820b;
+}
+@media (min-width: 681px) and (max-width: 900px) {
+  #hud-timer { width: 72px; }
+  .hud-label { display: none; }
+  .hud-chip { padding: 0 10px; gap: 7px; }
+}
+.route-head { gap: 0; padding: 0; }
+.route-head button.label {
+  flex: 1;
+  min-height: 36px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+.route-head button[aria-pressed="true"] {
+  color: var(--accent-lo);
+  box-shadow: inset 0 -3px currentColor;
+}
+#route-note { text-align: center; margin-bottom: 0.35em; }
+.inventory .dest::before { display: none; }
+.inventory .dest-name { min-height: 0; }
+.inventory .dest-name:last-child { margin-top: auto; font-weight: 500; }
+.inventory .owned .dest-mark {
+  background: #ffe6a1;
+  border: 3px double #bd831b;
+}
+.inventory .missing .dest-mark {
+  filter: grayscale(1);
+  opacity: 0.56;
+  border: 2px dashed currentColor;
+}
+.inventory .dest:disabled { cursor: default; }
+
+/* 24 equally spaced turntable frames. One background tile spans 24 icons. */
+.miniature {
+  display: inline-block;
+  width: 1.5em;
+  aspect-ratio: 1;
+  vertical-align: middle;
+  background-size: 2400% 100%;
+  filter: drop-shadow(0 2px 1px rgba(77, 36, 12, .22));
+}
+.inventory .miniature { width: 96%; }
+.treat .miniature { width: 1.25em; }
+#hud-coins .miniature { width: 1.45em; }
+@keyframes turntable {
+  to { background-position: calc(100% * 24 / 23) 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #keepsake-art .miniature, #reward .miniature { animation: turntable 1.3s steps(24); }
+}
+#reward:not(:empty) {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #101a30f5;
+  border: 1px solid #efbe5b;
+  box-shadow: 0 5px 18px #141e3d33;
+  border-radius: 16px;
+  padding: 3px 18px 3px 9px;
+  white-space: nowrap;
+  font: 700 17px/1.12 var(--display);
+}
+#reward .miniature { width: clamp(36px, 8vh, 68px); }
+#reward div span {
+  display: block;
+  color: var(--amber);
+  margin-bottom: 3px;
+  text-transform: uppercase;
+  font: 800 10px/1 var(--text);
+  letter-spacing: .12em;
+}
+#keepsake {
+  text-align: center;
+  padding: 32px 28px 22px;
+  border: none;
+  width: min(300px, 88vw);
+}
+#keepsake::backdrop { background: #081129b5; }
+#keepsake .icon-btn { position: absolute; top: 10px; right: 10px; }
+#keepsake-art {
+  margin: 20px auto 12px;
+  width: min(164px, 40vh);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 4px double #ce9135;
+  border-radius: 50%;
+  background: radial-gradient(#fff8d0, #ffdb82);
+}
+#keepsake-art .miniature { width: 94%; }
+#keepsake h2 { font: 800 28px/1.1 var(--display); }
+#btn-spin { margin: 18px auto 0; }
+@media (prefers-reduced-motion: reduce) {
+  #btn-spin { display: none; }
 }

@@ -55,7 +55,8 @@ Rome is laid out by `js/rome.js` (hooked in as `city.build`): it generates windi
 
 ## Pick-ups
 
-- Three **souvenirs** are placed on ordinary road cells at the start of each crossing (never on express lanes, crossings or decks).
+- Three **gold coins** are placed on ordinary road cells at the start of each crossing (never on express lanes, crossings or decks).
+- The third coin in one city attempt immediately saves the city treat, even if the player later runs out of lives. In pairs both players contribute to the same goal. Coins carry across photos, lives and screen changes. Restarting the city resets the counter. Extra coins still score, and each city has only one treat.
 - One **heart** per city can appear from the second crossing on, if a life has been lost. It restores a life.
 
 ## Scoring
@@ -63,14 +64,14 @@ Rome is laid out by `js/rome.js` (hooked in as `city.build`): it generates windi
 | Event | Points |
 | --- | --- |
 | Reaching a row for the first time in a crossing | 10 |
-| Souvenir | 100 |
+| Gold coin | 100 |
 | Close call: stepping out of a lane with an approaching bumper under 0.8 cells away | 50 |
 | Photo | 200 + 5 per second left on the clock |
 | City complete | 500 + 200 per life left |
 
 ## Events
 
-`game.events` is a list the shell drains every frame. Types: `hop`, `bump` (blocked move), `close`, `souvenir`, `heart`, `photo` (with `bonus`, `last`), `die` (with `cause`: `hit` or `time`), `spawn`, `clear`, `over`.
+`game.events` is a list the shell drains every frame. Types: `hop`, `bump` (blocked move), `close`, `souvenir` (gold coin with cumulative `coins`), `heart`, `photo` (with `bonus`, `last`), `die` (with `cause`: `hit` or `time`), `spawn`, `clear`, `over`.
 
 ## Changing the rules safely
 

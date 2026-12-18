@@ -7,7 +7,7 @@ Everything the player reads or presses that is not the 3D world: title screen, c
 The trip as travel documents. Live information sits on dark **departure-board glass** (HUD, title panel, pause, how-to). Things the traveller holds are **cream paper** (the boarding pass on arrival, passport pages for results, ink stamps for cities). Keep new screens inside this idea.
 
 - **Fonts** (self-hosted in `assets/fonts/`, both SIL Open Font Licence 1.1, licence texts alongside): Bricolage Grotesque Condensed for display, Figtree for text. Latin subset, loaded with `@font-face` and `font-display: swap`. No runtime requests to other sites.
-- **Icons** are inline SVG symbols at the top of `index.html` (`#i-sound`, `#i-pause`, `#i-lock`, and so on), used via `<use>`. Do not use emoji for interface icons; the city souvenir emoji is content and is fine.
+- **Icons** are inline SVG symbols at the top of `index.html` (`#i-sound`, `#i-pause`, `#i-lock`, and so on), used via `<use>`. Use the custom miniature artwork for treats.
 - **Colour and type tokens** are CSS custom properties on `:root` at the top of `style.css` (`--ink`, `--paper`, `--accent`, `--amber`, `--display`, `--text`, `--hud-h`, easing curves).
 - All text is British English.
 
@@ -45,7 +45,7 @@ The HUD is one row (56 px; 66 px on large desktops) or two rows on narrow screen
 ## Screens
 
 - **Title**: logo, pitch, solo or [two-player](pass-and-play.md) selection, primary button ("Start in Copenhagen" or "Continue in <city>"), best score, stamps collected, how-to. `buildPicker()` draws the route of ink stamps: stamped (completed), next (pulsing) and locked. The how-to panel swaps places with the title panel (`setHow`).
-- **Arrival** (`intro`): a boarding pass with "City 3 of 10", city, country, tip, three-letter code and souvenir. Shown for 2.3 s; it must stay compact and must not cover the walker at the bottom.
+- **Arrival** (`intro`): a boarding pass with "City 3 of 10", city, country, tip, three-letter code and treat. Shown for 2.3 s; it must stay compact and must not cover the walker at the bottom.
 - **City complete**: the stamp slams down (`stampSvg`), the score counts up (`countUp`).
 - **Game over** and **victory**: passport pages; the victory spread shows all ten stamps. Each gold star unlocks the corresponding [City Star](city-stars.md) portrait in the picker and victory spread. The route header shows the collection total.
 
@@ -60,3 +60,7 @@ Each result screen has a primary button (`PRIMARY` in `main.js`) that Enter and 
 1920×1080, 1280×800, 1024×768, 390×844 (phone upright) and 844×390 (phone landscape). No overflow or clipped text; touch targets at least 40 px; long names ("Buenos Aires", "México City") must fit. Respect `prefers-reduced-motion` (handled at the end of `style.css`).
 
 Recipes for forcing each screen in a test are in [tooling.md](tooling.md).
+
+## Treat collection
+
+The route panel switches between the city picker and a treat album. Grey icons show missing items. Gold backgrounds mark collected items. The HUD shows coin progress until the third coin, then the saved treat and a tick. A short spin appears below the HUD when a treat is earned for the first time. Select a gold treat in the album to inspect it and replay the spin. Reduced motion keeps the first frame and hides the replay button.
