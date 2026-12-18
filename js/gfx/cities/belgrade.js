@@ -1,3 +1,4 @@
+import { skyline } from './skyline.js';
 import { Bake, G, PROPS } from '../kit.js';
 import { arch, box, drum, beam, stone, ink, horizon, blocks, promenade, crossing, boats } from './streets.js';
 
@@ -42,6 +43,7 @@ function fortress(b) {
   b.add(G.ico(0.08), bronze, { at: [2.63, 3.2, -1.09] });
 }
 export default {
+  skyline: await skyline('belgrade', '#d57780', 1.42),
   env: {
     skyTop: '#f29781',
     skyBottom: '#ffe6b9',

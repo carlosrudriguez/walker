@@ -42,7 +42,7 @@ Each city has its own skyline, its own traffic (trams in Geneve, bicycles in Ams
 
 Plain HTML, CSS and JavaScript modules. There is no build step and nothing to install: GitHub Pages serves the repository root as it is.
 
-The world is rendered in real 3D with [three.js](https://threejs.org) (vendored in `vendor/`, MIT licence). Every model, from the Eiffel Tower to the mototaxis, is built in code, and all sounds are synthesised. The menu and HUD reuse rendered views of the treat models from `assets/souvenirs/`.
+The world is rendered in real 3D with [three.js](https://threejs.org) (vendored in `vendor/`, MIT licence). The roads, vehicles and walkers are built in code. Geneve, Amsterdam, Berlin, Belgrade and Rio combine illustrated skylines with 3D playfields. All sounds are synthesised. The menu and HUD reuse rendered views of the treat models from `assets/souvenirs/`.
 
 | File | Purpose |
 | --- | --- |

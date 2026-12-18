@@ -1,5 +1,37 @@
-import { Bake, G, PROPS, mulberry } from '../kit.js';
+import { skyline } from './skyline.js';
+import { THREE, Bake, G, PROPS, mulberry } from '../kit.js';
 import { box, drum, house, beam, ink, stone, horizon, promenade, tracks } from './streets.js';
+
+// Mist catches the light just above the crest of the Jet d’Eau.
+function spray(group, h) {
+  const rand = mulberry(36),
+    n = 132;
+  const positions = new THREE.BufferAttribute(new Float32Array(n * 3), 3);
+  const drops = Array.from({ length: n }, () => [rand(), rand() - 0.5, rand() * 24]);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', positions);
+  const mist = new THREE.Points(
+    geo,
+    new THREE.PointsMaterial({
+      size: 1.45,
+      sizeAttenuation: false,
+      color: '#f8ffff',
+      transparent: true,
+      opacity: 0.52,
+      depthWrite: false,
+      toneMapped: false,
+    })
+  );
+  mist.frustumCulled = false;
+  group.add(mist);
+  return (t) => {
+    drops.forEach(([start, x, y], i) => {
+      const u = (start + t * 0.49) % 1;
+      positions.setXYZ(i, 1115 - 768 + x * (9 + u * 54) - 12 * u * u, h - 18 - y - 132 * (2 * u - 1) ** 2, 1);
+    });
+    positions.needsUpdate = true;
+  };
+}
 
 function clock(b) {
   const x = 5.6,
@@ -13,6 +45,7 @@ function clock(b) {
   drum(b, '#f8b130', x, 0.35, z, 0.09, 0.09);
 }
 export default {
+  skyline: await skyline('geneve', '#4693d7', 1.8, spray),
   env: { skyTop: '#5cabe5', skyBottom: '#f1f7ff', ground: '#d3c9b7' },
   backdrop: horizon(['#b1cce6', '#7295b4'], true),
   field: tracks,

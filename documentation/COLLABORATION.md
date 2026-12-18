@@ -112,6 +112,8 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Decisions
 
+- Preserve the approved building detail with local skyline textures on the normal camera. Keep all movement, collision surfaces, traffic and collectibles independent of those textures.
+
 - Store individual stamp IDs so an expanded route can preserve old unlocks without awarding unplayed cities.
 
 - **2026-12-16: 3D diorama with three.js, fixed camera.** After the owner rejected the 2D look. A fixed camera at 47° keeps all twelve rows readable, which the game needs, while still showing the landmarks as real models behind the road. A camera that follows the walker was considered and rejected because the player must see every lane at once.
@@ -134,6 +136,10 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-18, illustrated skylines and street detail
+- Matched the five new skylines to the approved illustrations on the gameplay camera and kept the 3D field. Added Geneve spray, Berlin reflections, timber and steel bridges, houseboats and barges. Rio has a moving tram, planted median, beach and black-and-white stone waves across the promenades.
+- Checked desktop and emulated phone captures. In the developer viewer, load each size afresh. Free cameras show the procedural fallback models.
 
 ### 2026-12-18, fifteen-city route
 - Added five stops in both modes, with animated scenery, trams, portraits and spinning treats. Amsterdam has four cycle lanes, one car lane and five staggered bridges across two canals.

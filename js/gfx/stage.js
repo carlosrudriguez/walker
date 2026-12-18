@@ -307,9 +307,10 @@ export class Stage {
     this.scene.environmentIntensity = 0.55;
 
     this.cityPart = null;
-    if (gfx.build) {
+    const build = (!this.viewOverride && gfx.skyline) || gfx.build;
+    if (build) {
       try {
-        this.cityPart = gfx.build({ game, env, city: game.city, theme: game.city.theme });
+        this.cityPart = build({ game, env, city: game.city, theme: game.city.theme });
         if (this.cityPart && this.cityPart.object) this.band.add(this.cityPart.object);
       } catch (err) {
         console.error(`Building ${game.city.id} failed`, err);
@@ -472,6 +473,7 @@ export class Stage {
     this.dist = dist;
     this.anchor(dist, zNear);
     this.camBase.copy(cam.position);
+    this.cityPart?.fit?.(cam, this.width, this.height, this.insets.top);
     const fog = this.env.fog;
     this.scene.fog = new THREE.Fog(fog.color, dist * (1.25 - fog.amount * 0.5), dist * (4.2 - fog.amount * 2.6));
     // the stretch of ground on screen, for drawing traffic and fitting the shadows

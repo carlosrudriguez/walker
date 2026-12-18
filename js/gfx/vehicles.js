@@ -2560,14 +2560,18 @@ function buildTram({ body }, night) {
     const x = sign * 1.13;
     b.add(G.rbox(2.14, 0.69, 0.66, 0.095), body, { at: [x, 0.49, 0], mat: 'paint' });
     b.add(G.rbox(2.13, 0.38, 0.67, 0.06), trim, { at: [x, 0.595, 0] });
-    b.add(G.rbox(2.16, 0.09, 0.7, 0.04), trim, { at: [x, 0.85, 0] });
+    b.add(G.rbox(2.16, 0.09, 0.7, 0.04), night ? '#41435a' : trim, { at: [x, 0.85, 0] });
     b.add(G.box(0.64, 0.05, 0.44), SILVER, { at: [x, 0.92, 0] });
+    for (let j = -2; j <= 2; j++) b.add(G.box(0.033, 0.015, 0.404), TRIM, { at: [x + j * 0.099, 0.951, 0] });
     for (const side of [-1, 1]) {
+      b.add(G.box(2.08, 0.061, 0.027), night ? body : '#f1c870', { at: [x, 0.332, side * 0.325] });
+      b.add(G.box(2.095, 0.049, 0.022), TRIM, { at: [x, 0.17, side * 0.319] });
+      b.add(G.box(2.107, 0.039, 0.029), trim, { at: [x, 0.805, side * 0.327] });
       for (let i = -3; i <= 3; i++) {
         const door = i === sign * 2;
-        b.add(G.box(0.238, door ? 0.54 : 0.29, 0.018), GLASS, {
+        b.add(G.box(0.238, door ? 0.54 : 0.29, 0.018), night ? '#694037' : GLASS, {
           at: [x + i * 0.28, door ? 0.47 : 0.6, side * 0.34],
-          mat: 'glass',
+          mat: night ? 'lit' : 'glass',
         });
         if (door) b.add(G.box(0.025, 0.54, 0.023), trim, { at: [x + i * 0.28, 0.47, side * 0.35] });
         else if (side > 0) faceFigure(b, 'zp', [x + i * 0.28, 0.55, 0.355], 0.043, riderColours(i + 4), false);
@@ -2579,6 +2583,7 @@ function buildTram({ body }, night) {
     b.add(G.box(0.018, 0.29, 0.53), GLASS, { at: [sign * 2.2, 0.6, 0], mat: 'glass' });
   }
   b.add(G.box(0.14, 0.6, 0.61), TRIM, { at: [0, 0.49, 0] });
+  for (let i = -2; i <= 2; i++) b.add(G.box(0.025, 0.656, 0.651), '#52535c', { at: [i * 0.049, 0.51, 0] });
   for (const side of [-1, 1]) {
     const elbow = [0.55 + side * 0.32, 1.084, 0];
     limb(b, [0.55, 0.89, 0], elbow, 0.02, 0.02, TRIM);

@@ -1387,7 +1387,7 @@ export function buildGround(game, env, view, skip = new Set(), plain = {}) {
               const h1 = hsh(key(r, cc), 20 + lo);
               if (what === 'r' && step >= 0.1) {
                 const crossing = cell.zebraKerb || cell.style === 'island';
-                if (crossing || (hiMat !== 'grass' && h1 < 0.045)) {
+                if (crossing || (plain.paving !== false && hiMat !== 'grass' && h1 < 0.045)) {
                   // a dropped kerb: the stones dip to the road, with blister paving behind
                   const wd = cell.zebraKerb ? 0.5 : 0.36;
                   const za = zE;
@@ -1590,6 +1590,7 @@ export function buildGround(game, env, view, skip = new Set(), plain = {}) {
         if (p < 0.35) decal(2, 'grate', sceneX(c) + 0.5, z, 0.16, 0.09, { y, rot: up || dn ? 0 : Math.PI / 2 });
         else if (p < 0.6) decal(0, 'oil', x, z, 0.4, 0.35, { y, rot: q * 6, tint: grey(1, 0.22) });
       } else if (cell.k === 'walk') {
+        if (plain.paving === false && s.mat === 'pave') continue;
         // pavements, quays, promenades, piazzas, bridges
         if (p < 0.07) decal(2, 'coverR', x, z, 0.2, 0.2, { y });
         else if (p < 0.12) decal(2, 'cover', x, z, 0.13, 0.13, { y });

@@ -6,6 +6,12 @@ One file per city holds everything that makes it that city: light and weather, t
 
 `streets.js` shares the building, bridge, watercraft and track helpers used by the new cities.
 
+## Illustrated skylines
+
+Geneve, Amsterdam, Berlin, Belgrade and Rio use the approved skyline artwork in `assets/skylines/<id>.webp`. Each strip is 1536 pixels wide and ends before the playable kerb. Keep cameras, hedges, pickups, vehicles and the walker out of these textures. They all belong to the 3D field.
+
+`skyline.js` aligns the illustration to the far kerb, extends the sky above it and limits horizontal cropping on phones. The added mist in Geneve, Berlin lights and moving yellow Bondinho in Rio are separate scene objects. The normal camera uses the illustrations. Alternative camera angles and missing artwork use the procedural landmark models. Compare the gameplay camera at 1280 × 800 and 390 × 844 using separate page loads so that the field is built for each width.
+
 ## The fifteen cities
 
 | File | Mood (`night` / `wet` / `rain`) | Landmark band | In the field (`feature`, `field`) |

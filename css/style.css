@@ -1332,3 +1332,16 @@ kbd {
   .menu-wrap .menu-card { padding-block: 0.6em; }
   .menu-wrap .route { padding-block: 0.45em; }
 }
+
+/* Keep long destinations legible beside the score and both controls. */
+@media (max-width: 410px) {
+  .hud-left { gap: 6px; padding-inline: 9px; }
+  #hud-city { font-size: 15px; padding-left: 6px; letter-spacing: 0.02em; }
+}
+@media (max-width: 368px) {
+  .hud-right { gap: 4px; }
+  .hud-score { padding-inline: 8px; }
+  #hud-score { font-size: 17px; }
+  #hud-count { font-size: 12px; }
+  #hud-city { white-space: normal; font-size: 13px; line-height: 1.08; }
+}

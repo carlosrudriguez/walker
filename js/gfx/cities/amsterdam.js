@@ -1,3 +1,4 @@
+import { skyline } from './skyline.js';
 import { Bake, G, PROPS, mulberry } from '../kit.js';
 import { box, drum, house, stone, ink, horizon, promenade, crossing, boats } from './streets.js';
 
@@ -45,6 +46,7 @@ function canalHouse(b, x, z, h, c, style) {
   box(b, ink, x, y + 0.55, z + 0.41, 0.027, 0.15, 0.027);
 }
 export default {
+  skyline: await skyline('amsterdam', '#4396dc', 1.85),
   env: { skyTop: '#6cb1eb', skyBottom: '#ffedd1', water: '#287c88', ground: '#c7b5a5' },
   backdrop: horizon(),
   feature: crossing,

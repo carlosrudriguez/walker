@@ -1,19 +1,92 @@
-import { Bake, G } from '../kit.js';
+import { skyline } from './skyline.js';
+import { THREE, Bake, G, canvasTex, mulberry } from '../kit.js';
 import { box, drum, beam, stone, ink, blocks, horizon, promenade, tracks } from './streets.js';
 
+// A soft pool of coloured light broken into streaks by the wet tarmac.
+// Instance one surface per reflection so the beams cost one draw call.
+function platform(ctx) {
+  tracks(ctx);
+  const { field, bake: b } = ctx;
+  const map = canvasTex(128, 192, (c, w, h) => {
+    const rand = mulberry(7);
+    const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    g.addColorStop(0, '#ffffffaf');
+    g.addColorStop(0.53, '#ffffff48');
+    g.addColorStop(1, '#ffffff00');
+    c.scale(1, 1.5);
+    c.fillStyle = g;
+    c.translate(0, -32);
+    for (let i = 0; i < w; i++) {
+      c.globalAlpha = 0.5 + rand() * 0.5;
+      c.fillRect(rand() * 8 - 4, i + 32, w, 1.2);
+    }
+  });
+  const material = new THREE.MeshBasicMaterial({
+    map,
+    transparent: true,
+    opacity: 0.58,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    toneMapped: false,
+    fog: false,
+  });
+  const lights = new THREE.InstancedMesh(G.plane(1, 1), material, 24);
+  const mark = new THREE.Object3D();
+  mark.rotation.x = -Math.PI / 2;
+  let n = 0;
+  for (const r of [1, 6]) {
+    for (let i = -6; i < 6; i++) {
+      mark.position.set(6.5 + (i + 0.5) * 3.55, 0.026, field.z(r) + field.d * 0.5);
+      mark.scale.set(1.59, 3.5 * field.d, 1);
+      mark.updateMatrix();
+      lights.setMatrixAt(n, mark.matrix);
+      lights.setColorAt(n, new THREE.Color(i % 2 ? '#fa2291' : '#2769fc'));
+      n++;
+    }
+  }
+  // The platform stays open. Short strips of tactile paving and inset
+  // guide lights mark the boarding edge on each side of the tracks.
+  for (const s of [-1, 1]) {
+    const z = field.z(4) + s * (field.d * 0.5 + 0.167);
+    for (let i = -64; i <= 64; i++) {
+      const x = 6.5 + i * 0.36;
+      box(b, '#b28f61', x, 0.124, z, 0.337, 0.012, 0.161);
+      for (const j of [-1, 0, 1]) box(b, '#f6c46a', x + 0.1 * j, 0.134, z, 0.046, 0.009, 0.13);
+      if (i % 9 === 0) box(b, '#ffed97', x, 0.14, z, 0.27, 0.013, 0.083, null, 'glow');
+    }
+  }
+  return { object: lights };
+}
+
+function nightlife(group, h) {
+  const b = new Bake();
+  for (let i = -3; i <= 3; i++) box(b, '#ff7ee8', 6 * i, 2, 0, 2.6, 4, 1, null, 'glow');
+  const tubes = b.build({ castShadow: false });
+  tubes.position.set(1317 - 768, h - 258, 1);
+  group.add(tubes);
+  const beacon = new THREE.Mesh(G.ico(2.7, 1), new THREE.MeshBasicMaterial({ color: '#ffe7cd', toneMapped: false }));
+  beacon.position.set(1072 - 768, h - 10, 1);
+  group.add(beacon);
+  return (t) => {
+    tubes.scale.y = 1.45 + 1.36 * Math.sin(t * 5) ** 2;
+    beacon.visible = t % 2 < 0.25;
+  };
+}
+
 export default {
+  skyline: await skyline('berlin', '#392576', 1.53, nightlife),
   env: {
     skyTop: '#473694',
     skyBottom: '#ffab9c',
     ground: '#827693',
     night: 0.68,
     wet: 0.64,
-    sun: { color: '#f8c0af', intensity: 1.48, dir: [-0.44, 1, 0.42] },
-    hemi: { sky: '#c7baff', ground: '#9c829b', intensity: 1.32 },
+    sun: { color: '#f8c0af', intensity: 1.67, dir: [-0.44, 1, 0.42] },
+    hemi: { sky: '#dbd4ff', ground: '#9c829b', intensity: 1.32 },
     fog: { color: '#e6b9e7', amount: 0.23 },
   },
   backdrop: horizon(),
-  field: tracks,
+  field: platform,
   build() {
     const b = new Bake(),
       sand = '#e3bd81',

@@ -32,6 +32,7 @@ The simulation reports what happened by pushing plain objects onto `game.events`
 index.html              page, menus, HUD, inline SVG icons, import map for three.js
 css/style.css           all styling
 assets/fonts/           self-hosted fonts and their licences
+assets/skylines/        illustrated landmark bands for the five new stops
 js/main.js              game loop, input, menus, HUD, saved progress
 js/cities.js            the fifteen levels and each city's colours
 js/progress.js          passport stamps, legacy saves and next destination
@@ -45,7 +46,7 @@ js/gfx/vehicles.js      the thirteen vehicle models
 js/gfx/walker.js        the player character and its animation
 js/gfx/props.js         photo spots, souvenirs, hearts, warning signs
 js/gfx/fallback.js      plain stand-in models used if a real one fails
-js/gfx/cities/*.js      one file of 3D art per city, plus index.js (loader) and streets.js (shared scenery)
+js/gfx/cities/*.js      one file of 3D art per city, plus index.js (loader), streets.js (scenery) and skyline.js (illustrated backdrops)
 vendor/                 three.js r170 and two of its add-ons (MIT)
 tools/                  Node scripts: level verifier, play-through bot
 dev/                    viewer pages and a screenshot script for working on the art

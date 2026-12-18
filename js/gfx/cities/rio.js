@@ -1,5 +1,71 @@
+import { skyline } from './skyline.js';
 import { THREE, Bake, G, canvasTex, mulberry } from '../kit.js';
 import { arch, box, drum, beam, house, stone, ink, horizon, promenade } from './streets.js';
+
+// The miniature Santa Teresa tram runs on the aqueduct's own track.
+// Local coordinates on the backboard follow the artwork at 1536 pixels.
+function bondinho(group, h) {
+  const bay = canvasTex(240, 124, (c, w, d) => {
+    const water = c.createLinearGradient(0, 0, 0, d);
+    water.addColorStop(0, '#4fb5ce');
+    water.addColorStop(1, '#3fb6cf');
+    c.fillStyle = water;
+    c.fillRect(0, 0, w, d);
+    const random = mulberry(901);
+    for (let i = 0; i < 320; i++) {
+      c.fillStyle = i % 2 ? '#89e1e825' : '#158aaa14';
+      c.fillRect(random() * w, random() * d, random() * 18, 1 + random() * 2);
+    }
+    c.fillStyle = '#e9dcbd';
+    c.fillRect(0, 113, w, 11);
+    c.fillStyle = '#594938';
+    c.fillRect(0, 116, w, 8);
+    c.fillStyle = '#342e28';
+    c.fillRect(0, 119, w, 3);
+    c.fillStyle = '#36575e';
+    c.fillRect(0, 25, w, 2.6);
+  });
+  const behind = new THREE.Mesh(
+    new THREE.PlaneGeometry(120, 62),
+    new THREE.MeshBasicMaterial({ map: bay, toneMapped: false, fog: false })
+  );
+  behind.position.set(752 - 768, h - 194, 0.12);
+  group.add(behind);
+  const b = new Bake(),
+    yellow = '#ffbc0a',
+    edge = '#39291c';
+  for (const u of [-31, 31]) {
+    b.add(G.cyl(5.2, 5.2, 12, 16), ink, { at: [u, 5.1, 0], rot: [Math.PI / 2, 0, 0] });
+    box(b, edge, u, 5, 0, 24, 3, 12);
+  }
+  box(b, '#251e1c', 0, 6, 0, 95, 5, 14);
+  b.add(G.rbox(96, 24, 15, 2), yellow, { at: [0, 19, 0], mat: 'glow' });
+  box(b, ink, 0, 21, 7.6, 64, 21, 1);
+  for (let i = 0; i < 6; i++) {
+    const u = -26 + i * 10.4;
+    b.add(G.sphere(2.75, 9, 6), '#ecac73', { at: [u, 22, 9] });
+    b.add(G.dome(2.93, 9, 4), i % 2 ? edge : ink, { at: [u, 22.9, 9] });
+    box(b, ['#c45436', '#e8b982', '#43769c', '#e07b54'][i % 4], u, 15, 9, 6.6, 8, 3);
+    box(b, yellow, u + 5.2, 20.5, 10, 1.45, 22, 1.6, null, 'glow');
+  }
+  for (const s of [-1, 1]) {
+    box(b, '#456474', s * 39.5, 25, 8, 11, 9.2, 1);
+    box(b, yellow, s * 39.5, 25, 9, 1.5, 10, 1, null, 'glow');
+    box(b, edge, s * 38, 16, 8, 2, 3, 1);
+    box(b, yellow, s * 32, 21, 9, 2, 23, 1, null, 'glow');
+  }
+  b.add(G.rbox(98, 4, 18, 1.7), '#854720', { at: [0, 33, 0] });
+  box(b, yellow, 0, 30.6, 0, 99, 1.7, 18, null, 'glow');
+  box(b, edge, 0, 35.3, 0, 9, 4, 5);
+  beam(b, ink, [0, 37, 0], [-29, 50, 0], 0.87);
+  const car = b.build({ castShadow: false, receiveShadow: false });
+  group.add(car);
+  car.rotation.x = 0.115;
+  car.position.set(-27, h - 224, 10);
+  return (t) => {
+    car.position.x = -44 + 63 * Math.sin(0.41 * t);
+  };
+}
 
 function summit(b, x, z, h, r, rock) {
   const profile = [
@@ -118,13 +184,24 @@ function beach(b, object, field) {
       }
       for (let i = 0; i < w; i++) {
         const a = (i * 2 * Math.PI) / w;
-        const y = 106 + 6 * Math.sin(3 * a) + 2 * Math.cos(9 * a);
-        c.fillStyle = '#fffbe6';
-        c.fillRect(i, y - random() * 5, 1, 32);
-        c.fillStyle = '#55d5d2';
-        c.fillRect(i, y + random() * 3, 1, 32);
-        c.fillStyle = '#26a8bc';
-        c.fillRect(i, y + 10, 1, 32);
+        const y = 92 + 6 * Math.sin(3 * a) + 3 * Math.cos(9 * a) + 1.6 * Math.sin(31 * a);
+        c.fillStyle = '#f3bd77';
+        c.fillRect(i, y - 9, 1, 54);
+        c.fillStyle = '#e8dfad';
+        c.fillRect(i, y - 5, 1, 50);
+        c.fillStyle = '#6ad3c4';
+        c.fillRect(i, y + 2, 1, 48);
+        c.fillStyle = '#32b4bb';
+        c.fillRect(i, y + 11 + random() * 5, 1, 43);
+        c.fillStyle = '#13989f';
+        c.fillRect(i, y + 22 + Math.sin(7 * a) * 3, 1, 43);
+        c.fillStyle = '#fffbed';
+        c.fillRect(i, y - random() * 5, 1, 5 + random() * 6);
+        for (let j = 0; j < 10; j++) {
+          const foam = y + random() * random() * 33;
+          c.fillStyle = j % 2 ? '#ffffffad' : '#cef4dc70';
+          c.fillRect(i, foam, 1 + random() * 5, 1 + random() * 1.7);
+        }
       }
     },
     { repeat: [6, 1] }
@@ -137,10 +214,10 @@ function beach(b, object, field) {
   for (let i = -6; i < 6; i++) {
     const x = 6.5 + (i + 0.5) * 5;
     const colour = i % 2 ? '#df4032' : '#1974bd';
-    const z = field.z1 - 0.33 * field.d;
+    const z = field.z1 - 0.5 * field.d;
     const u = x + (i % 2 ? -0.56 : 0.56);
-    box(b, stone, u, 0.134, z - 0.19, 0.39, 0.008, 0.55);
-    for (let k = -2; k <= 2; k++) box(b, colour, u, 0.142, z - 0.19 + k * 0.11, 0.39, 0.006, 0.062);
+    box(b, stone, u, 0.134, z - 0.06, 0.39, 0.008, 0.55);
+    for (let k = -2; k <= 2; k++) box(b, colour, u, 0.142, z - 0.06 + k * 0.11, 0.39, 0.006, 0.062);
     drum(b, '#905234', x, 0.13, z, 0.017, 0.38);
     for (let k = 0; k < 10; k++) {
       const wedge = new THREE.CylinderGeometry(0.01, 0.33, 0.16, 1, 1, true, (k * Math.PI) / 5, Math.PI / 5);
@@ -149,41 +226,103 @@ function beach(b, object, field) {
   }
 }
 
-function mosaic({ game, field, bake }) {
-  const tex = canvasTex(
-    256,
-    128,
+// Build the bands stone by stone. Each course follows the same sine curve
+// so that the black basalt and cream limestone meet without a jagged seam.
+function calcada() {
+  const random = mulberry(349);
+  const map = canvasTex(
+    1024,
+    384,
     (c, w, h) => {
-      c.fillStyle = '#f6e6c4';
+      const course = 12,
+        length = 16;
+      const wave = (x) => 40 * Math.sin((Math.PI * 4 * x) / w);
+      c.fillStyle = '#aa9985';
       c.fillRect(0, 0, w, h);
-      c.strokeStyle = '#373842';
-      c.lineWidth = 37;
-      c.beginPath();
-      for (let i = -10; i <= w + 10; i++) c.lineTo(i, 64 + 30 * Math.sin((i * Math.PI * 2) / w));
-      c.stroke();
-      c.fillStyle = '#b2987970';
-      for (let i = 0; i < w; i += 7) c.fillRect(i, 0, 1, h);
-      for (let j = 0; j < h; j += 7) c.fillRect(0, j, w, 1);
+      for (let r = -4; r < 36; r++) {
+        const dark = (r + 28) % 16 < 7;
+        const shift = Math.floor(random() * length);
+        for (let i = -1; i < 64; i++) {
+          const x = i * length + shift,
+            y = course * r;
+          const grey = Math.floor(random() * (dark ? 25 : 23));
+          c.fillStyle = dark
+            ? 'rgb(' + (35 + grey) + ',' + (34 + grey) + ',' + (39 + grey) + ')'
+            : 'rgb(' + (251 - grey) + ',' + (235 - grey) + ',' + (206 - grey) + ')';
+          c.beginPath();
+          c.moveTo(x + 0.42, y + wave(x) + 0.54);
+          c.lineTo(x + length - 0.46, y + wave(x + length) + 0.5);
+          c.lineTo(x + length - 0.48, y + wave(x + length) + course - 0.53);
+          c.lineTo(x + 0.45, y + wave(x) + course - 0.5);
+          c.closePath();
+          c.fill();
+        }
+      }
     },
-    { repeat: [24, 1] }
+    { repeat: [15, 1] }
   );
+  return new THREE.MeshStandardMaterial({ map, roughness: 0.87 });
+}
+
+// Shallow flower beds follow the join between the two rows, clear of
+// the centres where walkers, coins and handoff diamonds are placed.
+function flowerBeds(b, field, z) {
+  const rand = mulberry(99);
+  for (let i = -7; i <= 7; i++) {
+    if (!i || Math.abs(i) * 3 > field.near + 2) continue;
+    const x = 6.5 + 3 * i;
+    b.add(G.cyl(0.5, 0.52, 0.036, 22), '#ad9172', { at: [x, 0.15, z], scale: [1.48, 1, 0.626] });
+    b.add(G.cyl(0.5, 0.51, 0.012, 22), '#fff3cd', { at: [x, 0.171, z], scale: [1.46, 1, 0.61] });
+    b.add(G.cyl(0.5, 0.5, 0.012, 22), '#485733', { at: [x, 0.179, z], scale: [1.29, 1, 0.491] });
+    for (let k = -2; k <= 2; k++) {
+      const u = x + k * 0.226;
+      for (let j = 0; j < 9; j++) {
+        const a = j * 2.39996;
+        b.add(G.ico(1, 0), ['#336738', '#739726', '#427b34', '#98b44a'][j % 4], {
+          at: [u + Math.cos(a) * 0.105, 0.194, z + Math.sin(a) * 0.114],
+          scale: [0.132, 0.036, 0.061],
+          rot: [0, -a, 0],
+          mat: 'flat',
+        });
+      }
+      for (let j = 0; j < 4; j++) {
+        b.add(G.ico(0.05, 0), k % 2 ? '#ff5726' : '#ffd632', {
+          at: [u + rand() * 0.152 - 0.076, 0.235, z + rand() * 0.19 - 0.095],
+          scale: [1, 0.64, 1],
+        });
+      }
+    }
+  }
+}
+
+function mosaic({ game, field, bake }) {
   const object = new THREE.Group(),
-    mat = new THREE.MeshStandardMaterial({ map: tex });
+    mat = calcada();
   for (const row of game.rows) {
-    if (row.style !== 'copacabana') continue;
-    const tile = new THREE.Mesh(new THREE.PlaneGeometry(60, field.d), mat);
+    if (row.kind !== 'safe' || game.rows[row.row - 1].kind === 'safe') continue;
+    const pair = game.rows[row.row + 1].kind === 'safe';
+    const promenade = pair || row.style === 'copacabana';
+    const tile = new THREE.Mesh(G.plane(60, field.d * (pair ? 2 : 1) - (pair ? 0.2 : 0.14)), mat);
+    // A narrow pavement has room for a single complete wave.
+    if (!promenade) {
+      const uv = tile.geometry.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * 0.5);
+    }
     tile.rotation.x = -Math.PI / 2;
-    tile.position.set(6.5, 0.129, field.z(row.row));
+    tile.position.set(6.5, 0.134, field.z(row.row) + (pair ? field.d / 2 : 0));
     tile.receiveShadow = true;
     object.add(tile);
+    if (pair) flowerBeds(bake, field, tile.position.z);
   }
   beach(bake, object, field);
   return { object };
 }
 
 export default {
+  skyline: await skyline('rio', '#3190d9', 1.29, bondinho),
   env: { skyTop: '#318fda', skyBottom: '#b2e6f4', ground: '#eedbb6' },
   backdrop: horizon(['#89b4c5', '#478b99']),
+  plain: { paving: false },
   field: mosaic,
   build() {
     const b = new Bake(),
