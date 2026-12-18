@@ -64,6 +64,7 @@ The owner's brief is in [level-review.md](level-review.md).
 Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ### Not yet verified by anyone
+- [ ] **Mobile pause on a real phone.** Try repeated sideways and downward drags, then switch apps and return. Only switching apps should pause play (2026-12-18).
 - [ ] **Human play-test of difficulty.** The curve is a solver's estimate (see `levels.md`). Needs a person to say which cities are too easy or too cruel.
 - [ ] **Frame rate on real phones and tablets.** Scenes are heavy (up to about 270,000 triangles). Only software rendering has been seen.
 - [ ] **Safari and Firefox.** Only Chromium has been run. The import map needs Safari 16.4 or later.
@@ -121,6 +122,12 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-18, mobile pause
+
+- Adapted the focus handling to the continuous drag controls on main. A brief window blur no longer interrupts a drag or pauses play on phones. Hiding the page still pauses play.
+- Added regression coverage in `tools/touch.mjs` for simulated blur and page visibility changes. The original gesture has not been observed on a physical phone.
+- Chromium passed the touch, keyboard, desktop blur and two-player checks. All ten route checks passed. The solo browser runs cleared Copenhagen and Lima without losing a life.
 
 ### 2026-12-17, roadmap consolidation
 

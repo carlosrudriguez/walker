@@ -14,7 +14,7 @@ In [pass-and-play](pass-and-play.md), use Tab between option groups and the arro
 | P, Esc | Pause and resume (on the title screen, Esc closes how-to) |
 | M | Sound on and off |
 
-Browser key repeat is ignored (`e.repeat`); the game does its own repeat in `step()` using `held` and `holdT`, so the pace matches the hop time on every system. Keys combined with Ctrl, Alt or Cmd are left to the browser. Losing window focus pauses the game.
+Browser key repeat is ignored (`e.repeat`); the game does its own repeat in `step()` using `held` and `holdT`, so the pace matches the hop time on every system. Keys combined with Ctrl, Alt or Cmd are left to the browser. Losing window focus clears any held direction.
 
 ## Touch
 
@@ -23,6 +23,12 @@ Drag anywhere on the scene with one finger or a pen. A movement of 16 CSS pixels
 Only the primary pointer controls the walker. Release, cancellation, lost capture, a change of mode or field, a hit or a photo ends the gesture. Start a fresh drag after resuming.
 
 Mouse clicks on the scene do nothing; the mouse is for buttons.
+
+## Automatic pause
+
+A brief loss of window focus leaves play running during a drag or on a device whose primary pointer is coarse, such as a phone. On a desktop with a mouse, losing focus outside a drag pauses play.
+
+Hiding the page pauses play on every device. Switching back leaves the game paused. Choose **Resume** and start a fresh drag or key press to move.
 
 ## Sound unlock
 

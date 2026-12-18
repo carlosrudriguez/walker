@@ -563,8 +563,12 @@ $('btn-sound').addEventListener('click', () => {
   toggleSound();
 });
 window.addEventListener('blur', () => {
-  if (game?.team) held = null;
-  if (mode === 'play') togglePause();
+  held = null;
+  // A touch gesture can briefly blur the window while the game stays visible.
+  if (mode === 'play' && !drag && !window.matchMedia('(pointer: coarse)').matches) togglePause();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && mode === 'play') togglePause();
 });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 

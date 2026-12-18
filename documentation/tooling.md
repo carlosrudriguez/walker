@@ -83,4 +83,4 @@ Not verified by anyone yet: real phones and tablets, frame rate on real hardware
 
 Run `node tools/collisions.test.mjs` to check bumper positions in both traffic directions on stretched and ordinary roads.
 
-Start the local server and run `node tools/touch.mjs http://127.0.0.1:3000` for Chromium touch emulation. This checks taps, drags, reversals, extra fingers, cancellation, pause, focus loss and keyboard input. Both this script and the play-through accept `CHROMIUM_PATH` for a locally installed Chromium executable.
+Start the local server and run `node tools/touch.mjs http://127.0.0.1:3000` for Chromium touch emulation. This checks taps, drags, reversals, extra fingers, cancellation, manual pause, simulated focus loss during and after a drag, automatic pause when the page is hidden and keyboard input. Both this script and the play-through accept `CHROMIUM_PATH` for a locally installed Chromium executable.

@@ -29,7 +29,8 @@ Each city has its own skyline, its own traffic (bicycles in Copenhagen, double-d
 - In pairs, each player has three lives and a separate timer. A hit or timeout sends that player back to the start with a fresh clock. If either runs out of lives, retry together. Both must finish to earn the stamp.
 - Collect **souvenirs** for points. Stepping out of a lane just ahead of a bumper earns a **close-call** bonus.
 - In solo you get **three lives** per city and a clock on every crossing. Run out of lives and you retry that city.
-- **P** or **Esc** pauses, **M** mutes. Progress and best score are saved in your browser.
+- Tap **Pause** or press **P** or **Esc** to pause. Switching apps or tabs pauses play automatically. Choose **Resume** when you return.
+- **M** mutes the sound. Progress and best score are saved in your browser.
 
 ## How it is built
 

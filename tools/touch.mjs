@@ -35,6 +35,8 @@ try {
   await check(0);
   await touch('Move', [245, 600]);
   await check(1);
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  assert.equal(await page.evaluate(() => walker.mode), 'play');
   await touch('Move', [290, 600]);
   await check(2);
   await touch('Move', [250, 600]);
@@ -47,10 +49,20 @@ try {
   await touch('Move', [370, 780]);
   await touch('End');
   await check(0);
-  for (const pause of ['key', 'blur']) {
+  await touch('Start', [200, 600]);
+  await touch('Move', [200, 650]);
+  await touch('End');
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  assert.equal(await page.evaluate(() => walker.mode), 'play');
+  for (const pause of ['key', 'hidden']) {
     await touch('Start', [200, 600]);
     if (pause === 'key') await page.keyboard.press('p');
-    else await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    else await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+      delete document.hidden;
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
     assert.equal(await page.evaluate(() => walker.mode), 'pause');
     await page.keyboard.press('p');
     await touch('Move', [260, 600]);
