@@ -40,7 +40,7 @@ try {
   assert.equal(await text('btn-play-label'), 'Continue in Geneve');
   const save = await page.evaluate(() => localStorage.getItem('walker.save.v1'));
   await click('#btn-encounters');
-  await page.selectOption('#language', 'es-MX');
+  await page.selectOption('#language', { label: 'Español' });
   await checkLanguage('es-MX');
   assert.equal(await page.evaluate(() => localStorage.getItem('walker.save.v1')), save);
   assert.equal(await text('btn-play-label'), 'Continuar en Ginebra');

@@ -1,6 +1,6 @@
 # Localisation
 
-The language control beside **How to play** opens the browser’s own list of language names. Each option uses its own language. The current options are **English** (British English, `en-GB`) and **Español (México)** (`es-MX`). Walker keeps its name in every language.
+The language control beside **How to play** opens the browser’s own list of language names. Each option uses its own language. The current options are **English** (British English, `en-GB`) and **Español** (`es-MX`). Walker keeps its name in every language.
 
 The title card updates as soon as a player chooses a language. The active album, play mode and two-player choices stay selected. The browser remembers the locale in `walker.language`, separately from `walker.save.v1`. A new player always starts in English, regardless of browser settings. Missing, unsupported and unreadable preferences also give English. If storage is blocked, switching still works until the page closes or reloads.
 

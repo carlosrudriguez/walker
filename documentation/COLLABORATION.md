@@ -153,6 +153,9 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Notes
 
+### 2026-12-19, Spanish language label
+- Shortened the picker option to **Español**. Existing choices still use `es-MX`. Checked the label on desktop and phone layouts in Chromium, including selection by name and an offline reload.
+
 ### 2026-12-19, Mexican Spanish localisation
 - Added a language selector beside How to play, localised all fifteen cities and both modes, and included both languages in the offline copy. See [localisation.md](localisation.md) for the catalogue and instructions for adding languages.
 - Checked the routes, unit tests and automated play-throughs of Copenhagen and Belgrade. Inspected desktop and phone captures in Chromium and tested switching languages, blocked storage, saved progress, offline reloads, albums and both modes. Physical devices and other browsers remain untested.

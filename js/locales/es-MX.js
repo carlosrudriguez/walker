@@ -2,7 +2,7 @@ export default {
   locale: 'es-MX',
   manifest: 'manifest.es-MX.webmanifest',
   code: 'ES',
-  label: 'Español (México)',
+  label: 'Español',
   messages: {
     language: 'Idioma',
     description: 'Walker: cruza las calles más transitadas de 15 ciudades, de Copenhague a Lima.',
