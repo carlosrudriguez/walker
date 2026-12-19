@@ -13,7 +13,7 @@ try {
   page.on('pageerror', e => errors.push(e.message));
   await page.goto((process.argv[2] || 'http://127.0.0.1:3000') + '/?city=1&debug');
   await page.waitForFunction(() => window.walker);
-  await page.keyboard.press('Enter');
+  await page.touchscreen.tap(200, 600);
   await page.waitForFunction(() => walker.mode === 'play');
   const session = await page.context().newCDPSession(page);
   const touch = (type, ...points) => session.send('Input.dispatchTouchEvent', {

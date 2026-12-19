@@ -87,6 +87,7 @@ export default {
     starHint: 'Tap a City Star or press C to collect a portrait',
     stars: '★ {count} / {total} stars',
     continue: 'Continue in {city}',
+    dismissIntro: 'Tap anywhere or press any key',
     cityCount: 'City {n} of {total}',
     home: 'HOME',
     collected: 'Collected',

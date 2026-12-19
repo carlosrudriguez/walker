@@ -88,6 +88,7 @@ export default {
     starHint: 'Tocca una stella della città o premi C per ottenere il ritratto',
     stars: '★ {count} / {total} stelle',
     continue: 'Riprendi da {city}',
+    dismissIntro: 'Tocca lo schermo o premi un tasto',
     cityCount: 'Città {n} di {total}',
     home: 'CASA',
     collected: 'Ottenuta',

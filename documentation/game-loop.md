@@ -19,7 +19,7 @@ The page restores the [language preference](localisation.md) from `walker.langua
 | `menu` | A demo game (traffic only, no walker) behind the title | `#screen-menu` |
 | `setup` | Demo behind the [pass-and-play](pass-and-play.md) form | `#screen-setup` |
 | `ready` | Both clocks and traffic frozen | `#screen-ready` |
-| `intro` | Traffic flows, the arrival card shows for 2.3 s (any move or Enter skips it) | `#screen-intro` |
+| `intro` | Traffic and the timer stay frozen until a tap, click or key press | `#screen-intro` |
 | `play` | The game | none |
 | `pause` | Nothing | `#screen-pause` |
 | `clear` | Traffic flows behind the result | `#screen-clear` |
@@ -31,6 +31,7 @@ The page restores the [language preference](localisation.md) from `walker.langua
 ## Flow
 
 - `startCity(i, score)` builds a `Game`, hands it to the stage (`setGame`), fills the arrival card and enters `intro`.
+- `dismissIntro()` starts solo play or shows the first player's Ready screen in pass-and-play.
 - When `game.done === 'clear'`: `onClear()` updates the save, then shows the city-complete screen, or the victory screen when the passport fills. "Next" carries the score to the following destination. After Lima it offers any missing stops.
 - When `game.done === 'over'`: `onOver()`. "Try again" restarts the same city with the score the player arrived with (`startScore`) and fresh lives.
 

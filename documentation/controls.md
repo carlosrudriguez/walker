@@ -2,6 +2,8 @@
 
 Movement and confirmation use `move(dir)` (which forwards to `game.input(dir)` while playing) or `confirm()` (the current screen's primary action).
 
+At each arrival, tap or click anywhere or press any key to dismiss the boarding pass. The game consumes that input, so the walker stays still and shortcuts need a fresh press.
+
 In [pass-and-play](pass-and-play.md), use Tab between option groups and the arrow keys within each group. Escape returns from setup. Ready starts each turn with a fresh key press or drag required for movement.
 
 ## Language selection
@@ -16,7 +18,7 @@ Enter or Space confirms a choice. Escape returns to the button. Tab, tapping out
 | --- | --- |
 | Arrow keys, W A S D | Move one cell |
 | Hold a direction | Repeats after 0.2 s, then every 0.11 s (one hop) |
-| Enter, Space | Confirm: skip the arrival card, or press the screen's primary button |
+| Enter, Space | Press the screen's primary button |
 | P, Esc | Pause and resume (on the title screen, Esc closes how-to) |
 | C | Collect a gold star while a [City Star](city-stars.md) is visible |
 | M | Sound on and off |
@@ -43,4 +45,4 @@ Browsers only allow audio after a gesture, so every key press, touch and button 
 
 ## Adding a control
 
-Route it through `move()` or `confirm()` rather than calling the game directly, so modes are respected (for example, a move during the arrival card skips the card instead of moving). If you add a gamepad, poll it in `step()` next to the key-repeat code.
+Handle the boarding pass with `dismissIntro()` before processing movement or shortcuts. Route other input through `move()` or `confirm()` so modes are respected. If you add a gamepad, poll it in `step()` next to the key-repeat code.

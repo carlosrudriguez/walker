@@ -40,7 +40,14 @@ try {
         document.getElementById('team-form').requestSubmit();
       });
     } else await key('Enter');
-    await tick(48);
+    const arrival = () => page.evaluate(() => [walker.mode, walker.game.t, walker.game.timeLeft, walker.save.sound]);
+    const initial = await arrival();
+    assert.equal(initial[0], 'intro');
+    await tick(100); // Five seconds, well past the former automatic dismissal.
+    assert.deepEqual(await arrival(), initial);
+    if (team) await page.touchscreen.tap(10, 830);
+    else await key('m');
+    assert.equal((await arrival())[3], initial[3]);
     if (team) await key('Enter');
     assert.equal(await page.evaluate(() => walker.mode), 'play');
     for (let i=0; i<13 && !await guest.isVisible(); i++) await tick(10);

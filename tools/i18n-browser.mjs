@@ -12,7 +12,7 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
-  // Keep transitions under test control, including the brief arrival card.
+  // Keep transitions under test control.
   await page.addInitScript(() => {
     if (!localStorage.getItem('walker.save.v1')) {
       localStorage.setItem('walker.save.v1', JSON.stringify({

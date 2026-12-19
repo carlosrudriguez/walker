@@ -88,6 +88,7 @@ export default {
     starHint: 'Touche une célébrité ou appuie sur C pour obtenir son portrait',
     stars: '★ {count} / {total} étoiles',
     continue: 'Continuer à {city}',
+    dismissIntro: 'Touche l’écran ou appuie sur une touche',
     cityCount: 'Ville {n} sur {total}',
     home: 'DÉPART',
     collected: 'Obtenue',

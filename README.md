@@ -45,6 +45,7 @@ Each city has its own skyline, its own traffic (trams in Geneve, bicycles in Ams
 
 ## How to play
 
+- **Start a city** by tapping anywhere or pressing any key to dismiss the boarding pass. Traffic and the timer wait for you.
 - **Move** with the arrow keys or WASD. On a phone, drag anywhere on the field to move. Keep dragging to turn or reverse. Lift to stop.
 - **Solo** players visit every glowing camera spot to finish a city.
 - **Two players** share a device. Choose your walkers and who starts. Take turns reaching a gold diamond, then take turns reaching any camera. Press Ready after each handoff. You can use the same camera.

@@ -53,7 +53,6 @@ let mode = 'menu';
 let game = null;
 let cityIndex = 0;
 let startScore = 0;
-let introT = 0;
 let clock = 0;
 let lastTick = 0;
 let sirenOn = false;
@@ -63,7 +62,7 @@ let holdT = 0;
 const SCREENS = ['menu', 'setup', 'ready', 'intro', 'pause', 'clear', 'over', 'win'];
 
 // The button a screen leads with: Enter and Space press it.
-const PRIMARY = { ready: 'btn-ready', menu: 'btn-play', clear: 'btn-next', over: 'btn-retry', win: 'btn-win-menu', pause: 'btn-resume' };
+const PRIMARY = { intro: 'btn-intro', ready: 'btn-ready', menu: 'btn-play', clear: 'btn-next', over: 'btn-retry', win: 'btn-win-menu', pause: 'btn-resume' };
 
 function show(name) {
   for (const s of SCREENS) $(`screen-${s}`).classList.toggle('hidden', s !== name);
@@ -335,7 +334,6 @@ function startCity(i, score) {
   $('intro-goal').textContent = collected(city) ? t('collected') : t('getCoins', { cost: SOUVENIR_COST });
   $('intro-treat').innerHTML = miniature(city);
   $('intro-name').style.setProperty('--len', Math.max(7, name.length)); // long names shrink to fit
-  introT = 2.3;
   setMode('intro');
   // restart the entrance animation
   const card = document.querySelector('.intro-card');
@@ -593,17 +591,28 @@ const KEY_DIR = {
 
 function move(dir) {
   if (mode === 'play') game.input(dir);
-  else if (mode === 'intro') introT = Math.min(introT, 0.05);
 }
 
 function confirm() {
-  if (mode === 'intro') introT = 0;
-  else if (mode === 'menu' && howOpen) setHow(false);
+  if (mode === 'menu' && howOpen) setHow(false);
   else if (PRIMARY[mode]) $(PRIMARY[mode]).click();
 }
 
+function dismissIntro() {
+  sfx.unlock();
+  if (game.team) game.team.ready = true;
+  setMode(game.team ? 'ready' : 'play');
+}
+
+$('screen-intro').addEventListener('click', dismissIntro);
+
 window.addEventListener('keydown', (e) => {
   if ($('app').inert || $('keepsake').open) return;
+  if (mode === 'intro') {
+    e.preventDefault();
+    if (!e.repeat) dismissIntro();
+    return;
+  }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   sfx.unlock();
   if (mode === 'setup' || (mode === 'menu' && e.target.type === 'radio')) {
@@ -615,7 +624,7 @@ window.addEventListener('keydown', (e) => {
     }
     return;
   }
-  if (e.repeat && mode === 'ready') { e.preventDefault(); return; }
+  if (e.repeat && (mode === 'ready' || mode === 'play')) { e.preventDefault(); return; }
   if (mode === 'play' && e.key.toLowerCase() === 'c' && !e.repeat) bonus.collect();
   const dir = KEY_DIR[e.key];
   if (dir) {
@@ -713,6 +722,10 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
 
 // ---------- loop ----------
 
+function isFrozen() {
+  return mode === 'intro' || mode === 'pause' || mode === 'ready';
+}
+
 function step(dt) {
   clock += dt;
   fx.update(dt);
@@ -720,16 +733,7 @@ function step(dt) {
     game.update(dt);
     return;
   }
-  if (mode === 'pause' || mode === 'ready') return;
-  if (mode === 'intro') {
-    game.t += dt;
-    introT -= dt;
-    if (introT <= 0) {
-      if (game.team) game.team.ready = true;
-      setMode(game.team ? 'ready' : 'play');
-    }
-    return;
-  }
+  if (isFrozen()) return;
   if (mode !== 'play') {
     game.t += dt; // keep the traffic flowing behind the result cards
     return;
@@ -777,7 +781,7 @@ function frame(now) {
   prev = now;
   step(dt);
   stage.shake = fx.shake;
-  stage.update(clock, mode === 'pause' || mode === 'ready' ? 0 : dt);
+  stage.update(clock, isFrozen() ? 0 : dt);
   pins.forEach((pin, i) => {
     pin.hidden = !game.team || mode !== 'play' || (i === game.team.active && game.player.state === 'dead');
     if (pin.hidden) return;

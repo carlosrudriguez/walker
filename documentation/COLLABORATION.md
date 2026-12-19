@@ -41,6 +41,9 @@ Collected from the owner's requests so far. Treat these as the brief.
 
 ## Open items
 
+### City arrivals
+- [x] Keep each boarding pass on screen until the player taps anywhere or presses a key (2026-12-19).
+
 ### Localisation
 - [x] Custom language dropdown with French, Italian and Brazilian Portuguese across all fifteen cities, including offline play (2026-12-19).
 - [x] English default and saved Mexican Spanish selection across all fifteen cities and both game modes (2026-12-19).
@@ -155,6 +158,11 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-19, Boarding pass dismissal
+- Traffic and the timer wait for a fresh key press, click or tap at every arrival, including retries. The first input dismisses the pass without triggering a game shortcut. Two players still see Ready before their first turn.
+- Added the prompt in all five languages. Checked desktop and emulated phone layouts in Chromium, held keys, taps over the HUD, retries and a move to the next city. No physical phone test.
+- Unit tests, all fifteen routes, touch, City Stars, pass-and-play and offline language checks passed. The browser bot cleared Copenhagen and Belgrade without losing a life.
 
 ### 2026-12-19, Custom language dropdown and three new languages
 - Added Français, Italiano and Português to the [language catalogues](localisation.md), including both play modes, all cities, home-screen descriptions and offline assets. The custom dropdown supports touch, mouse, keyboard and first-letter navigation.

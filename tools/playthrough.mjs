@@ -49,7 +49,9 @@ for (const n of cities) {
   const page = await browser.newPage({ viewport: { width: 480, height: 360 } });
   page.on('pageerror', (e) => console.log(`city ${n} PAGE ERROR:`, e.message));
   await page.goto(`http://localhost:${port}/index.html?city=${n}&debug`);
-  await page.waitForFunction(() => window.walker && window.walker.game, null, { timeout: 240000 });
+  await page.waitForFunction(() => window.walker?.mode === 'intro' && !document.getElementById('app').inert, null, { timeout: 240000 });
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => walker.mode === 'play');
   const result = await page.evaluate(async ({ margin, stepT }) => {
     const { GRID_W, HOP_TIME, PLAYER_HALF } = await import('/js/world.js');
     const MOVES = [[0, 0, null], [0, -1, 'up'], [0, 1, 'down'], [-1, 0, 'left'], [1, 0, 'right']];

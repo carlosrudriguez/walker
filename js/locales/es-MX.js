@@ -88,6 +88,7 @@ export default {
     starHint: 'Toca una estrella de la ciudad o presiona C para guardar su retrato',
     stars: '★ {count} / {total} estrellas',
     continue: 'Continuar en {city}',
+    dismissIntro: 'Toca en cualquier parte o pulsa cualquier tecla',
     cityCount: 'Ciudad {n} de {total}',
     home: 'CASA',
     collected: 'Conseguido',

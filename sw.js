@@ -2,7 +2,7 @@
 // Cache storage is shared with other projects on the same GitHub Pages host.
 const scope = self.registration.scope;
 const prefix = 'walker:' + scope + ':';
-const version = prefix + '14';
+const version = prefix + '15';
 const files = [
   'index.html',
   'manifest.webmanifest',
