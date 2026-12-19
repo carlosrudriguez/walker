@@ -142,6 +142,9 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Notes
 
+### 2026-12-19, note revisions and biscuit tin
+- At the owner's request, rewrote the City Star notes for Antoni Gaudí, the Raver and Frida Kahlo, and renamed Copenhagen's treat to Butter biscuit tin (British English). Measured the new notes at 320, 390 and 1280 pixels wide: all fit two lines. The unit tests and `collection.mjs` passed.
+
 ### 2026-12-19, close-up entrances and notes
 - At the owner's request, removed the Spin again button and its code. The treat spin is now only an entrance. City Star close-ups have their own entrance: the portrait rises into the frame and the gold star pops onto the rim. Both skip under reduced motion.
 - Added a two-line note for every treat (`treatNote` in `js/cities.js`) and City Star (`visitorNote()` in `js/gfx/visitors.js`). Facts were checked against public sources. Measured all thirty in Chromium at 1280, 390 and 320 pixels wide: each fits two lines.

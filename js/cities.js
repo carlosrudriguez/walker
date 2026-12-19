@@ -51,7 +51,7 @@ export const CITIES = [
   {
     id: 'copenhagen', name: 'Copenhagen', country: 'Denmark', seed: 101,
     tip: 'Bicycles rule here. They are slow, but they are everywhere.',
-    treatName: 'Butter cookie tin',
+    treatName: 'Butter biscuit tin',
     treatNote: 'Crisp Danish butter biscuits, sold in a round blue tin.',
     stamp: '#c8102e',
     trafficSpeed: 0.95,
