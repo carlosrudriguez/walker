@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Game, CENTER } from '../js/world.js';
-import { Visit, savedStars, pavementSpot } from '../js/stars.js';
+import { Visit, savedStars, standingSpot } from '../js/stars.js';
 import { CITIES } from '../js/cities.js';
 import { visitor } from '../js/gfx/visitors.js';
 
@@ -47,19 +47,38 @@ test('every city has a unique portrait and a permanent star shared between modes
   assert.deepEqual(stars, CITIES.map(c => c.id));
 });
 
-test('all visitor positions stay on the pavement in solo and pairs, including Lima', () => {
+test('City Stars stand on walkable ground across the field in solo and pairs', () => {
   for (const city of CITIES) {
     for (const width of [4, 5, 6, 10, 16, 24]) {
       for (const team of [null, { starter: 1, characters: ['Woman', 'Man'] }]) {
         const game = new Game(city, {team, view: {half: Array(city.rows.length + 2).fill(width), d: 1}});
+        const rows = new Set();
         for (let i = 0; i < 100; i++) {
-          const {row, col} = pavementSpot(game, i / 100);
+          const {row, col} = standingSpot(game, i / 100);
+          const cell = game.cellAt(col, row);
+          rows.add(row);
           assert(game.inView(col, row));
-          assert(Math.abs(col - CENTER) >= 2);
-          assert.equal(game.cellAt(col, row).k, 'walk');
-          assert(!game.cellAt(col, row).ramp);
+          assert(Math.abs(col - CENTER) < game.half[row]);
+          assert(row < game.last || Math.abs(col - CENTER) >= 2);
+          assert.equal(cell.k, 'walk');
+          assert(!cell.spot && !cell.zebraKerb && !cell.ramp);
           assert(!game.team?.atStop({col, row}));
         }
+        assert(rows.size > 1, `${city.id} offers more than the starting pavement`);
+      }
+    }
+  }
+});
+
+test('a City Star appears clear of the walker wherever the walker stands', () => {
+  for (const city of CITIES) {
+    const game = new Game(city, {view: {half: Array(city.rows.length + 2).fill(6), d: 1}});
+    for (let row = 0; row <= game.last; row++) {
+      if (game.cellAt(CENTER, row).k === 'block') continue;
+      Object.assign(game.player, {col: CENTER, row});
+      for (let i = 0; i < 20; i++) {
+        const spot = standingSpot(game, i / 20);
+        assert(Math.abs(spot.row - row) >= 2 || Math.abs(spot.col - CENTER) >= 2, `${city.id} row ${row}`);
       }
     }
   }

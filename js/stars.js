@@ -27,19 +27,24 @@ export class Visit {
   }
 }
 
-// The near pavement is continuous in most cities, but Lima has a cycle ramp.
-export function pavementSpot(game, position) {
-  const row = game.last;
-  const limit = game.half[row] - 1;
+// A City Star may stand on any walkable ground in view: pavements, medians,
+// quays, islands, bridges, footbridges and Rome's alleys. Never on a photo spot,
+// a zebra kerb, a cycle ramp, a checkpoint or the walker's starting place.
+export function standingSpot(game, position) {
   const spots = [];
-  for (let col = CENTER - limit; col <= CENTER + limit; col++) {
-    const cell = game.cellAt(col, row);
-    if (Math.abs(col - CENTER) < 2 || cell.k !== 'walk' || cell.style !== 'pave' || cell.zebraKerb) continue;
-    if (game.team?.atStop({col, row})) continue;
-    spots.push({col, row});
+  for (let row = 0; row <= game.last; row++) {
+    const limit = game.half[row] - 1;
+    for (let col = CENTER - limit; col <= CENTER + limit; col++) {
+      const cell = game.cellAt(col, row);
+      if (cell.k !== 'walk' || cell.spot || cell.zebraKerb || cell.ramp) continue;
+      if (row === game.last && Math.abs(col - CENTER) < 2) continue;
+      if (game.team?.atStop({col, row})) continue;
+      spots.push({col, row});
+    }
   }
-  const clear = spots.filter(({col}) => [game.player, game.team?.waiting.position].every(p =>
-    !p || p.row < row - 1 || Math.abs(p.col - col) >= 2));
+  // Keep clear of both walkers when the City Star appears.
+  const clear = spots.filter(({col, row}) => [game.player, game.team?.waiting.position].every(p =>
+    !p || Math.abs(p.row - row) >= 2 || Math.abs(p.col - col) >= 2));
   const choices = clear.length ? clear : spots;
   return choices[Math.floor(position * choices.length)];
 }

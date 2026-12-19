@@ -51,6 +51,7 @@ Collected from the owner's requests so far. Treat these as the brief.
 - [x] Ten City Stars, input, shared saves and passport portraits (2026-12-18).
 - [x] Revised five portraits and placed all ten City Stars on the starting pavement (2026-12-18).
 - [x] Added City Stars for the five new stops, for fifteen in all (2026-12-18).
+- [x] City Stars appear on any walkable ground, not only the starting pavement (2026-12-19).
 - [ ] Try collection during a crossing on a physical phone.
 
 ### Stage 3 — pass-and-play
@@ -139,6 +140,10 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-19, City Stars across the field
+- At the owner's request, City Stars now appear on any walkable cell in view, not only the starting pavement. `pavementSpot()` became `standingSpot()` in `js/stars.js`. Photo spots, zebra kerbs, cycle ramps, checkpoints and the starting place stay excluded. A City Star in front of a traffic lane stands at the back of its cell, and it fades while a walker is within one cell.
+- Checked: `tools/stars.test.mjs` (new placement and clearance tests), the other unit tests and `tools/stars-browser.mjs` passed. Inspected Chromium captures of Paris, México City, Lima, Berlin and Geneve at 1280×800, and Rome and Amsterdam at 390×844, plus the fade with the walker on the star's cell. No page errors. Physical phones remain untested.
 
 ### 2026-12-19, stage 5 closed
 - At the owner's request, marked stage 5 (Expand the itinerary) as completed and published on 18 December 2026, and rewrote its `ROADMAP.md` section from the one-city pilot plan to a record of the five new stops. No stage is marked as next; the owner sets the roadmap. Documentation only.

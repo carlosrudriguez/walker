@@ -1100,7 +1100,9 @@ kbd {
   padding-top: 0.72em;
   pointer-events: none;
   filter: drop-shadow(0 1px 1px #12193477);
+  transition: opacity 0.15s;
 }
+#guest.near { opacity: 0.35; }
 #guest svg, .guest-badge svg { display: block; width: 100%; }
 #guest svg:last-child {
   position: absolute;

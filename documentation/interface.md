@@ -23,7 +23,7 @@ The page keeps `#app` inert and ignores game keys until the animation and module
 #splash                  Air Mail, removed after launch
 #app > #stage
   canvas#game            the 3D scene (WebGL). Receives drags and taps on City Stars.
-  div#guest              City Star on the starting pavement with a gold star overhead
+  div#guest              City Star on walkable ground with a gold star overhead
   span#guest-status      announces the City Star and the reward
   canvas#fx              2D effects. pointer-events: none. Must stay that way.
   header#hud             city count and name, lives, clock, score, sound and pause buttons

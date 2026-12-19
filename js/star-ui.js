@@ -1,4 +1,4 @@
-import { Visit, pavementSpot } from './stars.js';
+import { Visit, standingSpot } from './stars.js';
 import { visitor, star } from './gfx/visitors.js';
 import { cellTop } from './gfx/ground.js';
 
@@ -33,7 +33,7 @@ export function cityStars(stage, stars, reward) {
     // Keep the same spot through pauses and handoffs. Refit on a new grid.
     if (field !== game) {
       field = game;
-      spot = pavementSpot(game, visit.position);
+      spot = standingSpot(game, visit.position);
     }
     if (!spot) return hide();
     if (guest.hidden) {
@@ -41,13 +41,17 @@ export function cityStars(stage, stars, reward) {
     }
     const {col, row} = spot;
     const ground = cellTop(game, col, row);
-    const z = row + 0.75;
+    // Stand at the back of a median so traffic in the nearer lane passes in front.
+    const z = row + (game.cellAt(col, row + 1)?.k === 'road' ? 0.3 : 0.75);
     const foot = stage.cellToScreen(col + 0.5, z, ground);
     const head = stage.cellToScreen(col + 0.5, z - 0.30 / stage.view.d, ground + 0.77);
     const height = Math.max(1, foot.y - head.y);
     x = foot.x;
     y = foot.y - height * 0.86;
     guest.style.cssText = `left:${x}px;top:${foot.y}px;font-size:${height}px`;
+    // Fade when a walker comes close, so the City Star never hides them.
+    guest.classList.toggle('near', [game.player, game.team?.waiting.position].some(p => p
+      && [[p.col, p.row], [p.fc ?? p.col, p.fr ?? p.row]].some(([c, r]) => Math.abs(c - col) <= 1 && Math.abs(r - row) <= 1)));
     guest.hidden = false;
   }
 
