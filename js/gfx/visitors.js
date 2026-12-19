@@ -200,6 +200,27 @@ const figures = {
 
 export const visitorName = id => figures[id][0];
 
+// Two short lines for the close-up, for players who do not know the figure.
+// Non-breaking spaces keep song titles on one line.
+const notes = {
+  copenhagen: 'Bronze statue from 1913 of Andersen’s fairy-tale heroine.',
+  geneve: 'Geneva has made fine watches for more than 400 years.',
+  paris: 'Paris-born singer of ‘La\u00a0Vie\u00a0en\u00a0rose’, nicknamed the sparrow.',
+  amsterdam: 'Wrote her famous diary while hiding from the Nazis.',
+  london: 'Soldiers in bearskin caps who guard the King’s palaces.',
+  barcelona: 'Architect of the Sagrada Família and Park Güell.',
+  berlin: 'Techno filled Berlin’s empty buildings after 1989.',
+  buenosaires: 'Tango’s most famous voice, singer of ‘Por\u00a0una\u00a0cabeza’.',
+  mexico: 'Painter of vivid self-portraits. Her Blue House is a museum.',
+  belgrade: 'Led Yugoslavia from 1945 to 1980. He is buried in Belgrade.',
+  rome: 'Roman army officer who led a century of about 80 soldiers.',
+  tbilisi: 'Georgian folk dancers leap, spin and dance on their toes.',
+  rio: 'Samba schools dance through the Sambadrome at Carnival.',
+  santiago: 'A giant vulture of the Andes, on Chile’s coat of arms.',
+  lima: 'Andean cousin of the llama, raised in Peru for its wool.',
+};
+export const visitorNote = id => notes[id];
+
 export function visitor(id) {
   const [name, draw] = figures[id];
   return `<svg viewBox="0 0 64 72" role="img" aria-label="${name}">${draw()}</svg>`;

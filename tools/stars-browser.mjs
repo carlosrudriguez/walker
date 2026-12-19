@@ -96,8 +96,9 @@ try {
     await page.screenshot({path:'/tmp/encounters-'+size+'.png'});
     await click('.owned');
     assert.equal(await page.textContent('#keepsake-name'), 'Little Mermaid');
-    assert(await page.locator('#keepsake-art svg').isVisible());
-    assert(!await page.locator('#btn-spin').isVisible());
+    assert(await page.locator('#keepsake-art .portrait svg').isVisible());
+    assert.equal(await page.locator('#keepsake-art .portrait-star svg').count(), 1);
+    assert.match(await page.textContent('#keepsake-note'), /Andersen/);
     await key('Escape');
     await click('#btn-treats');
     assert.equal(await page.locator('.owned').count(), 0);

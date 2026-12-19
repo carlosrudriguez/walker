@@ -1,6 +1,6 @@
 // Game loop, input, menus and saved progress.
 
-import { visitor, visitorName } from './gfx/visitors.js';
+import { visitor, visitorName, visitorNote, star } from './gfx/visitors.js';
 import { savedStars } from './stars.js';
 import { cityStars, badge } from './star-ui.js';
 import { setupTeam, handoff } from './team-ui.js';
@@ -138,13 +138,12 @@ function miniature(city) {
   return `<span aria-hidden="true" class="miniature" style="background-image:url('assets/souvenirs/${city.id}.webp')"></span>`;
 }
 
-function inspectKeepsake(city, name, art, canSpin) {
+// New art on every opening replays its entrance: the treat spins once, the City Star steps in.
+function inspectKeepsake(city, name, art, note) {
   $('keepsake-city').textContent = city.name;
   $('keepsake-name').textContent = name;
-  $('btn-spin').hidden = !canSpin;
-  const spin = () => { $('keepsake-art').innerHTML = art; };
-  $('btn-spin').onclick = spin;
-  spin();
+  $('keepsake-art').innerHTML = art;
+  $('keepsake-note').textContent = note;
   $('keepsake').showModal();
 }
 
@@ -187,7 +186,9 @@ function buildPicker(view = 'route') {
       b.innerHTML = `<span class="dest-mark" aria-hidden="true">${art}</span>
         <span class="dest-name">${name}</span><span class="dest-name">${city.name}</span>`;
       b.setAttribute('aria-label', `${city.name}, ${name}, ${owned ? 'collected' : 'missing'}. ${owned ? action : open ? 'Play' : 'City locked'}`);
-      if (owned) select = () => inspectKeepsake(city, name, art, !encounters);
+      if (owned) select = () => encounters
+        ? inspectKeepsake(city, name, `<span class="portrait">${art}</span><span class="portrait-star">${star}</span>`, visitorNote(city.id))
+        : inspectKeepsake(city, name, art, city.treatNote);
     } else {
       b.className = `dest ${done ? 'is-done' : open ? 'is-next' : 'is-locked'}`;
       b.style.setProperty('--c', city.stamp);

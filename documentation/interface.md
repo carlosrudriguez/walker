@@ -35,6 +35,7 @@ The page keeps `#app` inert and ignores game keys until the animation and module
   section#screen-clear   passport page with the stamp, score tally
   section#screen-over
   section#screen-win     two-page passport spread
+dialog#keepsake          album close-up: #keepsake-city, #keepsake-art, #keepsake-name, #keepsake-note
 ```
 
 Only one `.screen` is visible at a time; `show()` in `main.js` toggles the `hidden` class. The stylesheet also reads `body.in-game` and `body[data-mode]`.
@@ -70,4 +71,4 @@ Recipes for forcing each screen in a test are in [tooling.md](tooling.md).
 
 ## Treat collection
 
-The route panel offers Your route, Treats and Encounters. Encounters shows each City Star’s portrait, name and city. Select a gold portrait for a close-up, or a missing portrait in an unlocked city to play there. Grey icons show missing items. Gold backgrounds mark collected items. The HUD shows coin progress until the third coin, then the saved treat and a tick. A short spin appears below the HUD when a treat is earned for the first time. Select a gold treat in the album to inspect it and replay the spin. Reduced motion keeps the first frame and hides the replay button.
+The route panel offers Your route, Treats and Encounters. Encounters shows each City Star’s portrait, name and city. Select a gold portrait for a close-up, or a missing portrait in an unlocked city to play there. Grey icons show missing items. Gold backgrounds mark collected items. The HUD shows coin progress until the third coin, then the saved treat and a tick. A short spin appears below the HUD when a treat is earned for the first time. Select a gold treat or portrait for a close-up card. The treat spins once as it enters. The City Star rises into the frame and their gold star pops onto the rim. Each entrance plays once per opening; there is no replay button. Below the name, two lines explain the treat (`treatNote` in `js/cities.js`) or the City Star (`visitorNote()` in `js/gfx/visitors.js`) for players who do not know it. Keep each note to about 55 characters so it fits two lines at 320 pixels wide. Reduced motion shows the final frame without either entrance.

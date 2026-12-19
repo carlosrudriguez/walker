@@ -54,7 +54,8 @@ try {
   assert.deepEqual(await page.evaluate(() => window.walker.save.stars), ['copenhagen']);
   await page.click('.owned');
   assert.equal(await page.textContent('#keepsake-name'), 'Croissant');
-  await page.click('#btn-spin');
+  assert.match(await page.textContent('#keepsake-note'), /crescent/);
+  assert.equal(await page.locator('#keepsake button:not([aria-label="Close"])').count(), 0);
   await page.keyboard.press('Escape');
   await page.click('#btn-route');
   await page.click('.dest[aria-label^="Start in Paris"]');
@@ -65,7 +66,7 @@ try {
   await page.waitForFunction(() => window.walker.game.events.length === 0);
   assert.deepEqual(await page.evaluate(() => window.walker.save.souvenirs), ['paris']);
   assert.deepEqual(errors, []);
-  console.log('PASS: old save, third coin, reload, inventory and replay');
+  console.log('PASS: old save, third coin, reload, inventory and close-up');
 } finally {
   await browser.close();
 }

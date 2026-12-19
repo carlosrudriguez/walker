@@ -51,7 +51,9 @@ export const CITIES = [
   {
     id: 'copenhagen', name: 'Copenhagen', country: 'Denmark', seed: 101,
     tip: 'Bicycles rule here. They are slow, but they are everywhere.',
-    treatName: 'Butter cookie tin', stamp: '#c8102e',
+    treatName: 'Butter cookie tin',
+    treatNote: 'Crisp Danish butter biscuits, sold in a round blue tin.',
+    stamp: '#c8102e',
     trafficSpeed: 0.95,
     time: 60, spots: 3,
     rows: [
@@ -77,7 +79,9 @@ export const CITIES = [
   {
     id: 'geneve', name: 'Geneve', country: 'Switzerland', seed: 151,
     tip: 'Wait on the platform until the whole tram has passed.',
-    treatName: 'Chocolate bar', stamp: '#d72e35', trafficSpeed: 0.9, time: 60, spots: 3,
+    treatName: 'Chocolate bar',
+    treatNote: 'Milk chocolate was pioneered in 1875 on Lake Geneva.',
+    stamp: '#d72e35', trafficSpeed: 0.9, time: 60, spots: 3,
     rows: [
       lane(-1, 2.1, { car: 4, taxi: 1 }, [4.3, 6.8]),
       lane(1, 2.3, { car: 4, van: 1 }, [4.2, 6.5]),
@@ -91,7 +95,9 @@ export const CITIES = [
   {
     id: 'paris', name: 'Paris', country: 'France', seed: 202,
     tip: 'The Seine cuts the city in two. Cross it on a bridge.',
-    treatName: 'Croissant', stamp: '#0055a4',
+    treatName: 'Croissant',
+    treatNote: 'Flaky, buttery crescent pastry, a Paris breakfast classic.',
+    stamp: '#0055a4',
     trafficSpeed: 0.85,
     time: 60, spots: 3,
     rows: [
@@ -123,7 +129,9 @@ export const CITIES = [
   {
     id: 'amsterdam', name: 'Amsterdam', country: 'Netherlands', seed: 252,
     tip: 'Follow the quay sideways to the next bridge. Watch for bikes on both banks.',
-    treatName: 'Stroopwafel', stamp: '#dc5426', trafficSpeed: 0.85, time: 60, spots: 3,
+    treatName: 'Stroopwafel',
+    treatNote: 'Thin waffles filled with caramel syrup, first made in Gouda.',
+    stamp: '#dc5426', trafficSpeed: 0.85, time: 60, spots: 3,
     rows: [
       lane(-1, 2.9, { car: 1 }, [5, 7]), safe(),
       lane(-1, 2.65, { bike: 4, cargo: 1 }, [3, 5], BIKE),
@@ -141,7 +149,9 @@ export const CITIES = [
   {
     id: 'london', name: 'London', country: 'United Kingdom', seed: 303,
     tip: 'They drive on the left. At Abbey Road, the cars stop for you.',
-    treatName: 'Pint of beer', stamp: '#012169', leftHand: true,
+    treatName: 'Pint of beer',
+    treatNote: 'Beer in British pubs comes by the pint: 568 ml.',
+    stamp: '#012169', leftHand: true,
     trafficSpeed: 0.80,
     time: 55, spots: 3,
     rows: [
@@ -174,7 +184,9 @@ export const CITIES = [
   {
     id: 'barcelona', name: 'Barcelona', country: 'Spain', seed: 404,
     tip: 'Catch your breath on La Rambla. Mopeds come in packs.',
-    treatName: 'Paella', stamp: '#da121a',
+    treatName: 'Paella',
+    treatNote: 'Saffron rice cooked in a wide pan, from nearby Valencia.',
+    stamp: '#da121a',
     trafficSpeed: 0.70,
     time: 55, spots: 3,
     rows: [
@@ -201,7 +213,9 @@ export const CITIES = [
   {
     id: 'berlin', name: 'Berlin', country: 'Germany', seed: 454,
     tip: 'The yellow tram has a long tail. Wait beside the tracks for a gap.',
-    treatName: 'Pretzel', stamp: '#7841b0', trafficSpeed: 0.72, time: 50, spots: 4,
+    treatName: 'Pretzel',
+    treatNote: 'A knot of bread with a glossy brown crust and coarse salt.',
+    stamp: '#7841b0', trafficSpeed: 0.72, time: 50, spots: 4,
     rows: [
       lane(-1, 3.7, { car: 4, taxi: 1 }, [3, 5.3]),
       lane(1, 3.2, { car: 4, van: 1 }, [3, 5.2]),
@@ -216,7 +230,9 @@ export const CITIES = [
   {
     id: 'buenosaires', name: 'Buenos Aires', country: 'Argentina', seed: 505,
     tip: 'There is one way over the dock: the Puente de la Mujer.',
-    treatName: 'Choripán', stamp: '#4a9ad4',
+    treatName: 'Choripán',
+    treatNote: 'Grilled chorizo in crusty bread, with chimichurri sauce.',
+    stamp: '#4a9ad4',
     trafficSpeed: 0.70,
     time: 50, spots: 4,
     // Puerto Madero's dock lies along the top of the field, right in front of
@@ -249,7 +265,9 @@ export const CITIES = [
   {
     id: 'mexico', name: 'México City', country: 'México', seed: 606,
     tip: 'Cross Reforma at its roundabouts: the Diana, the Ángel or the Palma.',
-    treatName: 'Tacos', stamp: '#006847',
+    treatName: 'Tacos',
+    treatNote: 'Corn tortillas folded round a filling. Try them al pastor.',
+    stamp: '#006847',
     trafficSpeed: 0.65,
     time: 50, spots: 4,
     rows: [
@@ -282,7 +300,9 @@ export const CITIES = [
   {
     id: 'belgrade', name: 'Belgrade', country: 'Serbia', seed: 656,
     tip: 'Pick a bridge over the Sava and watch the traffic speed up on the far bank.',
-    treatName: 'Ćevapi', stamp: '#264e93', trafficSpeed: 0.65, time: 50, spots: 4,
+    treatName: 'Ćevapi',
+    treatNote: 'Small grilled minced-meat sausages, served in flatbread.',
+    stamp: '#264e93', trafficSpeed: 0.65, time: 50, spots: 4,
     rows: [
       lane(-1, 4.6, { car: 4, taxi: 1 }, [2.8, 5], wave(0.58, 4)),
       lane(1, 4.1, { car: 4, van: 1 }, [2.9, 5.2]),
@@ -297,7 +317,9 @@ export const CITIES = [
   {
     id: 'rome', name: 'Rome', country: 'Italy', seed: 707,
     tip: 'No street runs straight. Find your way to every piazza.',
-    treatName: 'Carbonara pasta', stamp: '#008c45',
+    treatName: 'Carbonara pasta',
+    treatNote: 'Pasta with egg, pecorino, guanciale and black pepper.',
+    stamp: '#008c45',
     trafficSpeed: 0.60,
     time: 60, spots: 4,
     // Rome is not rows of lanes: js/rome.js lays out a labyrinth of winding
@@ -315,7 +337,9 @@ export const CITIES = [
   {
     id: 'tbilisi', name: 'Tbilisi', country: 'Georgia', seed: 808,
     tip: 'A flashing light means something very fast is coming.',
-    treatName: 'Khinkali', stamp: '#da291c',
+    treatName: 'Khinkali',
+    treatNote: 'Dumplings full of spiced meat and broth. Hold the knot.',
+    stamp: '#da291c',
     trafficSpeed: 0.55,
     time: 45, spots: 4,
     rows: [
@@ -341,7 +365,9 @@ export const CITIES = [
   {
     id: 'rio', name: 'Rio de Janeiro', country: 'Brazil', seed: 858,
     tip: 'Rest on the wave mosaic between crossings. Scooters race along the beach.',
-    treatName: 'Brigadeiro', stamp: '#068072', trafficSpeed: 0.55, time: 45, spots: 4,
+    treatName: 'Brigadeiro',
+    treatNote: 'A sweet of condensed milk and cocoa, rolled in sprinkles.',
+    stamp: '#068072', trafficSpeed: 0.55, time: 45, spots: 4,
     rows: [
       lane(-1, 4.9, { car: 3, taxi: 2 }, [2.8, 5]),
       lane(1, 5.3, { car: 3, taxi: 1 }, [2.95, 5], wave(0.5, 4.3)),
@@ -356,7 +382,9 @@ export const CITIES = [
   {
     id: 'santiago', name: 'Santiago', country: 'Chile', seed: 909,
     tip: 'The cycle track runs both ways, and fast. Look both ways.',
-    treatName: 'Wine bottle', stamp: '#0039a6',
+    treatName: 'Wine bottle',
+    treatNote: 'Red wine from the valleys near Santiago, often Carménère.',
+    stamp: '#0039a6',
     trafficSpeed: 0.55,
     time: 45, spots: 4,
     rows: [
@@ -383,7 +411,9 @@ export const CITIES = [
   {
     id: 'lima', name: 'Lima', country: 'Perú', seed: 1010,
     tip: 'Through the traffic, or over the Puente de la Paz? Mind the bikes.',
-    treatName: 'Ceviche', stamp: '#d91023',
+    treatName: 'Ceviche',
+    treatNote: 'Raw fish cured in lime juice with chilli and red onion.',
+    stamp: '#d91023',
     trafficSpeed: 0.50,
     time: 45, spots: 4,
     rows: [

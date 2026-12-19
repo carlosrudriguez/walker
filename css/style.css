@@ -1217,7 +1217,7 @@ kbd {
   background-size: 2400% 100%;
   filter: drop-shadow(0 2px 1px rgba(77, 36, 12, .22));
 }
-.inventory .dest-mark svg, #keepsake-art svg { width: 68%; }
+.inventory .dest-mark svg { width: 68%; }
 .inventory .miniature { width: 96%; }
 .treat .miniature { width: 1.25em; }
 #hud-coins .miniature { width: 1.45em; }
@@ -1254,9 +1254,9 @@ kbd {
 }
 #keepsake {
   text-align: center;
-  padding: 32px 28px 22px;
+  padding: 32px 22px 22px;
   border: none;
-  width: min(300px, 88vw);
+  width: min(320px, 92vw);
 }
 #keepsake::backdrop { background: #081129b5; }
 #keepsake .icon-btn { position: absolute; top: 10px; right: 10px; }
@@ -1269,13 +1269,31 @@ kbd {
   border: 4px double #ce9135;
   border-radius: 50%;
   background: radial-gradient(#fff8d0, #ffdb82);
+  position: relative;
 }
 #keepsake-art .miniature { width: 94%; }
+#keepsake-art .portrait { width: 68%; }
+#keepsake-art svg { display: block; width: 100%; }
+#keepsake-art .portrait-star { position: absolute; top: -4%; right: -6%; width: 30%; filter: drop-shadow(0 2px 2px #7a4a0a55); }
 #keepsake h2 { font: 800 28px/1.1 var(--display); }
-#btn-spin[hidden] { display: none; }
-#btn-spin { margin: 18px auto 0; }
-@media (prefers-reduced-motion: reduce) {
-  #btn-spin { display: none; }
+#keepsake-note {
+  margin: 10px auto 0;
+  min-height: 2.8em;
+  color: var(--ink-soft);
+  text-wrap: balance;
+  font: 500 14px/1.4 var(--text);
+}
+/* The City Star rises into the frame, then their gold star pops above them. */
+@media (prefers-reduced-motion: no-preference) {
+  #keepsake-art .portrait { animation: step-in 0.6s cubic-bezier(0.3, 1.45, 0.5, 1) both; }
+  #keepsake-art .portrait-star { animation: star-pop 0.45s 0.4s ease-out both; }
+}
+@keyframes step-in {
+  from { transform: translateY(55%) scale(0.7); opacity: 0; }
+}
+@keyframes star-pop {
+  from { transform: scale(0) rotate(-120deg); opacity: 0; }
+  70% { transform: scale(1.25) rotate(12deg); opacity: 1; }
 }
 
 /* Leave room for both the mode switch and the second line of treat labels. */

@@ -52,6 +52,7 @@ Collected from the owner's requests so far. Treat these as the brief.
 - [x] Revised five portraits and placed all ten City Stars on the starting pavement (2026-12-18).
 - [x] Added City Stars for the five new stops, for fifteen in all (2026-12-18).
 - [x] City Stars appear on any walkable ground, not only the starting pavement (2026-12-19).
+- [x] Close-up cards: one entrance per opening, no Spin again button, two-line notes for every treat and City Star (2026-12-19).
 - [ ] Try collection during a crossing on a physical phone.
 
 ### Stage 3 — pass-and-play
@@ -140,6 +141,11 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-19, close-up entrances and notes
+- At the owner's request, removed the Spin again button and its code. The treat spin is now only an entrance. City Star close-ups have their own entrance: the portrait rises into the frame and the gold star pops onto the rim. Both skip under reduced motion.
+- Added a two-line note for every treat (`treatNote` in `js/cities.js`) and City Star (`visitorNote()` in `js/gfx/visitors.js`). Facts were checked against public sources. Measured all thirty in Chromium at 1280, 390 and 320 pixels wide: each fits two lines.
+- Checked: unit tests, `verify.mjs`, `playthrough.mjs 1,10`, `stars-browser.mjs` and `collection.mjs` passed, with no page errors. Inspected desktop and phone captures and a filmstrip of the City Star entrance. Physical phones remain untested.
 
 ### 2026-12-19, City Stars across the field
 - At the owner's request, City Stars now appear on any walkable cell in view, not only the starting pavement. `pavementSpot()` became `standingSpot()` in `js/stars.js`. Photo spots, zebra kerbs, cycle ramps, checkpoints and the starting place stay excluded. A City Star in front of a traffic lane stands at the back of its cell, and it fades while a walker is within one cell.
