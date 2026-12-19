@@ -144,6 +144,7 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ### 2026-12-19, note revisions and biscuit tin
 - At the owner's request, rewrote the City Star notes for Antoni Gaudí, the Raver and Frida Kahlo, and renamed Copenhagen's treat to Butter biscuit tin (British English). Measured the new notes at 320, 390 and 1280 pixels wide: all fit two lines. The unit tests and `collection.mjs` passed.
+- The owner then asked for Frida Kahlo's note to reflect her wider work and standing. It now reads ‘Groundbreaking Mexican painter who became an art and feminist icon.’ It fits two lines at all three widths.
 
 ### 2026-12-19, close-up entrances and notes
 - At the owner's request, removed the Spin again button and its code. The treat spin is now only an entrance. City Star close-ups have their own entrance: the portrait rises into the frame and the gold star pops onto the rim. Both skip under reduced motion.

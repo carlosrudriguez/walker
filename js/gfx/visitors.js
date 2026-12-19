@@ -211,7 +211,7 @@ const notes = {
   barcelona: 'Visionary architect of Barcelona’s wavy, mosaic-covered buildings.',
   berlin: 'Berlin’s techno clubs dance from Saturday night to Monday morning.',
   buenosaires: 'Tango’s most famous voice, singer of ‘Por\u00a0una\u00a0cabeza’.',
-  mexico: 'Mexican painter of bold self-portraits, often with flowers in her hair.',
+  mexico: 'Groundbreaking Mexican painter who became an art and feminist icon.',
   belgrade: 'Led Yugoslavia from 1945 to 1980. He is buried in Belgrade.',
   rome: 'Roman army officer who led a century of about 80 soldiers.',
   tbilisi: 'Georgian folk dancers leap, spin and dance on their toes.',
