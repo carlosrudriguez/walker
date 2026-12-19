@@ -6,6 +6,7 @@
 // with courtyards at the back and Collserola on the horizon.
 // La Rambla runs through the playing field as a promenade (see field()).
 
+import { language, t } from '../../i18n.js';
 import { THREE, Bake, G, PROPS, canvasTex, mulberry } from '../kit.js';
 import { mergeGeometries } from '../../../vendor/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from '../../../vendor/RoundedBoxGeometry.js';
@@ -2406,8 +2407,10 @@ function freg(name) {
 }
 
 let fieldTexCache = null;
+let fieldTexLanguage;
 function fieldTex() {
-  if (fieldTexCache) return fieldTexCache;
+  if (fieldTexCache && fieldTexLanguage === language.locale) return fieldTexCache;
+  fieldTexLanguage = language.locale;
   fieldTexCache = canvasTex(FAT, FAT, (c) => {
     c.clearRect(0, 0, FAT, FAT);
     const rng = mulberry(1992);
@@ -2570,11 +2573,11 @@ function fieldTex() {
       c.font = 'bold 26px sans-serif';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText(label, w / 2, h / 2 + 1);
+      c.fillText(label, w / 2, h / 2 + 1, w - 80);
       icon(26, h / 2);
       icon(w - 26, h / 2);
     };
-    region('stall', (w, h) => outline(w, h, 'FLORS', (x, y) => {
+    region('stall', (w, h) => outline(w, h, t('flowers'), (x, y) => {
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * TAU;
         c.fillStyle = 'rgba(240,120,150,0.85)';
@@ -2587,7 +2590,7 @@ function fieldTex() {
       c.arc(x, y, 4, 0, TAU);
       c.fill();
     }, 'rgba(90,160,70,0.45)'));
-    region('kiosk', (w, h) => outline(w, h, 'QUIOSC', (x, y) => {
+    region('kiosk', (w, h) => outline(w, h, t('kiosk'), (x, y) => {
       c.fillStyle = 'rgba(255,255,255,0.8)';
       c.fillRect(x - 9, y - 11, 18, 22);
       c.fillStyle = 'rgba(80,90,110,0.7)';
@@ -2855,6 +2858,7 @@ function cloud(c, x, y, s) {
 }
 
 export default {
+  localisedSigns: true,
   env: {
     skyTop: '#2478d6',
     skyBottom: '#bfe3f6',

@@ -31,7 +31,8 @@ test('home-screen shortcuts stay inside the project and declare real PNG sizes',
 });
 
 test('installation caches all runtime files, including every skyline and treat', async () => {
-  const expected = ['index.html', 'manifest.webmanifest'];
+  const manifests = readdirSync(new URL('../', import.meta.url)).filter(name => name.endsWith('.webmanifest'));
+  const expected = ['index.html', ...manifests];
   for (const dir of ['css', 'js', 'assets', 'vendor']) {
     const files = readdirSync(new URL('../' + dir, import.meta.url), { recursive: true });
     for (const path of files) {

@@ -9,7 +9,7 @@ The trip as travel documents. Live information sits on dark **departure-board gl
 - **Fonts** (self-hosted in `assets/fonts/`, both SIL Open Font Licence 1.1, licence texts alongside): Bricolage Grotesque Condensed for display, Figtree for text. Latin subset, loaded with `@font-face` and `font-display: swap`. No runtime requests to other sites.
 - **Icons** are inline SVG symbols at the top of `index.html` (`#i-sound`, `#i-pause`, `#i-lock`, and so on), used via `<use>`. Use the custom miniature artwork for treats.
 - **Colour and type tokens** are CSS custom properties on `:root` at the top of `style.css` (`--ink`, `--paper`, `--accent`, `--amber`, `--display`, `--text`, `--hud-h`, easing curves).
-- All text is British English.
+- [Language](localisation.md) defaults to British English. The selector beside How to play also offers Mexican Spanish.
 
 ## Air Mail
 

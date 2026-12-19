@@ -39,8 +39,8 @@
     <circle cx="60" cy="60" r="54" fill="none" stroke="#f7efdc" stroke-width="1.2" opacity="0.850"/>
     <circle cx="60" cy="60" r="34.5" fill="none" stroke="#f7efdc" stroke-width="1.2" opacity="0.850"/>
     <g fill="#f7efdc" font-size="9.2" font-weight="700" letter-spacing="2.3" text-anchor="middle">
-      <text><textPath href="#arc-logo-top" startOffset="50%">PASSPORT CONTROL</textPath></text>
-      <text><textPath href="#arc-logo-bot" startOffset="50%">LOOK BOTH WAYS</textPath></text>
+      <text><textPath href="#arc-logo-top" startOffset="50%" data-i18n="passport"></textPath></text>
+      <text><textPath href="#arc-logo-bot" startOffset="50%" data-i18n="look"></textPath></text>
     </g>
     <circle cx="14" cy="60" r="1.8" fill="#f7efdc"/><circle cx="106" cy="60" r="1.8" fill="#f7efdc"/>
     <g fill="none" stroke="#f7efdc" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
@@ -69,7 +69,7 @@
 </svg>
 
 <!-- Air Mail stays above the menu until the first game frame. -->
-<div id="splash" role="status" aria-label="Loading Walker">
+<div id="splash" role="status" data-label="loading" aria-label="Loading Walker">
   <div class="mail" aria-hidden="true">
     <svg class="mail-map" viewBox="0 0 390 844" fill="none">
       <g transform="translate(188 413) rotate(-21) scale(.84)" stroke="#9b7748" opacity=".16" stroke-width="1.15">
@@ -91,7 +91,7 @@
 </div>
 <div id="app" inert>
   <div id="stage">
-    <canvas id="game" aria-label="Walker game"></canvas>
+    <canvas id="game" data-label="game"></canvas>
     <div id="guest" hidden></div>
     <span id="guest-status" role="status"></span>
     <canvas id="fx" aria-hidden="true"></canvas>
@@ -105,25 +105,25 @@
       </div>
       <div class="hud-mid hud-chip">
         <div id="team-lives"><span></span><span></span></div>
-        <div id="hud-lives" role="img" aria-label="Lives">
+        <div id="hud-lives" role="img" data-label="lives">
           <span class="heart"><svg viewBox="0 0 24 24" aria-hidden="true"><use class="heart-line" href="#i-heart"/><use class="heart-fill" href="#i-heart"/></svg></span>
           <span class="heart"><svg viewBox="0 0 24 24" aria-hidden="true"><use class="heart-line" href="#i-heart"/><use class="heart-fill" href="#i-heart"/></svg></span>
           <span class="heart"><svg viewBox="0 0 24 24" aria-hidden="true"><use class="heart-line" href="#i-heart"/><use class="heart-fill" href="#i-heart"/></svg></span>
         </div>
         <span id="hud-coins" role="status"></span>
-        <div class="hud-clock" id="hud-clock" role="img" aria-label="Time left on this crossing">
+        <div class="hud-clock" id="hud-clock" role="img" data-label="timeLeft">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
           <div id="hud-timer"><div id="hud-timer-fill"></div></div>
           <span id="hud-time"></span>
         </div>
       </div>
       <div class="hud-right">
-        <div class="hud-chip hud-score"><span class="hud-label">Score</span><span id="hud-score">00000</span></div>
-        <button id="btn-sound" class="icon-btn" aria-label="Sound" aria-pressed="true" title="Sound (M)">
+        <div class="hud-chip hud-score"><span class="hud-label" data-i18n="score"></span><span id="hud-score">00000</span></div>
+        <button id="btn-sound" class="icon-btn" data-label="sound" aria-pressed="true">
           <svg class="icon on" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sound"/></svg>
           <svg class="icon off" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mute"/></svg>
         </button>
-        <button id="btn-pause" class="icon-btn" aria-label="Pause" title="Pause (P)">
+        <button id="btn-pause" class="icon-btn">
           <svg class="icon pause" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pause"/></svg>
           <svg class="icon play" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg>
         </button>
@@ -136,65 +136,70 @@
       <div class="menu-wrap">
         <div class="glass menu-card">
           <div class="brand">
-            <p class="eyebrow">15 cities · 15 busy roads</p>
+            <p class="eyebrow" data-i18n="tagline"></p>
             <h1 class="logo">WALKER</h1>
             <svg class="roundel" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
               <use href="#passport-seal"/>
             </svg>
           </div>
-          <p class="lede" id="menu-intro">Get your tourist across the road, snap every landmark and collect all 15 passport stamps.</p>
-          <div class="segments" id="mode-choice" role="group" aria-label="Play mode">
-            <label><input type="radio" name="party" checked><span>Solo</span></label>
-            <label><input type="radio" name="party" id="two"><span>Two players</span></label>
+          <p class="lede" id="menu-intro"></p>
+          <div class="segments" id="mode-choice" role="group" data-label="mode">
+            <label><input type="radio" name="party" checked><span data-i18n="solo"></span></label>
+            <label><input type="radio" name="party" id="two"><span data-i18n="two"></span></label>
           </div>
-          <button id="btn-play" class="btn primary"><span class="btn-label" id="btn-play-label">Start in Copenhagen</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button id="btn-play" class="btn primary"><span class="btn-label" id="btn-play-label"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           <div class="menu-meta">
-            <div class="field"><span class="label">Solo best</span><span class="value" id="menu-best">–</span></div>
-            <div class="field"><span class="label">Stamps</span><span class="value" id="menu-stamps">0 / 15</span></div>
-            <button id="btn-how" class="btn ghost small" aria-expanded="false" aria-controls="how">How to play</button>
+            <div class="field"><span class="label" data-i18n="menuBest" data-label="soloBest"></span><span class="value" id="menu-best">–</span></div>
+            <div class="field"><span class="label" data-i18n="stamps"></span><span class="value" id="menu-stamps">0 / 15</span></div>
+            <label class="language">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
+              <span id="language-code" aria-hidden="true"></span>
+              <select id="language" data-label="language"></select>
+            </label>
+            <button id="btn-how" class="btn ghost small" aria-expanded="false" aria-controls="how" data-i18n="how"></button>
           </div>
         </div>
         <div class="paper route">
           <div class="route-head">
-            <button class="label" id="btn-route" aria-pressed="true" aria-controls="city-picker">Your route</button>
-            <button class="label" id="btn-treats" aria-pressed="false" aria-controls="city-picker">Treats <span id="treat-count"></span></button>
-            <button class="label" id="btn-encounters" aria-pressed="false" aria-controls="city-picker">Encounters <span id="encounter-count"></span></button>
+            <button class="label" id="btn-route" aria-pressed="true" aria-controls="city-picker" data-i18n="route"></button>
+            <button class="label" id="btn-treats" aria-pressed="false" aria-controls="city-picker"><span data-i18n="treats"></span> <span id="treat-count"></span></button>
+            <button class="label" id="btn-encounters" aria-pressed="false" aria-controls="city-picker"><span data-i18n="encounters"></span> <span id="encounter-count"></span></button>
           </div>
           <div class="label dim" id="route-note"></div>
-          <div id="city-picker" class="picker" role="group" aria-label="Choose a city"></div>
+          <div id="city-picker" class="picker" role="group"></div>
         </div>
       </div>
 
       <div class="glass how-card" id="how" role="dialog" aria-labelledby="how-title" hidden>
         <div class="how-head">
-          <p class="eyebrow">Travel advice</p>
-          <h2 id="how-title">How to play</h2>
+          <p class="eyebrow" data-i18n="advice"></p>
+          <h2 id="how-title" data-i18n="how"></h2>
         </div>
         <ul class="how-list">
           <li>
             <span class="how-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-move"/></svg></span>
-            <div><b>Move</b>
-              <p><span class="keys" aria-label="Arrow keys"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span> or <span class="keys" aria-label="W A S D"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> on a keyboard. On a touch screen, drag anywhere on the field to move. Keep dragging to turn or reverse. Lift to stop.</p></div>
+            <div><b data-i18n="move"></b>
+              <p data-instruction="moveHelp"><span data-key="arrows" class="keys" data-label="arrows"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><span data-key="wasd" class="keys" aria-label="W A S D"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></p></div>
           </li>
           <li>
             <span class="how-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-camera"/></svg></span>
-            <div><b>Snap the landmarks</b>
-              <p>Solo, visit every camera. In pairs, each reach a gold diamond, then take turns reaching any camera.</p></div>
+            <div><b data-i18n="snap"></b>
+              <p data-i18n="snapHelp"></p></div>
           </li>
           <li>
             <span class="how-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bag"/></svg></span>
-            <div><b>City Stars and treats</b>
-              <p>Tap or click a City Star or press <kbd>C</kbd> within three seconds to add their portrait to Encounters. Collect three coins in a city attempt to keep its treat. Each coin earns 100 points.</p></div>
+            <div><b data-i18n="collect"></b>
+              <p data-instruction="collectHelp"><kbd data-key="key">C</kbd></p></div>
           </li>
           <li>
             <span class="how-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg></span>
-            <div><b>Three lives each</b>
-              <p>Each player has a timer. A hit or timeout costs a life. In pairs, either player running out ends the game.</p></div>
+            <div><b data-i18n="threeLives"></b>
+              <p data-i18n="livesHelp"></p></div>
           </li>
         </ul>
         <div class="how-foot">
-          <p class="shortcuts"><span><kbd>P</kbd> pause</span><span><kbd>M</kbd> sound</span><span><kbd>Enter</kbd> confirm</span></p>
-          <button id="btn-how-close" class="btn primary small"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg><span class="btn-label">Back</span></button>
+          <p class="shortcuts"><span><kbd>P</kbd> <span data-i18n="pauseKey"></span></span><span><kbd>M</kbd> <span data-i18n="soundKey"></span></span><span><kbd>Enter</kbd> <span data-i18n="confirmKey"></span></span></p>
+          <button id="btn-how-close" class="btn primary small"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg><span class="btn-label" data-i18n="back"></span></button>
         </div>
       </div>
     </section>
@@ -214,7 +219,7 @@
           <div class="pass-stub" aria-hidden="true">
             <div class="pass-route"><span id="intro-from"></span><svg class="icon" viewBox="0 0 24 24"><use href="#i-arrow"/></svg><span id="intro-code"></span></div>
             <div class="stub-body">
-              <span class="label">Treat</span>
+              <span class="label" data-i18n="treat"></span>
               <span class="treat" id="intro-treat"></span>
               <span class="label" id="intro-goal"></span>
               <span class="barcode"></span>
@@ -228,12 +233,12 @@
     <section class="screen hidden" id="screen-setup">
       <form class="paper card" id="team-form">
         <p class="eyebrow" id="team-city"></p>
-        <h2>Pass &amp; play</h2>
-        <p class="lede">Share one device. Take turns to the midpoint, then to a camera. You each get three lives. Both must finish.</p>
+        <h2 data-i18n="teamTitle"></h2>
+        <p class="lede" data-i18n="teamHelp"></p>
         <div class="choices"></div>
         <div class="team-actions">
-          <button type="button" class="btn ghost" id="team-back">Back</button>
-          <button class="btn primary" type="submit">Start together</button>
+          <button type="button" class="btn ghost" id="team-back" data-i18n="back"></button>
+          <button class="btn primary" type="submit" data-i18n="startTeam"></button>
         </div>
       </form>
     </section>
@@ -243,19 +248,19 @@
         <h2 id="turn-player"></h2>
         <strong id="turn-detail"></strong>
         <p id="turn-goal" class="lede"></p>
-        <button class="btn primary" id="btn-ready" aria-describedby="turn-player turn-detail turn-goal">Ready</button>
-        <button class="btn ghost" id="ready-quit">Back to menu</button>
+        <button class="btn primary" id="btn-ready" aria-describedby="turn-player turn-detail turn-goal" data-i18n="ready"></button>
+        <button class="btn ghost" id="ready-quit" data-i18n="menu"></button>
       </div>
     </section>
     <!-- Pause -->
     <section id="screen-pause" class="screen hidden">
       <div class="glass card pause-card">
-        <p class="eyebrow">Short layover</p>
-        <h2>Paused</h2>
-        <p class="lede" id="pause-text">The traffic will wait for you.</p>
-        <button id="btn-resume" class="btn primary"><span class="btn-label">Resume</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg></button>
-        <button id="btn-quit" class="btn ghost">Back to menu</button>
-        <p class="shortcuts"><span><kbd>P</kbd> or <kbd>Esc</kbd> resume</span><span><kbd>M</kbd> sound</span></p>
+        <p class="eyebrow" data-i18n="layover"></p>
+        <h2 data-i18n="paused"></h2>
+        <p class="lede" id="pause-text" data-i18n="pauseText"></p>
+        <button id="btn-resume" class="btn primary"><span class="btn-label" data-i18n="resume"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg></button>
+        <button id="btn-quit" class="btn ghost" data-i18n="menu"></button>
+        <p class="shortcuts"><span><kbd>P</kbd> <span data-i18n="or"></span> <kbd>Esc</kbd> <span data-i18n="resumeKey"></span></span><span><kbd>M</kbd> <span data-i18n="soundKey"></span></span></p>
       </div>
     </section>
 
@@ -266,10 +271,10 @@
           <div class="stamp" id="clear-stamp"></div>
         </div>
         <div class="page-body">
-          <p class="eyebrow">City complete</p>
-          <h2 id="clear-title">Stamped!</h2>
+          <p class="eyebrow" data-i18n="cityComplete"></p>
+          <h2 id="clear-title"></h2>
           <dl class="tally" id="clear-tally"></dl>
-          <button id="btn-next" class="btn primary"><span class="btn-label" id="btn-next-label">Next city</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button id="btn-next" class="btn primary"><span class="btn-label" id="btn-next-label"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         </div>
       </div>
     </section>
@@ -281,11 +286,11 @@
           <div class="stamp blank" id="over-stamp" aria-hidden="true"></div>
         </div>
         <div class="page-body">
-          <p class="eyebrow">Out of lives</p>
+          <p class="eyebrow" data-i18n="noLives"></p>
           <h2 id="over-title"></h2>
           <p class="lede" id="over-text"></p>
-          <button id="btn-retry" class="btn primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-retry"/></svg><span class="btn-label">Try again</span></button>
-          <button id="btn-over-menu" class="btn ghost">Back to menu</button>
+          <button id="btn-retry" class="btn primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-retry"/></svg><span class="btn-label" data-i18n="retry"></span></button>
+          <button id="btn-over-menu" class="btn ghost" data-i18n="menu"></button>
         </div>
       </div>
     </section>
@@ -294,13 +299,13 @@
     <section id="screen-win" class="screen hidden">
       <div class="glass card win-card">
         <div class="win-head">
-          <p class="eyebrow">Passport full</p>
-          <h2>You crossed them all!</h2>
+          <p class="eyebrow" data-i18n="full"></p>
+          <h2 data-i18n="victory"></h2>
         </div>
         <div class="passport" id="win-passport"></div>
         <div class="win-foot">
           <div class="win-fields" id="win-score"></div>
-          <button id="btn-win-menu" class="btn primary"><span class="btn-label">Play again</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button id="btn-win-menu" class="btn primary"><span class="btn-label" data-i18n="again"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         </div>
       </div>
     </section>
@@ -308,7 +313,7 @@
 
 </div>
 <dialog class="paper" id="keepsake" aria-labelledby="keepsake-name">
-  <form method="dialog"><button class="icon-btn" aria-label="Close"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></form>
+  <form method="dialog"><button class="icon-btn" data-label="close"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></form>
   <div class="eyebrow" id="keepsake-city"></div>
   <div id="keepsake-art"></div>
   <h2 id="keepsake-name"></h2>
@@ -318,7 +323,11 @@
   const splash = document.getElementById('splash');
   const query = new URLSearchParams(location.search);
   const animate = !query.has('debug') && !query.has('city') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i18n;
   try {
+    i18n = await import('./js/i18n.js');
+    i18n.restoreLanguage();
+    i18n.translatePage();
     // Let the stamp land while the city modules load.
     const intro = animate ? splash.getAnimations({ subtree: true }) : [];
     const animation = Promise.allSettled(intro.map(a => a.finished));
@@ -332,7 +341,9 @@
     console.error(error);
     splash.removeAttribute('aria-label');
     // Show the reason, so a report from a phone says what went wrong.
-    splash.innerHTML = '<div><p>Walker couldn’t start. <a href="">Try again</a></p><p class="splash-error"></p></div>';
+    splash.innerHTML = '<div><p><span></span> <a href=""></a></p><p class="splash-error"></p></div>';
+    splash.querySelector('span').textContent = i18n?.t('startupError') ?? 'Walker couldn’t start.';
+    splash.querySelector('a').textContent = i18n?.t('retry') ?? 'Try again';
     splash.querySelector('.splash-error').textContent = error?.message || String(error);
     splash.querySelector('a').addEventListener('click', event => {
       event.preventDefault();

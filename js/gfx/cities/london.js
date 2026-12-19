@@ -5,6 +5,7 @@
 // playing field and is crossed on Westminster Bridge, the Millennium Bridge
 // and Tower Bridge; Abbey Road's zebra crossing lies across the road below.
 
+import { language, t } from '../../i18n.js';
 import { THREE, Bake, G, PROPS, canvasTex, flag, mulberry, col } from '../kit.js';
 import { PAVE_H, WATER_H } from '../ground.js';
 import { CENTER } from '../../world.js';
@@ -444,8 +445,8 @@ function terraceTex() {
 // Shopfronts for the ground floors: two strips of four bays each. The second
 // strip starts with the two bays of a pub.
 const SHOPS = [
-  ['#1f4a3a', 'BOOKS'], ['#7a1f24', 'FISH & CHIPS'], ['#1d2f55', 'TEA ROOM'], ['#2b2b2e', 'TAILOR'],
-  ['#14301f', 'THE CROWN'], ['#14301f', 'ALES & PIES'], ['#5b2a5e', 'FLORIST'], ['#8a6a1f', 'BAKERY'],
+  ['#1f4a3a', 'books'], ['#7a1f24', 'fish'], ['#1d2f55', 'tea'], ['#2b2b2e', 'tailor'],
+  ['#14301f', 'crown'], ['#14301f', 'ales'], ['#5b2a5e', 'florist'], ['#8a6a1f', 'bakery'],
 ];
 
 function shopStrips(c, emissive, y0, cs) {
@@ -472,7 +473,7 @@ function shopStrips(c, emissive, y0, cs) {
     c.font = 'bold 9px Georgia, serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText(name, x + cs / 2, y + 11.5, cs - 8);
+    c.fillText(t(name), x + cs / 2, y + 11.5, cs - 8);
     c.fillStyle = paint;
     c.fillRect(x + 4, y + 19, cs - 8, 45);
     const g = c.createLinearGradient(0, y + 22, 0, y + 52);
@@ -2320,8 +2321,10 @@ function fieldLamp(b, x, y, z) {
 // Road paint and the street nameplate, in one small atlas. Cached: the field is
 // rebuilt on every resize.
 let PAINT_TEX = null;
+let paintTexLanguage;
 function paintTex() {
-  if (PAINT_TEX) return PAINT_TEX;
+  if (PAINT_TEX && paintTexLanguage === language.locale) return PAINT_TEX;
+  paintTexLanguage = language.locale;
   PAINT_TEX = canvasTex(512, 256, (c, w, h) => {
     c.clearRect(0, 0, w, h);
     const worn = (x0, y0, ww, hh, n) => {
@@ -2337,9 +2340,9 @@ function paintTex() {
     c.font = 'bold 44px Arial, Helvetica, sans-serif';
     c.textBaseline = 'middle';
     c.textAlign = 'left';
-    c.fillText('LOOK RIGHT', 4, 34, 196);
+    c.fillText(t('lookRight'), 4, 34, 196);
     c.textAlign = 'right';
-    c.fillText('LOOK LEFT', 508, 34, 190);
+    c.fillText(t('lookLeft'), 508, 34, 190);
     // arrows
     const arrow = (x, dir) => {
       c.beginPath();
@@ -2369,7 +2372,7 @@ function paintTex() {
     c.fillText('NW8', 372, 181, 118);
     c.fillStyle = '#1c1d1f';
     c.font = 'bold 25px Arial, Helvetica, sans-serif';
-    c.fillText('CITY OF WESTMINSTER', 24, 228, 330);
+    c.fillText(t('westminster'), 24, 228, 330);
   });
   return PAINT_TEX;
 }
@@ -2385,6 +2388,7 @@ function mooring(p, k) {
 // ---------- the city ----------
 
 export default {
+  localisedSigns: true,
   env: {
     skyTop: '#76879b',
     skyBottom: '#c3ccd3',

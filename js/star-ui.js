@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { Visit, standingSpot } from './stars.js';
 import { visitor, star } from './gfx/visitors.js';
 import { cellTop } from './gfx/ground.js';
@@ -37,7 +38,7 @@ export function cityStars(stage, stars, reward) {
     }
     if (!spot) return hide();
     if (guest.hidden) {
-      status.textContent = `City Star ${guest.firstChild.getAttribute('aria-label')} appeared. Press C to collect a gold star.`;
+      status.textContent = t('starAppeared', { name: guest.firstChild.getAttribute('aria-label') });
     }
     const {col, row} = spot;
     const ground = cellTop(game, col, row);
@@ -65,7 +66,7 @@ export function cityStars(stage, stars, reward) {
   function collect() {
     if (guest.hidden || !visit.collect()) return;
     hide();
-    status.textContent = 'Gold star collected';
+    status.textContent = t('goldStar');
     reward(x, y);
   }
   return { start, hide, update, hit, collect };

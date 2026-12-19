@@ -36,6 +36,7 @@ sw.js                   offline game and asset cache
 assets/icons/           Zebra Hop app icons and Air Mail artwork
 assets/fonts/           self-hosted fonts and their licences
 assets/skylines/        illustrated landmark bands for the five new stops
+js/i18n.js, js/locales/ language selection, translations and formatting
 js/main.js              game loop, input, menus, HUD, saved progress
 js/cities.js            the fifteen levels and each city's colours
 js/progress.js          passport stamps, legacy saves and next destination

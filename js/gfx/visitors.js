@@ -1,3 +1,5 @@
+import { language } from '../i18n.js';
+
 // Small faceted paper figures. A single silhouette doubles as the passport portrait.
 const ink = '#212038', gold = '#ffbf38', red = '#db2842', white = '#fff6df';
 const path = (fill, d) => `<path fill="${fill}" d="${d}"/>`;
@@ -198,7 +200,7 @@ const figures = {
     + [10,20,30].map(x=>dot('#12bdae',x,58,4)).join('')],
 };
 
-export const visitorName = id => figures[id][0];
+export const visitorName = id => language.cities?.[id]?.visitor ?? figures[id][0];
 
 // Two short lines for the close-up, for players who do not know the figure.
 // Non-breaking spaces keep song titles on one line.
@@ -219,11 +221,11 @@ const notes = {
   santiago: 'A giant vulture of the Andes, on Chile’s coat of arms.',
   lima: 'Andean cousin of the llama, raised in Peru for its wool.',
 };
-export const visitorNote = id => notes[id];
+export const visitorNote = id => language.cities?.[id]?.visitorNote ?? notes[id];
 
 export function visitor(id) {
-  const [name, draw] = figures[id];
-  return `<svg viewBox="0 0 64 72" role="img" aria-label="${name}">${draw()}</svg>`;
+  const [, draw] = figures[id];
+  return `<svg viewBox="0 0 64 72" role="img" aria-label="${visitorName(id)}">${draw()}</svg>`;
 }
 export const star = `<svg viewBox="0 0 40 40" aria-hidden="true">
   <path stroke="#fff4ad" stroke-width="2" stroke-linejoin="round" fill="#ffb509" d="M20 2L26 13 39 16 29 25 32 38 20 32 8 38 11 25 1 16 14 13Z"/>

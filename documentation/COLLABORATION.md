@@ -41,6 +41,12 @@ Collected from the owner's requests so far. Treat these as the brief.
 
 ## Open items
 
+### Localisation
+- [x] English default and saved Mexican Spanish selection across all fifteen cities and both game modes (2026-12-19).
+
+### Rome rendering
+- [ ] Check the cost of the canvas blur filters in Rome on real devices. The first frame stalled in Chromium with SwiftShader at 360×640, including on the earlier English-only commit `27f2e0a`. Disabling blur in the test browser allowed the city to render. The artwork is unchanged.
+
 ### Mobile title screen
 - [x] Put sound beside How to play and give the title card more room (2026-12-19).
 
@@ -120,6 +126,8 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Decisions
 
+- Keep the language choice separate from progress so switching languages never rewrites a passport or changes a player’s score. Use English until the player explicitly chooses a language.
+
 - Preserve the approved building detail with local skyline textures on the normal camera. Keep all movement, collision surfaces, traffic and collectibles independent of those textures.
 
 - Store individual stamp IDs so an expanded route can preserve old unlocks without awarding unplayed cities.
@@ -144,6 +152,10 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-19, Mexican Spanish localisation
+- Added a language selector beside How to play, localised all fifteen cities and both modes, and included both languages in the offline copy. See [localisation.md](localisation.md) for the catalogue and instructions for adding languages.
+- Checked the routes, unit tests and automated play-throughs of Copenhagen and Belgrade. Inspected desktop and phone captures in Chromium and tested switching languages, blocked storage, saved progress, offline reloads, albums and both modes. Physical devices and other browsers remain untested.
 
 ### 2026-12-19, mobile title controls
 - Moved the existing sound toggle into the compact title and help cards. It returns to the HUD during play. Taller phones use the extra room for title spacing, and small landscape screens stack the route beneath the title.

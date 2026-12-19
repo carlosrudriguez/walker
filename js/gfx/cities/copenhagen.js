@@ -9,6 +9,7 @@
 // water; the Church of Our Saviour; the Nyhavn row with the Round Tower and
 // Rosenborg behind; the Little Mermaid, and the turbines out in the Sound.
 
+import { t } from '../../i18n.js';
 import { THREE, Bake, G, MAT, PROPS, canvasTex, mulberry, col as colour } from '../kit.js';
 import { PAVE_H } from '../ground.js';
 import { CENTER } from '../../world.js';
@@ -2336,18 +2337,24 @@ function fieldArt(ctx, b) {
       stroke(x + Math.cos(a) * 0.2, z + Math.sin(a) * 0.2, x + Math.cos(a) * 0.32, z + Math.sin(a) * 0.32, CHALK[2]);
     }
   };
-  const hej = (x, z) => {
-    const c = CHALK[3];
-    const h = 0.15;
-    const u = 0.17;
-    stroke(x - 2 * u, z - h, x - 2 * u, z + h, c);
-    stroke(x - u, z - h, x - u, z + h, c);
-    stroke(x - 2 * u, z, x - u, z, c);
-    stroke(x - 0.4 * u, z - h, x - 0.4 * u, z + h, c);
-    for (const dz of [-h, 0, h]) stroke(x - 0.4 * u, z + dz, x + 0.5 * u, z + dz, c);
-    stroke(x + 2 * u, z - h, x + 2 * u, z + h * 0.7, c);
-    stroke(x + 2 * u, z + h, x + 1.2 * u, z + h, c);
-    stroke(x + 1.2 * u, z + h, x + 1.2 * u, z + h * 0.5, c);
+  // Keep the hand-drawn greeting in the same patch of pavement.
+  const greeting = (x, z) => {
+    const letters = {
+      H: [[0, 0, 0, 2], [1, 0, 1, 2], [0, 1, 1, 1]],
+      E: [[0, 0, 0, 2], [0, 0, 1, 0], [0, 1, 1, 1], [0, 2, 1, 2]],
+      J: [[1, 0, 1, 2], [1, 2, 0, 2], [0, 2, 0, 1.5]],
+      O: [[0, 0, 0, 2], [1, 0, 1, 2], [0, 0, 1, 0], [0, 2, 1, 2]],
+      L: [[0, 0, 0, 2], [0, 2, 1, 2]],
+      A: [[0, 2, 0.5, 0], [0.5, 0, 1, 2], [0.25, 1, 0.75, 1]],
+    };
+    const word = t('chalk');
+    const w = 0.74 / (word.length * 1.6 - 0.6);
+    for (let i = 0; i < word.length; i++) {
+      const left = x - 0.37 + i * w * 1.6;
+      for (const [a, b, c, d] of letters[word[i]] ?? []) {
+        stroke(left + a * w, z + (b - 1) * 0.15, left + c * w, z + (d - 1) * 0.15, CHALK[3]);
+      }
+    }
   };
 
   // the cycle counter: the first hedge cell east of the middle with hedge either side
@@ -2439,7 +2446,7 @@ function fieldArt(ctx, b) {
       const dc = c - CENTER;
       if (r === R - 2 && (dc === -2 || (((dc % 9) + 9) % 9 === 7 && dc !== 7))) hopscotch(x + 0.1, zc);
       else if (r === R - 1 && (dc === 3 || (((dc % 11) + 11) % 11 === 5 && dc > 5))) sun(x, zc + d * 0.1);
-      else if (r === R - 1 && (dc === -3 || dc === -12 || dc === 11)) hej(x, zc - d * 0.05);
+      else if (r === R - 1 && (dc === -3 || dc === -12 || dc === 11)) greeting(x, zc - d * 0.05);
       else if (row.kind === 'safe' && r < R - 2 && (dc === 2 || (((dc % 8) + 8) % 8 === 6 && Math.abs(dc) > 3))) {
         // a heart on the narrow median
         const c1 = CHALK[1];
@@ -2637,6 +2644,7 @@ function paintBackdrop(c, o) {
 // ---------- the city ----------
 
 export default {
+  localisedSigns: true,
   env: {
     skyTop: '#3c8ede',
     skyBottom: '#d9ecf8',

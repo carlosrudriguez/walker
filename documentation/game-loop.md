@@ -4,6 +4,8 @@
 
 ## Start-up
 
+The page restores the [language preference](localisation.md) from `walker.language` and translates the interface before importing `main.js`.
+
 1. Create the `Stage` (3D), `Fx` (2D effects) and `Sfx` (sound).
 2. `await` the model modules (`loadParts()`) and all fifteen city art modules (`loadCity`). Each loads defensively: a broken file logs an error and falls back, it does not stop the game.
 3. `layout()`, `toMenu()`, then start `requestAnimationFrame(frame)`. Measure first: before `layout()` the stage is 1×1 pixels, which asks for the widest possible field.

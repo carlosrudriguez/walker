@@ -4,6 +4,10 @@ Movement and confirmation use `move(dir)` (which forwards to `game.input(dir)` w
 
 In [pass-and-play](pass-and-play.md), use Tab between option groups and the arrow keys within each group. Escape returns from setup. Ready starts each turn with a fresh key press or drag required for movement.
 
+## Language selection
+
+Tab to the [language selector](localisation.md) beside How to play. The browser handles keys while the selector has focus, so arrows and Enter can change language without starting a city.
+
 ## Keyboard
 
 | Key | Action |

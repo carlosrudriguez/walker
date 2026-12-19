@@ -1,5 +1,6 @@
 // Game loop, input, menus and saved progress.
 
+import { languages, language, t, cityText, rememberLanguage, translatePage } from './i18n.js';
 import { visitor, visitorName, visitorNote, star } from './gfx/visitors.js';
 import { savedStars } from './stars.js';
 import { cityStars, badge } from './star-ui.js';
@@ -69,7 +70,9 @@ function show(name) {
   document.body.dataset.mode = mode; // the stylesheet shows and hides HUD parts by mode
   const pause = $('btn-pause');
   pause.style.visibility = mode === 'play' || mode === 'pause' ? 'visible' : 'hidden';
-  pause.setAttribute('aria-label', mode === 'pause' ? 'Resume' : 'Pause');
+  const label = t(mode === 'pause' ? 'resume' : 'pause');
+  pause.setAttribute('aria-label', label);
+  pause.title = label + ' (P)';
   placeSoundButton();
   // after a result or a pause, put the keyboard on the screen's main button
   if (name && name !== 'menu' && PRIMARY[name]) $(PRIMARY[name]).focus({ preventScroll: true });
@@ -78,7 +81,7 @@ function show(name) {
 const bonus = cityStars(stage, save.stars, (x, y) => {
   persist();
   fx.burst(x, y, ['#ffb600', '#fff09c', '#ffdc42'], 26);
-  fx.text(x, y, 'Star collected!', '#ffe170');
+  fx.text(x, y, t('starReward'), '#ffe170');
   sfx.play('souvenir');
 });
 
@@ -101,7 +104,7 @@ const CODES = {
   rome: 'ROM', tbilisi: 'TBS', rio: 'RIO', santiago: 'SCL', lima: 'LIM',
 };
 const codeOf = (city) => CODES[city.id] || city.name.replace(/\s/g, '').slice(0, 3).toUpperCase();
-const fmt = (n) => n.toLocaleString('en-GB');
+const fmt = (n) => n.toLocaleString(language.locale);
 const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
 
 // Passport stamps are drawn as SVG: one of four frames, the city round the
@@ -121,14 +124,15 @@ const tiltOf = (i) => `${STAMP_TILT[i % STAMP_TILT.length]}deg`;
 
 function stampSvg(city, i) {
   const no = String(i + 1).padStart(2, '0');
+  const { name, country } = cityText(city);
   return `<svg class="stamp-svg" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g filter="url(#ink)">`
     + `<g fill="none" stroke="currentColor">${STAMP_FRAMES[i % STAMP_FRAMES.length]}<circle class="ring-inner" cx="60" cy="60" r="35.5" stroke-width="1.3"/></g>`
     + `<g fill="currentColor" text-anchor="middle">`
-    + `<text class="t-name"><textPath href="#arc-top" startOffset="50%">${city.name.toUpperCase()}</textPath></text>`
-    + `<text class="t-country"><textPath href="#arc-bot" startOffset="50%">${city.country.toUpperCase()}</textPath></text>`
-    + `<text class="t-small" x="60" y="44.5">No. ${no}</text>`
+    + `<text class="t-name"><textPath href="#arc-top" startOffset="50%">${name.toLocaleUpperCase(language.locale)}</textPath></text>`
+    + `<text class="t-country"><textPath href="#arc-bot" startOffset="50%">${country.toLocaleUpperCase(language.locale)}</textPath></text>`
+    + `<text class="t-small" x="60" y="44.5">${t('stampNumber', { n: no })}</text>`
     + `<text class="t-code" x="60" y="71">${codeOf(city)}</text>`
-    + `<text class="t-small" x="60" y="84">ARRIVED</text>`
+    + `<text class="t-small" x="60" y="84">${t('arrived')}</text>`
     + `</g></g></svg>`;
 }
 
@@ -141,7 +145,7 @@ function miniature(city) {
 
 // New art on every opening replays its entrance: the treat spins once, the City Star steps in.
 function inspectKeepsake(city, name, art, note) {
-  $('keepsake-city').textContent = city.name;
+  $('keepsake-city').textContent = cityText(city).name;
   $('keepsake-name').textContent = name;
   $('keepsake-art').innerHTML = art;
   $('keepsake-note').textContent = note;
@@ -151,12 +155,14 @@ function inspectKeepsake(city, name, art, note) {
 let rewardTimer;
 function revealTreat(city) {
   const reward = $('reward');
-  reward.innerHTML = `${miniature(city)}<div><span>Treat collected</span><strong>${city.treatName}</strong></div>`;
+  reward.innerHTML = `${miniature(city)}<div><span>${t('treatReward')}</span><strong>${cityText(city).treatName}</strong></div>`;
   clearTimeout(rewardTimer);
   rewardTimer = setTimeout(() => reward.replaceChildren(), 2600);
 }
 
+let pickerView;
 function buildPicker(view = 'route') {
+  pickerView = view;
   const inventory = view !== 'route';
   const encounters = view === 'encounters';
   for (const tab of ['route', 'treats', 'encounters']) {
@@ -167,9 +173,10 @@ function buildPicker(view = 'route') {
   const picker = $('city-picker');
   picker.innerHTML = '';
   picker.classList.toggle('inventory', inventory);
-  picker.setAttribute('aria-label', encounters ? 'Encounter collection' : inventory ? 'Treat collection' : 'Choose a city');
+  picker.setAttribute('aria-label', t(encounters ? 'encounterCollection' : inventory ? 'treatCollection' : 'chooseCity'));
   let stamps = 0;
   CITIES.forEach((city, i) => {
+    const { name: cityName, treatName, treatNote } = cityText(city);
     const open = i <= save.unlocked;
     const done = save.stamps.includes(city.id);
     if (done) stamps += 1;
@@ -179,39 +186,37 @@ function buildPicker(view = 'route') {
     let select = () => chooseCity(i);
     if (inventory) {
       const owned = encounters ? save.stars.includes(city.id) : collected(city);
-      const name = encounters ? visitorName(city.id) : city.treatName;
+      const name = encounters ? visitorName(city.id) : treatName;
       const art = encounters ? visitor(city.id) : miniature(city);
-      const action = encounters ? 'View portrait' : 'View treat';
+      const action = owned ? t(encounters ? 'portrait' : 'viewTreat') : t(open ? 'play' : 'cityLocked');
       b.disabled = !owned && !open;
       b.className = 'dest ' + (owned ? 'owned' : 'missing');
       b.innerHTML = `<span class="dest-mark" aria-hidden="true">${art}</span>
-        <span class="dest-name">${name}</span><span class="dest-name">${city.name}</span>`;
-      b.setAttribute('aria-label', `${city.name}, ${name}, ${owned ? 'collected' : 'missing'}. ${owned ? action : open ? 'Play' : 'City locked'}`);
+        <span class="dest-name">${name}</span><span class="dest-name">${cityName}</span>`;
+      b.setAttribute('aria-label', t(owned ? 'owned' : 'missing', { city: cityName, name, action }));
       if (owned) select = () => encounters
         ? inspectKeepsake(city, name, `<span class="portrait">${art}</span><span class="portrait-star">${star}</span>`, visitorNote(city.id))
-        : inspectKeepsake(city, name, art, city.treatNote);
+        : inspectKeepsake(city, name, art, treatNote);
     } else {
       b.className = `dest ${done ? 'is-done' : open ? 'is-next' : 'is-locked'}`;
       b.style.setProperty('--c', city.stamp);
       b.style.setProperty('--r', tiltOf(i));
       const mark = done ? stampSvg(city, i) : open ? `<span class="dest-code">${codeOf(city)}</span>` : icon('lock');
-      b.innerHTML = `<span class="dest-mark">${mark}</span>${badge(city.id, save.stars)}<span class="dest-name">${city.name}</span>`;
-      b.setAttribute('aria-label', done ? `${city.name}, stamped. Play it again` : open ? `Start in ${city.name}` : `${city.name}, locked`);
-      if (save.stars.includes(city.id)) b.setAttribute('aria-label', b.getAttribute('aria-label') + ', star collected');
+      b.innerHTML = `<span class="dest-mark">${mark}</span>${badge(city.id, save.stars)}<span class="dest-name">${cityName}</span>`;
+      const label = t(done ? 'stamped' : open ? 'start' : 'locked', { city: cityName });
+      b.setAttribute('aria-label', save.stars.includes(city.id) ? t('hasStar', { label }) : label);
     }
     b.addEventListener('click', select);
     picker.appendChild(b);
   });
   $('menu-best').textContent = save.best ? fmt(save.best) : '\u2013';
   $('menu-stamps').textContent = `${stamps} / ${CITIES.length}`;
-  const albumNote = save.souvenirs.length
-    ? 'Select a gold treat to see it up close'
-    : `Collect ${SOUVENIR_COST} coins in one city attempt to keep its treat`;
   $('route-note').textContent = encounters
-    ? (save.stars.length ? 'Select a gold portrait to see it up close' : 'Tap a City Star or press C to collect a portrait')
-    : inventory ? albumNote
-    : `★ ${save.stars.length} / ${CITIES.length} stars`;
-  $('btn-play-label').textContent = save.unlocked > 0 ? `Continue in ${CITIES[nextStop(save, CITIES)].name}` : 'Start in Copenhagen';
+    ? t(save.stars.length ? 'portraitHint' : 'starHint')
+    : inventory ? t(save.souvenirs.length ? 'treatHint' : 'coinHint', { cost: SOUVENIR_COST })
+    : t('stars', { count: save.stars.length, total: CITIES.length });
+  const next = CITIES[nextStop(save, CITIES)];
+  $('btn-play-label').textContent = t(save.unlocked > 0 ? 'continue' : 'start', { city: cityText(next).name });
 }
 
 // The how-to-play panel swaps places with the title panel.
@@ -280,7 +285,7 @@ function toMenu() {
 function chooseCity(i) {
   if (!$('two').checked) return startCity(i, 0);
   cityIndex = i;
-  $('team-city').textContent = CITIES[i].name + ' · Two players';
+  $('team-city').textContent = cityText(CITIES[i]).name + ' · ' + t('two');
   setMode('setup');
   $('team-form').querySelector('input:checked').focus();
 }
@@ -291,16 +296,35 @@ function closeSetup() {
 }
 
 function describeMode() {
-  $('menu-intro').textContent = $('two').checked
-    ? 'Share one device. Take turns crossing the city and earn a passport stamp together.'
-    : 'Get your tourist across the road, snap every landmark and collect all 15 passport stamps.';
+  $('menu-intro').textContent = t($('two').checked ? 'teamIntro' : 'soloIntro');
 }
 $('mode-choice').addEventListener('change', describeMode);
 
-setupTeam(options => {
-  party = options;
-  startCity(cityIndex, 0);
-}, closeSetup);
+const languagePicker = $('language');
+for (const { locale, label } of languages) {
+  const option = new Option(label, locale);
+  option.lang = locale;
+  languagePicker.add(option);
+}
+
+function refreshLanguage() {
+  languagePicker.value = language.locale;
+  $('language-code').textContent = language.code;
+  describeMode();
+  setupTeam(options => {
+    party = options;
+    startCity(cityIndex, 0);
+  }, closeSetup);
+}
+
+refreshLanguage();
+languagePicker.addEventListener('change', () => {
+  rememberLanguage(languagePicker.value);
+  translatePage();
+  refreshLanguage();
+  buildPicker(pickerView);
+  stage.setGame(game); // refresh the demo only if it has translated signs
+});
 
 function startCity(i, score) {
   cityIndex = i;
@@ -311,15 +335,16 @@ function startCity(i, score) {
   fx.clear();
   held = null;
   sirenOn = false;
-  $('intro-count').textContent = `City ${i + 1} of ${CITIES.length}`;
-  $('intro-name').textContent = city.name;
-  $('intro-country').textContent = city.country;
-  $('intro-tip').textContent = city.tip;
-  $('intro-from').textContent = i > 0 ? codeOf(CITIES[i - 1]) : 'HOME';
+  $('intro-count').textContent = t('cityCount', { n: i + 1, total: CITIES.length });
+  const { name, country, tip } = cityText(city);
+  $('intro-name').textContent = name;
+  $('intro-country').textContent = country;
+  $('intro-tip').textContent = tip;
+  $('intro-from').textContent = i > 0 ? codeOf(CITIES[i - 1]) : t('home');
   $('intro-code').textContent = codeOf(city);
-  $('intro-goal').textContent = collected(city) ? 'Collected' : `Get ${SOUVENIR_COST} coins`;
+  $('intro-goal').textContent = collected(city) ? t('collected') : t('getCoins', { cost: SOUVENIR_COST });
   $('intro-treat').innerHTML = miniature(city);
-  $('intro-name').style.setProperty('--len', Math.max(7, city.name.length)); // long names shrink to fit
+  $('intro-name').style.setProperty('--len', Math.max(7, name.length)); // long names shrink to fit
   introT = 2.3;
   setMode('intro');
   // restart the entrance animation
@@ -366,9 +391,9 @@ function onClear() {
     $('win-passport').innerHTML = [0, pageSize].map((first) => `<div class="pp-page">${
       CITIES.slice(first, first + pageSize).map((c, k) => {
         const i = first + k;
-        return `<div class="pp-stamp" style="--c:${c.stamp};--r:${tiltOf(i)};--i:${i}"><div class="mark">${stampSvg(c, i)}</div>${badge(c.id, save.stars)}<span class="dest-name">${c.name}</span></div>`;
+        return `<div class="pp-stamp" style="--c:${c.stamp};--r:${tiltOf(i)};--i:${i}"><div class="mark">${stampSvg(c, i)}</div>${badge(c.id, save.stars)}<span class="dest-name">${cityText(c).name}</span></div>`;
       }).join('')}</div>`).join('');
-    $('win-score').innerHTML = field('Final score', fmt(game.score)) + field(game.team ? 'Solo best' : 'Best', fmt(save.best));
+    $('win-score').innerHTML = field(t('finalScore'), fmt(game.score)) + field(t(game.team ? 'soloBest' : 'best'), fmt(save.best));
     setMode('win');
     return;
   }
@@ -387,14 +412,14 @@ function onClear() {
   const remaining = game.lives + (game.team?.waiting.lives ?? 0);
   const lives = remaining * 200;
   const road = Math.max(0, game.score - startScore - 500 - lives);
-  $('clear-title').textContent = game.team ? 'Both across!' : `${city.name}, stamped!`;
+  $('clear-title').textContent = game.team ? t('both') : t('clear', { city: cityText(city).name });
   $('clear-tally').innerHTML = `
-    <dt style="--i:0">${miniature(city)} ${city.treatName}</dt><dd style="--i:0">${collected(city) ? 'Collected' : `${game.coins}/${SOUVENIR_COST} coins`}</dd>
-    <dt style="--i:0">On the road</dt><dd style="--i:0">+${fmt(road)}</dd>
-    <dt style="--i:1">City bonus</dt><dd style="--i:1">+500</dd>
-    <dt style="--i:2">Lives left (${remaining} × 200)</dt><dd style="--i:2">+${lives}</dd>
-    <dt class="total" style="--i:3">Score</dt><dd class="total" style="--i:3" id="clear-total">${fmt(game.score)}</dd>`;
-  $('btn-next-label').textContent = `Next: ${CITIES[followingCity].name}`;
+    <dt style="--i:0">${miniature(city)} ${cityText(city).treatName}</dt><dd style="--i:0">${collected(city) ? t('collected') : t('coins', { count: game.coins, cost: SOUVENIR_COST })}</dd>
+    <dt style="--i:0">${t('road')}</dt><dd style="--i:0">+${fmt(road)}</dd>
+    <dt style="--i:1">${t('bonus')}</dt><dd style="--i:1">+500</dd>
+    <dt style="--i:2">${t('remaining', { count: remaining })}</dt><dd style="--i:2">+${lives}</dd>
+    <dt class="total" style="--i:3">${t('score')}</dt><dd class="total" style="--i:3" id="clear-total">${fmt(game.score)}</dd>`;
+  $('btn-next-label').textContent = t('next', { city: cityText(CITIES[followingCity]).name });
   setMode('clear');
   countUp($('clear-total'), startScore, game.score, 1400);
 }
@@ -403,9 +428,11 @@ function onOver() {
   if (!game.team) save.best = Math.max(save.best, game.score);
   persist();
   sfx.play('over');
-  $('over-stamp').innerHTML = `<span class="dest-code">${codeOf(game.city)}</span><small>Not stamped<br>yet</small>`;
-  $('over-title').textContent = `${game.city.name} wins this round`;
-  $('over-text').textContent = game.team ? `Player ${game.team.active + 1} ran out of lives. Retry together with three lives each.` : `You scored ${fmt(game.score)}. Try the city again with fresh lives and the score you arrived with.`;
+  $('over-stamp').innerHTML = `<span class="dest-code">${codeOf(game.city)}</span><small>${t('blank')}</small>`;
+  $('over-title').textContent = t('lost', { city: cityText(game.city).name });
+  $('over-text').textContent = game.team
+    ? t('teamLoss', { player: game.team.active + 1 })
+    : t('soloLoss', { score: fmt(game.score) });
   setMode('over');
 }
 
@@ -481,13 +508,13 @@ function handleEvents() {
         sfx.play('heart');
         const s = cellScreen(e.col, e.row);
         fx.burst(s.x, s.y, ['#ff4f64', '#fff', '#ff9aa8'], 16);
-        fx.text(s.x, s.y - 10, 'EXTRA LIFE', '#ff8a98');
+        fx.text(s.x, s.y - 10, t('extraLife'), '#ff8a98');
         break;
       }
       case 'close': {
         sfx.play('close');
         const s = cellScreen(e.col, e.row, 0.7);
-        fx.text(s.x, s.y, 'CLOSE CALL +50', '#7fe3ff');
+        fx.text(s.x, s.y, t('closeCall'), '#7fe3ff');
         break;
       }
       case 'die':
@@ -500,7 +527,7 @@ function handleEvents() {
         } else {
           sfx.play('timeout');
           const s = stage.cellToScreen(e.x, e.y, 0.9);
-          fx.text(s.x, s.y, "TIME'S UP", '#fff');
+          fx.text(s.x, s.y, t('timeout'), '#fff');
         }
         break;
       case 'photo': {
@@ -509,7 +536,7 @@ function handleEvents() {
         fx.flash = 0.85;
         const s = cellScreen(e.col, e.row, 0.9);
         fx.burst(s.x, s.y, ['#fff', '#ffd84a', '#7fe3ff'], 20, 200);
-        fx.text(s.x, s.y + 10, `PHOTO +${e.bonus}`, '#fff');
+        fx.text(s.x, s.y + 10, t('photoBonus', { bonus: e.bonus }), '#fff');
         break;
       }
     }
@@ -530,14 +557,14 @@ function updateHud() {
   if (mode === 'menu' || mode === 'setup') return;
   const city = game.city;
   setText('hud-count', `${String(city.index + 1).padStart(2, '0')}/${CITIES.length}`);
-  setText('hud-city', city.name);
+  setText('hud-city', cityText(city).name);
   const team = game.team;
-  setText('hud-score', team ? `P${team.active + 1} · ${team.leg === 1 ? '◆' : 'Photo'}` : String(game.score).padStart(5, '0'));
+  setText('hud-score', team ? `${t('playerShort', { n: team.active + 1 })} · ${team.leg === 1 ? '◆' : t('photo')}` : String(game.score).padStart(5, '0'));
   if (team) {
     [...$('team-lives').children].forEach((el, i) => {
       const active = i === team.active;
       const lives = active ? game.lives : team.waiting.lives;
-      const label = `P${i + 1} ♥${lives}`;
+      const label = `${t('playerShort', { n: i + 1 })} ♥${lives}`;
       if (el.textContent !== label) el.textContent = label;
       el.classList.toggle('current', active);
     });
@@ -548,12 +575,12 @@ function updateHud() {
     hudCache.owned = owned;
     if (owned) $('hud-coins').innerHTML = miniature(city) + ' ✓';
     $('hud-coins').classList.toggle('collected', owned);
-    $('hud-coins').title = city.treatName + (owned ? ' collected' : ` — collect ${SOUVENIR_COST} gold coins`);
+    $('hud-coins').title = t(owned ? 'gotTreat' : 'needCoins', { name: cityText(city).treatName, cost: SOUVENIR_COST });
   }
   if (hudCache.lives !== game.lives) {
     hudCache.lives = game.lives;
     [...$('hud-lives').children].forEach((el, i) => el.classList.toggle('lost', i >= game.lives));
-    $('hud-lives').setAttribute('aria-label', `Lives: ${game.lives} of 3`);
+    $('hud-lives').setAttribute('aria-label', t('lifeCount', { n: game.lives }));
   }
   setText('hud-time', String(Math.ceil(Math.max(0, game.timeLeft))));
   const frac = Math.max(0, game.timeLeft / city.time);
@@ -586,7 +613,7 @@ function confirm() {
 }
 
 window.addEventListener('keydown', (e) => {
-  if ($('app').inert || $('keepsake').open) return;
+  if ($('app').inert || $('keepsake').open || e.target === languagePicker) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   sfx.unlock();
   if (mode === 'setup' || (mode === 'menu' && e.target.type === 'radio')) {

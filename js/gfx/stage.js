@@ -2,6 +2,7 @@
 // The simulation in world.js knows nothing about this; the stage reads the
 // game state every frame and mirrors it.
 
+import { language } from '../i18n.js';
 import { THREE, MAT, Bake, canvasTex } from './kit.js';
 import { buildGround, cellTop, deckY, PAVE_H, FAR_Z, sceneX } from './ground.js';
 import * as fallback from './fallback.js';
@@ -116,16 +117,17 @@ export class Stage {
   // ---------- building a city ----------
 
   setGame(game) {
-    if (this.game === game) return;
+    const gfx = CITY_GFX[game.city.id] || {};
+    const signsChanged = gfx.localisedSigns && this.bandLanguage !== language.locale;
+    if (this.game === game && !signsChanged) return;
     this.game = game;
     this.disposeWorld();
-    const gfx = CITY_GFX[game.city.id] || {};
     this.gfx = gfx;
     this.featureParts = null;
     const view0 = game.view.d ? game.view : { ...game.view, d: 1, R: game.R };
     // The sky, the light and the landmark band belong to the city, not to the
     // shape of the field, so they are built once and kept while the city stays.
-    if (this.bandCity !== game.city.id) this.buildBand(game, gfx);
+    if (this.bandCity !== game.city.id || signsChanged) this.buildBand(game, gfx);
     const env = this.env;
     this.sun.target.position.set(CX, 0, (view0.R * view0.d) / 2);
     this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunDir, 60);
@@ -260,6 +262,7 @@ export class Stage {
     disposeTree(this.band);
     this.band.clear();
     this.bandCity = game.city.id;
+    this.bandLanguage = language.locale;
     const env = (this.env = mergeEnv(DEFAULT_ENV, gfx.env || {}));
     this.scene.background = new THREE.Color(env.skyTop);
     const skyTex = canvasTex(SKY_PX_W, SKY_PX_H, (c, w, h) => {

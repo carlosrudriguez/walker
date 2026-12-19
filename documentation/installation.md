@@ -2,6 +2,8 @@
 
 See the [player instructions](../README.md#save-walker-to-your-home-screen). Use HTTPS or localhost. The manifest's start URL and scope are relative to its directory. Leave `id` unset so the resolved start URL also identifies the app. An explicit `./` ID would identify the entire GitHub Pages host. Launching from the icon opens the menu in a standalone window in either orientation.
 
+The [language selector](localisation.md) switches between the English and Mexican Spanish manifests. Both use the same app identity and offline files.
+
 ## Home-screen icons
 
 Both use the game's 3D tourist. The owner chose **B, Zebra Hop**, with the stripes perpendicular to the tourist’s path. **A, Holiday Snap**, is the alternative portrait.
