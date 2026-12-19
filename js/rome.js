@@ -43,8 +43,9 @@ export function buildRome(api) {
   const rng = prng(api.seed * 7919 + near * 131);
   const W = cells[0].length;
   const reach = Math.max(...half) + 4; // how far either side of the centre anything can be seen
-  const xL = CENTER - reach;
-  const xR = CENTER + reach;
+  // Stay on the grid: the widest fields would otherwise reach past its edges.
+  const xL = Math.max(0, CENTER - reach);
+  const xR = Math.min(W - 1, CENTER + reach);
   const set = (c, r, k, style, extra) => (cells[r][c] = makeCell(k, style, extra));
 
   // start from solid city: everything between the far wall and the start pavement is palazzi

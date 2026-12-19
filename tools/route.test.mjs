@@ -100,3 +100,16 @@ test('tram collisions follow the full carriages and leave the platforms clear', 
     }
   }
 });
+
+test('every city builds on the narrowest and widest fields, solo and in pairs', () => {
+  for (const city of CITIES) {
+    const R = city.rows.length + 2;
+    for (const width of [4, 27, 28]) {
+      for (const seed of [1, 2, 3, city.seed]) {
+        for (const team of [null, { starter: 1, characters: ['Woman', 'Man'] }]) {
+          assert.doesNotThrow(() => new Game(city, { seed, team, view: { R, d: 1, half: Array(R).fill(width) } }), `${city.id} at ${width}`);
+        }
+      }
+    }
+  }
+});

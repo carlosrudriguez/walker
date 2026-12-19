@@ -6,7 +6,7 @@
 
 1. Create the `Stage` (3D), `Fx` (2D effects) and `Sfx` (sound).
 2. `await` the model modules (`loadParts()`) and all fifteen city art modules (`loadCity`). Each loads defensively: a broken file logs an error and falls back, it does not stop the game.
-3. `toMenu()`, `layout()`, then start `requestAnimationFrame(frame)`.
+3. `layout()`, `toMenu()`, then start `requestAnimationFrame(frame)`. Measure first: before `layout()` the stage is 1×1 pixels, which asks for the widest possible field.
 
 ## Modes
 

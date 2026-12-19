@@ -780,8 +780,9 @@ window.addEventListener('resize', layout);
 window.addEventListener('orientationchange', layout);
 syncSoundButton();
 await Promise.all([loadParts(), ...CITIES.map((c) => loadCity(c.id))]);
-toMenu();
+// Measure the screen first, so the menu's city is built for its real shape.
 layout();
+toMenu();
 if (params.has('city')) {
   // developer shortcut: ?city=7 jumps straight to the seventh city
   const i = Math.max(1, Math.min(CITIES.length, parseInt(params.get('city'), 10) || 1)) - 1;
