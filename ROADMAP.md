@@ -9,7 +9,7 @@ The owner sets the roadmap. Keep the plan and progress together in this file.
 | 2 | Mobile controls | Completed 17 December 2026 |
 | 3 | Two-player pass-and-play | Completed and published 17 December 2026 |
 | 4 | City Stars | Completed and published 18 December 2026 |
-| 5 | Expand the itinerary | **Next** |
+| 5 | Expand the itinerary | Completed and published 18 December 2026 |
 
 The [collaboration notes](documentation/COLLABORATION.md) cover verification, real-device testing and remaining art feedback. The original task descriptions below provide context for the completed stages.
 
@@ -90,9 +90,11 @@ Each city has a City Star who appears once per attempt until you collect the gol
 
 See the [City Stars gallery](dev/visitors.html) and [City Stars rules and tests](documentation/city-stars.md). Physical phone testing remains open.
 
-## 5. Expand the itinerary last
+## 5. Expand the itinerary
 
-Once the existing ten pass the full review and both modes and stars work, pilot one new city. **Astra** owns `levels/<id>` for traffic, checkpoint, stable ID, registration, progression and route checks. **Fable** owns `art/<id>` for scenery and the City Star. Agree on the ID, theme and lane plan first. Land registration with a working preview fallback, then art, then review the combined city before release. Preserve existing city order, unlocks and stars. Repeat the desktop/phone review and both-mode checks before adding another batch.
+The route grew from ten to fifteen cities. Five new stops slot into the existing order: Geneve (2), Amsterdam (4), Berlin (7), Belgrade (10) and Rio de Janeiro (13). Each has its own traffic, scenery, City Star and treat, and plays in solo and two-player games. Geneve and Berlin have trams, Amsterdam has cycle lanes and canal bridges, Belgrade has trussed bridges over the Sava, and Rio has planted promenades and a beach.
+
+Saved progress carries over, including passports completed on the ten-city route. All fifteen routes pass verification in both starting orders. See [levels](documentation/levels.md) and [city art](documentation/city-art.md). Physical phone testing remains open.
 
 ## How to coordinate
 

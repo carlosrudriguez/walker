@@ -140,6 +140,9 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Notes
 
+### 2026-12-19, stage 5 closed
+- At the owner's request, marked stage 5 (Expand the itinerary) as completed and published on 18 December 2026, and rewrote its `ROADMAP.md` section from the one-city pilot plan to a record of the five new stops. No stage is marked as next; the owner sets the roadmap. Documentation only.
+
 ### 2026-12-19, City Stars count
 - Corrected the stage 4 description in `ROADMAP.md` from ten to fifteen City Stars and added the five new stops to the stage 4 checklist. Dated notes from before the expansion keep their original count. Confirmed in Node that every city in `CITIES` has a figure in `js/gfx/visitors.js`. Documentation only.
 
