@@ -142,6 +142,11 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Notes
 
+### 2026-12-19, start-up failure on iPhone
+- The owner's iPhone showed ‘Walker couldn’t start’ at about 11:56 UTC, minutes after five releases in under an hour. Reproduced the same screen in WebKitGTK 2.52 by serving a stale `visitors.js` with a current `main.js` (‘Importing binding name 'visitorNote' is not found’). The current release starts normally in WebKit. The phone's actual error message was not captured, so the mixed versions are the most likely cause, not a confirmed one.
+- Fix: the service worker now fetches every game file with `cache: 'no-cache'`. A test server that copies GitHub Pages' caching (max-age=600 with ETags) showed the old worker reusing a stale file after a release, and the new worker fetching the new file while 50 other files returned 304. The failure screen now shows the error message, and Try again reloads the page. The fix takes effect once the new worker is active, after the app has been closed and reopened.
+- Checked: installation tests, `stars-browser.mjs` and `collection.mjs` passed in Chromium; WebKitGTK loads the game and shows the new failure screen. Physical phones remain untested.
+
 ### 2026-12-19, note revisions and biscuit tin
 - At the owner's request, rewrote the City Star notes for Antoni Gaudí, the Raver and Frida Kahlo, and renamed Copenhagen's treat to Butter biscuit tin (British English). Measured the new notes at 320, 390 and 1280 pixels wide: all fit two lines. The unit tests and `collection.mjs` passed.
 - The owner then asked for Frida Kahlo's note to reflect her wider work and standing. It now reads ‘Groundbreaking Mexican painter who became an art and feminist icon.’ It fits two lines at all three widths.

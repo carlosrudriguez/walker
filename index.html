@@ -331,7 +331,13 @@
   } catch (error) {
     console.error(error);
     splash.removeAttribute('aria-label');
-    splash.innerHTML = '<p>Walker couldn’t start. <a href="">Try again</a></p>';
+    // Show the reason, so a report from a phone says what went wrong.
+    splash.innerHTML = '<div><p>Walker couldn’t start. <a href="">Try again</a></p><p class="splash-error"></p></div>';
+    splash.querySelector('.splash-error').textContent = error?.message || String(error);
+    splash.querySelector('a').addEventListener('click', event => {
+      event.preventDefault();
+      location.reload();
+    });
   }
 </script>
 <script>

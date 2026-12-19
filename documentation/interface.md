@@ -15,7 +15,7 @@ The trip as travel documents. Live information sits on dark **departure-board gl
 
 On each page load the tourist appears on a perforated postage stamp. The red seal uses the same SVG as the menu. The plane flies from Copenhagen (CPH) to Lima (LIM) in 1.45 seconds while the game loads.
 
-The page keeps `#app` inert and ignores game keys until the animation and module initialisation finish. The first frame precedes a short fade to the menu. Reduced motion and direct city links skip the wait and fade. Debug mode lets test tools advance frames manually, so it reveals the game as soon as the modules are ready. Returning to the menu within the same page does not replay the introduction. If the game module fails, the splash offers a retry.
+The page keeps `#app` inert and ignores game keys until the animation and module initialisation finish. The first frame precedes a short fade to the menu. Reduced motion and direct city links skip the wait and fade. Debug mode lets test tools advance frames manually, so it reveals the game as soon as the modules are ready. Returning to the menu within the same page does not replay the introduction. If the game module fails, the splash offers a retry that reloads the page, and shows the error message in small type so a report from a phone names the cause.
 
 ## Page structure
 

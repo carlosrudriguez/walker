@@ -1384,6 +1384,13 @@ kbd {
   background: repeating-linear-gradient(-54deg, #d94125 0 2.3vh, transparent 2.3vh 3.7vh,
     #213b60 3.7vh 6vh, transparent 6vh 7.4vh);
 }
+.splash-error {
+  max-width: 34ch;
+  margin: 8px auto 0;
+  color: #6b5a40;
+  text-align: center;
+  font: 13px/1.35 var(--text);
+}
 #splash::before { top: 0; }
 #splash::after { bottom: 0; }
 .mail {
