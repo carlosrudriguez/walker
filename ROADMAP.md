@@ -86,7 +86,7 @@ Each player starts with three lives. A hit costs the active player one life and 
 
 ## 4. City Stars
 
-Each city has a City Star who appears once per attempt until you collect the gold star. All ten stand still on the starting pavement, with a shadow at their feet and a gold star above them. Tap or click the City Star or press **C** during the three-second window. Stars stay in the passport across solo and two-player games. Missing a City Star never blocks progress.
+Each city has a City Star who appears once per attempt until you collect the gold star. All fifteen stand still on the starting pavement, with a shadow at their feet and a gold star above them. Tap or click the City Star or press **C** during the three-second window. Stars stay in the passport across solo and two-player games. Missing a City Star never blocks progress.
 
 See the [City Stars gallery](dev/visitors.html) and [City Stars rules and tests](documentation/city-stars.md). Physical phone testing remains open.
 

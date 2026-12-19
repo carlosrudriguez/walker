@@ -50,6 +50,7 @@ Collected from the owner's requests so far. Treat these as the brief.
 - [x] Add the Encounters album for collected City Stars (2026-12-18).
 - [x] Ten City Stars, input, shared saves and passport portraits (2026-12-18).
 - [x] Revised five portraits and placed all ten City Stars on the starting pavement (2026-12-18).
+- [x] Added City Stars for the five new stops, for fifteen in all (2026-12-18).
 - [ ] Try collection during a crossing on a physical phone.
 
 ### Stage 3 — pass-and-play
@@ -138,6 +139,9 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-19, City Stars count
+- Corrected the stage 4 description in `ROADMAP.md` from ten to fifteen City Stars and added the five new stops to the stage 4 checklist. Dated notes from before the expansion keep their original count. Confirmed in Node that every city in `CITIES` has a figure in `js/gfx/visitors.js`. Documentation only.
 
 ### 2026-12-19, Air Mail and home-screen installation
 - Integrated the approved Air Mail splash with the latest fifteen-city menu. The animation runs while the game loads. Reduced motion and city shortcuts skip the wait.
