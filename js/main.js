@@ -70,6 +70,7 @@ function show(name) {
   const pause = $('btn-pause');
   pause.style.visibility = mode === 'play' || mode === 'pause' ? 'visible' : 'hidden';
   pause.setAttribute('aria-label', mode === 'pause' ? 'Resume' : 'Pause');
+  placeSoundButton();
   // after a result or a pause, put the keyboard on the screen's main button
   if (name && name !== 'menu' && PRIMARY[name]) $(PRIMARY[name]).focus({ preventScroll: true });
 }
@@ -221,6 +222,7 @@ function setHow(open) {
   $('screen-menu').classList.toggle('show-how', open);
   $('how').hidden = !open;
   $('btn-how').setAttribute('aria-expanded', String(open));
+  placeSoundButton();
   (open ? $('btn-how-close') : $('btn-how')).focus({ preventScroll: true });
 }
 
@@ -416,6 +418,19 @@ function togglePause() {
     setMode('play');
   }
 }
+
+// Keep the same toggle when moving between the compact menu and the HUD.
+const compactMenu = matchMedia('(max-width: 620px), (max-height: 520px)');
+function placeSoundButton() {
+  const sound = $('btn-sound');
+  if (mode === 'menu' && compactMenu.matches) {
+    if (howOpen) $('btn-how-close').before(sound);
+    else $('btn-how').after(sound);
+  } else if (sound.nextElementSibling !== $('btn-pause')) {
+    $('btn-pause').before(sound);
+  }
+}
+compactMenu.addEventListener('change', placeSoundButton);
 
 function toggleSound() {
   save.sound = !save.sound;

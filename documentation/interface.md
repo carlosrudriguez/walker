@@ -46,6 +46,8 @@ Only one `.screen` is visible at a time; `show()` in `main.js` toggles the `hidd
 
 The HUD is one row (56 px; 66 px on large desktops) or two rows on narrow screens (92 px).
 
+On the title screen, `placeSoundButton()` moves `#btn-sound` beside **How to play** on screens up to 620 px wide or 520 px high. While the instructions are open it sits beside **Back**. The same button returns to the HUD when a city starts or the window grows. Keep the `compactMenu` media query in `main.js` in sync with the compact menu styles.
+
 ## Layout and the 3D scene
 
 `layout()` in `main.js` measures the HUD height and passes it to `stage.resize(w, h, { top, bottom: 0 })` so the camera keeps landmarks out from under the HUD. Below the HUD and the landmark band, the playing field runs to the bottom and both sides of the screen. A moment after a resize, `refit()` rebuilds the field for the new window shape (see [rendering.md](rendering.md)). **If you change the height of the HUD, check that `layout()` still measures it.**

@@ -41,6 +41,9 @@ Collected from the owner's requests so far. Treat these as the brief.
 
 ## Open items
 
+### Mobile title screen
+- [x] Put sound beside How to play and give the title card more room (2026-12-19).
+
 ### Five new stops
 - [x] Match Rio’s wave paving and tropical planting, Belgrade’s green bridge trusses and Berlin’s three-section tram to the approved illustrations.
 - [x] Add Geneve, Amsterdam, Berlin, Belgrade and Rio de Janeiro with portraits, treats and shared passport progress.
@@ -141,6 +144,10 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-19, mobile title controls
+- Moved the existing sound toggle into the compact title and help cards. It returns to the HUD during play. Taller phones use the extra room for title spacing, and small landscape screens stack the route beneath the title.
+- Checked in Chromium with touch emulation, including saved progress, mute after offline reload, the M shortcut, help, two-player setup, pause and return to the menu. Inspected phone and desktop captures. The unit tests, all fifteen routes and browser play-throughs of Copenhagen and Belgrade passed. No physical phone test.
 
 ### 2026-12-19, Rome start-up crash
 - The new failure screen named the real error on the owner's iPhone: ‘undefined is not an object (evaluating 'cells[r][c].k')’. Any player whose next stop was Rome could not start Walker, on any device. `main.js` built the menu's city before `layout()` measured the screen. The 1×1-pixel stage then requested the widest field (half-width 28), and Rome's maze generator stepped past the grid's 61 columns.
