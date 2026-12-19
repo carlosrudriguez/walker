@@ -570,7 +570,7 @@ function confirm() {
 }
 
 window.addEventListener('keydown', (e) => {
-  if ($('keepsake').open) return;
+  if ($('app').inert || $('keepsake').open) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   sfx.unlock();
   if (mode === 'setup' || (mode === 'menu' && e.target.type === 'radio')) {

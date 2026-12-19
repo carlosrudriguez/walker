@@ -15,6 +15,8 @@ All work happens on **`main`**, and only on `main`. Do not create other branches
 
 ## Before you push
 
+When game files change, update the [offline copy](installation.md) in `sw.js` before publishing.
+
 1. `node tools/verify.mjs` passes.
 2. `node tools/playthrough.mjs 1,10` passes.
 3. You have looked at screenshots of what you changed, at desktop and phone sizes, with no page errors.

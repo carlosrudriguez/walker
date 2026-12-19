@@ -75,6 +75,7 @@ The owner's brief is in [level-review.md](level-review.md).
 Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ### Not yet verified by anyone
+- [ ] Install Walker from Safari on an iPhone and Chrome on Android. Check the icon crop, standalone launch and offline play after an online start.
 - [ ] **Mobile pause on a real phone.** Try repeated sideways and downward drags, then switch apps and return. Only switching apps should pause play (2026-12-18).
 - [ ] **Human play-test of difficulty.** Check that Barcelona feels manageable as city four and Lima feels at most as difficult as the original Barcelona.
 - [ ] **Frame rate on real phones and tablets.** Scenes are heavy (up to about 270,000 triangles). Only software rendering has been seen.
@@ -137,6 +138,14 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-19, Air Mail and home-screen installation
+- Integrated the approved Air Mail splash with the latest fifteen-city menu. The animation runs while the game loads. Reduced motion and city shortcuts skip the wait.
+- The verifier passed all fifteen cities on four screen shapes. The browser bot cleared Copenhagen and Belgrade with no deaths. The unit tests passed, including the offline file list.
+- Checked portrait and landscape phones and desktop in Chromium. The menu opened offline under `/walker/` and all 70 cached resources were readable without a network. Physical phones remain untested.
+- Added standalone launch, Apple and Android icons, and an offline copy of all fifteen cities. See [installation.md](installation.md) for release steps and the two icon proposals.
+- The earlier ten-city build passed Chromium installation and offline Copenhagen checks. Rome initialised but its offline screenshot timed out under software rendering. Rome is now city 11.
+- The owner chose Zebra Hop. The owner confirmed the final direction, with the tourist hopping over successive cream stripes towards the upper right.
 
 ### 2026-12-18, Rio promenades, Sava bridges and Berlin tram
 - Added raised tropical planters, a central crossing, beach palms and striped deckchairs in Rio. Built overhead X-bracing on all three Sava bridges, keeping both playable columns on the centre deck. The scenery fades around walkers, including the waiting partner.

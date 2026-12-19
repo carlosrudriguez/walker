@@ -67,6 +67,7 @@ Everything lives in [`documentation/`](documentation/).
 
 | Module | Page |
 | --- | --- |
+| `manifest.webmanifest`, `sw.js`, `assets/icons/` | [installation.md](documentation/installation.md) |
 | `js/world.js` | [gameplay.md](documentation/gameplay.md) |
 | `js/cities.js` | [levels.md](documentation/levels.md) |
 | `js/progress.js` | [game-loop.md](documentation/game-loop.md) |

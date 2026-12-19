@@ -1,0 +1,108 @@
+// Keep a complete offline copy, including cities the player has yet to visit.
+// Cache storage is shared with other projects on the same GitHub Pages host.
+const scope = self.registration.scope;
+const prefix = 'walker:' + scope + ':';
+const version = prefix + '5';
+const files = [
+  'index.html',
+  'manifest.webmanifest',
+  'assets/fonts/bricolage-grotesque-condensed-latin.woff2',
+  'assets/fonts/figtree-latin.woff2',
+  'assets/icons/walker-180.png',
+  'assets/icons/walker-192.png',
+  'assets/icons/walker-512.png',
+  'assets/icons/walker-maskable.png',
+  'assets/skylines/amsterdam.webp',
+  'assets/skylines/belgrade.webp',
+  'assets/skylines/berlin.webp',
+  'assets/skylines/geneve.webp',
+  'assets/skylines/rio.webp',
+  'assets/souvenirs/amsterdam.webp',
+  'assets/souvenirs/barcelona.webp',
+  'assets/souvenirs/belgrade.webp',
+  'assets/souvenirs/berlin.webp',
+  'assets/souvenirs/buenosaires.webp',
+  'assets/souvenirs/copenhagen.webp',
+  'assets/souvenirs/geneve.webp',
+  'assets/souvenirs/lima.webp',
+  'assets/souvenirs/london.webp',
+  'assets/souvenirs/mexico.webp',
+  'assets/souvenirs/paris.webp',
+  'assets/souvenirs/rio.webp',
+  'assets/souvenirs/rome.webp',
+  'assets/souvenirs/santiago.webp',
+  'assets/souvenirs/tbilisi.webp',
+  'css/style.css',
+  'css/team.css',
+  'js/audio.js',
+  'js/cities.js',
+  'js/fx2d.js',
+  'js/gfx/cities/amsterdam.js',
+  'js/gfx/cities/barcelona.js',
+  'js/gfx/cities/belgrade.js',
+  'js/gfx/cities/berlin.js',
+  'js/gfx/cities/buenosaires.js',
+  'js/gfx/cities/copenhagen.js',
+  'js/gfx/cities/geneve.js',
+  'js/gfx/cities/index.js',
+  'js/gfx/cities/lima.js',
+  'js/gfx/cities/london.js',
+  'js/gfx/cities/mexico.js',
+  'js/gfx/cities/paris.js',
+  'js/gfx/cities/rio.js',
+  'js/gfx/cities/rome.js',
+  'js/gfx/cities/santiago.js',
+  'js/gfx/cities/skyline.js',
+  'js/gfx/cities/streets.js',
+  'js/gfx/cities/tbilisi.js',
+  'js/gfx/fallback.js',
+  'js/gfx/ground.js',
+  'js/gfx/kit.js',
+  'js/gfx/props.js',
+  'js/gfx/stage.js',
+  'js/gfx/vehicles.js',
+  'js/gfx/visitors.js',
+  'js/gfx/walker.js',
+  'js/main.js',
+  'js/progress.js',
+  'js/rome.js',
+  'js/star-ui.js',
+  'js/stars.js',
+  'js/team-ui.js',
+  'js/team.js',
+  'js/world.js',
+  'vendor/BufferGeometryUtils.js',
+  'vendor/RoundedBoxGeometry.js',
+  'vendor/three.module.min.js',
+];
+const urls = new Set(files.map(file => new URL(file, scope).href));
+
+self.addEventListener('install', event => {
+  // Reuse fresh responses from the first page load. Refresh the full set on updates.
+  const policy = self.registration.active ? 'reload' : 'default';
+  event.waitUntil(caches.open(version).then(cache =>
+    cache.addAll([...urls].map(url => new Request(url, { cache: policy })))
+  ));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(key => key.startsWith(prefix) && key !== version).map(key => caches.delete(key))
+  )));
+});
+
+self.addEventListener('fetch', event => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  // City and debug links use the same HTML. Keep the original address for main.js.
+  if (request.mode === 'navigate') url.search = '';
+  const key = url.href === scope ? scope + 'index.html' : url.href;
+  if (!urls.has(key)) return;
+
+  // Prefer the live checkout, including during local development.
+  event.respondWith(fetch(request).catch(async () => {
+    const cached = await caches.match(key, { cacheName: version });
+    return cached || Response.error();
+  }));
+});

@@ -4,6 +4,13 @@ A road-crossing arcade game set in fifteen cities. Guide a tourist across ever b
 
 **Play it:** https://carlosrudriguez.github.io/walker/
 
+## Save Walker to your home screen
+
+- **iPhone** — Open Walker in Safari, tap Share, then Add to Home Screen. Leave Open as Web App on if offered, then tap Add.
+- **Android** — Open Walker in Chrome, tap ⋮, then Add to Home screen and Install. Some versions show Install app directly.
+
+Launch Walker from its icon while online the first time. Give it a moment to save all fifteen cities for offline play. Progress is local to the browser or app, so your existing stamps may stay in the browser.
+
 ## The cities
 
 From easiest to hardest:
@@ -47,6 +54,7 @@ The world is rendered in real 3D with [three.js](https://threejs.org) (vendored 
 | File | Purpose |
 | --- | --- |
 | `index.html`, `css/style.css` | Page, menus, HUD and layout |
+| `manifest.webmanifest`, `sw.js`, `assets/icons/` | [Home-screen installation and offline play](documentation/installation.md) |
 | `js/main.js`, `js/progress.js` | Game loop, input, menus, saved progress |
 | `js/cities.js` | The fifteen levels: lanes, speeds, traffic mix, colours |
 | `js/team.js`, `js/team-ui.js`, `css/team.css` | [Pass-and-play](documentation/pass-and-play.md) rules and interface |

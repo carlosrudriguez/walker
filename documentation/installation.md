@@ -1,0 +1,24 @@
+# Home-screen installation and offline play
+
+See the [player instructions](../README.md#save-walker-to-your-home-screen). Use HTTPS or localhost. The manifest's start URL and scope are relative to its directory. Leave `id` unset so the resolved start URL also identifies the app. An explicit `./` ID would identify the entire GitHub Pages host. Launching from the icon opens the menu in a standalone window in either orientation.
+
+## Home-screen icons
+
+Both use the game's 3D tourist. The owner chose **B, Zebra Hop**, with the stripes perpendicular to the tourist’s path. **A, Holiday Snap**, is the alternative portrait.
+
+![Holiday Snap](icons/holiday-snap.png)
+![Zebra Hop](../assets/icons/walker-512.png)
+
+Use opaque square PNGs without rounded corners. Safari uses the 180 px Apple touch icon in `index.html`. The manifest includes 192 and 512 px icons and a separate 512 px maskable image with extra space around the tourist. Keep essential details inside a centred circle 80% of the image width. The browser tab retains the passport stamp.
+
+## Air Mail
+
+The operating system controls any initial launch image. Walker shows the [Air Mail introduction](interface.md#air-mail) as soon as its page opens. The manifest uses a cream launch background to match the paper. Browser and standalone launches share the same introduction.
+
+## Updating the offline copy
+
+After page load, `index.html` registers `sw.js`. The worker installs a complete snapshot using Cache Storage. Online requests still fetch the live files. If the network fails, the worker serves the snapshot for known game URLs. Both the directory and `index.html` use the same cached page, including when a city query is present. Saved progress stays in local storage. The browser may reclaim offline storage.
+
+1. When releasing changes to game files, increment the version suffix in `sw.js`. Update the file list when adding, moving or removing runtime assets. Include every city module, illustrated skyline and treat. Run `node --test tools/installation.test.mjs` to check the list.
+2. Open the game online. The new worker waits until previous tabs and standalone windows close before replacing their offline copy. A failed download leaves the previous worker in place.
+3. Reopen Walker and check the manifest and service worker in browser developer tools. Switch offline and reload the menu and `?city=11` (Rome). Check the icon and launch from the home screen on both platforms.

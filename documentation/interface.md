@@ -11,9 +11,16 @@ The trip as travel documents. Live information sits on dark **departure-board gl
 - **Colour and type tokens** are CSS custom properties on `:root` at the top of `style.css` (`--ink`, `--paper`, `--accent`, `--amber`, `--display`, `--text`, `--hud-h`, easing curves).
 - All text is British English.
 
+## Air Mail
+
+On each page load the tourist appears on a perforated postage stamp. The red seal uses the same SVG as the menu. The plane flies from Copenhagen (CPH) to Lima (LIM) in 1.45 seconds while the game loads.
+
+The page keeps `#app` inert and ignores game keys until the animation and module initialisation finish. The first frame precedes a short fade to the menu. Reduced motion and direct city links skip the wait and fade. Debug mode lets test tools advance frames manually, so it reveals the game as soon as the modules are ready. Returning to the menu within the same page does not replay the introduction. If the game module fails, the splash offers a retry.
+
 ## Page structure
 
 ```
+#splash                  Air Mail, removed after launch
 #app > #stage
   canvas#game            the 3D scene (WebGL). Receives drags and taps on City Stars.
   div#guest              City Star on the starting pavement with a gold star overhead

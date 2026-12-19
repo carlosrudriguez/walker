@@ -1345,3 +1345,98 @@ kbd {
   #hud-count { font-size: 12px; }
   #hud-city { white-space: normal; font-size: 13px; line-height: 1.08; }
 }
+
+/* Air Mail. Fit the original 390 × 844 composition inside either orientation. */
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 52% 43%, #fff9ea 20%, #f1e5c9);
+}
+#splash::before, #splash::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 1.7%;
+  background: repeating-linear-gradient(-54deg, #d94125 0 2.3vh, transparent 2.3vh 3.7vh,
+    #213b60 3.7vh 6vh, transparent 6vh 7.4vh);
+}
+#splash::before { top: 0; }
+#splash::after { bottom: 0; }
+.mail {
+  position: relative;
+  width: min(100vw, 46.2vh);
+  width: min(100vw, 46.2dvh);
+  aspect-ratio: 390 / 844;
+  container-type: inline-size;
+  text-align: center;
+}
+.mail > * { position: absolute; }
+.mail-map { inset: 0; width: 100%; overflow: visible; }
+.mail-title {
+  width: 100%;
+  top: 19%;
+  font: 800 30cqw/.85 var(--display);
+  letter-spacing: -.012em;
+  animation: mail-rise .52s both;
+}
+.mail-photo {
+  left: 17.5%;
+  top: 36%;
+  width: 65%;
+  transform: rotate(-8deg);
+  filter: drop-shadow(.5cqw 2.2cqw 2cqw #46280c38);
+  animation: mail-post .65s .05s both;
+}
+.mail-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 6.92%;
+  background: #fffdf2;
+  --holes: radial-gradient(circle at 0 50%, transparent .94cqw, black 1cqw) 0 0/100% 5% repeat-y,
+    radial-gradient(circle at 100% 50%, transparent .94cqw, black 1cqw) 0 0/100% 5% repeat-y,
+    radial-gradient(circle at 50% 0, transparent .94cqw, black 1cqw) 0 0/5% 100% repeat-x,
+    radial-gradient(circle at 50% 100%, transparent .94cqw, black 1cqw) 0 0/5% 100% repeat-x;
+  -webkit-mask: var(--holes);
+  -webkit-mask-composite: source-in;
+  mask: var(--holes);
+  mask-composite: intersect;
+}
+.mail-seal {
+  width: 28%;
+  left: 62%;
+  top: 58%;
+  transform: rotate(14deg);
+  filter: drop-shadow(0 .8cqw .5cqw #44110033);
+  animation: mail-stamp .35s .65s both;
+}
+.mail-route {
+  width: 64%;
+  top: 83%;
+  left: 18%;
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  font: 800 4.5cqw var(--display);
+  letter-spacing: .05em;
+}
+.mail-route span { flex: 1; border-top: .46cqw dashed #18325077; position: relative; }
+.mail-route svg {
+  position: absolute;
+  width: 7cqw;
+  top: -3.7cqw;
+  left: calc(100% - 7cqw);
+  color: var(--accent);
+  animation: mail-fly 1.45s both;
+}
+@keyframes mail-fly { from { left: 0; } }
+@keyframes mail-rise { from { transform: translateY(4cqw); opacity: 0; } }
+@keyframes mail-post { from { transform: translate(-18%, 23%) rotate(-18deg); opacity: 0; } }
+@keyframes mail-stamp {
+  0% { transform: rotate(14deg) scale(1.8); opacity: 0; }
+  75% { transform: rotate(14deg) scale(.92); opacity: 1; }
+}
