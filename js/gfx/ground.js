@@ -15,6 +15,7 @@
 
 import { THREE, Bake, G, canvasTex, mulberry, col } from './kit.js';
 import { GRID_W, CENTER } from '../world.js';
+import { t } from '../i18n.js';
 
 export const PAVE_H = 0.12; // pavements sit this far above the asphalt
 export const WATER_H = -0.28; // water surface
@@ -896,7 +897,7 @@ sprite('bus', 768, 256, 256, 128, (c, w, h, rng) => {
   c.font = '900 104px system-ui, "Helvetica Neue", Arial, sans-serif';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText('BUS', w / 2, h / 2 + 6);
+  c.fillText(t('busLane'), w / 2, h / 2 + 6, w - 16);
   wear(c, w, h, rng, 260, 4);
 });
 sprite('tyre', 0, 384, 256, 64, (c, w, h, rng) => {
@@ -1117,7 +1118,13 @@ sprite('dot', 640, 512, 64, 64, (c, w, h) => {
   c.fillRect(0, 0, w, h);
 });
 
+let busLabel;
 function atlasTex() {
+  // Keep just one copy of the shared atlas, including its bus lane lettering.
+  if (busLabel !== t('busLane')) {
+    busLabel = t('busLane');
+    TEX.delete('atlas');
+  }
   return cached('atlas', () => canvasTex(AT, AT, (c) => {
     c.clearRect(0, 0, AT, AT);
     SHEET.forEach(([x, y, w, h, paint], i) => {

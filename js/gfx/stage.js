@@ -118,7 +118,8 @@ export class Stage {
 
   setGame(game) {
     const gfx = CITY_GFX[game.city.id] || {};
-    const signsChanged = gfx.localisedSigns && this.bandLanguage !== language.locale;
+    const signsChanged = this.bandLanguage !== language.locale
+      && (gfx.localisedSigns || game.rows.some(row => row.lane?.surface === 'bus'));
     if (this.game === game && !signsChanged) return;
     this.game = game;
     this.disposeWorld();

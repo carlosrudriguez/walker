@@ -484,7 +484,7 @@ kbd {
 }
 #screen-menu.show-how .menu-wrap { display: none; }
 
-.menu-card { padding: 1.7em 2em 1.5em; }
+.menu-card { position: relative; z-index: 1; padding: 1.7em 2em 1.5em; }
 
 .brand { position: relative; }
 .logo {
@@ -530,33 +530,83 @@ kbd {
   white-space: nowrap;
 }
 
-/* The native picker shows the full language names when opened. */
-.menu-meta .language {
+/* Language list on the same dark glass as the departure board. */
+.language-picker { position: relative; margin-left: auto; flex: none; }
+.language {
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
-  margin-left: auto;
+  width: 100%;
   min-height: 40px;
   padding: 0 0.65em;
-  gap: 0.35em;
+  gap: 0.36em;
+  cursor: pointer;
   color: var(--cream);
   font: 700 13px/1 var(--text);
   border-radius: 0.85em;
-  border: 1px solid var(--glass-line);
+  border: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
   background: rgba(255, 255, 255, 0.07);
 }
 .language:hover { background: rgba(255, 255, 255, 0.15); }
-.language:focus-within { outline: 3px solid var(--amber); outline-offset: 3px; }
-.language select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-  font-size: 16px;
+.language:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+.language .chevron { width: 0.76em; height: 0.76em; transition: transform 0.15s var(--ease); }
+.language[aria-expanded="true"] {
+  color: var(--amber);
+  box-shadow: inset 0 0 0 1px currentColor;
+  background: #18233d;
 }
+.language[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+#language-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  z-index: 1;
+  width: min(194px, 100vw - 24px);
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  color: var(--cream);
+  background: linear-gradient(155deg, #223152, #10192e);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 16px;
+  box-shadow: 0 12px 30px #03081766, 0 3px 8px #03081740;
+  animation: language-in 0.15s var(--ease);
+  transition-property: none;
+  transform-origin: top;
+}
+#language-list.above { top: auto; bottom: calc(100% + 8px); transform-origin: bottom; }
+@keyframes language-in { from { opacity: 0; transform: scale(0.97); } }
+#language-list button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  gap: 11px;
+  cursor: pointer;
+  font: 650 15px/1.2 var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+}
+.language-badge {
+  width: 29px;
+  padding: 4px 0;
+  border: 1px solid var(--glass-line);
+  border-radius: 5px;
+  font: 750 11px/1 var(--text);
+  letter-spacing: 0.06em;
+}
+#language-list .icon { margin-left: auto; visibility: hidden; stroke-width: 2.5; }
+#language-list [aria-selected="true"] { color: var(--amber); background: #ffc8571a; }
+#language-list [aria-selected="true"] .language-badge { color: var(--ink); background: var(--amber); }
+#language-list [aria-selected="true"] .icon { visibility: visible; }
+#language-list button:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+@media (hover: hover) {
+  #language-list button:hover { background: rgba(255, 255, 255, 0.12); }
+}
+.menu-meta .field { flex: none; }
 .menu-meta .btn { white-space: nowrap; }
 .menu-meta .label { letter-spacing: 0.07em; }
 
@@ -627,6 +677,8 @@ kbd {
 }
 .dest-name {
   display: block;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   max-width: 100%;
   min-height: 1.2em;
   font: 700 0.74em/1.15 var(--text);
@@ -1212,7 +1264,7 @@ kbd {
   border: 2px solid #ffe287;
   box-shadow: inset 0 0 0 1px #c8820b;
 }
-@media (min-width: 681px) and (max-width: 900px) {
+@media (min-width: 681px) and (max-width: 940px) {
   #hud-timer { width: 72px; }
   .hud-label { display: none; }
   .hud-chip { padding: 0 10px; gap: 7px; }
@@ -1397,12 +1449,15 @@ kbd {
 /* Sound shares the help row, leaving the space above the card for the title. */
 @media (max-width: 620px), (max-height: 520px) {
   .how-foot { gap: 0.55em; }
+  .how-foot .btn { padding-inline: 0.75em; }
+}
+@media (max-width: 620px), (max-height: 745px) {
   .menu-meta { gap: 0.45em; }
   .menu-meta .btn { padding-inline: 0.6em; }
   .menu-meta .language { padding-inline: 0.45em; }
   .menu-meta .label { letter-spacing: 0; }
 }
-@media (max-width: 385px), (max-width: 680px) and (max-height: 520px) {
+@media (max-width: 414px), (max-height: 520px) {
   .menu-card { padding-inline: 12px; }
   .menu-meta { gap: 6px; }
   .menu-meta .btn { font-size: 13px; }
@@ -1415,12 +1470,12 @@ kbd {
 }
 
 @media (max-width: 385px), (max-height: 520px) {
-  .language .icon { display: none; }
+  .language .icon:first-child { display: none; }
   .menu-meta .language { min-width: 40px; }
 }
 
 /* Let the two statistics sit above the controls on very narrow cards. */
-@media (max-width: 354px), (max-height: 520px) and (max-width: 680px) {
+@media (max-width: 364px), (max-height: 520px) and (max-width: 715px) {
   .menu-meta {
     display: grid;
     grid-template-columns: 1fr auto 40px;
@@ -1428,21 +1483,50 @@ kbd {
   }
   .menu-meta .field { display: flex; gap: 0.5em; align-items: baseline; }
   .menu-meta .field:nth-child(2) { grid-column: 2 / 4; justify-content: end; }
-  .menu-meta .language { margin-left: 0; }
-  .language .icon { display: block; }
+  .language-picker { margin-left: 0; }
+  .language .icon:first-child { display: block; }
+}
+
+@media (min-width: 621px) and (max-height: 520px) {
+  .menu-wrap .menu-card { padding-block: 0.75em; }
+  .menu-wrap .menu-meta { margin-top: 0.6em; padding-top: 0.6em; }
+  .menu-card .lede { margin-top: 0.55em; line-height: 1.35; }
+  .menu-card #mode-choice { margin-top: 0.7em; }
+  .roundel { right: -0.25em; width: 4.9em; height: 4.9em; }
+}
+@media (min-width: 621px) and (max-width: 735px) and (max-height: 520px) {
+  .route { padding-inline: 0.5em; }
+  .picker .dest { padding-inline: 0; }
+  .picker { column-gap: 0; }
+  .picker .dest-name { font-size: min(10.5px, 1.6vw); letter-spacing: -0.025em; }
+  .logo { font-size: 6em; }
+}
+@media (min-width: 621px) and (max-width: 715px) and (max-height: 375px) {
+  .menu-wrap .menu-card { padding-block: 0.65em; }
+  .menu-wrap .menu-meta { margin-top: 0.4em; padding-top: 0.4em; row-gap: 0.45em; }
+  .menu-card #mode-choice { margin-top: 0.45em; }
+  .menu-card .lede { margin-top: 0.35em; }
+  .logo { font-size: 5.6em; }
 }
 
 /* Keep long destinations legible beside the score and both controls. */
-@media (max-width: 410px) {
+@media (max-width: 430px), (min-width: 681px) and (max-width: 780px) {
   .hud-left { gap: 6px; padding-inline: 9px; }
-  #hud-city { font-size: 15px; padding-left: 6px; letter-spacing: 0.02em; }
+  #hud-city {
+    font-size: 15px;
+    padding-left: 6px;
+    letter-spacing: 0.02em;
+    line-height: 1.08;
+    white-space: normal;
+    text-wrap: balance;
+  }
 }
 @media (max-width: 368px) {
   .hud-right { gap: 4px; }
   .hud-score { padding-inline: 8px; }
   #hud-score { font-size: 17px; }
   #hud-count { font-size: 12px; }
-  #hud-city { white-space: normal; font-size: 13px; line-height: 1.08; }
+  #hud-city { font-size: 13px; }
 }
 
 /* Air Mail. Fit the original 390 × 844 composition inside either orientation. */

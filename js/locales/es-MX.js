@@ -41,6 +41,8 @@ export default {
     collectHelp: 'Toca una estrella de la ciudad, haz clic en ella o presiona {key} antes de que pasen tres segundos para guardar su retrato en Encuentros. Junta tres monedas en un intento para llevarte el antojo local. Cada moneda vale 100 puntos.',
     threeLives: 'Tres vidas por jugador',
     livesHelp: 'Cada jugador tiene su propio reloj. Si te atropellan o se te acaba el tiempo, pierdes una vida. En pareja, la partida termina si uno pierde todas sus vidas.',
+    enterKey: 'Enter',
+    escapeKey: 'Esc',
     pauseKey: 'pausar',
     soundKey: 'sonido',
     confirmKey: 'confirmar',
@@ -127,6 +129,9 @@ export default {
     cameraGoal: 'Llega a cualquier cámara. Los dos pueden usar la misma.',
 
     chalk: 'HOLA',
+    busLane: 'BUS',
+    busStop: 'PARADERO',
+    metrobusOnly: 'SOLO METROBÚS',
     lookRight: 'MIRA A LA DERECHA',
     lookLeft: 'MIRA A LA IZQUIERDA',
     westminster: 'CIUDAD DE WESTMINSTER',

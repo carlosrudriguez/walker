@@ -151,11 +151,14 @@
           <div class="menu-meta">
             <div class="field"><span class="label" data-i18n="menuBest" data-label="soloBest"></span><span class="value" id="menu-best">–</span></div>
             <div class="field"><span class="label" data-i18n="stamps"></span><span class="value" id="menu-stamps">0 / 15</span></div>
-            <label class="language">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
-              <span id="language-code" aria-hidden="true"></span>
-              <select id="language" data-label="language"></select>
-            </label>
+            <div class="language-picker">
+              <button type="button" class="language" id="language" aria-haspopup="listbox" aria-expanded="false" aria-controls="language-list">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
+                <span id="language-code" aria-hidden="true"></span>
+                <svg class="icon chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg>
+              </button>
+              <div id="language-list" role="listbox" data-label="language" hidden></div>
+            </div>
             <button id="btn-how" class="btn ghost small" aria-expanded="false" aria-controls="how" data-i18n="how"></button>
           </div>
         </div>
@@ -198,7 +201,7 @@
           </li>
         </ul>
         <div class="how-foot">
-          <p class="shortcuts"><span><kbd>P</kbd> <span data-i18n="pauseKey"></span></span><span><kbd>M</kbd> <span data-i18n="soundKey"></span></span><span><kbd>Enter</kbd> <span data-i18n="confirmKey"></span></span></p>
+          <p class="shortcuts"><span><kbd>P</kbd> <span data-i18n="pauseKey"></span></span><span><kbd>M</kbd> <span data-i18n="soundKey"></span></span><span><kbd data-i18n="enterKey"></kbd> <span data-i18n="confirmKey"></span></span></p>
           <button id="btn-how-close" class="btn primary small"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"/></svg><span class="btn-label" data-i18n="back"></span></button>
         </div>
       </div>
@@ -260,7 +263,7 @@
         <p class="lede" id="pause-text" data-i18n="pauseText"></p>
         <button id="btn-resume" class="btn primary"><span class="btn-label" data-i18n="resume"></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-play"/></svg></button>
         <button id="btn-quit" class="btn ghost" data-i18n="menu"></button>
-        <p class="shortcuts"><span><kbd>P</kbd> <span data-i18n="or"></span> <kbd>Esc</kbd> <span data-i18n="resumeKey"></span></span><span><kbd>M</kbd> <span data-i18n="soundKey"></span></span></p>
+        <p class="shortcuts"><span><kbd>P</kbd> <span data-i18n="or"></span> <kbd data-i18n="escapeKey"></kbd> <span data-i18n="resumeKey"></span></span><span><kbd>M</kbd> <span data-i18n="soundKey"></span></span></p>
       </div>
     </section>
 

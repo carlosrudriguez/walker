@@ -6,6 +6,7 @@
 import { THREE, Bake, G, MAT, PROPS, canvasTex, flag, mulberry } from '../kit.js';
 import { PAVE_H, DECK_H, deckY } from '../ground.js';
 import { CENTER } from '../../world.js';
+import { language, t } from '../../i18n.js';
 
 const Y0 = PAVE_H;
 const PITCH = (47 * Math.PI) / 180; // the game camera looks down at this angle
@@ -2170,7 +2171,6 @@ const FREG = {
   glow: [256, 256, 128, 128],
 };
 const fuv = ([x, y, w, h], pad = 1) => [(x + pad) / FA, 1 - (y + h - pad) / FA, (x + w - pad) / FA, 1 - (y + pad) / FA];
-let _fieldTex = null;
 const _fieldMat = {};
 
 function paintLane(c, X, Y, W, H, kind) {
@@ -2235,8 +2235,7 @@ function paintLane(c, X, Y, W, H, kind) {
 }
 
 function fieldTex() {
-  if (_fieldTex) return _fieldTex;
-  _fieldTex = canvasTex(FA, FA, (c) => {
+  const texture = canvasTex(FA, FA, (c) => {
     c.clearRect(0, 0, FA, FA);
     paintLane(c, ...FREG.lane, 'plain');
     paintLane(c, ...FREG.laneSym, 'sym');
@@ -2281,7 +2280,7 @@ function fieldTex() {
       }
       c.globalAlpha = 1;
     }
-    // a worn combi stop: yellow box, hatching and the word PARADERO
+    // A worn combi stop with a yellow box, hatching and a label.
     {
       const [X, Y, W, H] = FREG.stop;
       c.save();
@@ -2302,7 +2301,7 @@ function fieldTex() {
       c.font = 'bold 34px sans-serif';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText('PARADERO', X + W / 2, Y + H * 0.33);
+      c.fillText(t('busStop'), X + W / 2, Y + H * 0.33, W - 24);
       c.globalCompositeOperation = 'destination-out';
       const rng = mulberry(17);
       for (let i = 0; i < 420; i++) {
@@ -2323,13 +2322,14 @@ function fieldTex() {
       c.fillRect(X, Y, W, W);
     }
   });
-  _fieldTex.anisotropy = 8;
-  return _fieldTex;
+  texture.anisotropy = 8;
+  return texture;
 }
 
 function fieldMats() {
-  if (_fieldMat.deck) return _fieldMat;
+  if (_fieldMat.locale === language.locale) return _fieldMat;
   const map = fieldTex();
+  _fieldMat.locale = language.locale;
   _fieldMat.deck = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.42, metalness: 0.05 });
   _fieldMat.decal = new THREE.MeshStandardMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, roughness: 0.3, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   _fieldMat.glow = new THREE.MeshBasicMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
@@ -2547,6 +2547,7 @@ function ridge(c, o, f, color, x0 = -42, x1 = 55) {
 // ---------- the city ----------
 
 export default {
+  localisedSigns: true,
   env: {
     skyTop: '#6f6988',
     skyBottom: '#cdc3c4',

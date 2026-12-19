@@ -2,7 +2,7 @@
 
 See the [player instructions](../README.md#save-walker-to-your-home-screen). Use HTTPS or localhost. The manifest's start URL and scope are relative to its directory. Leave `id` unset so the resolved start URL also identifies the app. An explicit `./` ID would identify the entire GitHub Pages host. Launching from the icon opens the menu in a standalone window in either orientation.
 
-The [language selector](localisation.md) switches between the English and Mexican Spanish manifests. Both use the same app identity and offline files.
+The [language dropdown](localisation.md) selects a manifest with a description in the chosen language. Every language uses the same app identity and offline files. Players can change language offline once the game is cached.
 
 ## Home-screen icons
 

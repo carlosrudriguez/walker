@@ -1,6 +1,7 @@
 // Game loop, input, menus and saved progress.
 
-import { languages, language, t, cityText, rememberLanguage, translatePage } from './i18n.js';
+import { language, t, cityText } from './i18n.js';
+import { setupLanguagePicker } from './language-ui.js';
 import { visitor, visitorName, visitorNote, star } from './gfx/visitors.js';
 import { savedStars } from './stars.js';
 import { cityStars, badge } from './star-ui.js';
@@ -300,16 +301,7 @@ function describeMode() {
 }
 $('mode-choice').addEventListener('change', describeMode);
 
-const languagePicker = $('language');
-for (const { locale, label } of languages) {
-  const option = new Option(label, locale);
-  option.lang = locale;
-  languagePicker.add(option);
-}
-
 function refreshLanguage() {
-  languagePicker.value = language.locale;
-  $('language-code').textContent = language.code;
   describeMode();
   setupTeam(options => {
     party = options;
@@ -318,9 +310,7 @@ function refreshLanguage() {
 }
 
 refreshLanguage();
-languagePicker.addEventListener('change', () => {
-  rememberLanguage(languagePicker.value);
-  translatePage();
+setupLanguagePicker(() => {
   refreshLanguage();
   buildPicker(pickerView);
   stage.setGame(game); // refresh the demo only if it has translated signs
@@ -613,7 +603,7 @@ function confirm() {
 }
 
 window.addEventListener('keydown', (e) => {
-  if ($('app').inert || $('keepsake').open || e.target === languagePicker) return;
+  if ($('app').inert || $('keepsake').open) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   sfx.unlock();
   if (mode === 'setup' || (mode === 'menu' && e.target.type === 'radio')) {

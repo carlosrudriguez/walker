@@ -2,11 +2,14 @@
 // Cache storage is shared with other projects on the same GitHub Pages host.
 const scope = self.registration.scope;
 const prefix = 'walker:' + scope + ':';
-const version = prefix + '13';
+const version = prefix + '14';
 const files = [
   'index.html',
   'manifest.webmanifest',
   'manifest.es-MX.webmanifest',
+  'manifest.fr-FR.webmanifest',
+  'manifest.it-IT.webmanifest',
+  'manifest.pt-BR.webmanifest',
   'assets/fonts/bricolage-grotesque-condensed-latin.woff2',
   'assets/fonts/figtree-latin.woff2',
   'assets/icons/walker-180.png',
@@ -65,8 +68,12 @@ const files = [
   'js/gfx/visitors.js',
   'js/gfx/walker.js',
   'js/i18n.js',
+  'js/language-ui.js',
   'js/locales/en-GB.js',
   'js/locales/es-MX.js',
+  'js/locales/fr-FR.js',
+  'js/locales/it-IT.js',
+  'js/locales/pt-BR.js',
   'js/main.js',
   'js/progress.js',
   'js/rome.js',

@@ -40,6 +40,8 @@ export default {
     collectHelp: 'Tap or click a City Star or press {key} within three seconds to add their portrait to Encounters. Collect three coins in a city attempt to keep its treat. Each coin earns 100 points.',
     threeLives: 'Three lives each',
     livesHelp: 'Each player has a timer. A hit or timeout costs a life. In pairs, either player running out ends the game.',
+    enterKey: 'Enter',
+    escapeKey: 'Esc',
     pauseKey: 'pause',
     soundKey: 'sound',
     confirmKey: 'confirm',
@@ -126,6 +128,9 @@ export default {
     cameraGoal: 'Reach any camera. You can both use the same one.',
 
     chalk: 'HEJ',
+    busLane: 'BUS',
+    busStop: 'BUS STOP',
+    metrobusOnly: 'METROBÚS ONLY',
     lookRight: 'LOOK RIGHT',
     lookLeft: 'LOOK LEFT',
     westminster: 'CITY OF WESTMINSTER',

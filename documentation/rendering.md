@@ -18,6 +18,8 @@ The sky wall, the light and the city's landmark band (`build`) are made once per
 
 The five illustrated cities supply an optional `skyline` factory. With the gameplay camera, this supplies the landmark band. Its `fit` method uses the projected far kerb for alignment whenever the view changes. An alternative developer camera or a failed texture load uses the procedural `build` model. Both paths use the same 3D field and simulation. Rio sets `plain.paving` to false to keep generic pavement decals and random kerb cuts off its wave mosaic and beach.
 
+Changing [language](localisation.md) calls `setGame` with the same game. The stage refreshes the demo if the city declares `localisedSigns` or has a bus lane. The shared ground atlas keeps one copy and repaints it when the bus lane label changes.
+
 ## The camera and the field
 
 A fixed perspective camera, 30° field of view, looking down at 47° (`CAM_PITCH`, `CAM_FOV`).

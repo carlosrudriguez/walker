@@ -31,12 +31,13 @@ The simulation reports what happened by pushing plain objects onto `game.events`
 ```
 index.html              page, menus, HUD, inline SVG icons, import map for three.js
 css/style.css           all styling
-manifest.webmanifest    home-screen launch settings
+manifest*.webmanifest   home-screen launch settings in each language
 sw.js                   offline game and asset cache
 assets/icons/           Zebra Hop app icons and Air Mail artwork
 assets/fonts/           self-hosted fonts and their licences
 assets/skylines/        illustrated landmark bands for the five new stops
 js/i18n.js, js/locales/ language selection, translations and formatting
+js/language-ui.js       language dropdown, focus and keyboard controls
 js/main.js              game loop, input, menus, HUD, saved progress
 js/cities.js            the fifteen levels and each city's colours
 js/progress.js          passport stamps, legacy saves and next destination

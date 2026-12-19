@@ -81,7 +81,7 @@ Not verified by anyone yet: real phones and tablets, frame rate on real hardware
 
 ## Language checks
 
-Run `node --test tools/i18n.test.mjs` to check translation coverage and fallback behaviour. With the local server running, `node tools/i18n-browser.mjs` checks switching, saved progress, offline reloads, albums, two-player setup and results in Chromium. It accepts the same `CHROMIUM_PATH` as the play-through.
+Run `node --test tools/i18n.test.mjs` to check the language names, translation coverage, placeholders and fallback behaviour. With the local server running, `node tools/i18n-browser.mjs` checks the dropdown by keyboard and touch, saved progress, offline reloads in all five languages, albums, two-player setup and results in Chromium. It accepts the same `CHROMIUM_PATH` as the play-through.
 
 ## Collision and touch regression checks
 

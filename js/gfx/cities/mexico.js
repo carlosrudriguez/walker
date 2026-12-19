@@ -11,6 +11,7 @@
 import { THREE, Bake, G, PROPS, canvasTex, flag, mulberry } from '../kit.js';
 import { PAVE_H } from '../ground.js';
 import { CENTER } from '../../world.js';
+import { language, t } from '../../i18n.js';
 
 const Y0 = PAVE_H;
 const TAU = Math.PI * 2;
@@ -2608,22 +2609,23 @@ function drawFieldAtlas(c) {
       c.fillRect(x0 + rng() * 128, y0 + rng() * 128, 2, 2);
     }
   }
-  // SOLO METROBUS
+  // The Metrobús lane marking
   {
     const [x0, y0, x1, y1] = REG.mb;
     c.fillStyle = 'rgba(250,250,245,0.88)';
     c.font = 'bold 44px sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText('SOLO METROBÚS', (x0 + x1) / 2, (y0 + y1) / 2 + 2);
+    c.fillText(t('metrobusOnly'), (x0 + x1) / 2, (y0 + y1) / 2 + 2, x1 - x0 - 16);
   }
 }
 
 const _paint = { mat: null };
 function paintMaterial() {
-  if (!_paint.mat) {
+  if (_paint.locale !== language.locale) {
     const tex = canvasTex(ATW, ATH, drawFieldAtlas);
     _paint.mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    _paint.locale = language.locale;
   }
   return _paint.mat;
 }
@@ -2876,6 +2878,7 @@ function field(ctx) {
 }
 
 export default {
+  localisedSigns: true,
   env: {
     skyTop: '#2a2a6c',
     skyBottom: '#ffb070',

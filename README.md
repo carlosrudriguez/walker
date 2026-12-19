@@ -4,9 +4,15 @@ A road-crossing arcade game set in fifteen cities. Guide a tourist across ever b
 
 **Play it:** https://carlosrudriguez.github.io/walker/
 
-Choose **EN** beside **How to play** to switch between English and **Español**. Walker starts in English and remembers your choice in this browser or installed app.
+Open **EN** beside **How to play** and choose **English**, **Español**, **Français**, **Italiano** or **Português**. Walker starts in English and remembers your choice in this browser or installed app.
 
 Para jugar en español, abre **EN** junto a **How to play** y elige **Español**. Walker recordará tu elección.
+
+Pour jouer en français, ouvre **EN** à côté de **How to play** et choisis **Français**. Walker retiendra ton choix.
+
+Per giocare in italiano, apri **EN** accanto a **How to play** e scegli **Italiano**. Walker ricorderà la tua scelta.
+
+Para jogar em português, abra **EN** ao lado de **How to play** e escolha **Português**. Walker vai lembrar da sua escolha.
 
 ## Save Walker to your home screen
 

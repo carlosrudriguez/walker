@@ -70,7 +70,7 @@ Everything lives in [`documentation/`](documentation/).
 | `manifest.webmanifest`, `sw.js`, `assets/icons/` | [installation.md](documentation/installation.md) |
 | `js/world.js` | [gameplay.md](documentation/gameplay.md) |
 | `js/cities.js` | [levels.md](documentation/levels.md) |
-| `js/i18n.js`, `js/locales/` | [localisation.md](documentation/localisation.md) |
+| `js/i18n.js`, `js/language-ui.js`, `js/locales/` | [localisation.md](documentation/localisation.md) |
 | `js/progress.js` | [game-loop.md](documentation/game-loop.md) |
 | `js/main.js` | [game-loop.md](documentation/game-loop.md), [controls.md](documentation/controls.md), [interface.md](documentation/interface.md) |
 | `index.html`, `css/style.css`, `assets/fonts/` | [interface.md](documentation/interface.md) |

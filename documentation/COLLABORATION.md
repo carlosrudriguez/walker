@@ -42,6 +42,7 @@ Collected from the owner's requests so far. Treat these as the brief.
 ## Open items
 
 ### Localisation
+- [x] Custom language dropdown with French, Italian and Brazilian Portuguese across all fifteen cities, including offline play (2026-12-19).
 - [x] English default and saved Mexican Spanish selection across all fifteen cities and both game modes (2026-12-19).
 
 ### Rome rendering
@@ -126,6 +127,8 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Decisions
 
+- Show language names in their own language without country qualifiers. **Español** uses Mexican Spanish (`es-MX`) and **Português** uses Brazilian Portuguese (`pt-BR`).
+
 - Keep the language choice separate from progress so switching languages never rewrites a passport or changes a player’s score. Use English until the player explicitly chooses a language.
 
 - Preserve the approved building detail with local skyline textures on the normal camera. Keep all movement, collision surfaces, traffic and collectibles independent of those textures.
@@ -152,6 +155,10 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-19, Custom language dropdown and three new languages
+- Added Français, Italiano and Português to the [language catalogues](localisation.md), including both play modes, all cities, home-screen descriptions and offline assets. The custom dropdown supports touch, mouse, keyboard and first-letter navigation.
+- Checked the unit tests, all fifteen routes and automated play-throughs of Copenhagen and Belgrade. In Chromium, inspected desktop and emulated phone layouts, checked the translated road markings, switched languages offline and confirmed that progress and two-player choices survived a switch. Physical devices and other browsers remain untested.
 
 ### 2026-12-19, Spanish language label
 - Shortened the picker option to **Español**. Existing choices still use `es-MX`. Checked the label on desktop and phone layouts in Chromium, including selection by name and an offline reload.

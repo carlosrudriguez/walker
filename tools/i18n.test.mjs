@@ -8,6 +8,20 @@ import { cityText, language, languages, rememberLanguage, restoreLanguage, selec
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const slots = message => message.match(/\{\w+\}/g)?.sort() ?? [];
 
+test('the picker uses native language names and stores regional locales', () => {
+  const names = new Map(languages.map(item => [item.locale, item.label]));
+  assert.equal(names.size, languages.length);
+  assert.equal(names.get('en-GB'), 'English');
+  assert.equal(names.get('es-MX'), 'Español');
+  assert.equal(names.get('fr-FR'), 'Français');
+  assert.equal(names.get('it-IT'), 'Italiano');
+  assert.equal(names.get('pt-BR'), 'Português');
+  for (const { locale, code, label } of languages) {
+    assert.equal(Intl.getCanonicalLocales(locale)[0], locale);
+    assert.ok(code.trim() && label.trim());
+  }
+});
+
 test('each language covers all messages, placeholders, city cards and portraits', () => {
   const [english] = languages;
   const html = read('index.html');
@@ -30,6 +44,7 @@ test('each language covers all messages, placeholders, city cards and portraits'
       const text = cityText(city);
       if (catalogue !== english) {
         assert.equal(text, catalogue.cities[city.id]);
+        assert.ok(text.visitor?.trim() && text.visitorNote?.trim(), city.id);
         assert.equal(visitorName(city.id), text.visitor);
         assert.equal(visitorNote(city.id), text.visitorNote);
       }
@@ -63,6 +78,8 @@ test('blocked storage still allows changes during the session', t => {
   });
   restoreLanguage();
   assert.equal(language.locale, 'en-GB');
-  rememberLanguage('es-MX');
-  assert.equal(language.locale, 'es-MX');
+  for (const { locale } of languages) {
+    rememberLanguage(locale);
+    assert.equal(language.locale, locale);
+  }
 });

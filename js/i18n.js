@@ -1,7 +1,10 @@
 import english from './locales/en-GB.js';
 import spanish from './locales/es-MX.js';
+import french from './locales/fr-FR.js';
+import italian from './locales/it-IT.js';
+import portuguese from './locales/pt-BR.js';
 
-export const languages = [english, spanish];
+export const languages = [english, spanish, french, italian, portuguese];
 const storageKey = 'walker.language';
 export let language = english;
 

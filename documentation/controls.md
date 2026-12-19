@@ -6,7 +6,9 @@ In [pass-and-play](pass-and-play.md), use Tab between option groups and the arro
 
 ## Language selection
 
-Tab to the [language selector](localisation.md) beside How to play. The browser handles keys while the selector has focus, so arrows and Enter can change language without starting a city.
+Tap or click the [language button](localisation.md) beside How to play, then choose a language. On a keyboard, Tab to the button and press Enter or Space to open the list. Move with Up and Down, jump to the first or last option with Home or End, or type an initial. Pressing E repeatedly cycles between English and Español.
+
+Enter or Space confirms a choice. Escape returns to the button. Tab, tapping outside or leaving the window closes the list without changing language. Game shortcuts are suspended while the picker has focus.
 
 ## Keyboard
 

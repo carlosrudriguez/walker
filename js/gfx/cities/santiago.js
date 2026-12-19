@@ -6,7 +6,7 @@
 // de Armas, Cerro Santa Lucia's castle terraces and the Torre Entel, and the
 // snow-covered Andes behind everything.
 //
-// In the field (rebuilt for every screen shape): "MIRE A AMBOS LADOS" painted
+// In the field (rebuilt for every screen shape): a look-both-ways warning painted
 // at both kerbs of the two-way cycle track with paths through the grass
 // median, arrows both ways on the track, puddles from last night's rain, worn
 // paint and fallen plane leaves, and slim LED lamps in the hedge by the spots.
@@ -14,6 +14,7 @@
 import { THREE, Bake, G, MAT, PROPS, canvasTex, facadeTex, flag, mulberry, col } from '../kit.js';
 import { PAVE_H } from '../ground.js';
 import { CENTER, GRID_W } from '../../world.js';
+import { language, t } from '../../i18n.js';
 import { mergeGeometries } from '../../../vendor/BufferGeometryUtils.js';
 
 const Y = PAVE_H;
@@ -1439,8 +1440,8 @@ class Quads {
   }
 }
 
-// The field decal atlas, 1024 x 512, painted once and kept for every rebuild.
-//   y   0..128   "MIRE A AMBOS LADOS" with arrows both ways
+// The field decal atlas, 1024 x 512, repainted when the language changes.
+//   y   0..128   warning with arrows both ways
 //   y 128..256   double arrow | tactile strip | worn patch | wet patch
 //   y 256..512   four drifts of fallen plane leaves
 const FA = {
@@ -1452,8 +1453,10 @@ const FA = {
   leaves: [[0, 256, 256, 512], [256, 256, 512, 512], [512, 256, 768, 512], [768, 256, 1024, 512]],
 };
 let fieldTex = null;
+let fieldTexLanguage;
 function fieldAtlas() {
-  if (fieldTex) return fieldTex;
+  if (fieldTex && fieldTexLanguage === language.locale) return fieldTex;
+  fieldTexLanguage = language.locale;
   fieldTex = canvasTex(1024, 512, (c) => {
     const rng = mulberry(4242);
     c.clearRect(0, 0, 1024, 512);
@@ -1479,9 +1482,10 @@ function fieldAtlas() {
     c.scale(0.8, 1);
     c.strokeStyle = 'rgba(38,40,46,0.9)';
     c.lineWidth = 14;
-    c.strokeText('MIRE A AMBOS LADOS', 0, 0);
+    const warning = t('look');
+    c.strokeText(warning, 0, 0, 970);
     c.fillStyle = '#ffd20f';
-    c.fillText('MIRE A AMBOS LADOS', 0, 0);
+    c.fillText(warning, 0, 0, 970);
     c.restore();
     c.fillStyle = 'rgba(38,40,46,0.9)';
     arrow(58, 64, 52, -1);
@@ -1741,6 +1745,7 @@ function fieldArt(ctx) {
 // ---------- the city ----------
 
 export default {
+  localisedSigns: true,
   env: {
     skyTop: '#1b62c4',
     skyBottom: '#a8d3f3',
