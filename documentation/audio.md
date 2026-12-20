@@ -1,6 +1,6 @@
-# Sound (`js/audio.js`)
+# Sound (`js/audio.js`, `js/music.js`)
 
-All sound is synthesised with the Web Audio API. There are no audio files.
+The game synthesises all sound locally. The MP3s under `dev/music/` are listening copies only.
 
 ## API
 
@@ -27,8 +27,22 @@ Two building blocks: `tone(freq, dur, { type, vol, slide, delay })` (an oscillat
 
 `main.js` decides when to play them: most from `game.events` in `handleEvents()`, the siren and tick from game state in `step()`.
 
+## City music
+
+Open [the listening page](../dev/music.html) on a local server to audition the loops through native audio controls. The MP3s use the full output of `renderLoop` before the in-game gain of 0.19.
+
+| Loop | City numbers |
+| --- | --- |
+| Green Light | 1, 4, 7, 10, 13 |
+| Night Bus | 2, 5, 8, 11, 14 |
+| Postcard Dash | 3, 6, 9, 12, 15 |
+
+Each score lasts eight bars at 128 bpm (15 seconds). `renderLoop` mixes mono samples at 24 kHz and wraps note tails and echoes to the start of the buffer. Web Audio loops the cached buffer independently of frame timing.
+
+`Music` shares the unlocked effects context and connects through its own gain node. Selecting a city resets the playhead. Play starts after the boarding pass and any handoff. Pausing, muting music or passing to another player preserves the position. Results and menus stop playback. Opening Settings during play freezes the crossing and keeps the music audible while the player adjusts it.
+
 ## Notes
 
-- There is no music and no ambient traffic sound yet.
+- There is no ambient traffic sound yet.
 - Nobody has listened to these sounds on real speakers during development (the work was done in a headless browser), so levels and character are untested by ear.
 - Adding a sound: add a `case` in `play()` built from `tone` and `noise`, then call it from `main.js`.

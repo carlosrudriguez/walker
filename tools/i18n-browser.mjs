@@ -101,7 +101,13 @@ try {
   assert.ok(await focused(toggle));
   assert.equal(await page.evaluate(() => localStorage.getItem('walker.save.v1')), save);
   assert.equal(await text('btn-play-label'), 'Continuar en Ginebra');
-  assert.equal(await page.getAttribute('#btn-sound', 'aria-label'), 'Sonido');
+  assert.equal(await page.getAttribute('#btn-settings', 'aria-label'), 'Ajustes');
+  await click('#btn-settings');
+  assert.equal(await page.isChecked('#music'), false); // old muted save
+  assert.equal(await page.isChecked('#sound'), false);
+  await click('#music');
+  await click('#settings [value="Woman"]');
+  await click('#settings button');
   assert.equal(await page.getAttribute('#btn-encounters', 'aria-pressed'), 'true');
   await click('.owned');
   assert.equal(await text('keepsake-name'), 'La Sirenita');
@@ -122,6 +128,11 @@ try {
   await ready();
   await checkLanguage('es-MX');
   assert.equal(await text('menu-stamps'), '1 / 15');
+  await click('#btn-settings');
+  assert.equal(await page.isChecked('#music'), true);
+  assert.equal(await page.isChecked('#sound'), false);
+  assert.equal(await page.isChecked('#settings [value="Woman"]'), true);
+  await click('#settings button');
   assert.equal(await page.locator('.dest').count(), 15);
   assert.equal(await page.locator('.dest-name').nth(8).textContent(), 'Ciudad de México');
   await click('#two');

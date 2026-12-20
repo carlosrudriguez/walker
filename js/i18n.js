@@ -54,5 +54,5 @@ export function translatePage() {
     element.replaceChildren(...parts.map((part, i) => i % 2 ? keys[part] : part));
   }
   document.getElementById('menu-best').parentElement.title = t('soloBest');
-  document.getElementById('btn-sound').title = t('sound') + ' (M)';
+  document.getElementById('btn-settings').title = t('settings');
 }

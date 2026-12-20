@@ -26,7 +26,7 @@ The page keeps `#app` inert and ignores game keys until the animation and module
   div#guest              City Star on walkable ground with a gold star overhead
   span#guest-status      announces the City Star and the reward
   canvas#fx              2D effects. pointer-events: none. Must stay that way.
-  header#hud             city count and name, lives, clock, score, sound and pause buttons
+  header#hud             city count and name, lives, clock, score, settings and pause buttons
   section#screen-menu    title panel, city picker (#city-picker), how-to panel (#how)
   section#screen-setup   two-player characters and starting order
   section#screen-ready   frozen handoff with player, lives, clock and goal
@@ -46,7 +46,9 @@ Only one `.screen` is visible at a time; `show()` in `main.js` toggles the `hidd
 
 The HUD is one row (56 px; 66 px on large desktops) or two rows on narrow screens (92 px).
 
-On the title screen, `placeSoundButton()` moves `#btn-sound` beside **How to play** on screens up to 620 px wide or 520 px high. While the instructions are open it sits beside **Back**. The same button returns to the HUD when a city starts or the window grows. Keep the `compactMenu` media query in `main.js` in sync with the compact menu styles.
+The cog opens the native `#settings` dialog. It has independent music and effects switches and a solo character selector. Each hat matches the walker’s hat. `Stage.setCharacter()` replaces the solo model without resetting the simulation. Pass-and-play keeps its own walkers.
+
+On the title screen, `placeSettingsButton()` moves `#btn-settings` beside **How to play** on screens up to 620 px wide or 520 px high. While the instructions are open it sits beside **Back**. The same button returns to the HUD when a city starts or the window grows. Keep the `compactMenu` media query in `main.js` in sync with the compact menu styles.
 
 ## Layout and the 3D scene
 

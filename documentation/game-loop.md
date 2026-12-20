@@ -55,8 +55,10 @@ See the diagram in [architecture.md](architecture.md). Details worth knowing:
 `localStorage` key `walker.save.v1`:
 
 ```js
-{ unlocked: 0..14, stamps: string[], finished: boolean, best: number, sound: boolean, stars: string[], souvenirs: string[] }
+{ unlocked: 0..14, stamps: string[], finished: boolean, best: number, sound: boolean, music: boolean, character: string, stars: string[], souvenirs: string[] }
 ```
+
+`sound` controls effects. When `music` is missing it inherits the old sound preference, so returning players who muted the game stay muted. The solo `character` is Man (default), Woman or Non-binary. Pass-and-play uses its own two choices.
 
 `unlocked` is the highest city index the player may start. `stamps` holds the IDs of completed cities. Only a full passport sets `finished`.
 

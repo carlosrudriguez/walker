@@ -7,7 +7,7 @@ Walker is a static website: plain HTML, CSS and JavaScript modules, with no buil
 | Layer | Files | Knows about |
 | --- | --- | --- |
 | **Simulation** | `js/world.js`, `js/cities.js` | Rules, lanes, traffic, scoring. No browser code at all, so it also runs in Node. |
-| **Presentation** | `js/gfx/*`, `js/fx2d.js`, `js/audio.js` | How things look and sound. Reads the simulation, never changes it. |
+| **Presentation** | `js/gfx/*`, `js/fx2d.js`, `js/audio.js`, `js/music.js` | How things look and sound. Reads the simulation, never changes it. |
 | **Shell** | `js/main.js`, `index.html`, `css/style.css` | Game loop, input, menus, HUD, saved progress. Owns the simulation and drives the presentation. |
 
 The rule that keeps this healthy: **the simulation never imports from the other two layers.** Graphics can be replaced wholesale (this has already happened once, from 2D canvas to 3D) without touching the rules, and the level verifier can run the rules without a browser.
@@ -44,6 +44,7 @@ js/cities.js            the fifteen levels and each city's colours
 js/progress.js          passport stamps, legacy saves and next destination
 js/world.js             rules and simulation (browser-free)
 js/audio.js             synthesised sound effects
+js/music.js             three synthesised city loops and playback
 js/fx2d.js              screen-space effects on the #fx canvas
 js/gfx/stage.js         3D stage: renderer, camera, light, sky, traffic, per-frame sync
 js/gfx/ground.js        roads, pavements, kerbs, markings, hedges

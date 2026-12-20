@@ -80,7 +80,7 @@ Everything lives in [`documentation/`](documentation/).
 | `js/gfx/cities/*.js` | [city-art.md](documentation/city-art.md), [art-guide.md](documentation/art-guide.md) |
 | `js/gfx/vehicles.js` | [vehicles.md](documentation/vehicles.md) |
 | `js/gfx/walker.js`, `js/gfx/props.js` | [walker-and-props.md](documentation/walker-and-props.md) |
-| `js/audio.js` | [audio.md](documentation/audio.md) |
+| `js/audio.js`, `js/music.js` | [audio.md](documentation/audio.md) |
 | `js/fx2d.js` | [effects.md](documentation/effects.md) |
 | `tools/`, `dev/` | [tooling.md](documentation/tooling.md) |
 | The `main` branch, GitHub Pages | [deployment.md](documentation/deployment.md) |

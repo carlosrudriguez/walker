@@ -116,6 +116,16 @@ export class Stage {
 
   // ---------- building a city ----------
 
+  setCharacter(character) {
+    this.character = character;
+    if (!this.game || this.game.team || this.game.demo) return;
+    const old = this.walkers[0].object;
+    this.world.remove(old);
+    this.retire(old);
+    this.walkers[0] = parts.createWalker(character);
+    this.world.add(this.walkers[0].object);
+  }
+
   setGame(game) {
     const gfx = CITY_GFX[game.city.id] || {};
     const signsChanged = this.bandLanguage !== language.locale
@@ -233,7 +243,7 @@ export class Stage {
     });
     this.walkers = game.team
       ? game.team.players.map((p, i) => parts.createWalker(p.character, i))
-      : [parts.createWalker()];
+      : [parts.createWalker(this.character)];
     for (const walker of this.walkers) {
       walker.object.visible = !game.demo;
       this.world.add(walker.object);

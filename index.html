@@ -49,7 +49,8 @@
     <circle cx="63.5" cy="41.5" r="5.3" fill="#f7efdc"/>
   </symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5a.5.5 0 0 0 .5.5H8l4.2 3.6a.5.5 0 0 0 .8-.4V5.8a.5.5 0 0 0-.8-.4L8 9H4.5a.5.5 0 0 0-.5.5z" fill="currentColor" stroke="none"/><path d="M16.2 9a4.2 4.2 0 0 1 0 6M18.8 6.4a8 8 0 0 1 0 11.2"/></symbol>
-  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5a.5.5 0 0 0 .5.5H8l4.2 3.6a.5.5 0 0 0 .8-.4V5.8a.5.5 0 0 0-.8-.4L8 9H4.5a.5.5 0 0 0-.5.5z" fill="currentColor" stroke="none"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2.2 1.3 2.5-.8 2 3.5-1.9 1.8v3.4l1.9 1.8-2 3.5-2.5-.8-2.2 1.3L14 22h-4l-.6-2.5-2.2-1.3-2.5.8-2-3.5 1.9-1.8v-3.4L2.7 8.5l2-3.5 2.5.8 2.2-1.3z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l11-3v12M9 10l11-3"/><g fill="currentColor"><ellipse cx="6" cy="18" rx="3" ry="2.4"/><ellipse cx="17" cy="15" rx="3" ry="2.4"/></g></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.3" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4" height="14" rx="1.3" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.3v13.4a.6.6 0 0 0 .9.5l11-6.7a.6.6 0 0 0 0-1L8.9 4.8a.6.6 0 0 0-.9.5z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
@@ -116,9 +117,8 @@
       </div>
       <div class="hud-right">
         <div class="hud-chip hud-score"><span class="hud-label" data-i18n="score"></span><span id="hud-score">00000</span></div>
-        <button id="btn-sound" class="icon-btn" data-label="sound" aria-pressed="true">
-          <svg class="icon on" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sound"/></svg>
-          <svg class="icon off" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mute"/></svg>
+        <button id="btn-settings" class="icon-btn" data-label="settings" aria-haspopup="dialog" aria-controls="settings">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-settings"/></svg>
         </button>
         <button id="btn-pause" class="icon-btn">
           <svg class="icon pause" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pause"/></svg>
@@ -313,6 +313,29 @@
   </div>
 
 </div>
+<dialog class="paper" id="settings" aria-labelledby="settings-title">
+  <form method="dialog">
+    <h2 id="settings-title" data-i18n="settings"></h2>
+    <button class="icon-btn" data-label="close"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+  </form>
+  <label class="audio-option">
+    <svg class="icon" aria-hidden="true"><use href="#i-music"/></svg>
+    <span data-i18n="music"></span><input type="checkbox" role="switch" id="music">
+  </label>
+  <label class="audio-option">
+    <svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg>
+    <span data-i18n="effects"></span><input type="checkbox" role="switch" id="sound">
+  </label>
+  <fieldset>
+    <legend data-i18n="soloCharacter"></legend>
+    <div class="segments">
+      <label><input type="radio" name="character" value="Man"><span><i class="hat" aria-hidden="true"></i><span data-i18n="Man"></span></span></label>
+      <label><input type="radio" name="character" value="Woman"><span><i class="hat rose" aria-hidden="true"></i><span data-i18n="Woman"></span></span></label>
+      <label><input type="radio" name="character" value="Non-binary"><span><i class="hat violet" aria-hidden="true"></i><span data-i18n="Non-binary"></span></span></label>
+    </div>
+  </fieldset>
+</dialog>
+
 <dialog class="paper" id="keepsake" aria-labelledby="keepsake-name">
   <form method="dialog"><button class="icon-btn" data-label="close"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></form>
   <div class="eyebrow" id="keepsake-city"></div>

@@ -128,7 +128,8 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 - [ ] Nobody has reviewed every city close-up at every screen size since the rebuild; only the game-camera views at 1280×800 and one or two phone views were checked by the lead.
 
 ### Ideas not started
-- [ ] Music and ambient city sound (there is none).
+- [x] Three 15-second city loops and saved audio and solo character settings (2026-12-20).
+- [ ] Ambient city sound.
 - [ ] Load each city's art on demand instead of all ten at start-up (about 16,000 lines of JavaScript are fetched before the title screen).
 - [ ] Let the resolution scaler recover when a device speeds up again (it only ever lowers).
 - [ ] Selective bloom for lamps and headlights at dusk. Mind the tone-mapping trap described in `rendering.md`.
@@ -171,6 +172,11 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-20, city music and settings
+- Added three original synth loops and a [listening page](../dev/music.html) for review. They repeat by city number. Settings saves music, effects and the solo walker independently in all five languages. The old mute preference applies to both channels on migration.
+- The game clock stops in Settings. During play the track continues so changes can be heard. The two-player setup still controls both team walkers.
+- All 15 routes and seven Node test files passed. Headless Chromium cleared cities 1 and 10. Checked offline reload, translations, touch, audio playback state and phone and desktop layouts. Listening on real speakers and a physical phone check remain open.
 
 ### 2026-12-20, code audit
 - Did: a full audit for bugs, leaks, speed hogs and orphaned code (seven reviewers, adversarial verification), then the fixes. Everything found, fixed or left, is in [audit-2026-12-20.md](audit-2026-12-20.md). Headlines: a resize during the last photo could make a city impossible to finish (and during the last fall gave a free life); resizes regenerated coins and dropped zebra waits; Rome's sky took about 40 s to paint; every retry recompiled 24 shaders (now 2) and stalled about three times longer than now.

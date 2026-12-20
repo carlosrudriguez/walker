@@ -56,7 +56,8 @@ Each city has its own skyline, its own traffic (trams in Geneve, bicycles in Ams
 - In solo you get **three lives** per city and a clock on every crossing. Run out of lives and you retry that city.
 - **City Stars** represent their home cities. Look for one standing on a pavement, median, quay or bridge. Tap or click the character within three seconds, or press **C** to earn an optional gold star. Each city has one star shared across solo and pairs. Open **Encounters** on the main menu to see the portraits you have collected. Replay a city for another chance. [Meet the fifteen City Stars](https://carlosrudriguez.github.io/walker/dev/visitors.html).
 - Tap **Pause** or press **P** or **Esc** to pause. Switching apps or tabs pauses play automatically. Choose **Resume** when you return.
-- **M** mutes the sound. Progress and best score are saved in your browser.
+- Open **Settings** with the cog to switch music and effects on or off independently and choose your solo character. The browser remembers these choices, progress and best score.
+- **M** toggles all audio. [Listen to the three city loops](https://carlosrudriguez.github.io/walker/dev/music.html).
 
 ## How it is built
 
@@ -77,7 +78,7 @@ The world is rendered in real 3D with [three.js](https://threejs.org) (vendored 
 | `js/gfx/kit.js` | Shared modelling toolkit and materials |
 | `js/gfx/cities/*.js` | One file per city: landmarks, light, weather, street dressing |
 | `js/gfx/vehicles.js`, `walker.js`, `props.js` | Vehicles, the walker, photo spots and pick-ups |
-| `js/fx2d.js`, `js/audio.js` | Screen effects and sound |
+| `js/fx2d.js`, `js/audio.js`, `js/music.js` | Screen effects and sound |
 | `tools/verify.mjs`, `tools/playthrough.mjs` | Check that every city can be beaten, and that the real game plays end to end |
 | `dev/` | Viewer and screenshot helpers for working on the art |
 

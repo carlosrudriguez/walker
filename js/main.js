@@ -13,6 +13,7 @@ import { loadCity } from './gfx/cities/index.js';
 import { cellTop } from './gfx/ground.js';
 import { Fx } from './fx2d.js';
 import { routeProgress, nextStop } from './progress.js';
+import { Music } from './music.js';
 import { Sfx } from './audio.js';
 
 const SAVE_KEY = 'walker.save.v1';
@@ -27,9 +28,11 @@ function loadSave() {
       best: s.best | 0,
       stars: savedStars(s.stars, CITIES),
       sound: s.sound !== false,
+      music: (s.music ?? s.sound) !== false, // respect old muted saves
+      character: ['Woman', 'Non-binary'].includes(s.character) ? s.character : 'Man',
     };
   } catch {
-    return { ...routeProgress({}, CITIES), best: 0, stars: [], souvenirs: [], sound: true };
+    return { ...routeProgress({}, CITIES), best: 0, stars: [], souvenirs: [], sound: true, music: true, character: 'Man' };
   }
 }
 
@@ -45,8 +48,10 @@ const save = loadSave();
 const params = new URLSearchParams(location.search);
 const stage = new Stage($('game'));
 const fx = new Fx($('fx'));
+stage.setCharacter(save.character);
+const music = new Music();
+const settings = $('settings');
 const sfx = new Sfx();
-sfx.enabled = save.sound;
 
 let party = null;
 let mode = 'menu';
@@ -73,7 +78,7 @@ function show(name) {
   const label = t(mode === 'pause' ? 'resume' : 'pause');
   pause.setAttribute('aria-label', label);
   pause.title = label + ' (P)';
-  placeSoundButton();
+  placeSettingsButton();
   // after a result or a pause, put the keyboard on the screen's main button
   if (name && name !== 'menu' && PRIMARY[name]) $(PRIMARY[name]).focus({ preventScroll: true });
 }
@@ -92,6 +97,7 @@ function setMode(m) {
   if (m === 'ready') handoff(game);
   if (m !== 'play') $('reward').replaceChildren();
   mode = m;
+  syncMusic();
   show(m === 'play' ? null : m);
 }
 
@@ -227,7 +233,7 @@ function setHow(open) {
   $('screen-menu').classList.toggle('show-how', open);
   $('how').hidden = !open;
   $('btn-how').setAttribute('aria-expanded', String(open));
-  placeSoundButton();
+  placeSettingsButton();
   (open ? $('btn-how-close') : $('btn-how')).focus({ preventScroll: true });
 }
 
@@ -335,6 +341,7 @@ function startCity(i, score) {
   cityIndex = i;
   startScore = score;
   const city = CITIES[i];
+  music.select(i);
   bonus.start(city);
   setGame(makeGame(city, { score, team: party }));
   fx.clear();
@@ -450,31 +457,54 @@ function togglePause() {
   }
 }
 
-// Keep the same toggle when moving between the compact menu and the HUD.
+// Keep the same button when moving between the compact menu and the HUD.
 const compactMenu = matchMedia('(max-width: 620px), (max-height: 520px)');
-function placeSoundButton() {
-  const sound = $('btn-sound');
+function placeSettingsButton() {
+  const button = $('btn-settings');
   if (mode === 'menu' && compactMenu.matches) {
-    if (howOpen) $('btn-how-close').before(sound);
-    else $('btn-how').after(sound);
-  } else if (sound.nextElementSibling !== $('btn-pause')) {
-    $('btn-pause').before(sound);
+    if (howOpen) $('btn-how-close').before(button);
+    else $('btn-how').after(button);
+  } else if (button.nextElementSibling !== $('btn-pause')) {
+    $('btn-pause').before(button);
   }
 }
-compactMenu.addEventListener('change', placeSoundButton);
+compactMenu.addEventListener('change', placeSettingsButton);
 
+function syncMusic() {
+  if (save.music && mode === 'play') music.play(sfx.ctx);
+  else music.stop();
+}
+
+function applyAudio() {
+  $('sound').checked = sfx.enabled = save.sound;
+  $('music').checked = save.music;
+  syncMusic();
+}
+
+let beforeMute;
 function toggleSound() {
-  save.sound = !save.sound;
-  sfx.enabled = save.sound;
+  if (save.sound || save.music) {
+    beforeMute = { sound: save.sound, music: save.music };
+    save.sound = save.music = false;
+  } else {
+    Object.assign(save, beforeMute ?? { sound: true, music: true });
+  }
+  applyAudio();
   persist();
-  syncSoundButton();
 }
 
-function syncSoundButton() {
-  const b = $('btn-sound');
-  b.classList.toggle('off', !save.sound);
-  b.setAttribute('aria-pressed', String(save.sound));
-}
+settings.addEventListener('change', ({ target }) => {
+  if (target.name === 'character') {
+    save.character = target.value;
+    stage.setCharacter(save.character);
+  } else {
+    beforeMute = null;
+    save.sound = $('sound').checked;
+    save.music = $('music').checked;
+    applyAudio();
+  }
+  persist();
+});
 
 // ---------- events from the simulation ----------
 
@@ -630,7 +660,7 @@ function dismissIntro() {
 $('screen-intro').addEventListener('click', dismissIntro);
 
 window.addEventListener('keydown', (e) => {
-  if ($('app').inert || $('keepsake').open) return;
+  if ($('app').inert || $('keepsake').open || settings.open) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (mode === 'intro') {
     // A modifier on its own or a function key (F5, F11, F12) is not a press to start.
@@ -661,7 +691,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (e.key === 'Enter' || e.key === ' ') {
-    if (document.activeElement && document.activeElement.tagName === 'BUTTON' && mode !== 'play') return;
+    if (document.activeElement && document.activeElement.tagName === 'BUTTON' && (mode !== 'play' || e.target === $('btn-settings'))) return;
     e.preventDefault();
     if (!e.repeat) confirm();
   } else if (e.key === 'Escape' && mode === 'menu') {
@@ -669,7 +699,7 @@ window.addEventListener('keydown', (e) => {
   } else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
     togglePause();
   } else if (e.key === 'm' || e.key === 'M') {
-    toggleSound();
+    if (!e.repeat) toggleSound();
   }
 });
 
@@ -731,9 +761,11 @@ $('btn-quit').addEventListener('click', toMenu);
 $('btn-pause').addEventListener('click', togglePause);
 $('btn-how').addEventListener('click', () => setHow(true));
 $('btn-how-close').addEventListener('click', () => setHow(false));
-$('btn-sound').addEventListener('click', () => {
+$('btn-settings').addEventListener('click', () => {
   sfx.unlock();
-  toggleSound();
+  held = drag = null;
+  if (game) game.buffer = null;
+  settings.showModal();
 });
 window.addEventListener('blur', () => {
   held = null;
@@ -748,7 +780,7 @@ document.addEventListener('contextmenu', (e) => e.preventDefault());
 // ---------- loop ----------
 
 function isFrozen() {
-  return mode === 'intro' || mode === 'pause' || mode === 'ready';
+  return settings.open || mode === 'intro' || mode === 'pause' || mode === 'ready';
 }
 
 function step(dt) {
@@ -821,7 +853,7 @@ function frame(now) {
     if (pin.style.top !== top) pin.style.top = top;
     pin.classList.toggle('current', i === game.team.active);
   });
-  if (mode === 'play') {
+  if (mode === 'play' && !settings.open) {
     bonus.update(game, dt);
     if (drag && $('guest').hidden) drag.tap = false;
   }
@@ -844,7 +876,8 @@ function layout() {
 }
 window.addEventListener('resize', layout);
 window.addEventListener('orientationchange', layout);
-syncSoundButton();
+applyAudio();
+settings.querySelector('input[value="' + save.character + '"]').checked = true;
 await Promise.all([loadParts(), ...CITIES.map((c) => loadCity(c.id))]);
 // Measure the screen first, so the menu's city is built for its real shape.
 layout();

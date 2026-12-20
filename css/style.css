@@ -264,14 +264,11 @@ ul { list-style: none; }
 .icon-btn .icon { width: 20px; height: 20px; }
 .icon-btn:hover { background: rgba(44, 60, 98, 0.9); }
 .icon-btn:active { transform: scale(0.93); }
-#btn-sound .off, #btn-sound.off .on { display: none; }
-#btn-sound.off .off { display: block; }
-#btn-sound.off { color: rgba(255, 255, 255, 0.62); }
 #btn-pause .play { display: none; }
 body[data-mode='pause'] #btn-pause .play { display: block; }
 body[data-mode='pause'] #btn-pause .pause { display: none; }
 
-/* Outside play only the sound button stays up. */
+/* Outside play only the settings button stays up. */
 body:not(.in-game) #hud .hud-chip,
 body[data-mode='clear'] #hud .hud-chip,
 body[data-mode='over'] #hud .hud-chip,
@@ -1356,7 +1353,58 @@ kbd {
   border: none;
   width: min(320px, 92vw);
 }
-#keepsake::backdrop { background: #081129b5; }
+#settings {
+  width: min(390px, 94vw);
+  padding: 20px clamp(14px, 5vw, 24px) 24px;
+  border: none;
+  touch-action: pan-y;
+  font-weight: 800;
+}
+#settings form, .audio-option { display: flex; align-items: center; gap: 12px; }
+#settings form { justify-content: space-between; padding-bottom: 14px; border-bottom: 1px dashed var(--rule); }
+#settings h2 { font: 800 32px/1 var(--display); }
+.audio-option { cursor: pointer; min-height: 56px; }
+.audio-option .icon { color: var(--accent-lo); }
+.audio-option input {
+  appearance: none;
+  cursor: pointer;
+  margin: 0 0 0 auto;
+  width: 48px;
+  height: 28px;
+  border-radius: 14px;
+  background: #777c85;
+}
+.audio-option input:checked { background: #167358; }
+.audio-option input::before {
+  content: "";
+  display: block;
+  margin: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 2px 3px #101a3040;
+}
+.audio-option input:checked::before { transform: translateX(20px); }
+#settings fieldset { border: none; border-top: 1px dashed var(--rule); margin: 0; min-width: 0; padding: 16px 0 0; }
+#settings legend { float: left; width: 100%; padding: 0 0 12px; }
+#settings .segments { clear: both; text-align: center; }
+#settings .segments label > span { padding: 12px 0 10px; gap: 6px; height: 100%; }
+#settings .segments span span { transition-property: none; min-height: 1em; font-size: clamp(12px, 3.5vw, 14px); }
+.hat {
+  position: relative;
+  width: 44px;
+  height: 32px;
+  color: #ffca62;
+  filter: drop-shadow(0 2px 0 #101a3044);
+}
+.hat::before, .hat::after { content: ""; position: absolute; background: currentColor; }
+.hat::before { inset: 5px 8px 6px; border-radius: 40% 40% 0 0; box-shadow: inset 0 -6px #b42d14, inset 0 3px #ffffff55; }
+.hat::after { inset: auto 0 2px; height: 7px; border-radius: 50%; box-shadow: inset 0 -2px #101a3033; }
+.hat.rose { color: #ee5876; }
+.hat.violet { color: #9784ff; transform: scaleX(.82); }
+.hat.violet::before { top: 0; }
+#settings::backdrop, #keepsake::backdrop { background: #081129b5; }
 #keepsake .icon-btn { position: absolute; top: 10px; right: 10px; }
 #keepsake-art {
   margin: 20px auto 12px;
@@ -1452,7 +1500,7 @@ kbd {
   .menu-wrap .route { padding-block: 0.45em; }
 }
 
-/* Sound shares the help row, leaving the space above the card for the title. */
+/* Settings shares the help row, leaving the space above the card for the title. */
 @media (max-width: 620px), (max-height: 520px) {
   .how-foot { gap: 0.55em; }
   .how-foot .btn { padding-inline: 0.75em; }

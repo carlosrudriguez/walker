@@ -21,7 +21,7 @@ Enter or Space confirms a choice. Escape returns to the button. Tab, tapping out
 | Enter, Space | Press the screen's primary button |
 | P, Esc | Pause and resume (on the title screen, Esc closes how-to) |
 | C | Collect a gold star while a [City Star](city-stars.md) is visible |
-| M | Sound on and off |
+| M | Mute both channels or restore the previous mix during the session |
 
 Browser key repeat is ignored (`e.repeat`); the game does its own repeat in `step()` using `held` and `holdT`, so the pace matches the hop time on every system. Keys combined with Ctrl, Alt or Cmd are left to the browser. Losing window focus clears any held direction.
 
@@ -38,6 +38,10 @@ Mouse clicks on the scene do nothing; the mouse is for buttons.
 A brief loss of window focus leaves play running during a drag or on a device whose primary pointer is coarse, such as a phone. On a desktop with a mouse, losing focus outside a drag pauses play.
 
 Hiding the page pauses play on every device. Switching back leaves the game paused. Choose **Resume** and start a fresh drag or key press to move.
+
+## Settings
+
+The cog opens a modal dialog. Tab moves between controls, Space toggles a switch, arrow keys select a solo character and Escape closes the dialog. The game ignores shortcuts while the dialog is open. Changes apply immediately.
 
 ## Sound unlock
 
