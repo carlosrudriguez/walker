@@ -54,7 +54,7 @@ On the title screen, `placeSettingsButton()` moves `#btn-settings` beside **How 
 
 ## Layout and the 3D scene
 
-`layout()` in `main.js` measures the HUD height and passes it to `stage.resize(w, h, { top, bottom: 0 })` so the camera keeps landmarks out from under the HUD. Below the HUD and the landmark band, the playing field runs to the bottom and both sides of the screen. A moment after a resize, `refit()` rebuilds the field for the new window shape (see [rendering.md](rendering.md)). **If you change the height of the HUD, check that `layout()` still measures it.**
+Keep `#app` fixed to all four viewport edges. The stage and its controls share that surface. `layout()` in `main.js` measures the HUD height and passes it to `stage.resize(w, h, { top, bottom: 0 })` so the camera keeps landmarks out from under the HUD. Below the HUD and the landmark band, the playing field runs to the bottom and both sides of the screen. A moment after a resize, `refit()` rebuilds the field for the new window shape (see [rendering.md](rendering.md)). **If you change the height of the HUD, check that `layout()` still measures it.**
 
 ## Screens
 

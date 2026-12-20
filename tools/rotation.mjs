@@ -39,6 +39,7 @@ try {
       return stage.clientWidth === width && stage.clientHeight === height
         && fx.width === width && fx.height === height;
     }, size);
+    assert.equal(await page.locator('#app').evaluate(el => getComputedStyle(el).position), 'fixed');
   };
   async function tap(selector) {
     const box = await page.locator(selector).boundingBox();

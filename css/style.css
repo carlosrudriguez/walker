@@ -77,12 +77,10 @@ ul { list-style: none; }
   stroke-linejoin: round;
 }
 
-/* Keep the game and its controls in one viewport-sized layout. A fixed
-   layer can retain its old offset as the mobile browser chrome moves. */
+/* Keep the HUD on the fixed game surface in Home Screen mode. */
 #app {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  height: 100dvh;
 }
 
 #stage {
