@@ -39,8 +39,10 @@ try {
       return stage.clientWidth === width && stage.clientHeight === height
         && fx.width === width && fx.height === height;
     }, size);
-    assert.equal(await page.locator('#app').evaluate(el => getComputedStyle(el).position), 'absolute');
-    assert.equal(await page.locator('#hud').evaluate(el => getComputedStyle(el).position), 'fixed');
+    // Keep the entire surface fixed. Pinning only the HUD brought back
+    // the top-edge blur in the installed iPhone app.
+    assert.equal(await page.locator('#app').evaluate(el => getComputedStyle(el).position), 'fixed');
+    assert.equal(await page.locator('#hud').evaluate(el => getComputedStyle(el).position), 'absolute');
     assert.equal((await page.locator('#hud').boundingBox()).y, 0);
   };
   async function tap(selector, miss = false) {

@@ -173,6 +173,9 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Notes
 
+### 2026-12-20, iPhone top edge and rotation
+- The blur returned on the phone with only the header fixed. Restored the complete stylesheet from c6ec1e6 while retaining the touch handling from 87ea150. The regression test checks both the fixed surface and taps delivered behind a visible button. Chromium cannot confirm iOS system blur.
+
 ### 2026-12-20, Home Screen controls after rotation
 - The owner reported missed taps again after restoring the fixed game surface. Only the HUD stays fixed now. The menus and playfield resize with the dynamic viewport.
 - The touch handler checks current control rectangles if the event target misses. Extended the rotation test to send touches behind visible controls. This emulates a possible failure mode in Chromium. Physical iPhone confirmation is still needed.
