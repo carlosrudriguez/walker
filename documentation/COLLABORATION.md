@@ -160,6 +160,9 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Notes
 
+### 2026-12-20, README cover
+- Added a cover image at the top of the README, composed from existing art in `dev/cover.html` and rendered by `dev/cover.mjs` to `documentation/images/cover.jpg` (see `tooling.md`). Looked at it at full size, at 1280 × 640 and at phone width. No game code changed. The owner may also upload it as the repository's social preview; that is a GitHub setting agents cannot change.
+
 ### 2026-12-20, licence
 - Added `LICENSE` (CC BY-NC 4.0, legal code copied verbatim from Creative Commons' own repository), a Licence section in the README, a file-map row in `architecture.md` and a decision above. No game code changed, so no game checks were needed.
 

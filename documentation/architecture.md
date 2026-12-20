@@ -55,7 +55,7 @@ js/gfx/fallback.js      plain stand-in models used if a real one fails
 js/gfx/cities/*.js      one file of 3D art per city, plus index.js (loader), streets.js (scenery) and skyline.js (illustrated backdrops)
 vendor/                 three.js r170 and two of its add-ons (MIT)
 tools/                  Node scripts: level verifier, play-through bot
-dev/                    viewer pages and a screenshot script for working on the art
+dev/                    viewer pages, a screenshot script and the README cover source
 documentation/          these pages
 ```
 

@@ -1,5 +1,7 @@
 # Walker
 
+[![Walker: a road-crossing arcade game set in fifteen cities](documentation/images/cover.jpg)](https://carlosrudriguez.github.io/walker/)
+
 A road-crossing arcade game set in fifteen cities. Guide a tourist across ever busier roads, photograph the landmarks, and fill your passport with stamps and gold stars.
 
 **Play it:** https://carlosrudriguez.github.io/walker/

@@ -40,6 +40,14 @@ node dev/shot.mjs "dev/view.html?city=paris&view=close" /tmp/paris.png
 
 Starts its own server on a free port, so several can run at once. It prints `PAGE ERROR` and `console error` lines: read them. Then open the PNG and look at it. Write images outside the repository.
 
+## `dev/cover.mjs`: the README cover
+
+```bash
+node dev/cover.mjs
+```
+
+Renders `dev/cover.html` to `documentation/images/cover.jpg` (2560 × 1280, about 0.5 MB). The cover is composed only from art already in the repository: the skyline strips, the Holiday Snap icon, the first frame of each treat's spin strip, the passport seal and the self-hosted fonts. Run it again after changing any of those, or the cover's words, and look at the result before committing. At under 1 MB it can also be uploaded as the repository's social preview in GitHub's settings.
+
 ## `dev/view.html`: the 3D viewer
 
 The stage with a frozen clock and optional cameras, for art work.

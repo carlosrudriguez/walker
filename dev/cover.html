@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Walker – README cover</title>
+<!--
+  The README cover, composed from art already in the repository.
+  Render it with: node dev/cover.mjs
+  It is a fixed 1280 × 640 canvas (GitHub's social preview shape).
+-->
+<style>
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../assets/fonts/bricolage-grotesque-condensed-latin.woff2") format("woff2");
+  font-weight: 500 800;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("../assets/fonts/figtree-latin.woff2") format("woff2");
+  font-weight: 300 900;
+}
+:root {
+  --ink: #101a30;
+  --ink-2: #1c2a49;
+  --cream: #f7efdc;
+  --paper: #f6efde;
+  --accent: #dc3d20;
+  --amber: #ffc857;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1280px; height: 640px; overflow: hidden; background: var(--ink); }
+.cover {
+  position: relative;
+  width: 1280px;
+  height: 640px;
+  overflow: hidden;
+  font-family: "Figtree", sans-serif;
+  color: var(--cream);
+  background:
+    radial-gradient(ellipse 70% 90% at 78% 38%, rgba(255, 200, 87, 0.16), transparent 62%),
+    radial-gradient(ellipse 60% 80% at 10% 100%, rgba(220, 61, 32, 0.18), transparent 60%),
+    linear-gradient(160deg, var(--ink-2), var(--ink) 70%);
+}
+/* The zebra crossing from the app icon, faint across the whole cover. */
+.zebra {
+  position: absolute;
+  inset: -200px;
+  background: repeating-linear-gradient(-32deg, rgba(247, 239, 220, 0.045) 0 46px, transparent 46px 92px);
+}
+
+/* Left: the brand, as on the title card */
+.brand { position: absolute; left: 72px; top: 76px; width: 520px; }
+.eyebrow {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.logo-row { position: relative; margin-top: 4px; }
+.logo {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  font-size: 176px;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  color: var(--cream);
+}
+.seal {
+  position: absolute;
+  left: 400px;
+  top: -34px;
+  width: 128px;
+  height: 128px;
+  transform: rotate(14deg);
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+}
+.lede {
+  margin-top: 22px;
+  width: 500px;
+  font-size: 25px;
+  line-height: 1.38;
+  font-weight: 500;
+  color: rgba(247, 239, 220, 0.86);
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 30px;
+  padding: 15px 26px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #e8512f, var(--accent));
+  box-shadow: 0 10px 24px rgba(220, 61, 32, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  font-size: 23px;
+  font-weight: 700;
+  color: #fff;
+}
+.cta svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Right: postcards from the road, and the holiday snap */
+.album { position: absolute; left: 650px; top: 0; width: 600px; height: 528px; }
+.card {
+  position: absolute;
+  width: 272px;
+  height: 180px;
+  padding: 8px 8px 28px;
+  background: var(--paper);
+  border-radius: 6px;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.42), 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+.card .pic {
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.card .name {
+  position: absolute;
+  left: 12px;
+  bottom: 6px;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+.card.right .name { left: auto; right: 12px; }
+.card .name::after {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 8px;
+  vertical-align: 2px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.snap {
+  position: absolute;
+  left: 160px;
+  top: 128px;
+  width: 290px;
+  padding: 12px 12px 46px;
+  background: #fffaf0;
+  border-radius: 6px;
+  transform: rotate(-4deg);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.5), 0 3px 6px rgba(0, 0, 0, 0.3);
+}
+.snap img { display: block; width: 266px; height: 266px; border-radius: 3px; }
+.snap .caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  text-align: center;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 700;
+  font-size: 21px;
+  color: var(--ink);
+}
+
+/* Bottom: the fifteen treats along the route */
+.route {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: linear-gradient(180deg, rgba(247, 239, 220, 0.07), rgba(247, 239, 220, 0.12));
+  border-top: 1px solid rgba(247, 239, 220, 0.14);
+}
+.treat {
+  width: 76px;
+  height: 76px;
+  background-size: 2400% 100%;
+  background-position: 0 0;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.35));
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="arc-logo-top" d="M17 60A43 43 0 0 1 103 60"/>
+    <path id="arc-logo-bot" d="M9.5 60A50.5 50.5 0 0 0 110.5 60"/>
+  </defs>
+</svg>
+
+<div class="cover" id="cover">
+  <div class="zebra"></div>
+
+  <div class="brand">
+    <p class="eyebrow">15 cities · 15 busy roads</p>
+    <div class="logo-row">
+      <h1 class="logo">WALKER</h1>
+      <!-- The passport seal from index.html -->
+      <svg class="seal" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="58" fill="#dc3d20"/>
+        <circle cx="60" cy="60" r="54" fill="none" stroke="#f7efdc" stroke-width="1.2" opacity="0.85"/>
+        <circle cx="60" cy="60" r="34.5" fill="none" stroke="#f7efdc" stroke-width="1.2" opacity="0.85"/>
+        <g fill="#f7efdc" font-family="Figtree" font-size="9.2" font-weight="700" letter-spacing="2.3" text-anchor="middle">
+          <text><textPath href="#arc-logo-top" startOffset="50%">PASSPORT CONTROL</textPath></text>
+          <text><textPath href="#arc-logo-bot" startOffset="50%">LOOK BOTH WAYS</textPath></text>
+        </g>
+        <circle cx="14" cy="60" r="1.8" fill="#f7efdc"/><circle cx="106" cy="60" r="1.8" fill="#f7efdc"/>
+        <g fill="none" stroke="#f7efdc" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M61 51.5 57.5 64.5l7.5 7.5 1.2 10.5M57.5 64.5l-4 8.5-7 7M61 52.5l-7.5 5.5-2.3 7M61 52.5l7 7 7-1.8"/>
+        </g>
+        <circle cx="63.5" cy="41.5" r="5.3" fill="#f7efdc"/>
+      </svg>
+    </div>
+    <p class="lede">Get your tourist across the road, snap every landmark and collect all 15 passport stamps.</p>
+    <div class="cta">Play free in your browser
+      <svg viewBox="0 0 24 24"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg>
+    </div>
+  </div>
+
+  <div class="album" id="album"></div>
+  <div class="route" id="route"></div>
+</div>
+
+<script>
+// Postcards: [city label, skyline file, horizontal focus %, left, top, rotation]
+const cards = [
+  ['BERLIN',    'berlin',    50, 4,   56, -8],
+  ['RIO',       'rio',       84, 318, 50,  7, 'right'],
+  ['GENEVE',    'geneve',    72, 0,  300, -4],
+  ['AMSTERDAM', 'amsterdam', 46, 322, 296,  5, 'right'],
+  ['BELGRADE',  'belgrade',  50, 164, 22,  -2],
+];
+const album = document.getElementById('album');
+// Draw the back card first so the others overlap it.
+for (const [name, file, focus, x, y, r, side] of [cards[4], cards[0], cards[1], cards[2], cards[3]]) {
+  const card = document.createElement('div');
+  card.className = side ? 'card right' : 'card';
+  card.style.cssText = `left:${x}px;top:${y}px;transform:rotate(${r}deg)`;
+  card.innerHTML = `<div class="pic" style="background-image:url(../assets/skylines/${file}.webp);background-position:${focus}% 40%"></div><span class="name">${name}</span>`;
+  album.append(card);
+}
+const snap = document.createElement('div');
+snap.className = 'snap';
+snap.innerHTML = '<img src="../documentation/icons/holiday-snap.png" alt=""><span class="caption">Wish you were here!</span>';
+album.append(snap);
+
+// The fifteen treats in route order, first frame of each spin strip.
+const route = ['copenhagen', 'geneve', 'paris', 'amsterdam', 'london', 'barcelona', 'berlin',
+  'buenosaires', 'mexico', 'belgrade', 'rome', 'tbilisi', 'rio', 'santiago', 'lima'];
+const strip = document.getElementById('route');
+for (const id of route) {
+  const t = document.createElement('div');
+  t.className = 'treat';
+  t.style.backgroundImage = `url(../assets/souvenirs/${id}.webp)`;
+  strip.append(t);
+}
+</script>
+</body>
+</html>
