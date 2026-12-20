@@ -57,7 +57,7 @@ Full report: [audit-2026-12-20.md](audit-2026-12-20.md).
 - [x] Shared models, materials and textures kept across rebuilds; item, normal-map and pedal-frame leaks; ground texture pruning (2026-12-20).
 - [x] Rome sky painting, traffic allocations, idle effects canvas, HUD writes, Paris draw calls (2026-12-20).
 - [x] Orphaned code and dead CSS removed; documentation corrected (2026-12-20).
-- [ ] Owner's decision: the Route tab colour (see Questions for the owner).
+- [x] Owner's decision: the Route tab colour stays as it is (2026-12-20).
 - [ ] Owner's decision: keep or remove the unused `building()` in `kit.js` (documented toolkit API).
 
 ### Mobile title screen
@@ -156,6 +156,7 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 - **2026-12-16: the live site is the `gh-pages` branch.** Repository settings could not be changed from the cloud session; pushing a `gh-pages` branch switched Pages on. *Superseded 2026-12-17.*
 - **2026-12-17: one branch, `main`.** At the owner's request, after several branches confused the agents. All work and publishing go to `main`; no working branches. See `deployment.md`.
 - **2026-12-20: Walker is licensed CC BY-NC 4.0.** The owner wants personal, non-commercial use with attribution and no commercial use. `LICENSE` holds the notice and the verbatim legal code; three.js (MIT) and the fonts (OFL 1.1) are excluded and keep their own licences. New third-party material must be listed at the top of `LICENSE`.
+- **2026-12-20: the Route tab keeps its dark colour.** The owner chose to leave the title screen's Route tab as it is, although it does not turn red when selected like Treats and Encounters (see the audit report). Do not "fix" it without asking.
 - **2026-12-20: city names are never hyphenated.** At the owner's request. Names wrap only between words; no `hyphens: auto` or `overflow-wrap: anywhere` on city names in any language.
 - **2026-12-16: no post-processing.** Lamps and windows carry their own glow. Full-screen bloom was considered and put aside because it would change every city's sky colours (see `rendering.md`).
 
@@ -165,7 +166,7 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 - ~~Which area should come first?~~ Answered 2026-12-17: the level review (stage 1).
 - What are the stages of the roadmap after stage 1?
-- **Route tab colour (2026-12-20 audit).** On the title screen the Route tab is always dark ink: it never turns red with the red underline when selected, as Treats and Encounters do, and it still looks selected while another tab is chosen. The cause is an old rule in `style.css` (`.route-head .label:first-child { color: var(--ink); }`) that outranks the tab rules. Deleting it makes the three tabs consistent, but it changes how the menu looks, so it was left alone. Should it go?
+- ~~**Route tab colour (2026-12-20 audit).** On the title screen the Route tab is always dark ink: it never turns red with the red underline when selected, as Treats and Encounters do, and it still looks selected while another tab is chosen. The cause is an old rule in `style.css` (`.route-head .label:first-child { color: var(--ink); }`) that outranks the tab rules. Deleting it makes the three tabs consistent, but it changes how the menu looks, so it was left alone. Should it go?~~ Answered 2026-12-20: leave it as it is.
 
 ---
 
