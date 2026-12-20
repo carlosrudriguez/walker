@@ -29,6 +29,7 @@ The simulation reports what happened by pushing plain objects onto `game.events`
 ## File map
 
 ```
+LICENSE                 CC BY-NC 4.0 for Walker; third-party exceptions listed at the top
 index.html              page, menus, HUD, inline SVG icons, import map for three.js
 css/style.css           all styling
 manifest*.webmanifest   home-screen launch settings in each language

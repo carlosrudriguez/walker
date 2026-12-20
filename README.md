@@ -102,3 +102,7 @@ python3 -m http.server 8000
 ```
 
 Then open http://localhost:8000.
+
+## Licence
+
+Walker © 2026 Carlos Rodríguez, licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). You may play, share and adapt it for non-commercial purposes if you credit Walker by Carlos Rodríguez, link to this repository and the licence, and say whether you made changes. Commercial use needs the owner's permission. three.js (`vendor/`, MIT) and the fonts (`assets/fonts/`, SIL Open Font Licence) keep their own licences. Full terms: [LICENSE](LICENSE).

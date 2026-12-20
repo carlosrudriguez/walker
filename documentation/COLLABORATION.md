@@ -146,6 +146,7 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 - **2026-12-16: art is split into one module per city, loaded defensively.** A broken art file falls back to stand-ins instead of stopping the game; this also let many agents work in parallel without breaking each other.
 - **2026-12-16: the live site is the `gh-pages` branch.** Repository settings could not be changed from the cloud session; pushing a `gh-pages` branch switched Pages on. *Superseded 2026-12-17.*
 - **2026-12-17: one branch, `main`.** At the owner's request, after several branches confused the agents. All work and publishing go to `main`; no working branches. See `deployment.md`.
+- **2026-12-20: Walker is licensed CC BY-NC 4.0.** The owner wants personal, non-commercial use with attribution and no commercial use. `LICENSE` holds the notice and the verbatim legal code; three.js (MIT) and the fonts (OFL 1.1) are excluded and keep their own licences. New third-party material must be listed at the top of `LICENSE`.
 - **2026-12-16: no post-processing.** Lamps and windows carry their own glow. Full-screen bloom was considered and put aside because it would change every city's sky colours (see `rendering.md`).
 
 ---
@@ -158,6 +159,9 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-20, licence
+- Added `LICENSE` (CC BY-NC 4.0, legal code copied verbatim from Creative Commons' own repository), a Licence section in the README, a file-map row in `architecture.md` and a decision above. No game code changed, so no game checks were needed.
 
 ### 2026-12-19, Boarding pass dismissal
 - Traffic and the timer wait for a fresh key press, click or tap at every arrival, including retries. The first input dismisses the pass without triggering a game shortcut. Two players still see Ready before their first turn.
