@@ -62,7 +62,7 @@ Everything below the band is where the game is played. The player must always se
 Each city is one file, `js/gfx/cities/<id>.js`, with a default export:
 
 ```js
-import { THREE, Bake, G, MAT, PROPS, canvasTex, facadeTex, building, flag, mulberry } from '../kit.js';
+import { THREE, Bake, G, MAT, PROPS, canvasTex, facadeTex, flag, mulberry } from '../kit.js';
 import { PAVE_H, WATER_H, DECK_H, deckY } from '../ground.js';
 
 export default {
@@ -160,7 +160,7 @@ Read `js/gfx/kit.js` in full before you start; it is short. In brief:
 
 - `G.*` geometry helpers: `box`, `rbox` (rounded), `cyl`, `cone`, `sphere`, `ico`, `dome`, `torus`, `lathe`, `extrude` (2D outline, with optional holes and bevel), `prism` (gable roof), `pyramid`, `tube`, `plane`. Pass `{ base: true }` to sit a shape on `y = 0`.
 - `new Bake()` then `b.add(geometry, colour, { at, rot, scale, mat, to })` and finally `b.build()`. `b.sub({ at, rot, scale }, (part) => { ... })` builds a sub-assembly in its own frame and places it as a whole. The baker merges everything into one mesh per material, which keeps the game fast. Materials: `matte` (default), `flat` (faceted), `paint` (glossy), `glass`, `metal`, `glow` (unlit, for lights).
-- `facadeTex({...})` and `building(w, h, d, {...})` for textured window walls (no city uses `building()` at present; it is kept as toolkit API); `canvasTex(w, h, draw)` for any custom texture (clock faces, signs, mosaics, arcades with transparency).
+- `facadeTex({...})` for textured window walls; `canvasTex(w, h, draw)` for any custom texture (clock faces, signs, mosaics, arcades with transparency).
 - `PROPS.tree / lamp / bollard / bench` and `flag(draw)`.
 - You may add your own helpers **inside your own file**. Do not edit `kit.js`, `stage.js`, `ground.js` or any file you do not own; if you need a change there, say so in your final report.
 

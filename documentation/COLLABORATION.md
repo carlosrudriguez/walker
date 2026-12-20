@@ -58,7 +58,7 @@ Full report: [audit-2026-12-20.md](audit-2026-12-20.md).
 - [x] Rome sky painting, traffic allocations, idle effects canvas, HUD writes, Paris draw calls (2026-12-20).
 - [x] Orphaned code and dead CSS removed; documentation corrected (2026-12-20).
 - [x] Owner's decision: the Route tab colour stays as it is (2026-12-20).
-- [ ] Owner's decision: keep or remove the unused `building()` in `kit.js` (documented toolkit API).
+- [x] Owner's decision: removed the unused `building()` from `kit.js` (2026-12-20).
 
 ### Mobile title screen
 - [x] Put sound beside How to play and give the title card more room (2026-12-19).

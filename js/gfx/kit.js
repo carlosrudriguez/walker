@@ -267,26 +267,6 @@ export function facadeTex(o = {}) {
   return { map, emissiveMap };
 }
 
-// A box building with a facade on its four walls and a plain roof.
-export function building(w, h, d, o = {}) {
-  const tex = o.tex || facadeTex(o);
-  const wall = new THREE.MeshStandardMaterial({
-    map: tex.map,
-    roughness: 0.9,
-    emissiveMap: tex.emissiveMap || null,
-    emissive: tex.emissiveMap ? new THREE.Color('#ffffff') : new THREE.Color('#000000'),
-    emissiveIntensity: tex.emissiveMap ? 1.4 : 0,
-  });
-  const roof = new THREE.MeshStandardMaterial({ color: o.roof || '#8a8f96', roughness: 0.9 });
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [wall, wall, roof, roof, wall, wall]);
-  mesh.position.y = h / 2;
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  const g = new THREE.Group();
-  g.add(mesh);
-  return g;
-}
-
 // ---------- common props (add into a Bake) ----------
 
 export const PROPS = {
