@@ -748,8 +748,25 @@ for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
 // tap's compatibility click. Leave scrolling, canvas drags and keys alone.
 if (navigator.standalone) {
   let tap;
-  const controlAt = touch => document.elementFromPoint(touch.clientX, touch.clientY)
-    ?.closest('button, label, #screen-intro');
+  // WebKit can keep an old hit-test layer after rotation. Check the live
+  // control bounds even when a tap lands on the canvas or menu behind it.
+  function controlAt({ clientX: x, clientY: y, target }) {
+    if ($('app').inert) return null;
+    const modal = document.querySelector('dialog[open]');
+    if (!modal && mode === 'intro') return $('screen-intro');
+    const contains = el => {
+      const r = el.getBoundingClientRect();
+      return x >= r.left && x < r.right && y >= r.top && y < r.bottom
+        && getComputedStyle(el).visibility === 'visible';
+    };
+    const root = modal || $('app');
+    const direct = target.closest('button, label');
+    if (direct && root.contains(direct) && contains(direct)) return direct;
+    for (const el of root.querySelectorAll('button, label')) {
+      if (contains(el)) return el;
+    }
+    return null;
+  }
   document.addEventListener('touchstart', e => {
     const touch = e.touches[0];
     const control = e.touches.length === 1 && controlAt(touch);

@@ -95,6 +95,6 @@ Run `node --test tools/i18n.test.mjs` to check the language names, translation c
 
 Run `node tools/collisions.test.mjs` to check bumper positions in both traffic directions on stretched and ordinary roads.
 
-Run `node tools/rotation.mjs` against the server on port 3000 to check touch targets after rotation. The test simulates an iOS Home Screen launch with missing browser-generated clicks. It taps screen coordinates directly, including on a short landscape viewport, so automatic scrolling cannot mask clipped buttons.
+Run `node tools/rotation.mjs` against the server on port 3000 to check touch targets after rotation. The test simulates an iOS Home Screen launch with missing browser-generated clicks and touches delivered behind the visible buttons. It taps screen coordinates directly, including on a short landscape viewport, so automatic scrolling cannot mask clipped buttons.
 
 Start the local server and run `node tools/touch.mjs http://127.0.0.1:3000` for Chromium touch emulation. This checks taps, drags, reversals, extra fingers, cancellation, manual pause, simulated focus loss during and after a drag, automatic pause when the page is hidden and keyboard input. Both this script and the play-through accept `CHROMIUM_PATH` for a locally installed Chromium executable.

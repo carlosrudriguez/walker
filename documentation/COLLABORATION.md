@@ -173,6 +173,10 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Notes
 
+### 2026-12-20, Home Screen controls after rotation
+- The owner reported missed taps again after restoring the fixed game surface. Only the HUD stays fixed now. The menus and playfield resize with the dynamic viewport.
+- The touch handler checks current control rectangles if the event target misses. Extended the rotation test to send touches behind visible controls. This emulates a possible failure mode in Chromium. Physical iPhone confirmation is still needed.
+
 ### 2026-12-20, Home Screen top bar
 - Restored the fixed, edge-to-edge game surface from before the rotation change after a report of top-edge blur on iPhone. Kept the resize observer, compact menus and direct touch handling. The rotation check now also verifies fixed positioning. The iOS visual effect needs confirmation on hardware.
 

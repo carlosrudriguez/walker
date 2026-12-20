@@ -77,10 +77,12 @@ ul { list-style: none; }
   stroke-linejoin: round;
 }
 
-/* Keep the HUD on the fixed game surface in Home Screen mode. */
+/* Let the playfield and menus resize with the visible viewport. Only the
+   top bar needs to stay fixed at the Home Screen app's top edge. */
 #app {
-  position: fixed;
+  position: absolute;
   inset: 0;
+  height: 100dvh;
 }
 
 #stage {
@@ -101,7 +103,7 @@ ul { list-style: none; }
 /* ---------- HUD: a slim departure board ---------- */
 
 #hud {
-  position: absolute;
+  position: fixed;
   inset: 0 0 auto 0;
   z-index: 4;
   min-height: var(--hud-h);
