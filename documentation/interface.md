@@ -54,7 +54,7 @@ On the title screen, `placeSoundButton()` moves `#btn-sound` beside **How to pla
 
 ## Screens
 
-- **Title**: logo, pitch, solo or [two-player](pass-and-play.md) selection, primary button ("Start in Copenhagen" or "Continue in <city>"), best score, stamps collected, how-to. `buildPicker()` draws the route of ink stamps: stamped (completed), next (pulsing) and locked. The how-to panel swaps places with the title panel (`setHow`).
+- **Title**: logo, pitch, solo or [two-player](pass-and-play.md) selection, primary button ("Start in Copenhagen" or "Continue in <city>"), best score, stamps collected, how-to. `buildPicker()` draws the route of ink stamps: stamped (completed), next (pulsing) and locked. City names (`.dest-name`) wrap only between words: never hyphenate or break a name mid-word to make it fit (the owner's rule), so "Ciudad de México" wraps as "Ciudad de / México". The how-to panel swaps places with the title panel (`setHow`).
 - **Arrival** (`intro`) shows a boarding pass with "City 3 of 15", city, country, tip, three-letter code and treat. The prompt below it stays visible with the pass until the player taps anywhere or presses a key. Keep both clear of the walker at the bottom.
 - **City complete**: the stamp slams down (`stampSvg`), the score counts up (`countUp`).
 - **Game over** and **victory**: passport pages; the victory spread shows all fifteen stamps across pages of eight and seven. Each gold star unlocks the corresponding [City Star](city-stars.md) portrait in the picker and victory spread. The route header shows the collection total.

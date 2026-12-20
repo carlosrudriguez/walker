@@ -147,6 +147,7 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 - **2026-12-16: the live site is the `gh-pages` branch.** Repository settings could not be changed from the cloud session; pushing a `gh-pages` branch switched Pages on. *Superseded 2026-12-17.*
 - **2026-12-17: one branch, `main`.** At the owner's request, after several branches confused the agents. All work and publishing go to `main`; no working branches. See `deployment.md`.
 - **2026-12-20: Walker is licensed CC BY-NC 4.0.** The owner wants personal, non-commercial use with attribution and no commercial use. `LICENSE` holds the notice and the verbatim legal code; three.js (MIT) and the fonts (OFL 1.1) are excluded and keep their own licences. New third-party material must be listed at the top of `LICENSE`.
+- **2026-12-20: city names are never hyphenated.** At the owner's request. Names wrap only between words; no `hyphens: auto` or `overflow-wrap: anywhere` on city names in any language.
 - **2026-12-16: no post-processing.** Lamps and windows carry their own glow. Full-screen bloom was considered and put aside because it would change every city's sky colours (see `rendering.md`).
 
 ---
@@ -159,6 +160,10 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-20, no hyphens in city names
+- Did, at the owner's request: removed `hyphens: auto` and `overflow-wrap: anywhere` from `.dest-name` (route, albums, victory passport). "Ciudad de México" had been split as "Ciudad de Mé-/xico"; it now wraps as "Ciudad de / México".
+- Checked: no city name overflows its slot in any of the five languages at 320, 360, 390 and 1280 pixels wide (Chromium, all fifteen stamps); looked at the Spanish route at 390×844 and 1280×800. Not checked on a physical phone.
 
 ### 2026-12-20, README cover
 - Added a cover image at the top of the README, composed from existing art in `dev/cover.html` and rendered by `dev/cover.mjs` to `documentation/images/cover.jpg` (see `tooling.md`). Looked at it at full size, at 1280 × 640 and at phone width. No game code changed. The owner may also upload it as the repository's social preview; that is a GitHub setting agents cannot change.

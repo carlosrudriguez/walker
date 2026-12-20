@@ -677,8 +677,9 @@ kbd {
 }
 .dest-name {
   display: block;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  /* city names break only between words, never with a hyphen or mid-word */
+  overflow-wrap: normal;
+  hyphens: manual;
   max-width: 100%;
   min-height: 1.2em;
   font: 700 0.74em/1.15 var(--text);
