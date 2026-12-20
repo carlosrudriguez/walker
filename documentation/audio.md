@@ -1,6 +1,6 @@
 # Sound (`js/audio.js`, `js/music.js`)
 
-The game synthesises all sound locally. The MP3s under `dev/music/` are listening copies only.
+The game synthesises all sound locally.
 
 ## API
 
@@ -29,7 +29,7 @@ Two building blocks: `tone(freq, dur, { type, vol, slide, delay })` (an oscillat
 
 ## City music
 
-Open [the listening page](../dev/music.html) on a local server to audition the loops through native audio controls. The MP3s use the full output of `renderLoop` before the in-game gain of 0.19.
+The owner approved all three loops. The game plays them at a gain of 0.19.
 
 | Loop | City numbers |
 | --- | --- |

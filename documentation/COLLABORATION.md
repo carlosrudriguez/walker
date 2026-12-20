@@ -173,8 +173,11 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Notes
 
+### 2026-12-20, music approved
+- Removed the temporary listening page and its MP3s after approval. The game still synthesises all three loops locally.
+
 ### 2026-12-20, city music and settings
-- Added three original synth loops and a [listening page](../dev/music.html) for review. They repeat by city number. Settings saves music, effects and the solo walker independently in all five languages. The old mute preference applies to both channels on migration.
+- Added three original synth loops and a temporary listening page for review. They repeat by city number. Settings saves music, effects and the solo walker independently in all five languages. The old mute preference applies to both channels on migration.
 - The game clock stops in Settings. During play the track continues so changes can be heard. The two-player setup still controls both team walkers.
 - All 15 routes and seven Node test files passed. Headless Chromium cleared cities 1 and 10. Checked offline reload, translations, touch, audio playback state and phone and desktop layouts. Listening on real speakers and a physical phone check remain open.
 

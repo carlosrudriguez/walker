@@ -57,7 +57,7 @@ Each city has its own skyline, its own traffic (trams in Geneve, bicycles in Ams
 - **City Stars** represent their home cities. Look for one standing on a pavement, median, quay or bridge. Tap or click the character within three seconds, or press **C** to earn an optional gold star. Each city has one star shared across solo and pairs. Open **Encounters** on the main menu to see the portraits you have collected. Replay a city for another chance. [Meet the fifteen City Stars](https://carlosrudriguez.github.io/walker/dev/visitors.html).
 - Tap **Pause** or press **P** or **Esc** to pause. Switching apps or tabs pauses play automatically. Choose **Resume** when you return.
 - Open **Settings** with the cog to switch music and effects on or off independently and choose your solo character. The browser remembers these choices, progress and best score.
-- **M** toggles all audio. [Listen to the three city loops](https://carlosrudriguez.github.io/walker/dev/music.html).
+- **M** toggles all audio.
 
 ## How it is built
 
