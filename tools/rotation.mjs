@@ -16,8 +16,15 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   // Hold the simulation clock while the browser continues to lay out the UI.
-  await page.addInitScript(() => {
+  await page.addInitScript(blockNative => {
     Object.defineProperty(navigator, 'standalone', { value: true });
+    const raf = requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = callback => callback.name === 'frame' ? 0 : raf(callback);
+    if (!blockNative) return;
+    // Movement still gets pointer events when the touch/click path fails.
+    for (const type of ['touchstart', 'touchmove', 'touchend']) {
+      window.addEventListener(type, e => e.stopImmediatePropagation(), true);
+    }
     // Reproduce missing compatibility clicks in the installed app. A
     // programmatic activation still runs the control's normal click handler.
     document.addEventListener('click', event => {
@@ -26,10 +33,8 @@ try {
         event.stopImmediatePropagation();
       }
     }, true);
-    const raf = requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = callback => callback.name === 'frame' ? 0 : raf(callback);
-  });
-  await page.goto((process.argv[2] || 'http://127.0.0.1:3000') + '/?debug');
+  }, !process.argv.includes('--native'));
+  await page.goto((process.argv.slice(2).find(arg => !arg.startsWith('--')) || 'http://127.0.0.1:3000') + '/?debug');
   await page.waitForFunction(() => window.walker && !document.getElementById('app').inert);
   const rotate = async size => {
     await page.setViewportSize(size);
@@ -61,7 +66,7 @@ try {
   }
   await rotate(landscape);
   await tap('#btn-settings', true);
-  await page.waitForSelector('#settings[open]');
+  await page.waitForSelector('#settings[open]', { timeout: 10000 });
   await rotate(portrait);
   await tap('#music');
   assert.equal(await page.isChecked('#music'), false);
@@ -90,13 +95,13 @@ try {
   await page.waitForFunction(() => walker.mode === 'pause');
   await rotate(portrait);
   await tap('#btn-settings', true);
-  await page.waitForSelector('#settings[open]');
+  await page.waitForSelector('#settings[open]', { timeout: 10000 });
   await tap('#settings button');
   await tap('#btn-resume');
   assert.equal(await page.evaluate(() => walker.mode), 'play');
   await rotate({ width: 844, height: 390 });
   await tap('#btn-settings');
-  await page.waitForSelector('#settings[open]');
+  await page.waitForSelector('#settings[open]', { timeout: 10000 });
   await rotate(portrait);
   await tap('#settings button');
   await tap('#btn-pause', true);

@@ -8,7 +8,7 @@ In [pass-and-play](pass-and-play.md), use Tab between option groups and the arro
 
 ## Home Screen taps on iPhone
 
-In an iOS Home Screen launch (`navigator.standalone`), a single touch that begins and ends on the same control activates it directly. Cancelling the default action for that touch prevents a second click. Both ends use current screen coordinates. If the browser targets the wrong layer after rotation, the game checks the current bounds of the visible buttons and labels. An open dialog limits this search to its own controls. A resize, cancellation, second finger or movement over 10 pixels discards the pending tap. The road still uses pointer events.
+Installed apps use the same pointer events for controls and movement. A single touch on a control activates it on pointer release. A subsequent browser click is discarded to avoid a second activation. If the touch lands on the surface behind a control, the game checks visible control bounds relative to the app origin. An open dialog limits this search to its own controls. A resize, cancellation, second finger or movement over 10 pixels discards the pending tap.
 
 ## Language selection
 

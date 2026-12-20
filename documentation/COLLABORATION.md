@@ -173,6 +173,9 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Notes
 
+### 2026-12-20, installed app pointer input
+- Missed taps recurred with the fixed surface. Kept its CSS unchanged. The old handler failed the pointer-only rotation test at the first Settings tap. Installed apps now use the walker's pointer event path for buttons, with a guard against duplicate browser clicks. The test simulates missing events in Chromium. Exact iPhone behaviour remains unverified.
+
 ### 2026-12-20, iPhone top edge and rotation
 - The blur returned on the phone with only the header fixed. Restored the complete stylesheet from c6ec1e6 while retaining the touch handling from 87ea150. The regression test checks both the fixed surface and taps delivered behind a visible button. Chromium cannot confirm iOS system blur.
 

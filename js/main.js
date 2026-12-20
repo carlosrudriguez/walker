@@ -743,48 +743,70 @@ for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
   });
 }
 
-// In an iOS Home Screen app a tap can stop producing a click after
-// rotation. Activate the native control on touchend and cancel only that
-// tap's compatibility click. Leave scrolling, canvas drags and keys alone.
-if (navigator.standalone) {
-  let tap;
+// Use the same pointer stream as the walker in installed apps. Button taps
+// must work even if no cancellable touchend or compatibility click arrives.
+if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
+  let tap = null;
+  let suppressClickUntil = 0;
   // WebKit can keep an old hit-test layer after rotation. Check the live
   // control bounds even when a tap lands on the canvas or menu behind it.
   function controlAt({ clientX: x, clientY: y, target }) {
     if ($('app').inert) return null;
     const modal = document.querySelector('dialog[open]');
     if (!modal && mode === 'intro') return $('screen-intro');
+    const root = modal || $('app');
+    const direct = target.closest?.('button, label');
+    if (direct && root.contains(direct)) return direct;
+    // A fixed surface can report a stale origin after rotation. Its
+    // children still have the correct distances from that origin.
+    if (!modal) {
+      const origin = root.getBoundingClientRect();
+      x += origin.left;
+      y += origin.top;
+    }
     const contains = el => {
       const r = el.getBoundingClientRect();
       return x >= r.left && x < r.right && y >= r.top && y < r.bottom
         && getComputedStyle(el).visibility === 'visible';
     };
-    const root = modal || $('app');
-    const direct = target.closest('button, label');
-    if (direct && root.contains(direct) && contains(direct)) return direct;
     for (const el of root.querySelectorAll('button, label')) {
       if (contains(el)) return el;
     }
     return null;
   }
-  document.addEventListener('touchstart', e => {
-    const touch = e.touches[0];
-    const control = e.touches.length === 1 && controlAt(touch);
-    tap = control ? { control, x: touch.clientX, y: touch.clientY } : null;
-  }, { passive: true });
-  document.addEventListener('touchmove', e => {
-    const touch = e.touches[0];
-    if (tap && Math.hypot(touch.clientX - tap.x, touch.clientY - tap.y) > 10) tap = null;
-  }, { passive: true });
-  document.addEventListener('touchcancel', () => { tap = null; });
-  window.addEventListener('resize', () => { tap = null; });
-  document.addEventListener('touchend', e => {
-    const control = tap?.control;
+  document.addEventListener('pointerdown', e => {
+    suppressClickUntil = 0;
     tap = null;
-    if (!control || !e.cancelable || e.defaultPrevented || controlAt(e.changedTouches[0]) !== control) return;
-    e.preventDefault();
+    if (e.pointerType !== 'touch' || !e.isPrimary) return;
+    const control = controlAt(e);
+    if (!control) return;
+    tap = { control, id: e.pointerId, x: e.clientX, y: e.clientY };
+    // A tap recovered over the game canvas must never start a drag.
+    if (e.target === canvas) e.stopPropagation();
+  }, true);
+  const moved = e => Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 10;
+  document.addEventListener('pointermove', e => {
+    if (tap?.id === e.pointerId && moved(e)) tap = null;
+  }, true);
+  document.addEventListener('pointercancel', () => { tap = null; }, true);
+  window.addEventListener('resize', () => { tap = null; });
+  document.addEventListener('pointerup', e => {
+    if (tap?.id !== e.pointerId) return;
+    const { control } = tap;
+    const activate = !moved(e) && control.isConnected;
+    tap = null;
+    if (!activate) return;
+    suppressClickUntil = performance.now() + 700;
     control.click();
-  }, { passive: false });
+  }, true);
+  // A native click may follow pointerup, even on the newly opened screen.
+  // Another pointerdown clears the guard; keyboard and scripted clicks pass.
+  document.addEventListener('click', e => {
+    if (e.isTrusted && e.detail > 0 && performance.now() < suppressClickUntil) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
 }
 
 $('btn-route').addEventListener('click', () => buildPicker());
