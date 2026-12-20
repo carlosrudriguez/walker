@@ -63,6 +63,9 @@ Full report: [audit-2026-12-20.md](audit-2026-12-20.md).
 ### Mobile title screen
 - [x] Put sound beside How to play and give the title card more room (2026-12-19).
 
+### Installed app
+- [ ] On a physical iPhone, launch from the Home Screen and confirm buttons and Settings switches still respond after repeated rotations. Check the fixed layout for top-edge blur.
+
 ### Five new stops
 - [x] Match Rio’s wave paving and tropical planting, Belgrade’s green bridge trusses and Berlin’s three-section tram to the approved illustrations.
 - [x] Add Geneve, Amsterdam, Berlin, Belgrade and Rio de Janeiro with portraits, treats and shared passport progress.
@@ -130,7 +133,7 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ### Ideas not started
 - [x] Three 15-second city loops and saved audio and solo character settings (2026-12-20).
 - [ ] Ambient city sound.
-- [ ] Load each city's art on demand instead of all ten at start-up (about 16,000 lines of JavaScript are fetched before the title screen).
+- [ ] Load city art on demand. The game currently loads all fifteen city modules before showing the title screen.
 - [ ] Let the resolution scaler recover when a device speeds up again (it only ever lowers).
 - [ ] Selective bloom for lamps and headlights at dusk. Mind the tone-mapping trap described in `rendering.md`.
 - [ ] More life on the pavements (pedestrians, pigeons), as long as nothing hides the road.
@@ -166,12 +169,19 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ## Questions for the owner
 
 - ~~Which area should come first?~~ Answered 2026-12-17: the level review (stage 1).
-- What are the stages of the roadmap after stage 1?
+- ~~What are the stages of the roadmap after stage 1?~~ Stages 2–5 are recorded in the [roadmap](../ROADMAP.md).
 - ~~**Route tab colour (2026-12-20 audit).** On the title screen the Route tab is always dark ink: it never turns red with the red underline when selected, as Treats and Encounters do, and it still looks selected while another tab is chosen. The cause is an old rule in `style.css` (`.route-head .label:first-child { color: var(--ink); }`) that outranks the tab rules. Deleting it makes the three tabs consistent, but it changes how the menu looks, so it was left alone. Should it go?~~ Answered 2026-12-20: leave it as it is.
 
 ---
 
 ## Notes
+
+### 2026-12-20, documentation review
+- Updated contributor setup, testing, controls, installation and architecture to match the current game. Kept the original ten-city review as a record of that stage and linked it to the current itinerary for city URLs.
+- Checked local Markdown links, all seven Node test files, all fifteen routes on four screen shapes, both Chromium rotation modes, and browser play-throughs of Copenhagen and Belgrade. The latest installed app behaviour still needs confirmation on a physical iPhone.
+
+### 2026-12-20, branch rule update
+- At the owner's request, `AGENTS.md` now requires explicit instructions from the owner before anyone creates or uses another branch. The deployment guide and roadmap point to the same rule.
 
 ### 2026-12-20, installed app pointer input
 - Missed taps recurred with the fixed surface. Kept its CSS unchanged. The old handler failed the pointer-only rotation test at the first Settings tap. Installed apps now use the walker's pointer event path for buttons, with a guard against duplicate browser clicks. The test simulates missing events in Chromium. Exact iPhone behaviour remains unverified.

@@ -1,16 +1,24 @@
 # Tools, testing and developer pages
 
-There is no build and no test framework. Checking work means three things: the level verifier, the play-through bot, and looking at screenshots.
+Walker needs no build step. The regression suite uses Node’s built-in test runner. Browser tests, the route verifier and screenshots cover different parts of the game.
 
-Chromium and Playwright must be available to Node for the browser tools (`require('playwright')`). In Claude's cloud environment they are pre-installed; do not install another copy.
+The browser tools need Playwright on Node’s module path and a Chromium executable. By default they use Playwright’s Chromium. Set `CHROMIUM_PATH` to use a system browser.
 
 ## Run the game locally
 
 ```bash
-python3 -m http.server 8000
+python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-Then open http://localhost:8000. Modules do not load from `file://`.
+Run this from the repository root, then open http://127.0.0.1:3000. Modules require HTTP or HTTPS. If you use a different port, pass the server URL to the browser checks that use this server. The play-through and screenshot tools start their own servers.
+
+## Node regression suite
+
+```bash
+node --test tools/*.test.mjs
+```
+
+Covers collisions, translations, offline asset lists, music, route and save migration, City Stars, and pass-and-play.
 
 ## `tools/verify.mjs`: are the levels beatable?
 
@@ -18,7 +26,7 @@ Then open http://localhost:8000. Modules do not load from `file://`.
 node tools/verify.mjs
 ```
 
-Pure Node, takes a couple of minutes for all fifteen cities (`node tools/verify.mjs paris` checks one). Searches for a safe route to every photo spot on four screen shapes and fails if any city is too tight. Run it after any change to `js/world.js` or `js/cities.js`. Details in [levels.md](levels.md).
+The full Node run takes several minutes. `node tools/verify.mjs paris` checks one city. The verifier searches for a safe route to every photo spot on four screen shapes and fails if any city is too tight. Run it after any change to `js/world.js` or `js/cities.js`. Details in [levels.md](levels.md).
 
 ## `tools/playthrough.mjs`: does the real game work end to end?
 
@@ -27,18 +35,18 @@ node tools/playthrough.mjs          # all fifteen cities
 node tools/playthrough.mjs 1,10     # just these
 ```
 
-A bot loads the real page in a real browser, plans routes from the live game state and presses arrow keys until the city-complete screen appears. It proves that input, simulation, rendering and screen flow still fit together. Software rendering makes it slow (a minute or two per city); an occasional lost life is normal. Run at least cities 1 and 10 before publishing anything that touches `main.js`, `world.js` or the stage.
+A Chromium bot loads the game, plans routes from the live state and presses arrow keys to reach the city-complete screen. It checks input, simulation, rendering and screen flow together. With software rendering, allow several minutes per city. Run at least cities 1 and 10 before publishing changes to `main.js`, `world.js` or the stage.
 
 ## `dev/shot.mjs`: screenshots
 
 ```bash
 node dev/shot.mjs "<page and query>" <out.png> [width] [height] [waitMs]
 node dev/shot.mjs "index.html" /tmp/title.png 1280 800 2500
-node dev/shot.mjs "index.html?city=3" /tmp/play.png 390 844 4000
+node dev/shot.mjs "index.html?city=3" /tmp/arrival.png 390 844 4000
 node dev/shot.mjs "dev/view.html?city=paris&view=close" /tmp/paris.png
 ```
 
-Starts its own server on a free port, so several can run at once. It prints `PAGE ERROR` and `console error` lines: read them. Then open the PNG and look at it. Write images outside the repository.
+Starts its own server on a free port, so several can run at once. It prints `PAGE ERROR` and `console error` lines: read them. Then open the PNG and look at it. A direct city URL captures the boarding pass because the script sends no input. For active gameplay, open the city on the local server, press Enter, then capture the page. Write images outside the repository.
 
 ## `dev/cover.mjs`: the README cover
 
@@ -68,7 +76,15 @@ Also: `dev/vehicles.html` (vehicle showroom, see [vehicles.md](vehicles.md)) and
 
 ## Forcing game states in a test
 
-Load `index.html?city=3&debug` and use `window.walker` (`{ game, mode, save }`) from a Playwright script:
+Load `index.html?city=3&debug` in Playwright and dismiss the boarding pass.
+
+```js
+await page.waitForFunction(() => window.walker?.mode === 'intro' && !document.getElementById('app').inert);
+await page.keyboard.press('Enter');
+await page.waitForFunction(() => window.walker.mode === 'play');
+```
+
+Use `window.walker` (`{ game, mode, save }`) to reach a specific screen.
 
 ```js
 // pause
@@ -79,13 +95,13 @@ await page.evaluate(() => { const g = walker.game; g.spots.forEach((s) => (s.tak
 await page.evaluate(() => { const g = walker.game; g.lives = 1; g.timeLeft = 0.05; });
 ```
 
-Wait for the game to be ready first: `await page.waitForFunction(() => window.walker && window.walker.mode === 'play')`. For touch behaviour use Playwright's `devices['iPhone 13']`. Launch Chromium with the WebGL flags used in `dev/shot.mjs`.
+For touch behaviour use Playwright's `devices['iPhone 13']`. Launch Chromium with the WebGL flags used in `dev/shot.mjs`.
 
 ## What has and has not been verified
 
 The level verifier covers all fifteen cities on four screen shapes. Run `node tools/route.test.mjs` to check the route, collection pairings, legacy passport migration and Amsterdam bridge placement. The fifteen-city release was checked in Chromium at desktop and emulated phone sizes, including the route, Treats, Encounters and the full passport.
 
-Not verified by anyone yet: real phones and tablets, frame rate on real hardware, Safari and Firefox, the sound by ear, and how the difficulty feels to a human. Say so plainly when you report; do not claim these.
+The automated browser checks use Chromium. Reports from an iPhone informed the fixed layout and rotation changes. Confirmation of the latest fix on a physical iPhone remains open. See the [collaboration notes](COLLABORATION.md#open-items) for current manual checks.
 
 ## Language checks
 
@@ -95,6 +111,6 @@ Run `node --test tools/i18n.test.mjs` to check the language names, translation c
 
 Run `node tools/collisions.test.mjs` to check bumper positions in both traffic directions on stretched and ordinary roads.
 
-Run `node tools/rotation.mjs` against the server on port 3000 to check touch targets after rotation. The test simulates an iOS Home Screen launch with only pointer events and taps delivered behind the visible buttons. Run again with `--native` to include normal touch and click events and check for double activation. It taps screen coordinates directly, including on a short landscape viewport, so automatic scrolling cannot mask clipped buttons.
+Start the local server, then run `node tools/rotation.mjs` and `node tools/rotation.mjs --native` to check touch targets after rotation. Both accept a server URL as an optional argument. The default simulates an iOS Home Screen launch with only pointer events and taps delivered behind the visible buttons. The `--native` run includes normal touch and click events to check for double activation. Both tap screen coordinates directly, including on a short landscape viewport, so automatic scrolling cannot mask clipped buttons.
 
 Start the local server and run `node tools/touch.mjs http://127.0.0.1:3000` for Chromium touch emulation. This checks taps, drags, reversals, extra fingers, cancellation, manual pause, simulated focus loss during and after a drag, automatic pause when the page is hidden and keyboard input. Both this script and the play-through accept `CHROMIUM_PATH` for a locally installed Chromium executable.

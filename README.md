@@ -47,7 +47,7 @@ Each city has its own skyline, its own traffic (trams in Geneve, bicycles in Ams
 
 ## How to play
 
-- **Start a city** by tapping anywhere or pressing any key to dismiss the boarding pass. Traffic and the timer wait for you.
+- **Start a city** by tapping anywhere or pressing Enter to dismiss the boarding pass. Traffic and the timer wait for you.
 - **Move** with the arrow keys or WASD. On a phone, drag anywhere on the field to move. Keep dragging to turn or reverse. Lift to stop.
 - **Solo** players visit every glowing camera spot to finish a city.
 - **Two players** share a device. Choose your walkers and who starts. Take turns reaching a gold diamond, then take turns reaching any camera. Press Ready after each handoff. You can use the same camera.
@@ -57,7 +57,7 @@ Each city has its own skyline, its own traffic (trams in Geneve, bicycles in Ams
 - **City Stars** represent their home cities. Look for one standing on a pavement, median, quay or bridge. Tap or click the character within three seconds, or press **C** to earn an optional gold star. Each city has one star shared across solo and pairs. Open **Encounters** on the main menu to see the portraits you have collected. Replay a city for another chance. [Meet the fifteen City Stars](https://carlosrudriguez.github.io/walker/dev/visitors.html).
 - Tap **Pause** or press **P** or **Esc** to pause. Switching apps or tabs pauses play automatically. Choose **Resume** when you return.
 - Open **Settings** with the cog to switch music and effects on or off independently and choose your solo character. The browser remembers these choices, progress and best score.
-- **M** toggles all audio.
+- **M** mutes both audio channels or restores the previous mix during the current session.
 
 ## How it is built
 
@@ -101,10 +101,10 @@ To try a city directly, add `?city=7` (any number from 1 to 15) to the address.
 Browsers do not load JavaScript modules from `file://`, so serve the folder:
 
 ```bash
-python3 -m http.server 8000
+python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-Then open http://localhost:8000.
+Then open http://127.0.0.1:3000.
 
 ## Licence
 

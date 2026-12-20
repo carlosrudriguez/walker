@@ -35,6 +35,7 @@ The page keeps `#app` inert and ignores game keys until the animation and module
   section#screen-clear   passport page with the stamp, score tally
   section#screen-over
   section#screen-win     two-page passport spread
+dialog#settings          audio switches and solo character selector
 dialog#keepsake          album close-up: #keepsake-city, #keepsake-art, #keepsake-name, #keepsake-note
 ```
 
@@ -59,7 +60,7 @@ Keep `#app` fixed to all four viewport edges and `#hud` absolutely positioned in
 ## Screens
 
 - **Title**: logo, pitch, solo or [two-player](pass-and-play.md) selection, primary button ("Start in Copenhagen" or "Continue in <city>"), best score, stamps collected, how-to. `buildPicker()` draws the route of ink stamps: stamped (completed), next (pulsing) and locked. City names (`.dest-name`) wrap only between words: never hyphenate or break a name mid-word to make it fit (the owner's rule), so "Ciudad de México" wraps as "Ciudad de / México". The how-to panel swaps places with the title panel (`setHow`).
-- **Arrival** (`intro`) shows a boarding pass with "City 3 of 15", city, country, tip, three-letter code and treat. The prompt below it stays visible with the pass until the player taps anywhere or presses a key. Keep both clear of the walker at the bottom.
+- **Arrival** (`intro`) shows a boarding pass with "City 3 of 15", city, country, tip, three-letter code and treat. The prompt below it stays visible with the pass until the player taps anywhere or presses a [supported key](controls.md). Keep both clear of the walker at the bottom.
 - **City complete**: the stamp slams down (`stampSvg`), the score counts up (`countUp`).
 - **Game over** and **victory**: passport pages; the victory spread shows all fifteen stamps across pages of eight and seven. Each gold star unlocks the corresponding [City Star](city-stars.md) portrait in the picker and victory spread. The route header shows the collection total.
 
@@ -67,11 +68,11 @@ Each result screen has a primary button (`PRIMARY` in `main.js`) that Enter and 
 
 ## Element ids are a contract
 
-`main.js` looks elements up by id. Before renaming or removing one, search `main.js` for it. Tools and tests also rely on `#btn-play`, `.pad[data-dir]` and the `?debug` hook.
+`main.js` looks elements up by id. Before renaming or removing one, search `main.js` for it. Tools and tests also rely on `#btn-play`, `#btn-settings`, `#screen-intro` and the `?debug` hook.
 
 ## Sizes to check
 
-1920×1080, 1280×800, 1024×768, 390×844 (phone upright) and 844×390 (phone landscape). No overflow or clipped text; touch targets at least 40 px; long names ("Buenos Aires", "México City") must fit. Respect `prefers-reduced-motion` (handled at the end of `style.css`).
+1920×1080, 1280×800, 1024×768, 390×844 (phone upright) and 844×390 and 844×274 (phone landscape). No overflow or clipped text; touch targets at least 40 px; long names ("Buenos Aires", "México City") must fit. Respect `prefers-reduced-motion` (handled at the end of `style.css`).
 
 Recipes for forcing each screen in a test are in [tooling.md](tooling.md).
 

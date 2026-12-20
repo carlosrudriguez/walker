@@ -6,9 +6,9 @@ Walker is a static website: plain HTML, CSS and JavaScript modules, with no buil
 
 | Layer | Files | Knows about |
 | --- | --- | --- |
-| **Simulation** | `js/world.js`, `js/cities.js` | Rules, lanes, traffic, scoring. No browser code at all, so it also runs in Node. |
+| **Simulation** | `js/world.js`, `js/cities.js`, `js/team.js` | Rules, lanes, traffic, scoring and two-player turns. Runs in Node as well as the browser. |
 | **Presentation** | `js/gfx/*`, `js/fx2d.js`, `js/audio.js`, `js/music.js` | How things look and sound. Reads the simulation, never changes it. |
-| **Shell** | `js/main.js`, `index.html`, `css/style.css` | Game loop, input, menus, HUD, saved progress. Owns the simulation and drives the presentation. |
+| **Shell** | `js/main.js`, `index.html`, `css/` | Game loop, input, menus, HUD and saved progress. Owns the simulation and drives the presentation. |
 
 The rule that keeps this healthy: **the simulation never imports from the other two layers.** Graphics can be replaced wholesale (this has already happened once, from 2D canvas to 3D) without touching the rules, and the level verifier can run the rules without a browser.
 
@@ -31,7 +31,8 @@ The simulation reports what happened by pushing plain objects onto `game.events`
 ```
 LICENSE                 CC BY-NC 4.0 for Walker; third-party exceptions listed at the top
 index.html              page, menus, HUD, inline SVG icons, import map for three.js
-css/style.css           all styling
+css/style.css           shared styling
+css/team.css            pass-and-play styling
 manifest*.webmanifest   home-screen launch settings in each language
 sw.js                   offline game and asset cache
 assets/icons/           Zebra Hop app icons and Air Mail artwork
@@ -43,19 +44,21 @@ js/main.js              game loop, input, menus, HUD, saved progress
 js/cities.js            the fifteen levels and each city's colours
 js/progress.js          passport stamps, legacy saves and next destination
 js/world.js             rules and simulation (browser-free)
+js/team.js, js/team-ui.js  pass-and-play state and interface
+js/stars.js, js/star-ui.js  City Star timing, placement and interface
 js/audio.js             synthesised sound effects
 js/music.js             three synthesised city loops and playback
 js/fx2d.js              screen-space effects on the #fx canvas
 js/gfx/stage.js         3D stage: renderer, camera, light, sky, traffic, per-frame sync
 js/gfx/ground.js        roads, pavements, kerbs, markings, hedges
 js/gfx/kit.js           shared modelling toolkit and materials
-js/gfx/vehicles.js      the thirteen vehicle models
+js/gfx/vehicles.js      the fourteen vehicle types
 js/gfx/walker.js        the player character and its animation
 js/gfx/props.js         photo spots, souvenirs, hearts, warning signs
 js/gfx/fallback.js      plain stand-in models used if a real one fails
 js/gfx/cities/*.js      one file of 3D art per city, plus index.js (loader), streets.js (scenery) and skyline.js (illustrated backdrops)
 vendor/                 three.js r170 and two of its add-ons (MIT)
-tools/                  Node scripts: level verifier, play-through bot
+tools/                  Node regression tests, browser checks, verifier and play-through bot
 dev/                    viewer pages, a screenshot script and the README cover source
 documentation/          these pages
 ```
@@ -66,7 +69,5 @@ Only three.js, vendored in `vendor/` so the game has no runtime dependency on an
 
 ## Coordinates
 
-One unit is one grid cell everywhere.
-
-- Simulation: columns `0..12` (x), rows `0..11` (y). Row 0 is the far pavement (the goal), row 11 the near pavement (the start).
-- 3D scene: `x` = column, `z` = row, `y` = up. So a simulation position `(col, row)` is the 3D point `(col + 0.5, height, row + 0.5)`.
+- Simulation: the grid has 61 columns centred on column 30. The camera view determines which columns are playable in each row. Rows run from 0 at the far pavement to `game.last` at the starting pavement.
+- 3D scene: the centre of cell `(col, row)` is `(sceneX(col + 0.5), height, (row + 0.5) * view.d)`. `sceneX()` offsets the centre column into scene space and `view.d` accounts for the extra depth on tall screens.

@@ -2,7 +2,7 @@
 
 Movement and confirmation use `move(dir)` (which forwards to `game.input(dir)` while playing) or `confirm()` (the current screen's primary action).
 
-At each arrival, tap or click anywhere or press any key to dismiss the boarding pass. The game consumes that input, so the walker stays still and shortcuts need a fresh press. A modifier key on its own (Shift, Ctrl, Alt, Cmd), a combination with Ctrl, Alt or Cmd, or a function key (F5 to reload, F11, F12) does not dismiss the pass and keeps its usual browser action.
+At each arrival, tap or click anywhere or press a key such as Enter to dismiss the boarding pass. The game consumes that input, so the walker stays still and shortcuts need a fresh press. A modifier key on its own (Shift, Ctrl, Alt, Cmd), a combination with Ctrl, Alt or Cmd, or a function key (F5 to reload, F11, F12) does not dismiss the pass and keeps its usual browser action.
 
 In [pass-and-play](pass-and-play.md), use Tab between option groups and the arrow keys within each group. Escape returns from setup. Ready starts each turn with a fresh key press or drag required for movement.
 
@@ -35,7 +35,7 @@ Drag anywhere on the scene with one finger or a pen. A movement of 16 CSS pixels
 
 Only the primary pointer controls the walker. Release, cancellation, lost capture, a change of mode or field, a hit or a photo ends the gesture. Start a fresh drag after resuming.
 
-Mouse clicks on the scene do nothing; the mouse is for buttons.
+Use the mouse for buttons and City Stars. Movement on a desktop uses the keyboard.
 
 ## Automatic pause
 
@@ -49,7 +49,7 @@ The cog opens a modal dialog. Tab moves between controls, Space toggles a switch
 
 ## Sound unlock
 
-Browsers only allow audio after a gesture, so every key press, touch and button click calls `sfx.unlock()` first. See [audio.md](audio.md).
+Browsers require a user gesture to start audio. Supported game keys, pointer presses on the field and boarding-pass dismissal call `sfx.unlock()` to create or resume the audio context. See [audio.md](audio.md).
 
 ## Adding a control
 

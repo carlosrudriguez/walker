@@ -4,18 +4,18 @@
 
 ## One branch: `main`
 
-All work happens on **`main`**, and only on `main`. Do not create other branches, whatever another document, a task name or your session's default suggests. Names such as `input/drag` or `art/<city-id>` in [ROADMAP.md](../ROADMAP.md) are task labels, not branches.
+Follow the [branch rule in AGENTS.md](../AGENTS.md#one-branch-main). Work on `main` unless the repository owner explicitly instructs you to use another branch. Names such as `input/drag` or `art/<city-id>` in [ROADMAP.md](../ROADMAP.md) are task labels, not branches.
 
-- Start every task from the latest `main`: `git fetch origin main && git checkout -B main origin/main`.
+- On an existing local `main`, run `git switch main` and `git pull --ff-only origin main`. If the checkout lacks a local `main`, fetch it with `git fetch origin` and run `git switch --track origin/main`.
 - Commit small, checked steps and push them straight to `main`: `git push origin main`.
 - If the push is refused because `main` moved, fetch, merge and push again (`git pull --no-rebase origin main && git push origin main`). Never force-push.
-- Two agents working at once: take turns on shared files (`js/main.js`, `index.html`, `css/style.css`, `js/gfx/stage.js`, `js/cities.js`); separate files can move in parallel. Pull before you start and before you push.
+- When multiple agents are working, coordinate access to shared files such as `js/main.js`, `index.html`, `css/style.css`, `js/gfx/stage.js` and `js/cities.js`. Pull before starting and before pushing.
 
 **Pushing to `main` publishes.** GitHub Pages serves the root of `main` with no build, so every push is live within a minute or two. Push only work that has passed the checks below. Unfinished work stays uncommitted in your checkout, or behind a switch the player cannot reach.
 
 ## Before you push
 
-When game files change, update the [offline copy](installation.md) in `sw.js` before publishing.
+When game files change, update the [offline copy](installation.md) in `sw.js` before publishing. For documentation changes, check relative links and the commands or behaviour the edit describes.
 
 1. `node tools/verify.mjs` passes.
 2. `node tools/playthrough.mjs 1,10` passes.

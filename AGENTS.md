@@ -12,7 +12,7 @@ Start here if you are an agent (or a person) about to work on this repository.
 
 ## One branch: `main`
 
-**All work happens on `main`. Do not create or use any other branch.** Pull `main` before you start, push to `main` when your work passes the checks below. Pushing to `main` publishes the game. Task names in [ROADMAP.md](ROADMAP.md), such as `input/drag`, are labels, not branches.
+**Work only on `main`. Create or use another branch only if the repository owner explicitly instructs you to do so.** Pull `main` before you start, and push to `main` when your work passes the checks below. Pushing to `main` publishes the game. Task names in [ROADMAP.md](ROADMAP.md), such as `input/drag`, are labels, not branches.
 
 ## First five minutes
 
@@ -28,13 +28,13 @@ Start here if you are an agent (or a person) about to work on this repository.
    node tools/playthrough.mjs 1
    ```
 
-4. Look at the game as the player sees it:
+4. Check the arrival screen at desktop and phone sizes when working on the interface:
 
    ```bash
    node dev/shot.mjs "index.html?city=3" /tmp/walker.png 1280 800 4000
    ```
 
-   Then open the image. To play it yourself, serve the folder (`python3 -m http.server 8000`) and open http://localhost:8000.
+   Open the image. For live play, follow the [local server instructions](documentation/tooling.md#run-the-game-locally), open `/?city=3` and dismiss the boarding pass.
 
 ## Documentation map
 
@@ -60,7 +60,7 @@ Everything lives in [`documentation/`](documentation/).
 | [pass-and-play.md](documentation/pass-and-play.md) | Two-player rules, checkpoints, setup, handoffs and tests |
 | [gameplay.md](documentation/gameplay.md) | Rules: field, traffic, the walker, lives, clock, pick-ups, scoring, events |
 | [levels.md](documentation/levels.md) | The fifteen cities as levels, how difficulty rises, how to tune and verify |
-| [controls.md](documentation/controls.md) | Keyboard, swipe, tap and touch pad |
+| [controls.md](documentation/controls.md) | Keyboard, continuous drag, City Star taps and installed app controls |
 | [interface.md](documentation/interface.md) | Title, city picker, HUD, arrival card, result screens, fonts, layout |
 | [art-guide.md](documentation/art-guide.md) | The look, scale, what the camera sees, the city art contract, the modelling toolkit, performance budget |
 
@@ -72,6 +72,7 @@ Everything lives in [`documentation/`](documentation/).
 | `js/world.js` | [gameplay.md](documentation/gameplay.md) |
 | `js/cities.js` | [levels.md](documentation/levels.md) |
 | `js/i18n.js`, `js/language-ui.js`, `js/locales/` | [localisation.md](documentation/localisation.md) |
+| `js/team.js`, `js/team-ui.js`, `css/team.css` | [pass-and-play.md](documentation/pass-and-play.md) |
 | `js/progress.js` | [game-loop.md](documentation/game-loop.md) |
 | `js/main.js` | [game-loop.md](documentation/game-loop.md), [controls.md](documentation/controls.md), [interface.md](documentation/interface.md) |
 | `index.html`, `css/style.css`, `assets/fonts/` | [interface.md](documentation/interface.md) |
@@ -96,7 +97,7 @@ Everything lives in [`documentation/`](documentation/).
 7. **Stay inside the performance budget** in [art-guide.md](documentation/art-guide.md) and [rendering.md](documentation/rendering.md).
 8. **British English** for the default game text, comments and documents. Keep the other [localisations](documentation/localisation.md) in sync when game text changes.
 9. **Say what you verified and what you did not.** Much of this game has only ever run in an emulated browser. Do not claim a real-device or human test that did not happen.
-10. **One branch, and pushing publishes.** Everything goes to `main`, and `main` is the live site, so push only checked work. Unfinished work stays uncommitted in your checkout. See [deployment.md](documentation/deployment.md).
+10. **Pushing to `main` publishes.** Follow the branch rule above and push only checked work. Unfinished work stays uncommitted in your checkout. See [deployment.md](documentation/deployment.md).
 
 ## Definition of done
 

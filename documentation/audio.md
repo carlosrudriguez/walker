@@ -7,7 +7,7 @@ The game synthesises all sound locally.
 ```js
 const sfx = new Sfx();
 sfx.unlock();        // call from a user gesture; creates or resumes the AudioContext
-sfx.enabled = true;  // mute switch, saved in the player's progress; muting also silences notes already scheduled
+sfx.enabled = true;  // effects switch from the save; disabling it also silences scheduled notes
 sfx.play('hop');
 ```
 
@@ -44,5 +44,5 @@ Each score lasts eight bars at 128 bpm (15 seconds). `renderLoop` mixes mono sam
 ## Notes
 
 - There is no ambient traffic sound yet.
-- Nobody has listened to these sounds on real speakers during development (the work was done in a headless browser), so levels and character are untested by ear.
+- `node --test tools/music.test.mjs` checks loop length, peak levels, cycle order and playback position. The approved tracks were previewed separately.
 - Adding a sound: add a `case` in `play()` built from `tone` and `noise`, then call it from `main.js`.

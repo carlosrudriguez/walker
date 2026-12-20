@@ -13,7 +13,7 @@ The owner sets the roadmap. Keep the plan and progress together in this file.
 
 The [collaboration notes](documentation/COLLABORATION.md) cover verification, real-device testing and remaining art feedback. The original task descriptions below provide context for the completed stages.
 
-> **One branch only: `main`.** Every worker, Astra and Fable alike, pulls `main`, works on `main` and pushes to `main`. Names such as `input/drag`, `art/<city-id>` or `coop/rules` below are **task labels, not branches**: do not create them. See [deployment.md](documentation/deployment.md).
+> **Work on `main`.** Follow the [branch rule in AGENTS.md](AGENTS.md#one-branch-main). Names such as `input/drag`, `art/<city-id>` or `coop/rules` below are task labels. See [deployment.md](documentation/deployment.md).
 
 ## 1. Review every city
 
@@ -22,11 +22,11 @@ All ten cities were reworked following the [owner’s review](documentation/leve
 **Claude Fable 5.2** leads the artistic review. **6.3 Astra** owns reproducible captures and the review index (task `review/city-baseline`). **Claude Fable 5.2** reviews composition and visual consistency alongside the owner's notes. Keep the owner's feedback distinct from model suggestions.
 
 - From one recorded commit, capture **20 gameplay screenshots**. Pair a 1280 × 800 desktop view with a 420 × 860 portrait view using touch emulation for each city. Show the actual HUD, controls, walker, traffic and goals after the intro. Use the same starting position and simulation time per pair. Record the browser and label emulation clearly.
-- In Cloud, run `/workspace/start-walker.sh` and open `/?city=1` through `/?city=10`. Use Enter to skip the intro. For extra landmark detail, use the [art guide](documentation/art-guide.md) viewer. A viewer-only image cannot show control overlap.
+- Start the [local server](documentation/tooling.md#run-the-game-locally) and use the city numbers in the [current itinerary](README.md#the-cities) to open each reviewed city with `?city=N`. Press Enter to dismiss the boarding pass. For extra landmark detail, use the [art guide](documentation/art-guide.md) viewer. A viewer-only image cannot show control overlap.
 - Keep PNGs outside the checkout. Deliver a numbered gallery with full-size pairs as individual PNGs in the order below. For each city ask what to keep, what to change, where it happens and which screen is affected. Check landmark recognition, local character, lighting, framing, traffic contrast and anything hiding the route.
 - Record each city's outcome as awaiting feedback, approved as-is, changes requested or approved after revision. Attach matching before/after pairs for revisions. Track shared issues once.
 
-| # | City | Art module ID | Review | Proposed handoff row |
+| Original route # | City | Art module ID | Review | Proposed handoff row |
 |---|---|---|---|---|
 | 1 | Copenhagen | copenhagen | Review received | 6 |
 | 2 | Paris | paris | Review received | 7 |
@@ -100,7 +100,7 @@ Saved progress carries over, including passports completed on the ten-city route
 
 Astra is the proposed integrator for simulation, input, persistence and automated checks. Fable leads visual iteration and player-facing presentation. This split keeps one owner for shared game state and one for visual consistency. Reassess after the first reviewed pair and mobile playtest.
 
-1. Everyone works on `main`; there are no other branches. Pull `main` before starting and again before pushing. Record the starting commit in each task. Workers sharing a single checkout take turns. No extra worktrees are needed.
+1. Follow the [branch rule in AGENTS.md](AGENTS.md#one-branch-main). Pull `main` before starting and again before pushing to `main`. Record the starting commit in each task. Workers sharing a single checkout take turns. No extra worktrees are needed.
 2. Before parallel work, agree on interface names, sample data, owned files and acceptance checks. New modules can proceed together. Serialize changes to shared files such as `js/main.js`, `index.html`, `css/style.css`, `js/gfx/stage.js` and the city registry. Only the integrator edits the roadmap during integration.
 3. For each deliverable, leave a dated note in [COLLABORATION.md](documentation/COLLABORATION.md) with its starting commit, prerequisites, changed files, checks run, visual evidence and unresolved decisions. Have the other model review the interface and regressions. Land prerequisites first, pull the updated `main` before dependent work and rerun checks on the combined result.
-4. Run `npm run verify` from the repository root after gameplay or level changes and at each integration milestone. It checks solo routes. Add deterministic tests for turns and stars and run them separately. Check actual gameplay on desktop and mobile, including saved progress, pause and restart. Record any untested device or outstanding owner review before release.
+4. Run `node tools/verify.mjs` after gameplay or level changes and at each integration milestone. It checks solo routes. Run `node --test tools/*.test.mjs` for the Node regression suite, including turns and City Stars. Check actual gameplay on desktop and mobile, including saved progress, pause and restart. Record any untested device or outstanding owner review before release.

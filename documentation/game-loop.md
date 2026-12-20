@@ -6,7 +6,7 @@
 
 The page restores the [language preference](localisation.md) from `walker.language` and translates the interface before importing `main.js`.
 
-1. Create the `Stage` (3D), `Fx` (2D effects) and `Sfx` (sound).
+1. Create the `Stage` (3D), `Fx` (2D effects), `Sfx` (sound effects) and `Music` (city soundtracks).
 2. `await` the model modules (`loadParts()`) and all fifteen city art modules (`loadCity`). Each loads defensively: a broken file logs an error and falls back, it does not stop the game.
 3. `layout()`, `toMenu()`, then start `requestAnimationFrame(frame)`. Measure first: before `layout()` the stage is 1×1 pixels, which asks for the widest possible field.
 
@@ -41,7 +41,7 @@ See the diagram in [architecture.md](architecture.md). Details worth knowing:
 
 - `dt` is clamped to 0.05 s, so a slow device plays in slow motion rather than skipping collisions.
 - In `play`, the simulation advances in sub-steps of at most 1/120 s.
-- `handleEvents()` turns `game.events` into sounds and effects. Effects are placed with `stage.toScreen(x, y, z)`, which converts a 3D point to CSS pixels.
+- `handleEvents()` turns `game.events` into sounds and effects. Effects use `stage.cellToScreen(x, z, height)` to project game coordinates to CSS pixels. It converts to scene coordinates and calls `stage.toScreen()`.
 - The express-lane siren and the last-eight-seconds tick are driven from the state of the game each frame, not from events. The tick restarts whenever the clock is back above eight seconds or the turn passes to the other player, so every countdown ticks from its first second.
 - `frame()` asks for the next animation frame before doing anything else, so an exception in one frame is reported in the console without stopping the game.
 - `updateHud()` and the pass-and-play seat pins write to the DOM only when a value changes.

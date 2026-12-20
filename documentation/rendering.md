@@ -34,7 +34,7 @@ A fixed perspective camera, 30° field of view, looking down at 47° (`CAM_PITCH
 
 Game positions convert to the scene with `sceneX(x)` and `z * d` (`ground.js`); `stage.cellToScreen(x, z, y)` goes on to CSS pixels for the effects layer.
 
-When the window changes shape, `main.js` `refit()` asks for a new view and, if it differs, builds a new `Game` for it and carries progress over. The stage then rebuilds the whole city, so everything in the field must be placed from the view, never from fixed numbers.
+When the window changes shape, `main.js` `refit()` asks for a new view and, if it differs, builds a new `Game` for it and carries progress over. The stage rebuilds the field and keeps the sky, lights and landmark band for the same city. Place field geometry from the view so it follows the new grid.
 
 The HUD height is the only inset. The whole field accepts drags.
 

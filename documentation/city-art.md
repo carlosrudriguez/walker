@@ -2,7 +2,7 @@
 
 One file per city holds everything that makes it that city: light and weather, the painted far backdrop, 3D landmarks and street dressing. The contract every file follows (exports, coordinates, what the camera sees, style rules, performance budget) is in [art-guide.md](art-guide.md). Read that before editing any of these.
 
-`index.js` loads a city on demand (`loadCity(id)`) and caches it in `CITY_GFX`. A file that fails to load is replaced by an empty module, so the level still plays on bare ground.
+`index.js` loads city art through `loadCity(id)` and caches it in `CITY_GFX`. The game requests all fifteen modules at start-up. The art viewer requests only its selected city. A file that fails to load falls back to the shared ground and props, so the city remains playable.
 
 `streets.js` shares the building, bridge, watercraft and track helpers used by the new cities.
 

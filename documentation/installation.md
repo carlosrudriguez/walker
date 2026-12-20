@@ -4,6 +4,8 @@ See the [player instructions](../README.md#save-walker-to-your-home-screen). Use
 
 The [language dropdown](localisation.md) selects a manifest with a description in the chosen language. Every language uses the same app identity and offline files. Players can change language offline once the game is cached.
 
+On iPhone, check rotation by launching from the Home Screen, rotating between portrait and landscape, and tapping the route tabs, Settings switches and the in-game Pause and Resume buttons. Check that the top edge remains sharp. The [Chromium rotation checks](tooling.md#collision-and-touch-regression-checks) exercise the [installed app’s pointer handling](controls.md#home-screen-taps-on-iphone).
+
 ## Home-screen icons
 
 Both use the game's 3D tourist. The owner chose **B, Zebra Hop**, with the stripes perpendicular to the tourist’s path. **A, Holiday Snap**, is the alternative portrait.
