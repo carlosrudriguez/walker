@@ -7,7 +7,7 @@ All sound is synthesised with the Web Audio API. There are no audio files.
 ```js
 const sfx = new Sfx();
 sfx.unlock();        // call from a user gesture; creates or resumes the AudioContext
-sfx.enabled = true;  // mute switch, saved in the player's progress
+sfx.enabled = true;  // mute switch, saved in the player's progress; muting also silences notes already scheduled
 sfx.play('hop');
 ```
 

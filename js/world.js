@@ -107,10 +107,11 @@ export function pathProject(path, x, z) {
   return best;
 }
 
-// Point and heading (unit tangent) at distance s along the path.
-export function pathPoint(path, s) {
-  if (path.kind === 'row') return { x: s, z: path.z, tx: 1, tz: 0 };
-  if (path.kind === 'col') return { x: path.x, z: s, tx: 0, tz: 1 };
+// Point and heading (unit tangent) at distance s along the path. Pass `out`
+// to fill an existing object instead of making a new one.
+export function pathPoint(path, s, out = {}) {
+  if (path.kind === 'row') return setPoint(out, s, path.z, 1, 0);
+  if (path.kind === 'col') return setPoint(out, path.x, s, 0, 1);
   const { pts, cum } = path;
   let i = 0;
   if (s >= path.len) i = pts.length - 2;
@@ -119,7 +120,15 @@ export function pathPoint(path, s) {
   const tx = (pts[i + 1][0] - pts[i][0]) / len;
   const tz = (pts[i + 1][1] - pts[i][1]) / len;
   const u = s - cum[i];
-  return { x: pts[i][0] + tx * u, z: pts[i][1] + tz * u, tx, tz };
+  return setPoint(out, pts[i][0] + tx * u, pts[i][1] + tz * u, tx, tz);
+}
+
+function setPoint(out, x, z, tx, tz) {
+  out.x = x;
+  out.z = z;
+  out.tx = tx;
+  out.tz = tz;
+  return out;
 }
 
 // ---------- streams ----------
@@ -180,33 +189,28 @@ export function streamOffset(st, t) {
 // direction: s for dir > 0, -s for dir < 0.
 const along = (st, s) => (st.dir > 0 ? s : -s);
 
-// Rear end of a vehicle (in path distance s, lowest s first) for the copy
-// nearest to s = near. Used for drawing.
-export function vehicleSpan(st, v, off, near) {
-  const u = along(st, near);
-  const pos = v.x0 + off;
-  const rear = u - mod(u - pos, st.L); // the copy whose rear is at or just behind u
-  return st.dir > 0 ? rear : -(rear + v.len);
-}
-
 // Sample both axles so the model and its hitbox turn together at bends.
 // mid is measured in the direction of travel. Only row spacing stretches.
-export function vehiclePose(st, mid, len, d) {
-  const a = pathPoint(st.path, along(st, mid - len * 0.3));
-  const b = pathPoint(st.path, along(st, mid + len * 0.3));
+// Pass `out` to fill an existing object (the stage does, for every vehicle every frame).
+const axleA = {};
+const axleB = {};
+export function vehiclePose(st, mid, len, d, out = {}) {
+  const a = pathPoint(st.path, along(st, mid - len * 0.3), axleA);
+  const b = pathPoint(st.path, along(st, mid + len * 0.3), axleB);
   const dx = b.x - a.x;
   const dz = (b.z - a.z) * d;
   const norm = Math.hypot(dx, dz) || 1;
-  return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, tx: dx / norm, tz: dz / norm };
+  return setPoint(out, (a.x + b.x) / 2, (a.z + b.z) / 2, dx / norm, dz / norm);
 }
 
+const hitPose = {};
 function stretchedHit(st, t, s, x, z, half, d) {
   const off = streamOffset(st, t);
   const u = along(st, s);
   for (const v of st.vehicles) {
     const mid = v.x0 + off + v.len / 2;
     const nearest = mid + Math.round((u - mid) / st.L) * st.L;
-    const pose = vehiclePose(st, nearest, v.len, d);
+    const pose = vehiclePose(st, nearest, v.len, d, hitPose);
     const dx = x - pose.x;
     const dz = (z - pose.z) * d;
     if (Math.abs(dx * pose.tz - dz * pose.tx + st.lat) >= LANE_HALF) continue;
@@ -373,14 +377,10 @@ function buildLayout(game, city, view) {
 
   // photo spots on the far pavement
   const spots = [];
-  if (city.spotCells) {
-    for (const [dc, r] of city.spotCells(near)) spots.push({ col: CENTER + dc, row: r + 1, taken: false });
-  } else {
-    for (const at of SPOT_AT[city.spots]) spots.push({ col: CENTER + Math.round(at * near), row: 0, taken: false });
-  }
+  for (const at of SPOT_AT[city.spots]) spots.push({ col: CENTER + Math.round(at * near), row: 0, taken: false });
   for (const s of spots) cells[s.row][s.col] = makeCell('walk', 'spot', { spot: s });
 
-  if (city.build) city.build({ cells, rows, streams, features, spots, near, last, half: view.half, rng, seed: game.seed, CENTER, makeCell, buildStream, rowPath, colPath, polyPath });
+  if (city.build) city.build({ cells, rows, streams, features, spots, near, last, half: view.half, rng, seed: game.seed, CENTER, makeCell, buildStream, rowPath, colPath, polyPath, mulberry32 });
 
   // Scale motion after building every stream, keeping seeded vehicle patterns and
   // distances between vehicles (including express vehicles) unchanged.
@@ -414,7 +414,6 @@ export class Game {
     this.cells = L.cells;
     this.rows = L.rows;
     this.streams = L.streams;
-    this.lanes = L.streams.filter((s) => s.path.kind === 'row'); // straight roads, one or two per lane row
     this.features = L.features;
     this.spots = L.spots;
     this.lives = opts.lives ?? 3;
@@ -436,7 +435,8 @@ export class Game {
     };
     this.team = opts.team ? new Team(this, opts.team) : null;
     if (opts.carry) this.carryOver(opts.carry);
-    if (!this.demo) this.spawnItems();
+    if (opts.carry?.items) this.carryItems(opts.carry.items);
+    else if (!this.demo) this.spawnItems();
   }
 
   // Progress to keep when the field is rebuilt for a new screen shape.
@@ -444,6 +444,7 @@ export class Game {
     return {
       taken: this.spots.map((s) => s.taken), lives: this.lives, score: this.score,
       coins: this.coins, crossing: this.crossing, deaths: this.deaths, heartGiven: this.heartGiven, t: this.t,
+      delays: this.streams.map((st) => st.delay), items: this.items.map((it) => ({ ...it })),
     };
   }
 
@@ -456,6 +457,23 @@ export class Game {
     this.deaths = c.deaths;
     this.heartGiven = c.heartGiven;
     this.t = c.t;
+    // Zebra waits shift each stream's clock; keep them so traffic does not jump.
+    // The streams are rebuilt from the same seed, so they line up one to one.
+    if (c.delays && c.delays.length === this.streams.length) this.streams.forEach((st, i) => (st.delay = c.delays[i]));
+  }
+
+  // Pick-ups still on the road when the field is rebuilt stay where they are.
+  // Any that now fall outside the field are placed again elsewhere.
+  carryItems(items) {
+    const kept = items.filter((it) => {
+      const cell = this.inView(it.col, it.row) && this.cells[it.row][it.col];
+      return cell && cell.k === 'road' && !cell.zebra && !cell.deck && !cell.ramp;
+    });
+    const lost = items.filter((it) => !kept.includes(it)).map((it) => it.kind);
+    this.items = kept;
+    if (!lost.length) return;
+    const places = this.itemPlaces().filter(([c, r]) => !kept.some((it) => it.col === c && it.row === r));
+    for (const kind of lost) this.placeItem(places, kind);
   }
 
   emit(type, data = {}) {
@@ -470,7 +488,7 @@ export class Game {
     return row >= 0 && row < this.R && col >= 0 && col < GRID_W ? this.cells[row][col] : null;
   }
 
-  // Ground height class of a cell, for drawing: 'road' is low, everything walkable else is kerb height.
+  // Is this cell up on a raised deck?
   onDeck(col, row) {
     const c = this.cellAt(col, row);
     return !!(c && c.deck);
@@ -508,9 +526,8 @@ export class Game {
     return null;
   }
 
-  spawnItems() {
-    this.items = [];
-    // anywhere on an ordinary road inside the narrowest part of the field
+  // Cells a pick-up may sit on: an ordinary road inside the narrowest part of the field.
+  itemPlaces() {
     const places = [];
     for (let r = 1; r < this.last; r++) {
       const info = this.rows[r];
@@ -521,16 +538,23 @@ export class Game {
         if (cell.k === 'road' && !cell.zebra && !cell.deck && !cell.ramp) places.push([c, r]);
       }
     }
-    const place = (kind) => {
-      if (!places.length) return;
-      const i = (this.rand() * places.length) | 0;
-      const [col, row] = places.splice(i, 1)[0];
-      this.items.push({ kind, col, row, born: this.t });
-    };
-    for (let i = 0; i < 3; i++) place('souvenir');
+    return places;
+  }
+
+  placeItem(places, kind) {
+    if (!places.length) return;
+    const i = (this.rand() * places.length) | 0;
+    const [col, row] = places.splice(i, 1)[0];
+    this.items.push({ kind, col, row, born: this.t });
+  }
+
+  spawnItems() {
+    this.items = [];
+    const places = this.itemPlaces();
+    for (let i = 0; i < 3; i++) this.placeItem(places, 'souvenir');
     if (!this.team && !this.heartGiven && this.lives < this.maxLives && this.crossing > 0) {
       this.heartGiven = true;
-      place('heart');
+      this.placeItem(places, 'heart');
     }
   }
 

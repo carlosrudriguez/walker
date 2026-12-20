@@ -953,13 +953,14 @@ function paintClock(P, X, Y, W) {
 }
 
 function makeAtlas() {
-  let ev;
-  const map = canvasTex(AS, AS, (c) => {
-    ev = document.createElement('canvas');
-    ev.width = ev.height = AS;
-    const e = ev.getContext('2d');
+  // the emissive sheet is painted in place, alongside the colour sheet
+  let e;
+  const emissiveMap = canvasTex(AS, AS, (ctx) => {
+    e = ctx;
     e.fillStyle = '#000';
     e.fillRect(0, 0, AS, AS);
+  });
+  const map = canvasTex(AS, AS, (c) => {
     c.clearRect(0, 0, AS, AS);
     const later = [];
     const P = {
@@ -1003,7 +1004,6 @@ function makeAtlas() {
     paintClock(P, REG.clock[0], REG.clock[1], REG.clock[2]);
     for (const fn of later) fn();
   });
-  const emissiveMap = canvasTex(AS, AS, (c) => c.drawImage(ev, 0, 0));
   return { map, emissiveMap };
 }
 

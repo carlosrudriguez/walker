@@ -5,8 +5,10 @@
 A cheerful tourist: straw sun hat with a red band and a dark under-brim, red jacket, blue backpack with a water bottle and a map, camera round the neck. About 0.77 units tall, built from rigid parts posed in code every frame: about 10 draw calls (12 at most) and 6,000 triangles. He has a face, drawn as six swappable expressions: cheerful, blinking, wide-eyed mid-hop, delighted, dizzy spirals when hit, and sad.
 
 ```js
-createWalker() // returns { object, update(s) }
+createWalker(character?, seat?) // returns { object, update(s) }
 ```
+
+Both arguments are optional; without them you get the tourist described above. In pass-and-play the stage passes each player's `character` (`'Man'`, `'Woman'` or `'Non-binary'`: a different hair style and hat colours and shape) and `seat` (`0` or `1`: the colour of the hat band, matching that player's pins and stop markers).
 
 `update(s)` receives everything it needs each frame and positions the figure itself:
 
@@ -37,7 +39,7 @@ createWarning()         // { object, update(t, strength) }   strength 0..1
 - **Heart**: a glossy red heart, pulsing.
 - **Warning**: a striped post with a warning triangle and an amber beacon beside an express lane. Hidden at strength 0, faster and brighter towards 1.
 
-Textures are cached per colour, so creating an item mid-game is cheap.
+Textures, geometry and materials are cached per colour, so creating an item mid-game is cheap; the glow quad under coins and hearts is one shared geometry. When an item is collected or replaced, the stage frees whatever of it nothing else still uses.
 
 ## Working on them
 

@@ -2801,6 +2801,26 @@ export default {
     c.fillStyle = g;
     c.fillRect(sx(-12), sy(14), u * 28, u * 14);
 
+    // A blurred fill is filtered over its clip, which is the whole canvas unless
+    // limited. Clip each one to its own box, widened well past the reach of the
+    // blur, so the picture is unchanged and painting takes a fraction of the time.
+    const within = (x0, y0, x1, y1, blur, draw) => {
+      const m = 4 * blur + 4;
+      const l = Math.floor(Math.min(x0, x1) - m);
+      const t = Math.floor(Math.min(y0, y1) - m);
+      c.save();
+      c.beginPath();
+      c.rect(l, t, Math.ceil(Math.max(x0, x1) + m) - l, Math.ceil(Math.max(y0, y1) + m) - t);
+      c.clip();
+      draw();
+      c.restore();
+    };
+    const softEllipse = (blur, ex, ey, rx, ry) => within(ex - rx, ey - ry, ex + rx, ey + ry, blur, () => {
+      c.beginPath();
+      c.ellipse(ex, ey, rx, ry, 0, 0, TAU);
+      c.fill();
+    });
+
     // sunset clouds: mauve bodies, glowing apricot bellies
     const cloud = (x, y, len, thick) => {
       const n = Math.round(len * 2.2);
@@ -2813,23 +2833,17 @@ export default {
       c.filter = 'blur(7px)';
       for (const [px, py, r] of puffs) {
         c.fillStyle = 'rgba(190,140,165,0.42)';
-        c.beginPath();
-        c.ellipse(sx(px), sy(py + r * 0.18), r * 2.3 * u, r * 0.8 * u, 0, 0, TAU);
-        c.fill();
+        softEllipse(7, sx(px), sy(py + r * 0.18), r * 2.3 * u, r * 0.8 * u);
       }
       c.filter = 'blur(5px)';
       for (const [px, py, r] of puffs) {
         c.fillStyle = 'rgba(255,214,170,0.5)';
-        c.beginPath();
-        c.ellipse(sx(px - 0.1), sy(py - r * 0.12), r * 2.0 * u, r * 0.5 * u, 0, 0, TAU);
-        c.fill();
+        softEllipse(5, sx(px - 0.1), sy(py - r * 0.12), r * 2.0 * u, r * 0.5 * u);
       }
       c.filter = 'blur(3px)';
       for (const [px, py, r] of puffs) {
         c.fillStyle = 'rgba(255,240,205,0.4)';
-        c.beginPath();
-        c.ellipse(sx(px - 0.3), sy(py - r * 0.32), r * 1.4 * u, r * 0.2 * u, 0, 0, TAU);
-        c.fill();
+        softEllipse(3, sx(px - 0.3), sy(py - r * 0.32), r * 1.4 * u, r * 0.2 * u);
       }
       c.filter = 'none';
     };
@@ -2872,19 +2886,22 @@ export default {
         const x = -14 + rng() * 44;
         const y = f(x) - 0.05;
         const k = rng();
-        if (k < 0.2) {
-          const r = 0.16 + rng() * 0.2;
-          c.fillRect(sx(x - r), sy(y + r * 0.9), r * 2 * u, r * 0.9 * u);
-          c.beginPath();
-          c.ellipse(sx(x), sy(y + r * 0.9), r * 0.85 * u, r * 1.05 * u, 0, Math.PI, 0);
-          c.fill();
-          c.fillRect(sx(x) - 1.5, sy(y + r * 2.3), 3, r * 0.5 * u);
-        } else if (k < 0.3) {
-          c.fillRect(sx(x), sy(y + 0.75), 0.13 * u, 0.75 * u);
-        } else {
-          const bw = 0.3 + rng() * 0.5;
-          c.fillRect(sx(x), sy(y + 0.2 + rng() * 0.25), bw * u, 0.5 * u);
-        }
+        // every shape below stays inside x - 0.6 .. x + 1 and y - 0.5 .. y + 1.3
+        within(sx(x - 0.6), sy(y + 1.3), sx(x + 1), sy(y - 0.5), 1, () => {
+          if (k < 0.2) {
+            const r = 0.16 + rng() * 0.2;
+            c.fillRect(sx(x - r), sy(y + r * 0.9), r * 2 * u, r * 0.9 * u);
+            c.beginPath();
+            c.ellipse(sx(x), sy(y + r * 0.9), r * 0.85 * u, r * 1.05 * u, 0, Math.PI, 0);
+            c.fill();
+            c.fillRect(sx(x) - 1.5, sy(y + r * 2.3), 3, r * 0.5 * u);
+          } else if (k < 0.3) {
+            c.fillRect(sx(x), sy(y + 0.75), 0.13 * u, 0.75 * u);
+          } else {
+            const bw = 0.3 + rng() * 0.5;
+            c.fillRect(sx(x), sy(y + 0.2 + rng() * 0.25), bw * u, 0.5 * u);
+          }
+        });
       }
     });
     c.filter = 'none';

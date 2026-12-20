@@ -12,6 +12,7 @@ createVehicle(v, theme, env) // returns a THREE.Object3D
 - `theme` is the city's `theme` from `js/cities.js`; `env.night` is `0..1`.
 - The model faces `+x` (the stage turns it for left-moving lanes), is centred on x and z, has its wheels on `y = 0`, and is exactly `v.len` long.
 - Optional `object.userData.update = (t, speed) => {}` for animation (pedalling, the ambulance light bar).
+- A mesh that swaps between cached geometries (the pedalling frames) lists every one of them in `mesh.userData.geometries`, so the stage can tell which are still in use when it frees an old scene.
 
 Size limits, so vehicles do not hide the lane behind them: cars about 0.48 high, vans 0.7, buses and lorries about 0.95, the double-decker at most 1.15; width up to about 0.66.
 

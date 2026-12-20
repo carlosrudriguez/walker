@@ -49,7 +49,16 @@ Collected from the owner's requests so far. Treat these as the brief.
 - [x] English default and saved Mexican Spanish selection across all fifteen cities and both game modes (2026-12-19).
 
 ### Rome rendering
-- [ ] Check the cost of the canvas blur filters in Rome on real devices. The first frame stalled in Chromium with SwiftShader at 360×640, including on the earlier English-only commit `27f2e0a`. Disabling blur in the test browser allowed the city to render. The artwork is unchanged.
+- [x] ~~Check the cost of the canvas blur filters in Rome on real devices.~~ Cause found and fixed (2026-12-20, code audit): each blurred fill was filtered over the whole 4096 × 1024 sky wall. Clipping each fill to its own box cut painting from about 40 s to 0.3 s in SwiftShader with an unchanged picture. Still worth a look on a real phone.
+
+### Code audit (2026-12-20)
+Full report: [audit-2026-12-20.md](audit-2026-12-20.md).
+- [x] Resize during the last photo or last fall, zebra waits and coins lost or regenerated on resize, tick, boarding-pass keys, mute, star announcement, offline fallback (2026-12-20).
+- [x] Shared models, materials and textures kept across rebuilds; item, normal-map and pedal-frame leaks; ground texture pruning (2026-12-20).
+- [x] Rome sky painting, traffic allocations, idle effects canvas, HUD writes, Paris draw calls (2026-12-20).
+- [x] Orphaned code and dead CSS removed; documentation corrected (2026-12-20).
+- [ ] Owner's decision: the Route tab colour (see Questions for the owner).
+- [ ] Owner's decision: keep or remove the unused `building()` in `kit.js` (documented toolkit API).
 
 ### Mobile title screen
 - [x] Put sound beside How to play and give the title card more room (2026-12-19).
@@ -156,10 +165,16 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 - ~~Which area should come first?~~ Answered 2026-12-17: the level review (stage 1).
 - What are the stages of the roadmap after stage 1?
+- **Route tab colour (2026-12-20 audit).** On the title screen the Route tab is always dark ink: it never turns red with the red underline when selected, as Treats and Encounters do, and it still looks selected while another tab is chosen. The cause is an old rule in `style.css` (`.route-head .label:first-child { color: var(--ink); }`) that outranks the tab rules. Deleting it makes the three tabs consistent, but it changes how the menu looks, so it was left alone. Should it go?
 
 ---
 
 ## Notes
+
+### 2026-12-20, code audit
+- Did: a full audit for bugs, leaks, speed hogs and orphaned code (seven reviewers, adversarial verification), then the fixes. Everything found, fixed or left, is in [audit-2026-12-20.md](audit-2026-12-20.md). Headlines: a resize during the last photo could make a city impossible to finish (and during the last fall gave a free life); resizes regenerated coins and dropped zebra waits; Rome's sky took about 40 s to paint; every retry recompiled 24 shaders (now 2) and stalled about three times longer than now.
+- Checked: verifier rows identical; play-through 1 and 10; touch, team, stars and language browser suites; all fifteen cities rendered from the old and new code with a frozen clock at desktop and phone sizes (pixel-identical, Rome within 1/255 in a few dozen pixels); computed styles of every menu and passport element identical at three sizes. Chromium with SwiftShader only; no real device, no other browser, sound not heard.
+- Watch out for: the stage now frees an old scene only after the new one has drawn its first frame (`retire()` / `releaseRetired()`), and only what the new scene does not use. A mesh that swaps geometries must list them in `userData.geometries`. Clip any new canvas blur to its own box.
 
 ### 2026-12-20, no hyphens in city names
 - Did, at the owner's request: removed `hyphens: auto` and `overflow-wrap: anywhere` from `.dest-name` (route, albums, victory passport). "Ciudad de México" had been split as "Ciudad de Mé-/xico"; it now wraps as "Ciudad de / México".

@@ -2501,15 +2501,12 @@ export default {
     };
   },
 
-  // The three bridges. Each is one small baked model round the walkway.
-  feature(f, box) {
+  // The three bridges, baked into the field's shared baker (see art-guide.md).
+  feature(f, box, ctx) {
     const make = f.type === 'bridge' && BRIDGES[f.id];
     if (!make) return undefined;
-    const b = new Bake();
-    make(b, box);
-    const object = b.build();
-    object.name = `paris-bridge-${f.id}`;
-    return object;
+    make(ctx.bake, box);
+    return true;
   },
 
   // Detail for the playing field. Nothing here stands on a cell the walker can
@@ -2519,7 +2516,7 @@ export default {
     const d = F.d;
     const object = new THREE.Group();
     object.name = 'paris-field';
-    const b = new Bake();
+    const b = ctx.bake; // the stage builds it after this
     const anim = [];
     const maxHalf = Math.max(...F.half);
     const xL = F.x(CENTER - maxHalf) - 3.5;
@@ -2609,7 +2606,6 @@ export default {
       });
     }
 
-    object.add(b.build());
     return {
       object,
       update(t) {

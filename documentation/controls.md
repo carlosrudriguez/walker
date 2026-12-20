@@ -2,7 +2,7 @@
 
 Movement and confirmation use `move(dir)` (which forwards to `game.input(dir)` while playing) or `confirm()` (the current screen's primary action).
 
-At each arrival, tap or click anywhere or press any key to dismiss the boarding pass. The game consumes that input, so the walker stays still and shortcuts need a fresh press.
+At each arrival, tap or click anywhere or press any key to dismiss the boarding pass. The game consumes that input, so the walker stays still and shortcuts need a fresh press. A modifier key on its own (Shift, Ctrl, Alt, Cmd), a combination with Ctrl, Alt or Cmd, or a function key (F5 to reload, F11, F12) does not dismiss the pass and keeps its usual browser action.
 
 In [pass-and-play](pass-and-play.md), use Tab between option groups and the arrow keys within each group. Escape returns from setup. Ready starts each turn with a fresh key press or drag required for movement.
 

@@ -25,10 +25,11 @@ function spray(group, h) {
   mist.frustumCulled = false;
   group.add(mist);
   return (t) => {
-    drops.forEach(([start, x, y], i) => {
+    for (let i = 0; i < drops.length; i++) {
+      const [start, x, y] = drops[i];
       const u = (start + t * 0.49) % 1;
       positions.setXYZ(i, 1115 - 768 + x * (9 + u * 54) - 12 * u * u, h - 18 - y - 132 * (2 * u - 1) ** 2, 1);
-    });
+    }
     positions.needsUpdate = true;
   };
 }

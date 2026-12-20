@@ -2,7 +2,7 @@
 // Cache storage is shared with other projects on the same GitHub Pages host.
 const scope = self.registration.scope;
 const prefix = 'walker:' + scope + ':';
-const version = prefix + '16';
+const version = prefix + '17';
 const files = [
   'index.html',
   'manifest.webmanifest',
@@ -113,8 +113,10 @@ self.addEventListener('fetch', event => {
 
   // Prefer the live checkout, including during local development. Revalidate
   // every file, so a release never mixes with stale copies in the HTTP cache.
-  event.respondWith(fetch(request, { cache: 'no-cache' }).catch(async () => {
-    const cached = await caches.match(key, { cacheName: version });
-    return cached || Response.error();
-  }));
+  // An error page (404, 5xx) is no better than no network: use the snapshot then too.
+  const snapshot = () => caches.match(key, { cacheName: version });
+  event.respondWith(fetch(request, { cache: 'no-cache' }).then(async (response) => {
+    if (response.ok || response.type === 'opaqueredirect') return response;
+    return (await snapshot()) || response;
+  }).catch(async () => (await snapshot()) || Response.error()));
 });

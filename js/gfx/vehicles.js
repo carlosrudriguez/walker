@@ -532,10 +532,6 @@ function sideLine(b, st, s, p, q, w, color, mat = 'plastic', lift = LIFT) {
   }
 }
 
-function sideRect(b, st, s, x0, x1, y0, y1, color, mat = 'plastic', lift = LIFT) {
-  sideLine(b, st, s, [x0, (y0 + y1) / 2], [x1, (y0 + y1) / 2], y1 - y0, color, mat, lift);
-}
-
 // Lettering in a 3 x 5 pixel face. `face` names the way the text looks:
 // xp (read from the front), xn (from behind), zp, zn (the flanks), yp (from above).
 const FONT = {
@@ -1047,7 +1043,7 @@ function buildCar(look, night) {
 
   // from above: scuttle, wipers, bonnet and boot shut lines
   if (wind) {
-    const [x0, x1] = wind;
+    const [, x1] = wind;
     const zw = hw - 0.105;
     const hood = look.hood || body;
     const lineC = darken(hood, 0.4);
@@ -2246,6 +2242,7 @@ function pedalAnimate(model) {
   return (group, mesh, v) => {
     const phase = v.variant * 7.3;
     let cur = -1;
+    mesh.userData.geometries = model.frames; // every frame this mesh may show, so the stage can free them all
     group.userData.update = (t, speed) => {
       const f = Math.floor((t * (0.45 + 0.4 * (speed || 1.6)) + phase) * FRAMES) % FRAMES;
       if (f !== cur) {
@@ -2492,7 +2489,7 @@ function buildMototaxi(look, night) {
   b.add(G.box(0.012, 0.25, 0.42), GLASS, { at: [0.325, 0.53, 0], rot: [0, 0, 0.2], mat: 'glass', to: GLASS_TOP });
   limb(b, [0.357, 0.43, 0.02], [0.318, 0.6, -0.1], 0.005, 0.005, '#15171a', 'plastic', 3);
   // passenger tub
-  const st = slabBody(
+  slabBody(
     b,
     {
       x0: -0.55, x1: 0.16, hw, yb: 0.1, yt: 0.36, r: 0.03, crown: 0, ys: [0.2, 0.25], names: ['body', 'stripe', 'body'],

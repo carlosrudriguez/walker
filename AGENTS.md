@@ -49,6 +49,7 @@ Everything lives in [`documentation/`](documentation/).
 | [level-review.md](documentation/level-review.md) | You are working on stage 1: the owner's brief for every city and the general guidance. |
 | [deployment.md](documentation/deployment.md) | Before your first commit: the one-branch rule and how to push. |
 | [tooling.md](documentation/tooling.md) | You need to test, take screenshots or force a game state. |
+| [audit-2026-12-20.md](documentation/audit-2026-12-20.md) | You want to know what the December 2026 code audit found, fixed and left, and how it was verified. |
 
 ### How the game works (features)
 

@@ -499,11 +499,11 @@ export default {
       object,
       update(t) {
         tram.position.set(6.36 + Math.sin(t * 0.47) * 0.91, 1.5, -2.31);
-        cars.forEach((cab, i) => {
+        for (let i = 0; i < cars.length; i++) {
           const u = 0.5 + 0.47 * Math.sin(t * 0.32 + i * Math.PI);
-          cab.position.x = 9.98 - 3.9 * u;
-          cab.position.y = 4.11 - 1.26 * u;
-        });
+          cars[i].position.x = 9.98 - 3.9 * u;
+          cars[i].position.y = 4.11 - 1.26 * u;
+        }
       },
     };
   },

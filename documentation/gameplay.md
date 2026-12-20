@@ -71,11 +71,11 @@ Rome is laid out by `js/rome.js` (hooked in as `city.build`): it generates windi
 
 ## Events
 
-`game.events` is a list the shell drains every frame. Types: `hop`, `bump` (blocked move), `close`, `souvenir` (gold coin with cumulative `coins`), `heart`, `photo` (with `bonus`, `last`), `die` (with `cause`: `hit` or `time`), `spawn`, `clear`, `over`.
+`game.events` is a list the shell drains every frame. Types: `hop`, `bump` (blocked move), `close`, `souvenir` (gold coin with cumulative `coins`), `heart`, `photo` (with `bonus`, `last`), `die` (with `cause`: `hit` or `time`), `spawn`, `clear`, `over`, and in pass-and-play `handoff` (with `active` and `leg`; see [pass-and-play.md](pass-and-play.md)).
 
 ## Changing the rules safely
 
 - Keep `world.js` free of browser code and of imports from other layers.
 - Keep traffic deterministic. If you add randomness to gameplay, the verifier and bot stop being proofs. The one place traffic reacts to the player is the zebra crossing; the verifier and the bot stay off it, so the proof never depends on it.
-- When the window changes shape the shell builds a new `Game` for the new view and carries progress over with `snapshot()` / `carry`.
+- When the window changes shape the shell builds a new `Game` for the new view and carries progress over with `snapshot()` / `carry`: photos taken, lives, score, coins, crossings, the clock, each stream's zebra `delay` (so London's crossing traffic does not jump) and the pick-ups still on the road (re-placed only if they now fall outside the field, so a resize never hands out fresh coins). A solo walker in the middle of a photo or a fall is not carried over; the shell waits until that ends (see [game-loop.md](game-loop.md)).
 - After any rule or level change run `node tools/verify.mjs` (see [tooling.md](tooling.md)).

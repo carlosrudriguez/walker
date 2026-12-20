@@ -11,6 +11,7 @@ export class Fx {
     this.flash = 0;
     this.scale = 1; // grows with the size of the scene on screen
     this.dpr = 1;
+    this.dirty = false; // something is drawn on the canvas
   }
 
   resize(w, h, unit) {
@@ -19,6 +20,7 @@ export class Fx {
     this.canvas.height = Math.round(h * this.dpr);
     this.w = w;
     this.h = h;
+    this.dirty = false; // resizing clears the canvas
     this.scale = Math.max(0.55, Math.min(1.6, unit / 50));
   }
 
@@ -53,12 +55,15 @@ export class Fx {
       p.y += p.vy * dt;
       p.vy += 320 * this.scale * dt;
     }
-    this.parts = this.parts.filter((p) => p.age < p.life);
+    keepLive(this.parts);
     for (const s of this.texts) s.age += dt;
-    this.texts = this.texts.filter((s) => s.age < s.life);
+    keepLive(this.texts);
   }
 
   draw() {
+    const busy = this.parts.length > 0 || this.texts.length > 0 || this.flash > 0;
+    if (!busy && !this.dirty) return; // nothing to draw and nothing to wipe
+    this.dirty = busy;
     const c = this.ctx;
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     c.clearRect(0, 0, this.w, this.h);
@@ -101,4 +106,11 @@ export class Fx {
       c.fillRect(0, 0, this.w, this.h);
     }
   }
+}
+
+// Drop finished effects in place, without making a new array every frame.
+function keepLive(list) {
+  let n = 0;
+  for (const e of list) if (e.age < e.life) list[n++] = e;
+  list.length = n;
 }

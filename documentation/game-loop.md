@@ -26,7 +26,7 @@ The page restores the [language preference](localisation.md) from `walker.langua
 | `over` | Traffic flows behind the result | `#screen-over` |
 | `win` | Traffic flows behind the result | `#screen-win` |
 
-`setMode(m)` switches. `show()` toggles the screens and sets three hooks the stylesheet uses: `body.playing` (intro or play), `body.in-game` (anything except menu and setup) and `body[data-mode]`.
+`setMode(m)` switches. `show()` toggles the screens and sets two hooks the stylesheet uses: `body.in-game` (anything except menu and setup) and `body[data-mode]`.
 
 ## Flow
 
@@ -42,7 +42,13 @@ See the diagram in [architecture.md](architecture.md). Details worth knowing:
 - `dt` is clamped to 0.05 s, so a slow device plays in slow motion rather than skipping collisions.
 - In `play`, the simulation advances in sub-steps of at most 1/120 s.
 - `handleEvents()` turns `game.events` into sounds and effects. Effects are placed with `stage.toScreen(x, y, z)`, which converts a 3D point to CSS pixels.
-- The express-lane siren and the last-eight-seconds tick are driven from the state of the game each frame, not from events.
+- The express-lane siren and the last-eight-seconds tick are driven from the state of the game each frame, not from events. The tick restarts whenever the clock is back above eight seconds or the turn passes to the other player, so every countdown ticks from its first second.
+- `frame()` asks for the next animation frame before doing anything else, so an exception in one frame is reported in the console without stopping the game.
+- `updateHud()` and the pass-and-play seat pins write to the DOM only when a value changes.
+
+## Resizing
+
+`layout()` re-aims the camera at once, then `refit()` runs 120 ms after the last resize. If the field keeps its shape, only the camera and the effects canvas (`fitFx()`) are refitted. Otherwise a new `Game` is built for the new field from `snapshot()` (see [gameplay.md](gameplay.md)). A solo walker who is taking a photo or falling is never rebuilt mid-way: `refit()` retries every 200 ms until that ends, because the photo or the lost life would otherwise be thrown away (a city could become impossible to finish, or a last life could come back).
 
 ## Saved progress
 

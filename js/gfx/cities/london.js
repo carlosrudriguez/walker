@@ -1821,14 +1821,6 @@ function btTower(b, x, z) {
 const P = PAVE_H;
 const WY = WATER_H;
 
-// small dark or lit windows in a row on a wall facing the camera
-function winF(b, cx, y, z, n, pitch, w, h, rng) {
-  for (let i = 0; i < n; i++) {
-    const on = rng() < 0.5;
-    b.add(G.box(w, h, 0.01), on ? C.warm : '#2b323c', { at: [cx + (i - (n - 1) / 2) * pitch, y, z], mat: on ? 'glow' : 'matte' });
-  }
-}
-
 // the free water either side of a bridge, as far as the next bridge
 function bridgeGaps(ctx, f, box) {
   let left = 99;

@@ -38,7 +38,7 @@ const wave = (depth, period) => ({ wave: { depth, period } });
 const CAR_COLORS = ['#d9534f', '#3b82c4', '#f2f2f2', '#2f3640', '#9aa5b1', '#3f9b6b', '#e8b53a', '#7d5ba6'];
 
 const boulevard = (accent, taxi, bus, cycle = '#ba5348') => ({
-  pave: '#d8cfc3', paveLine: '#b9ac9e', grass: '#79b15e', road: '#454650', plaza: '#e4d9cc',
+  pave: '#d8cfc3', grass: '#79b15e', road: '#454650', plaza: '#e4d9cc',
   cars: CAR_COLORS, cycle,
   taxi: { body: taxi, roof: taxi, sign: '#ffda43' },
   bus: { body: bus, roof: '#f5eee2', stripe: accent },
@@ -69,7 +69,7 @@ export const CITIES = [
       safe('pave'),
     ],
     theme: {
-      pave: '#cfc8ba', paveLine: '#b9b1a1', grass: '#79b05e', road: '#474b52', plaza: '#d9d1c0',
+      pave: '#cfc8ba', grass: '#79b05e', road: '#474b52', plaza: '#d9d1c0',
       cars: CAR_COLORS,
       taxi: { body: '#2f3640', roof: '#2f3640', sign: '#ffd84a' },
       bus: { body: '#f6c81f', roof: '#fbe07a', stripe: '#2f3640' },
@@ -119,7 +119,7 @@ export const CITIES = [
       { type: 'bridge', id: 'arts', rows: [3, 4], at: 0.75, width: 1 },
     ],
     theme: {
-      pave: '#d3ccc0', paveLine: '#bdb5a6', grass: '#7fae66', road: '#44474e', plaza: '#e0d8c8',
+      pave: '#d3ccc0', grass: '#7fae66', road: '#44474e', plaza: '#e0d8c8',
       cars: CAR_COLORS,
       taxi: { body: '#23272e', roof: '#23272e', sign: '#7dff8a' },
       bus: { body: '#f4f4f0', roof: '#dfe8e3', stripe: '#3aa88a' },
@@ -174,7 +174,7 @@ export const CITIES = [
       { type: 'zebra', id: 'abbey-road', rows: [6, 8], at: -0.9, width: 2 },
     ],
     theme: {
-      pave: '#c5c3bf', paveLine: '#aeaca8', grass: '#6ea35a', road: '#3f4248', plaza: '#cfcbc3',
+      pave: '#c5c3bf', grass: '#6ea35a', road: '#3f4248', plaza: '#cfcbc3',
       cars: CAR_COLORS,
       taxi: { body: '#17191d', roof: '#17191d', sign: '#ffb52e' },
       bus: { body: '#d7261e', roof: '#f3f3f3', stripe: '#8f1410', double: true },
@@ -203,7 +203,7 @@ export const CITIES = [
       lane(1, 4.0, { moto: 3, car: 1 }, [3.6, 6.5]),
     ],
     theme: {
-      pave: '#d8cdb8', paveLine: '#c2b69f', grass: '#8ab35f', road: '#474a50', plaza: '#e4d9c2',
+      pave: '#d8cdb8', grass: '#8ab35f', road: '#474a50', plaza: '#e4d9c2',
       cars: CAR_COLORS,
       taxi: { body: '#1d1f23', roof: '#1d1f23', doors: '#f6c81f', sign: '#7dff8a' },
       bus: { body: '#d7261e', roof: '#f1eeee', stripe: '#ffffff' },
@@ -255,7 +255,7 @@ export const CITIES = [
       { type: 'bridge', id: 'mujer', rows: [1, 2], at: 0.72, width: 2 },
     ],
     theme: {
-      pave: '#d2cbbd', paveLine: '#bcb4a4', grass: '#74aa5c', road: '#45484e', plaza: '#ddd5c4',
+      pave: '#d2cbbd', grass: '#74aa5c', road: '#45484e', plaza: '#ddd5c4',
       cars: CAR_COLORS,
       taxi: { body: '#17191d', roof: '#f6c81f', sign: '#ff5a4a' },
       bus: { body: '#2e6fb7', roof: '#dfe7ef', stripe: '#f6c81f' },
@@ -289,7 +289,7 @@ export const CITIES = [
       { type: 'island', id: 'palma', row: 5, at: 0.72, width: 3, narrowWidth: 1 },
     ],
     theme: {
-      pave: '#d4c9b6', paveLine: '#beb29d', grass: '#7aa955', road: '#46484d', plaza: '#e0d5c0',
+      pave: '#d4c9b6', grass: '#7aa955', road: '#46484d', plaza: '#e0d5c0',
       cars: CAR_COLORS,
       taxi: { body: '#f4f1f1', roof: '#f4f1f1', hood: '#e6398b', sign: '#ffe24a' },
       bus: { body: '#c8201e', roof: '#e9e4e4', stripe: '#ffffff' },
@@ -327,7 +327,7 @@ export const CITIES = [
     rows: Array.from({ length: ROME_ROWS }, () => safe('maze')),
     build: buildRome,
     theme: {
-      pave: '#cfc3ad', paveLine: '#b7aa92', grass: '#7fa858', road: '#494a4e', plaza: '#dccfb6',
+      pave: '#cfc3ad', grass: '#7fa858', road: '#494a4e', plaza: '#dccfb6',
       cars: CAR_COLORS,
       taxi: { body: '#f4f4f4', roof: '#f4f4f4', sign: '#ffd84a' },
       bus: { body: '#b3262b', roof: '#e6e1e1', stripe: '#ffffff' },
@@ -355,7 +355,7 @@ export const CITIES = [
       safe('pave'),
     ],
     theme: {
-      pave: '#cdc4b4', paveLine: '#b6ad9b', grass: '#78a55a', road: '#44464c', plaza: '#d9cfbc',
+      pave: '#cdc4b4', grass: '#78a55a', road: '#44464c', plaza: '#d9cfbc',
       cars: CAR_COLORS,
       taxi: { body: '#f4f4f4', roof: '#f4f4f4', sign: '#ffd84a' },
       bus: { body: '#4aa84f', roof: '#dfe9df', stripe: '#ffffff' },
@@ -401,7 +401,7 @@ export const CITIES = [
       lane(1, 5.1, { car: 3, taxi: 2, moto: 1 }, [3, 5.3]),
     ],
     theme: {
-      pave: '#cfc8bb', paveLine: '#b8b1a2', grass: '#7ba75a', road: '#44474d', plaza: '#dbd3c3',
+      pave: '#cfc8bb', grass: '#7ba75a', road: '#44474d', plaza: '#dbd3c3',
       cars: CAR_COLORS,
       taxi: { body: '#17191d', roof: '#f6c81f', sign: '#ffffff' },
       bus: { body: '#d7261e', roof: '#f1eeee', stripe: '#ffffff' },
@@ -432,7 +432,7 @@ export const CITIES = [
       { type: 'deck', id: 'paz', rows: [1, 9], at: 0.8, width: 2, bikes: { speed: 6, gap: [3.2, 5.5] } },
     ],
     theme: {
-      pave: '#cbc4b6', paveLine: '#b4ad9d', grass: '#7fa35c', road: '#46474b', plaza: '#d8cfbd',
+      pave: '#cbc4b6', grass: '#7fa35c', road: '#46474b', plaza: '#d8cfbd',
       cars: CAR_COLORS,
       taxi: { body: '#f2c21a', roof: '#f2c21a', sign: '#ffffff' },
       bus: { body: '#8d98a3', roof: '#d9dee3', stripe: '#d91023' },

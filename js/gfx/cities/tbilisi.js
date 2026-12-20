@@ -2183,7 +2183,6 @@ export default {
     metekhi(K);
 
     {
-      const by = BASE;
       // the brick minaret of the Juma mosque behind the baths
       const mx = 7.05;
       const mz = -2.12;

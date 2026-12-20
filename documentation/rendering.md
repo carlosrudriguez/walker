@@ -28,7 +28,7 @@ A fixed perspective camera, 30° field of view, looking down at 47° (`CAM_PITCH
 
 - `view.half[row]`: how many columns either side of the centre are fully on screen in that row. They are playable; the walker can go wherever the player can see. Far rows get more columns than near ones because of perspective.
 - `view.d`: the depth of one row in scene units. 1 on wide screens. On a tall screen the camera is set by width instead (nine columns at the near row), and rows are deepened, up to 1.7, until the landmark band takes no more than 36 % of the height.
-- `view.dist`: set on tall screens, where width decides the camera distance.
+- `view.dist`: the camera distance chosen for this screen (by the landmark band on wide screens, by the width on tall ones); `fit()` reuses it.
 
 `fit()` then places the camera for the current game's view: the near edge of the last row sits on the bottom of the screen, and on wide screens a reference landmark top (`TOP_Y = 5.4` at `TOP_Z = -2.6`) sits just under the HUD. It also records the stretch of ground on screen (`stage.span`), used to draw traffic far enough either side and to fit the sun's shadow box (`fitShadow`).
 
@@ -56,8 +56,12 @@ The numbers artists need about the landmark band, and the rules about what may s
 
 - Budget per city, all in: roughly 80 to 130 draw calls and 120,000 to 270,000 triangles. Measure with `stage.renderer.info` in the viewer.
 - Shadows: one directional light, PCF soft shadows, 2048 px map (1024 on small screens).
-- Pixel ratio is capped (1.75, or 2 on small screens). `watchFrameRate()` then lowers resolution in steps when the average frame takes over 25 ms, down to 55 % of the cap. It never raises it again within a session.
-- `disposeWorld()` frees geometries, materials and textures of the old city, except the shared materials in `kit.js` (`MAT`).
+- Pixel ratio is capped (1.75, or 2 on small screens). `watchFrameRate()` then lowers resolution in steps when the average frame takes over 25 ms, down to 55 % of the cap. It never raises it again within a session. `setGame()` restarts its sampling after every build, so the stall of building a city and compiling its shaders is never counted against the device.
+- **Freeing the old scene.** `setGame()` and `buildBand()` do not dispose the old world and band straight away: they `retire()` them, build the new scene, and only then `releaseRetired()` frees the geometries, materials and textures that the new scene does not use. Models, materials and textures cached by `vehicles.js`, `props.js` and `ground.js` are therefore kept on the graphics card across a retry, a refit or a return to the menu instead of being uploaded and compiled again; anything the previous city alone used is freed. The shared `kit.js` materials (`MAT`) are never disposed. Every texture slot of a material is considered, not only `map`.
+- A mesh that swaps between several geometries (the pedalling frames of bikes and cargo bikes) lists them all in `userData.geometries`, so none of them is kept or leaked by accident.
+- A pick-up that is collected or replaced is freed at once, except for what other objects still use.
+- When the city changes, `pruneTextures()` in `ground.js` drops the ground textures the new city does not use (each is a canvas of up to a megabyte). The painters are seeded, so a later visit repaints exactly the same picture.
+- **Canvas blur.** In Chromium a canvas `filter: blur()` is applied to a layer the size of the current clip, which is the whole 4096 × 1024 sky wall unless limited. Clip every blurred fill to its own box (Rome's `within()` helper adds four times the blur radius plus 4 px): painting Rome's backdrop fell from about 40 s to 0.3 s in software rendering with no visible change.
 
 ## Things that are easy to break
 

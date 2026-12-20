@@ -23,8 +23,6 @@
   --ink: #101a30;
   --ink-2: #1c2a49;
   --ink-soft: #505b76;
-  --paper: #f6efde;
-  --paper-2: #ece2cb;
   --rule: rgba(16, 26, 48, 0.17);
   --cream: #f7efdc;
   --accent: #dc3d20;
@@ -622,14 +620,11 @@ kbd {
 .route-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 1em;
-  padding: 0 0.25em 0.7em;
   margin-bottom: 0.55em;
   border-bottom: 1px dashed var(--rule);
 }
 .route-head .label:first-child { color: var(--ink); }
-.label.dim { letter-spacing: 0.04em; text-transform: none; font-weight: 600; text-align: right; }
+.label.dim { letter-spacing: 0.04em; text-transform: none; font-weight: 600; }
 
 .picker {
   --mark: 3.9em;
@@ -1048,7 +1043,6 @@ kbd {
 .pp-stamp {
   --c: var(--ink);
   --r: 0deg;
-  width: calc((100% - 1em) / 3);
   display: grid;
   justify-items: center;
   gap: 0.25em;
@@ -1062,7 +1056,7 @@ kbd {
   animation: stamp-in 0.42s cubic-bezier(0.5, 0, 0.75, 0) both;
   animation-delay: calc(0.45s + var(--i, 0) * 0.13s);
 }
-.pp-stamp .dest-name { min-height: 0; white-space: nowrap; }
+.pp-stamp .dest-name { min-height: 0; }
 .win-foot {
   display: flex;
   align-items: center;
@@ -1092,7 +1086,7 @@ kbd {
   .menu-card .btn.primary { margin-top: 1em; }
   .menu-meta { margin-top: 0.9em; padding-top: 0.85em; }
   .route { padding: 0.8em 0.6em 0.6em; }
-  .route-head { padding: 0 0.45em 0.6em; margin-bottom: 0.4em; }
+  .route-head { margin-bottom: 0.4em; }
   .picker { --mark: 3.3em; }
   .dest-name { min-height: 2.3em; }
 
@@ -1125,7 +1119,6 @@ kbd {
     background: linear-gradient(180deg, rgba(16, 26, 48, 0), rgba(16, 26, 48, 0.1) 46%, rgba(16, 26, 48, 0.24) 50%, rgba(16, 26, 48, 0.08) 54%, rgba(16, 26, 48, 0));
   }
   .pp-page { padding: 0.8em 1.6em 0.7em; gap: 0.3em 0.6em; }
-  .pp-stamp { width: calc((100% - 1.2em) / 3.6); }
   .win-foot { flex-direction: column; align-items: stretch; gap: 0.9em; }
   .win-fields { justify-content: space-around; }
   .win-foot .btn { width: 100%; }
@@ -1182,7 +1175,6 @@ kbd {
   .win-card h2 { font-size: 2.3em; }
   .passport { grid-area: book; margin-top: 0; }
   .pp-page { padding: 0.7em 0.8em 0.6em; gap: 0.2em 0.4em; }
-  .pp-stamp { width: calc((100% - 0.8em) / 3.25); }
   .win-foot { grid-area: foot; flex-direction: column; align-items: stretch; gap: 0.9em; align-self: start; margin-top: 1em; }
   .win-fields { gap: 1.6em; }
   .win-foot .btn { width: 100%; min-width: 0; }

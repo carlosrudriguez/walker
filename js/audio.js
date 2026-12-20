@@ -4,7 +4,17 @@
 export class Sfx {
   constructor() {
     this.ctx = null;
-    this.enabled = true;
+    this.on = true;
+  }
+
+  get enabled() {
+    return this.on;
+  }
+
+  // Muting also silences notes of a jingle that are already scheduled.
+  set enabled(v) {
+    this.on = !!v;
+    if (this.master) this.master.gain.value = this.on ? 0.5 : 0;
   }
 
   unlock() {
@@ -13,7 +23,7 @@ export class Sfx {
       if (!AC) return;
       this.ctx = new AC();
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.5;
+      this.master.gain.value = this.on ? 0.5 : 0;
       this.master.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();

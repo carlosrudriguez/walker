@@ -242,8 +242,13 @@ function setGame(g) {
   document.body.classList.toggle('team', !!game.team);
   stage.setGame(g);
   hudCache = {};
-  const a = stage.cellToScreen(CENTER, g.last + 0.5);
-  const b = stage.cellToScreen(CENTER + 1, g.last + 0.5);
+  fitFx();
+}
+
+// The effects canvas matches the window and scales its text to one cell.
+function fitFx() {
+  const a = stage.cellToScreen(CENTER, game.last + 0.5);
+  const b = stage.cellToScreen(CENTER + 1, game.last + 0.5);
   fx.resize(window.innerWidth, window.innerHeight, b.x - a.x);
 }
 
@@ -256,6 +261,17 @@ function refit() {
   const same = view.half.length === game.half.length && view.half.every((h, i) => h === game.half[i]) && Math.abs(view.d - (game.view.d || 1)) < 0.01;
   if (same) {
     stage.fit();
+    fitFx();
+    return;
+  }
+  // A solo walker taking a photo or falling is not carried over: wait until
+  // that ends, or the last photo or the last life would be lost.
+  const state = game.player.state;
+  if (!game.team && !game.demo && !game.done && (state === 'photo' || state === 'dead')) {
+    stage.fit();
+    fitFx();
+    clearTimeout(refitTimer);
+    refitTimer = setTimeout(refit, 200);
     return;
   }
   const old = game;
@@ -471,6 +487,7 @@ function handleEvents() {
   for (const e of game.events) {
     switch (e.type) {
       case 'handoff':
+        lastTick = 0; // the next player's clock counts down afresh
         setMode('ready');
         break;
       case 'hop':
@@ -573,7 +590,11 @@ function updateHud() {
   setText('hud-time', String(Math.ceil(Math.max(0, game.timeLeft))));
   const frac = Math.max(0, game.timeLeft / city.time);
   const fill = $('hud-timer-fill');
-  fill.style.transform = `scaleX(${frac.toFixed(4)})`;
+  const scale = `scaleX(${frac.toFixed(4)})`;
+  if (hudCache.scale !== scale) {
+    hudCache.scale = scale;
+    fill.style.transform = scale;
+  }
   const level = frac > 0.5 ? 'ok' : frac > 0.25 ? 'warn' : 'low';
   if (hudCache.level !== level) {
     hudCache.level = level;
@@ -588,6 +609,8 @@ const KEY_DIR = {
   ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
   w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right',
 };
+
+const MODIFIER_ONLY = new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock', 'Fn', 'FnLock', 'OS']);
 
 function move(dir) {
   if (mode === 'play') game.input(dir);
@@ -608,12 +631,14 @@ $('screen-intro').addEventListener('click', dismissIntro);
 
 window.addEventListener('keydown', (e) => {
   if ($('app').inert || $('keepsake').open) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (mode === 'intro') {
+    // A modifier on its own or a function key (F5, F11, F12) is not a press to start.
+    if (MODIFIER_ONLY.has(e.key) || /^F\d+$/.test(e.key)) return;
     e.preventDefault();
     if (!e.repeat) dismissIntro();
     return;
   }
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
   sfx.unlock();
   if (mode === 'setup' || (mode === 'menu' && e.target.type === 'radio')) {
     if (e.key === 'Escape' && mode === 'setup') closeSetup();
@@ -763,7 +788,8 @@ function step(dt) {
   }
   if (warn && !sirenOn) sfx.play('siren');
   sirenOn = warn;
-  if (game.timeLeft < 8 && game.player.state !== 'dead' && game.player.state !== 'photo') {
+  if (game.timeLeft >= 8) lastTick = 0; // the clock was reset: tick again from the first second
+  else if (game.player.state !== 'dead' && game.player.state !== 'photo') {
     const sec = Math.ceil(game.timeLeft);
     if (sec !== lastTick) {
       lastTick = sec;
@@ -777,17 +803,22 @@ function step(dt) {
 const pins = document.querySelectorAll('.pin');
 let prev = performance.now();
 function frame(now) {
+  // Ask for the next frame first, so one faulty frame cannot stop the game.
+  requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - prev) / 1000);
   prev = now;
   step(dt);
   stage.shake = fx.shake;
   stage.update(clock, isFrozen() ? 0 : dt);
   pins.forEach((pin, i) => {
-    pin.hidden = !game.team || mode !== 'play' || (i === game.team.active && game.player.state === 'dead');
-    if (pin.hidden) return;
+    const hidden = !game.team || mode !== 'play' || (i === game.team.active && game.player.state === 'dead');
+    if (pin.hidden !== hidden) pin.hidden = hidden;
+    if (hidden) return;
     const { x, y } = stage.labels[i];
-    pin.style.left = x + 'px';
-    pin.style.top = y + 'px';
+    const left = x + 'px';
+    const top = y + 'px';
+    if (pin.style.left !== left) pin.style.left = left;
+    if (pin.style.top !== top) pin.style.top = top;
     pin.classList.toggle('current', i === game.team.active);
   });
   if (mode === 'play') {
@@ -797,7 +828,6 @@ function frame(now) {
   stage.render();
   fx.draw();
   updateHud();
-  requestAnimationFrame(frame);
 }
 
 // The scene keeps the landmarks clear of the HUD; below that, the field runs

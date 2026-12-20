@@ -2733,7 +2733,7 @@ export default {
     // ----- Christianshavn's spire and the Nyhavn row -----
     saviour(b, 8.3, -3.3, 0.82, []);
     spans.push({ x0: 7.92, x1: 8.68, color: PAL.brick });
-    const rowEnd = nyhavn(b, spans);
+    nyhavn(b, spans);
     tree(b, 7.55, -2.95, 0.8, 4);
     fillerRow(b, 9.2, 15.2, -4.55, 14, { floors: 2, d: 0.6, low: true });
     fillerRow(b, 7.4, 9.8, -6.45, 15, { floors: 3 });

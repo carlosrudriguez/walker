@@ -710,15 +710,6 @@ function victory(b, x, y, z, s) {
   A(G.tube([[0.14, 0.31, 0.07], [0.15, 0.24, 0.08], [0.13, 0.18, 0.07]], 0.008, 6, 4), [0, 0, 0]);
 }
 
-function seated(b, x, y, z, ry) {
-  const c = Math.cos(ry);
-  const s = Math.sin(ry);
-  const P = (dx, dy, dz) => [x + dx * c + dz * s, y + dy, z - dx * s + dz * c];
-  b.add(G.rbox(0.1, 0.13, 0.09, 0.03, { base: true }), BRONZE, { at: P(0, 0.05, 0), rot: [0, ry, 0], mat: 'metal', to: '#8a7a58' });
-  b.add(G.rbox(0.1, 0.06, 0.13, 0.025, { base: true }), BRONZE, { at: P(0, 0, 0.03), rot: [0, ry, 0], mat: 'metal', to: '#7a6a4c' });
-  b.add(G.sphere(0.034, 8, 6), '#6a5c42', { at: P(0, 0.215, 0.005), mat: 'metal' });
-}
-
 // ---------------------------------------------------------------- Bellas Artes
 
 function domeTexture() {
@@ -1324,12 +1315,6 @@ class Bunting {
     }
     return Bunting._mat;
   }
-}
-
-function pole(b, x, z, h, y = Y0) {
-  b.add(G.cyl(0.03, 0.045, 0.06, 6, { base: true }), '#3b3f46', { at: [x, y, z] });
-  b.add(G.cyl(0.014, 0.02, h, 6, { base: true }), '#4f8a5a', { at: [x, y, z], to: '#7fb884' });
-  b.add(G.sphere(0.03, 6, 5), GOLD, { at: [x, y + h + 0.02, z], mat: 'metal' });
 }
 
 // ---------------------------------------------------------------- backdrop
@@ -2554,7 +2539,7 @@ function drawFieldAtlas(c) {
   }
   // an Ecobici dock painted on the paving: the rail, ten numbered bays
   {
-    const [x0, y0, x1, y1] = REG.dock;
+    const [x0, y0, x1] = REG.dock;
     c.fillStyle = 'rgba(214,210,200,0.95)';
     c.fillRect(x0 + 8, y0 + 8, x1 - x0 - 16, 112);
     c.strokeStyle = 'rgba(255,255,255,0.95)';

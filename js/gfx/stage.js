@@ -4,7 +4,7 @@
 
 import { language } from '../i18n.js';
 import { THREE, MAT, Bake, canvasTex } from './kit.js';
-import { buildGround, cellTop, deckY, PAVE_H, FAR_Z, sceneX } from './ground.js';
+import { buildGround, cellTop, deckY, FAR_Z, sceneX, pruneTextures } from './ground.js';
 import * as fallback from './fallback.js';
 import { CITY_GFX } from './cities/index.js';
 import { CENTER, MIN_HALF, streamOffset, vehiclePose, expressWarning } from '../world.js';
@@ -84,7 +84,6 @@ export class Stage {
     this.sun.castShadow = true;
     const small = Math.min(window.innerWidth, window.innerHeight) < 700;
     this.sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
-    const sc = this.sun.shadow.camera;
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.03;
     this.sun.shadow.radius = 2.5;
@@ -109,6 +108,7 @@ export class Stage {
     this._v2 = new THREE.Vector2();
     this._m = new THREE.Matrix4();
     this._ray = new THREE.Raycaster();
+    this._pose = {}; // reused for every vehicle every frame
     this.span = { x0: -20, x1: 33, z0: FAR_Z, z1: 16 };
     this.viewOverride = null;
     this.quality = 1; // lowered automatically on slow devices
@@ -122,13 +122,18 @@ export class Stage {
       && (gfx.localisedSigns || game.rows.some(row => row.lane?.surface === 'bus'));
     if (this.game === game && !signsChanged) return;
     this.game = game;
-    this.disposeWorld();
+    // The old scene is freed only after the new one has drawn its first frame,
+    // keeping whatever the two share (cached models, materials, textures and
+    // their shader programs) on the graphics card.
+    this.retire(this.world);
+    this.rain = null;
     this.gfx = gfx;
     this.featureParts = null;
     const view0 = game.view.d ? game.view : { ...game.view, d: 1, R: game.R };
     // The sky, the light and the landmark band belong to the city, not to the
     // shape of the field, so they are built once and kept while the city stays.
-    if (this.bandCity !== game.city.id || signsChanged) this.buildBand(game, gfx);
+    const newCity = this.bandCity !== game.city.id;
+    if (newCity || signsChanged) this.buildBand(game, gfx);
     const env = this.env;
     this.sun.target.position.set(CX, 0, (view0.R * view0.d) / 2);
     this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunDir, 60);
@@ -256,12 +261,34 @@ export class Stage {
     }
 
     if (env.rain > 0) this.makeRain(env.rain);
+
+    // On a new city, unused ground textures go too, when the old scene is freed.
+    if (newCity) this.pruneDue = true;
+    // Building stalls a frame or two: do not count that against the device.
+    this.lastFrame = 0;
+    this.frameAvg = 0;
+    this.frameCount = 0;
+  }
+
+  // Take a group's contents out of the scene, to be freed by releaseRetired().
+  retire(group) {
+    (this.retired || (this.retired = [])).push(...group.children);
+    group.clear();
+  }
+
+  // Free the graphics memory of retired objects, except what is still in use.
+  releaseRetired() {
+    if (!this.retired) return;
+    const live = inUse(this.scene);
+    for (const root of this.retired) release(root, live);
+    this.retired = null;
+    if (this.pruneDue) pruneTextures(live);
+    this.pruneDue = false;
   }
 
   // Sky wall, light, fog, reflections and the city's landmark band.
   buildBand(game, gfx) {
-    disposeTree(this.band);
-    this.band.clear();
+    this.retire(this.band);
     this.bandCity = game.city.id;
     this.bandLanguage = language.locale;
     const env = (this.env = mergeEnv(DEFAULT_ENV, gfx.env || {}));
@@ -321,12 +348,6 @@ export class Stage {
         this.cityPart = null;
       }
     }
-  }
-
-  disposeWorld() {
-    disposeTree(this.world);
-    this.world.clear();
-    this.rain = null;
   }
 
   makeRain(amount) {
@@ -549,7 +570,7 @@ export class Stage {
         if (rear + v.len < uMin) continue;
         const obj = copies[used++];
         const mid = rear + v.len / 2;
-        const { x, z, tx, tz } = vehiclePose(st, mid, v.len, d);
+        const { x, z, tx, tz } = vehiclePose(st, mid, v.len, d, this._pose);
         obj.visible = true;
         obj.position.set(sceneX(x) - tz * st.lat, deck ? deckY(deck, z) : 0, z * d + tx * st.lat);
         obj.rotation.y = Math.atan2(-tz, tx);
@@ -572,6 +593,7 @@ export class Stage {
       if (!game.items.includes(it)) {
         this.world.remove(prop.object);
         this.items.delete(it);
+        release(prop.object, inUse(this.scene));
       } else {
         prop.update(t);
       }
@@ -646,6 +668,7 @@ export class Stage {
 
   render() {
     this.renderer.render(this.scene, this.camera);
+    this.releaseRetired();
     this.watchFrameRate();
   }
 
@@ -673,15 +696,41 @@ export class Stage {
   }
 }
 
-function disposeTree(root) {
+const SHARED_MATS = new Set(Object.values(MAT));
+const materialsOf = (o) => (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []);
+function texturesOf(m, out) {
+  for (const k in m) {
+    const v = m[k];
+    if (v && v.isTexture) out.push(v);
+  }
+  return out;
+}
+
+// Every geometry, material and texture drawn under root.
+function inUse(root) {
+  const live = new Set();
+  root.traverse((o) => {
+    if (o.geometry) live.add(o.geometry);
+    if (o.userData.geometries) for (const g of o.userData.geometries) live.add(g);
+    for (const m of materialsOf(o)) {
+      live.add(m);
+      for (const t of texturesOf(m, [])) live.add(t);
+    }
+  });
+  if (root.environment) live.add(root.environment);
+  return live;
+}
+
+// Free the graphics memory held by root, except anything in `live` and the shared kit materials.
+function release(root, live) {
   root.traverse((o) => {
     if (o.isInstancedMesh) o.dispose();
-    if (o.geometry) o.geometry.dispose();
-    const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
-    for (const m of mats) {
-      if (Object.values(MAT).includes(m)) continue;
-      for (const k of ['map', 'emissiveMap', 'alphaMap', 'roughnessMap']) if (m[k]) m[k].dispose();
-      m.dispose();
+    if (o.geometry && !live.has(o.geometry)) o.geometry.dispose();
+    if (o.userData.geometries) for (const g of o.userData.geometries) if (!live.has(g)) g.dispose();
+    for (const m of materialsOf(o)) {
+      if (SHARED_MATS.has(m)) continue;
+      for (const t of texturesOf(m, [])) if (!live.has(t)) t.dispose();
+      if (!live.has(m)) m.dispose();
     }
   });
 }

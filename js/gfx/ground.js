@@ -26,7 +26,6 @@ export const X_SHIFT = 6 - CENTER; // game x (in cells) + X_SHIFT = scene x; the
 // Game cell coordinates to scene coordinates. `d` is the depth of one row in
 // scene units: 1 on wide screens, more on tall ones so the field fills them.
 export const sceneX = (x) => x + X_SHIFT;
-export const sceneZ = (z, d) => z * d;
 
 // Surface material and height for each kind of cell.
 function surfaceOf(cell) {
@@ -61,12 +60,6 @@ export function deckY(f, z) {
   if (z < f.r0) return PAVE_H + (DECK_H - PAVE_H) * Math.max(0, z - (f.r0 - 1));
   if (z > f.r1 + 1) return PAVE_H + (DECK_H - PAVE_H) * Math.max(0, f.r1 + 2 - z);
   return DECK_H;
-}
-
-// Kept for older art modules: height of a whole row.
-export function rowHeight(game, row) {
-  const r = game.rows[row];
-  return r && r.kind === 'lane' ? 0 : PAVE_H;
 }
 
 // ---------- small helpers ----------
@@ -156,10 +149,6 @@ class Batch {
     );
   }
 
-  get triangles() {
-    return this.p.length / 9;
-  }
-
   geometry() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3));
@@ -170,7 +159,7 @@ class Batch {
   }
 }
 
-// ---------- textures (painted once, kept for every rebuild) ----------
+// ---------- textures (painted once, kept while the city stays) ----------
 
 const TEX = new Map();
 function cached(key, make) {
@@ -182,6 +171,17 @@ function cached(key, make) {
   return t;
 }
 const tiled = (w, h, draw) => canvasTex(w, h, draw, { repeat: [1, 1] });
+
+// When the city changes, forget the textures the new city does not use (the
+// shared atlas stays). Each canvas holds up to a megabyte; repainting one on a
+// later visit gives the same picture, as every painter is seeded.
+export function pruneTextures(live) {
+  for (const [key, t] of TEX) {
+    if (key === 'atlas' || live.has(t)) continue;
+    t.dispose();
+    TEX.delete(key);
+  }
+}
 
 // draw something that may cross the edge of a tiling texture
 function wrapped(w, h, x, y, r, fn) {
@@ -1145,9 +1145,7 @@ function atlasTex() {
 // because the city's art supplies its own. `plain` can switch off the plain
 // version of a whole kind of thing: { hedge: false, planter: false,
 // palazzo: false, fountain: false, monument: false }.
-//
-// The group that comes back carries `userData.update(t)`, which makes the
-// water shimmer. If nobody calls it the water animates itself from the clock.
+// The water shimmer animates itself from the clock as it is drawn.
 export function buildGround(game, env, view, skip = new Set(), plain = {}) {
   const city = game.city;
   const th = city.theme;
@@ -1982,8 +1980,6 @@ export function buildGround(game, env, view, skip = new Set(), plain = {}) {
   group.add(far);
 
   // ---- materials and meshes ----
-  let calls = 1;
-  let tris = 2;
   const put = (batch, material, o = {}) => {
     if (!batch.p.length) return null;
     const mesh = new THREE.Mesh(batch.geometry(), material);
@@ -1991,8 +1987,6 @@ export function buildGround(game, env, view, skip = new Set(), plain = {}) {
     mesh.castShadow = !!o.cast;
     if (o.order) mesh.renderOrder = o.order;
     group.add(mesh);
-    calls++;
-    tris += batch.triangles;
     return mesh;
   };
   const std = (map, roughness, extra = {}) => new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness, ...extra });
@@ -2032,7 +2026,6 @@ export function buildGround(game, env, view, skip = new Set(), plain = {}) {
   put(flatDetail, std(atlasTex(), 0.88 - wet * 0.5, { transparent: true, depthWrite: false, metalness: wet * 0.15, ...offset }), { order: -1 });
 
   // the shimmer on the water: glints that drift one way under a mask that drifts the other
-  let animate = null;
   if (waterMesh) {
     const base = waterMesh.material.map;
     const glint = glintTex();
@@ -2044,33 +2037,15 @@ export function buildGround(game, env, view, skip = new Set(), plain = {}) {
     shimmer.position.y = 0.004;
     shimmer.renderOrder = -2;
     group.add(shimmer);
-    calls++;
-    animate = (t) => {
+    const animate = (t) => {
       base.offset.set(t * 0.012, Math.sin(t * 0.21) * 0.01);
       glint.offset.set(-t * 0.03, t * 0.008);
       mask.offset.set(t * 0.021, -t * 0.013);
     };
-    let driven = false;
-    shimmer.onBeforeRender = () => {
-      if (!driven) animate(performance.now() / 1000);
-    };
-    group.userData.update = (t) => {
-      driven = true;
-      animate(t);
-    };
+    shimmer.onBeforeRender = () => animate(performance.now() / 1000);
     animate(0);
-  } else {
-    group.userData.update = () => {};
   }
 
-  const solidParts = b.build({ castShadow: true });
-  solidParts.traverse((o) => {
-    if (o.isMesh) {
-      calls++;
-      tris += o.geometry.attributes.position.count / 3;
-    }
-  });
-  group.add(solidParts);
-  group.userData.stats = { calls, triangles: Math.round(tris) };
+  group.add(b.build({ castShadow: true }));
   return group;
 }

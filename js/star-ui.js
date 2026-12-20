@@ -11,10 +11,12 @@ export function cityStars(stage, stars, reward) {
   const guest = document.getElementById('guest');
   const status = document.getElementById('guest-status');
   let visit, spot, field, x, y;
+  let announced = false; // the live region says once per visit that the star is here
 
   function start(city) {
     visit = new Visit(city.id, stars);
     field = null;
+    announced = false;
     guest.innerHTML = visitor(city.id) + star;
     status.textContent = '';
   }
@@ -37,7 +39,8 @@ export function cityStars(stage, stars, reward) {
       spot = standingSpot(game, visit.position);
     }
     if (!spot) return hide();
-    if (guest.hidden) {
+    if (guest.hidden && !announced) {
+      announced = true;
       status.textContent = t('starAppeared', { name: guest.firstChild.getAttribute('aria-label') });
     }
     const {col, row} = spot;

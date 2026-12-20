@@ -25,22 +25,11 @@ const STREETS = [
 
 export const ROME_ROWS = 12; // rows between the far wall and the start pavement
 
-function prng(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 export function buildRome(api) {
   const { cells, rows, streams, features, spots, near, last, CENTER, makeCell, buildStream, polyPath, half } = api;
   // The maze has its own random numbers, seeded by the city and the width of
   // the field, so that retuning the traffic never reshuffles the streets.
-  const rng = prng(api.seed * 7919 + near * 131);
+  const rng = api.mulberry32(api.seed * 7919 + near * 131);
   const W = cells[0].length;
   const reach = Math.max(...half) + 4; // how far either side of the centre anything can be seen
   // Stay on the grid: the widest fields would otherwise reach past its edges.

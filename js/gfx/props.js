@@ -46,6 +46,9 @@ function groundQuad(size) {
   return g;
 }
 
+// the glow under every coin and heart: one quad shared by all of them
+const itemQuad = () => cached('quad:1.05', () => groundQuad(1.05));
+
 function decalMat(map, additive) {
   const m = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, fog: false });
   if (additive) m.blending = THREE.AdditiveBlending;
@@ -672,7 +675,7 @@ function coinFaceGeometry() {
 function createCoin() {
   const object = new THREE.Group();
   const glowMat = decalMat(haloTex('#ffc21f', '#fff6c8'));
-  const glow = new THREE.Mesh(groundQuad(1.05), glowMat);
+  const glow = new THREE.Mesh(itemQuad(), glowMat);
   glow.position.y = 0.014;
   glow.renderOrder = 1;
   object.add(glow);
@@ -748,7 +751,7 @@ function heartGeometry() {
 function createHeart() {
   const object = new THREE.Group();
   const glowMat = decalMat(haloTex('#ff3d66', '#ffe1e8'));
-  const glow = new THREE.Mesh(groundQuad(1.05), glowMat);
+  const glow = new THREE.Mesh(itemQuad(), glowMat);
   glow.position.y = 0.014;
   glow.renderOrder = 1;
   object.add(glow);

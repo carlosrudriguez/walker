@@ -38,7 +38,7 @@ The `walkThrough` helper in `streets.js` fades individual trusses, shelters and 
 
 ## How the files are organised
 
-Each file is long (1,200 to 1,900 lines) but follows the same shape:
+The ten procedural cities are long (about 2,100 to 3,200 lines); the five illustrated-skyline cities are short and build mostly from `streets.js` and `skyline.js`. The long files follow the same shape:
 
 1. A header comment describing the scene.
 2. Local helpers and texture painters.
@@ -63,6 +63,9 @@ Rules that matter most:
 - Nothing may hide the playing field (limits in the art guide).
 - Stay within the performance budget; measure with `stage.renderer.info`.
 - Keep the file valid at every save if others are working at the same time.
+- Bake field art into `ctx.bake` (every city now does, Paris included) rather than a `Bake` of your own, so all the static field detail shares a few draw calls.
+- If the backdrop uses a canvas `filter: blur()`, clip each blurred fill to its own box first (see Rome's `within()` and [rendering.md](rendering.md)); an unclipped blur is filtered over the whole 4096 × 1024 sky wall and can stall the first frame for many seconds.
+- No allocations in `update(t, dt)`: use plain `for` loops rather than `forEach` closures there.
 
 ## Known rough edges
 

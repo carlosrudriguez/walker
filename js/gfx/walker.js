@@ -2,7 +2,10 @@
 // backpack, with a camera round the neck. Built from a few rigid parts (legs,
 // torso, arms, head, face, hat, camera) that are posed in code every frame.
 //
-// Contract: createWalker() returns { object, update(s) } where s is
+// Contract: createWalker(character?, seat?) returns { object, update(s) }.
+//   character: 'Man' | 'Woman' | 'Non-binary' (hair, hat colours and shape;
+//   omitted gives the default tourist); seat: 0 | 1, the pass-and-play hat band.
+//   s is
 //   { t, dt, x, y, z, k, hopping, face, state, stateT, cause, knock, deadX, deadY, deadZ }
 //   x/z: position in cells (centre of the walker), y: ground height under them
 //   k: 0..1 progress through the current hop, hopping: true while in the air

@@ -22,3 +22,5 @@ Positions are CSS pixels. `main.js` gets them from the 3D scene with `stage.toSc
 - `#fx` has `pointer-events: none` so it never blocks swipes on the scene. Keep it.
 - Effects do not follow the camera once spawned. That is fine because the camera is fixed; it would need revisiting if the camera ever moves.
 - Rain is not here: it is 3D, in `stage.js`.
+- `draw()` does nothing while there is nothing to show and the canvas is already clear, so the overlay is not redrawn and recomposited every frame for nothing. Finished effects are dropped in place, without a new array each frame.
+- `main.js` calls `fx.resize()` (through `fitFx()`) whenever the window changes size, even when the playing field keeps its shape, so effects never appear stretched or out of place.
