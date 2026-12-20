@@ -255,7 +255,7 @@ function setGame(g) {
 function fitFx() {
   const a = stage.cellToScreen(CENTER, game.last + 0.5);
   const b = stage.cellToScreen(CENTER + 1, game.last + 0.5);
-  fx.resize(window.innerWidth, window.innerHeight, b.x - a.x);
+  fx.resize(stage.width, stage.height, b.x - a.x);
 }
 
 // When the window changes shape the field must change with it. The city is
@@ -743,6 +743,33 @@ for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
   });
 }
 
+// In an iOS Home Screen app a tap can stop producing a click after
+// rotation. Activate the native control on touchend and cancel only that
+// tap's compatibility click. Leave scrolling, canvas drags and keys alone.
+if (navigator.standalone) {
+  let tap;
+  const controlAt = touch => document.elementFromPoint(touch.clientX, touch.clientY)
+    ?.closest('button, label, #screen-intro');
+  document.addEventListener('touchstart', e => {
+    const touch = e.touches[0];
+    const control = e.touches.length === 1 && controlAt(touch);
+    tap = control ? { control, x: touch.clientX, y: touch.clientY } : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    const touch = e.touches[0];
+    if (tap && Math.hypot(touch.clientX - tap.x, touch.clientY - tap.y) > 10) tap = null;
+  }, { passive: true });
+  document.addEventListener('touchcancel', () => { tap = null; });
+  window.addEventListener('resize', () => { tap = null; });
+  document.addEventListener('touchend', e => {
+    const control = tap?.control;
+    tap = null;
+    if (!control || !e.cancelable || e.defaultPrevented || controlAt(e.changedTouches[0]) !== control) return;
+    e.preventDefault();
+    control.click();
+  }, { passive: false });
+}
+
 $('btn-route').addEventListener('click', () => buildPicker());
 $('btn-treats').addEventListener('click', () => buildPicker('treats'));
 $('btn-encounters').addEventListener('click', () => buildPicker('encounters'));
@@ -866,16 +893,27 @@ function frame(now) {
 // to the bottom and both sides of the screen.
 let refitTimer = 0;
 function layout() {
-  bonus.hide();
-  const w = window.innerWidth;
-  const h = window.innerHeight;
+  const w = $('stage').clientWidth;
+  const h = $('stage').clientHeight;
   const top = $('hud').offsetHeight || 56;
+  if (stage.width === w && stage.height === h && stage.insets.top === top) return;
+  // A drag begun before rotation belongs to the previous playfield.
+  if (drag && canvas.hasPointerCapture(drag.id)) canvas.releasePointerCapture(drag.id);
+  drag = null;
+  bonus.hide();
   stage.resize(w, h, { top, bottom: 0 });
   clearTimeout(refitTimer);
   refitTimer = setTimeout(refit, 120); // wait for the resize to settle
 }
-window.addEventListener('resize', layout);
-window.addEventListener('orientationchange', layout);
+// On mobile, orientationchange can fire before the new viewport and safe
+// areas settle. Measure the same boxes the browser uses for hit testing.
+if (window.ResizeObserver) {
+  const observer = new ResizeObserver(layout);
+  observer.observe($('stage'));
+  observer.observe($('hud'), { box: 'border-box' });
+} else {
+  window.addEventListener('resize', layout);
+}
 applyAudio();
 settings.querySelector('input[value="' + save.character + '"]').checked = true;
 await Promise.all([loadParts(), ...CITIES.map((c) => loadCity(c.id))]);

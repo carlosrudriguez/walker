@@ -46,6 +46,8 @@ Only one `.screen` is visible at a time; `show()` in `main.js` toggles the `hidd
 
 The HUD is one row (56 px; 66 px on large desktops) or two rows on narrow screens (92 px).
 
+On short landscape screens the menu reduces the title size and omits the introductory paragraph at heights up to 320 px to keep the bottom controls in reach. Settings uses two columns when there is room across the screen and limited height.
+
 The cog opens the native `#settings` dialog. It has independent music and effects switches and a solo character selector. Each hat matches the walker’s hat. `Stage.setCharacter()` replaces the solo model without resetting the simulation. Pass-and-play keeps its own walkers.
 
 On the title screen, `placeSettingsButton()` moves `#btn-settings` beside **How to play** on screens up to 620 px wide or 520 px high. While the instructions are open it sits beside **Back**. The same button returns to the HUD when a city starts or the window grows. Keep the `compactMenu` media query in `main.js` in sync with the compact menu styles.

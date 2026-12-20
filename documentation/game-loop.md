@@ -48,7 +48,7 @@ See the diagram in [architecture.md](architecture.md). Details worth knowing:
 
 ## Resizing
 
-`layout()` re-aims the camera at once, then `refit()` runs 120 ms after the last resize. If the field keeps its shape, only the camera and the effects canvas (`fitFx()`) are refitted. Otherwise a new `Game` is built for the new field from `snapshot()` (see [gameplay.md](gameplay.md)). A solo walker who is taking a photo or falling is never rebuilt mid-way: `refit()` retries every 200 ms until that ends, because the photo or the lost life would otherwise be thrown away (a city could become impossible to finish, or a last life could come back).
+A `ResizeObserver` watches the stage and HUD so the game uses the dimensions the browser actually laid out after a rotation or toolbar change. A size change releases any active canvas drag. `layout()` re-aims the camera at once, then `refit()` runs 120 ms after the last resize. If the field keeps its shape, only the camera and the effects canvas (`fitFx()`) are refitted. Otherwise a new `Game` is built for the new field from `snapshot()` (see [gameplay.md](gameplay.md)). A solo walker who is taking a photo or falling is never rebuilt mid-way: `refit()` retries every 200 ms until that ends, because the photo or the lost life would otherwise be thrown away (a city could become impossible to finish, or a last life could come back).
 
 ## Saved progress
 

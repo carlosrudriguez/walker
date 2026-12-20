@@ -1,0 +1,91 @@
+// Exercise real touch coordinates after rotation. Locator.tap() would scroll a
+// clipped button back into view and hide the bug on short landscape screens.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+});
+try {
+  const portrait = { width: 390, height: 844 };
+  const landscape = { width: 844, height: 274 };
+  const page = await browser.newPage({ viewport: portrait, hasTouch: true, isMobile: true });
+  page.setDefaultTimeout(120000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  // Hold the simulation clock while the browser continues to lay out the UI.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'standalone', { value: true });
+    // Reproduce missing compatibility clicks in the installed app. A
+    // programmatic activation still runs the control's normal click handler.
+    document.addEventListener('click', event => {
+      if (event.isTrusted && event.detail > 0) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
+    const raf = requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = callback => callback.name === 'frame' ? 0 : raf(callback);
+  });
+  await page.goto((process.argv[2] || 'http://127.0.0.1:3000') + '/?debug');
+  await page.waitForFunction(() => window.walker && !document.getElementById('app').inert);
+  const rotate = async size => {
+    await page.setViewportSize(size);
+    await page.waitForFunction(({ width, height }) => {
+      const stage = document.getElementById('stage');
+      const fx = document.getElementById('fx');
+      return stage.clientWidth === width && stage.clientHeight === height
+        && fx.width === width && fx.height === height;
+    }, size);
+  };
+  async function tap(selector) {
+    const box = await page.locator(selector).boundingBox();
+    assert.ok(box, selector);
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    assert.ok(await page.locator(selector).evaluate((el, [x, y]) =>
+      el.contains(document.elementFromPoint(x, y)), [x, y]), selector + ' must receive the tap');
+    await page.touchscreen.tap(x, y);
+  }
+  await rotate(landscape);
+  await tap('#btn-settings');
+  await page.waitForSelector('#settings[open]');
+  await rotate(portrait);
+  await tap('#music');
+  assert.equal(await page.isChecked('#music'), false);
+  await rotate(landscape);
+  await tap('#settings [data-i18n="Woman"]');
+  assert.equal(await page.evaluate(() => walker.save.character), 'Woman');
+  await tap('#settings button');
+  await rotate(portrait);
+  await tap('#btn-play');
+  await page.waitForFunction(() => walker.mode === 'intro');
+  await tap('#btn-intro');
+  await page.waitForFunction(() => walker.mode === 'play');
+  // Start a gesture in portrait and make sure the old canvas capture is
+  // released before asking a different control to handle a landscape tap.
+  const session = await page.context().newCDPSession(page);
+  await page.evaluate(() => document.getElementById('game').addEventListener('pointerdown', event => {
+    window.dragId = event.pointerId;
+  }, { once: true }));
+  const captured = () => page.evaluate(() => document.getElementById('game').hasPointerCapture(window.dragId));
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 500 }] });
+  assert.equal(await captured(), true);
+  await rotate(landscape);
+  assert.equal(await captured(), false);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+  await tap('#btn-pause');
+  await page.waitForFunction(() => walker.mode === 'pause');
+  await rotate(portrait);
+  await tap('#btn-settings');
+  await page.waitForSelector('#settings[open]');
+  await tap('#settings button');
+  await tap('#btn-resume');
+  assert.equal(await page.evaluate(() => walker.mode), 'play');
+  assert.deepEqual(errors, []);
+  console.log('Menu, settings and in-game taps passed after repeated rotations');
+} finally {
+  await browser.close();
+}

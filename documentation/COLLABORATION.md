@@ -173,6 +173,10 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Notes
 
+### 2026-12-20, phone rotation
+- At 844 × 274 the menu's bottom row fell outside the visible screen. Compact landscape spacing and a two-column Settings dialog keep the controls in reach. The stage follows the rendered viewport and releases the previous drag on resize.
+- The owner also reported that in the iPhone Home Screen app, movement worked while buttons stopped responding after rotation. Added direct activation for single taps in that mode. `tools/rotation.mjs` exercises repeated portrait and landscape taps with browser-generated clicks suppressed. Tested in Chromium with touch emulation. Physical iPhone testing remains open.
+
 ### 2026-12-20, music approved
 - Removed the temporary listening page and its MP3s after approval. The game still synthesises all three loops locally.
 

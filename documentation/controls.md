@@ -6,6 +6,10 @@ At each arrival, tap or click anywhere or press any key to dismiss the boarding 
 
 In [pass-and-play](pass-and-play.md), use Tab between option groups and the arrow keys within each group. Escape returns from setup. Ready starts each turn with a fresh key press or drag required for movement.
 
+## Home Screen taps on iPhone
+
+In an iOS Home Screen launch (`navigator.standalone`), a single touch that begins and ends on the same control activates it directly. Cancelling the default action for that touch prevents a second click. Both ends use current screen coordinates. A resize, cancellation, second finger or movement over 10 pixels discards the pending tap. The road still uses pointer events.
+
 ## Language selection
 
 Tap or click the [language button](localisation.md) beside How to play, then choose a language. On a keyboard, Tab to the button and press Enter or Space to open the list. Move with Up and Down, jump to the first or last option with Home or End, or type an initial. Pressing E repeatedly cycles between English and Español.
