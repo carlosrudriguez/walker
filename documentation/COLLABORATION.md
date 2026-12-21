@@ -176,6 +176,12 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Notes
 
+### 2026-12-21, third coin restarted the crossing
+- Did: on desktop, earning a city's treat for the first time sent the walker back to the start with a full clock. The empty `#reward` banner was an in-flow grid item in `#hud`, adding a 0 px row plus a 6 px gap (HUD 62 px). Filling it took it out of flow (HUD 56 px), the HUD `ResizeObserver` fired and `refit()` rebuilt the field. `#reward` is now always absolutely positioned, so the desktop HUD is a steady 56 px. Phones were unaffected because the HUD's 92 px minimum height absorbed the extra row.
+- Verified: reproduced, then confirmed fixed, in Chromium at 1280 × 800 and 390 × 844 with the keyboard (same `Game`, walker kept its row, HUD height unchanged, banner placed below the HUD); `node tools/verify.mjs` passes.
+- Not verified: `tools/playthrough.mjs` and `dev/shot.mjs` were not run because the `playwright` npm package is not installed in this checkout. No real-device test.
+- Watch out for: anything that appears or disappears inside `#hud` during play must not change the HUD's size (see [interface.md](interface.md#layout-and-the-3d-scene)).
+
 ### 2026-12-20, documentation review
 - Updated contributor setup, testing, controls, installation and architecture to match the current game. Kept the original ten-city review as a record of that stage and linked it to the current itinerary for city URLs.
 - Checked local Markdown links, all seven Node test files, all fifteen routes on four screen shapes, both Chromium rotation modes, and browser play-throughs of Copenhagen and Belgrade. The latest installed app behaviour still needs confirmation on a physical iPhone.

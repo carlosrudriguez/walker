@@ -1323,11 +1323,15 @@ kbd {
 @media (prefers-reduced-motion: no-preference) {
   #keepsake-art .miniature, #reward .miniature { animation: turntable 1.3s steps(24); }
 }
-#reward:not(:empty) {
+/* Always out of flow: an empty in-flow #reward adds a HUD grid row, and the
+   HUD resizing when the treat appears would rebuild the field. */
+#reward {
   position: absolute;
   top: 100%;
   left: 50%;
   transform: translateX(-50%);
+}
+#reward:not(:empty) {
   display: flex;
   align-items: center;
   gap: 10px;
