@@ -73,4 +73,4 @@ The Treats collection keeps the original `souvenirs` field and stores city IDs s
 ## Developer parameters
 
 - `?city=N` (1 to 15) starts straight in that city, ignoring locks.
-- `?debug` exposes `window.walker = { game, mode, save }` for tests. See [tooling.md](tooling.md) for recipes to force each screen.
+- `?debug` exposes `window.walker = { game, mode, stage, save }` for tests. See [tooling.md](tooling.md) for recipes to force each screen.

@@ -23,6 +23,19 @@ export const DEFAULT_ENV = {
   water: null, // colour of rivers and docks in the playing field
 };
 
+// A vehicle model's body in its own frame (x along travel, z across), measured
+// before it is placed. Ground decals (shadow, headlight pool, police flash) draw
+// with renderOrder 1 and are left out: a headlight pool reaches over a metre
+// ahead, and pick-ups would fall before the bumper reached them.
+function bodyBounds(obj) {
+  obj.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  obj.traverse((m) => {
+    if (m.isMesh && m.renderOrder !== 1) box.expandByObject(m);
+  });
+  return box;
+}
+
 const WALL_W = 96;
 const WALL_H = 24;
 const SKY_PX_W = 4096;
@@ -210,13 +223,15 @@ export class Stage {
       const copiesNeeded = Math.ceil((range[1] - range[0] + 5) / st.L) + 1;
       for (const v of st.vehicles) {
         const copies = [];
+        let box = null; // the model's bounds in its own frame, for knocking over pick-ups
         for (let i = 0; i < copiesNeeded; i++) {
           const obj = parts.createVehicle(v, game.city.theme, env);
+          if (!box) box = bodyBounds(obj);
           obj.visible = false;
           this.world.add(obj);
           copies.push(obj);
         }
-        this.traffic.push({ st, v, copies, range, deck: deckOf.get(st) || null });
+        this.traffic.push({ st, v, copies, range, deck: deckOf.get(st) || null, box });
       }
     }
 
@@ -227,6 +242,7 @@ export class Stage {
       return { spot, prop: sp };
     });
     this.items = new Map();
+    this._push = { x: 0, z: 0 };
     this.warnings = game.streams.filter((st) => st.express && st.row >= 0).map((st) => {
       const w = parts.createWarning();
       const h = game.half[st.row];
@@ -561,6 +577,33 @@ export class Stage {
     return this.toScreen(sceneX(x), y, z * this.view.d);
   }
 
+  // ---------- pick-ups knocked over by traffic ----------
+
+  // The direction of travel of a vehicle whose body touches the pick-up at
+  // `pos`, or null. Reads the vehicles as placed this frame and each model's
+  // bounds in its own frame (x along travel, z across), widened by the pick-up's
+  // radius. A vehicle up on a raised deck passes over without touching it.
+  pushAt(pos) {
+    const R = 0.22;
+    for (const { copies, box } of this.traffic) {
+      for (const obj of copies) {
+        if (!obj.visible) break; // the copies in use come first
+        if (obj.position.y > 0.6) continue;
+        const { tx, tz } = obj.userData;
+        const dx = pos.x - obj.position.x;
+        const dz = pos.z - obj.position.z;
+        const along = dx * tx + dz * tz;
+        const across = -dx * tz + dz * tx;
+        if (along < box.min.x - R || along > box.max.x + R) continue;
+        if (across < box.min.z - R || across > box.max.z + R) continue;
+        this._push.x = tx;
+        this._push.z = tz;
+        return this._push;
+      }
+    }
+    return null;
+  }
+
   // ---------- per frame ----------
 
   update(t, dt) {
@@ -584,6 +627,8 @@ export class Stage {
         obj.visible = true;
         obj.position.set(sceneX(x) - tz * st.lat, deck ? deckY(deck, z) : 0, z * d + tx * st.lat);
         obj.rotation.y = Math.atan2(-tz, tx);
+        obj.userData.tx = tx; // its heading, for pushAt()
+        obj.userData.tz = tz;
         if (obj.userData.update) obj.userData.update(t, st.speed);
       }
       for (; used < copies.length; used++) copies[used].visible = false;
@@ -605,7 +650,7 @@ export class Stage {
         this.items.delete(it);
         release(prop.object, inUse(this.scene));
       } else {
-        prop.update(t);
+        prop.update(t, dt, this.pushAt(prop.object.position));
       }
     }
 

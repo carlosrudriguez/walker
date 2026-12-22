@@ -964,5 +964,5 @@ if (params.has('city')) {
   const i = Math.max(1, Math.min(CITIES.length, parseInt(params.get('city'), 10) || 1)) - 1;
   startCity(i, 0);
 }
-if (params.has('debug')) window.walker = { get game() { return game; }, get mode() { return mode; }, save };
+if (params.has('debug')) window.walker = { get game() { return game; }, get mode() { return mode; }, get stage() { return stage; }, save };
 requestAnimationFrame(frame);

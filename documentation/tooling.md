@@ -84,7 +84,7 @@ await page.keyboard.press('Enter');
 await page.waitForFunction(() => window.walker.mode === 'play');
 ```
 
-Use `window.walker` (`{ game, mode, save }`) to reach a specific screen.
+Use `window.walker` (`{ game, mode, stage, save }`) to reach a specific screen. `stage` is the 3D stage, for checking what is drawn (for example a pick-up's pose in `walker.stage.items`).
 
 ```js
 // pause

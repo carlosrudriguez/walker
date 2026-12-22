@@ -2,7 +2,8 @@
 //
 // Contracts:
 //   createSpot(city)  -> { object, update(t, taken) }   photo spot, origin at the cell centre on the ground
-//   createItem(kind, city) -> { object, update(t) }     kind: 'souvenir' | 'heart'
+//   createItem(kind, city) -> { object, update(t, dt, push) }  kind: 'souvenir' | 'heart';
+//                              push: a touching vehicle's direction { x, z } or null
 //   createWarning()   -> { object, update(t, strength) } roadside warning for an express lane, strength 0..1
 //
 // Each prop is at most four draw calls: a decal on the ground, one or two
@@ -66,6 +67,87 @@ const shineU = { value: 9 };
 function setShine(t) {
   const c = (t % 2.4) / 0.62;
   shineU.value = c < 1 ? -0.95 + 1.9 * c : 9;
+}
+
+// A vehicle that reaches a coin or heart knocks it flat on the road in its
+// direction of travel. It stays down while anything covers it, then springs
+// back upright with a wobble. `push` is the touching vehicle's unit direction
+// { x, z } in scene space, or null. It runs on dt, so it holds still whenever
+// the game is frozen. Returns apply(dt, push), called after the item has
+// posed itself for the frame.
+const KNOCK = { fall: 0.2, wait: 0.12, rise: 0.9, slide: 0.14, floor: 0.05 };
+function knockDown(float, spinner, star) {
+  const restX = float.rotation.x;
+  float.rotation.order = 'YXZ'; // turn to face the push first, then tip over
+  let state = 'up';
+  let k = 0; // seconds in the current state
+  let clear = 0; // seconds since nothing covered it
+  let a = 0; // 0 upright .. 1 flat; below 0 while it wobbles past upright
+  let from = 0;
+  let yaw = 0; // the push it is falling or lying along
+  let shownYaw = 0; // the turn actually shown this frame
+  let shownHop = 0;
+  let fromYaw = 0;
+  let fromHop = 0;
+  return (dt, push) => {
+    k += dt;
+    if (push && (state === 'up' || state === 'rising')) {
+      // a second knock mid-wobble starts from the pose it shows, so it never
+      // snaps: the lean, the turn (by the shorter way round) and the hop
+      state = 'falling';
+      k = 0;
+      from = a;
+      fromYaw = shownYaw;
+      fromHop = shownHop;
+      yaw = Math.atan2(push.x, push.z);
+      yaw = fromYaw + Math.atan2(Math.sin(yaw - fromYaw), Math.cos(yaw - fromYaw));
+    }
+    if (state === 'flat') {
+      clear = push ? 0 : clear + dt;
+      if (clear > KNOCK.wait) {
+        state = 'rising';
+        k = 0;
+      }
+    }
+    let hop = 0;
+    let turn = yaw;
+    if (state === 'falling') {
+      const f = Math.min(1, k / KNOCK.fall);
+      a = from + (1 - from) * f * f; // gravity: slow start, fast finish
+      turn = fromYaw + (yaw - fromYaw) * ease(f);
+      hop = fromHop * (1 - f);
+      if (f >= 1) {
+        state = 'flat';
+        clear = 0;
+        yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); // same pose; unwinds the short way when it rises
+      }
+    } else if (state === 'flat') {
+      a = 1;
+    } else if (state === 'rising') {
+      const f = Math.min(1, k / KNOCK.rise);
+      a = Math.exp(-5 * f) * Math.cos(f * Math.PI * 3.5); // a damped spring
+      const air = Math.min(1, f / 0.35); // it turns back to face the player during the hop
+      hop = Math.sin(air * Math.PI) * 0.22;
+      turn = yaw * (1 - ease(air));
+      if (f >= 1) state = 'up';
+    }
+    shownYaw = turn;
+    shownHop = hop;
+    if (state === 'up') {
+      a = 0;
+      shownYaw = shownHop = 0;
+      float.rotation.set(restX, 0, 0);
+      float.position.x = float.position.z = 0;
+      return;
+    }
+    const down = clamp01(a);
+    float.rotation.set(restX + (Math.PI / 2 - restX) * a, turn, 0);
+    spinner.rotation.y *= 1 - down;
+    float.position.y += (KNOCK.floor - float.position.y) * down + hop;
+    float.position.x = Math.sin(turn) * KNOCK.slide * down;
+    float.position.z = Math.cos(turn) * KNOCK.slide * down;
+    star.material.opacity *= 1 - down;
+  };
 }
 
 // Lit toy material for the prop models: takes its colour from vertex colours
@@ -695,10 +777,11 @@ function createCoin() {
 
   const star = sparkle(0.24);
   object.add(star);
+  const knock = knockDown(tilt, coin, star);
 
   return {
     object,
-    update(t) {
+    update(t, dt = 0, push = null) {
       setShine(t);
       tilt.position.y = 0.4 + Math.sin(t * 3) * 0.05;
       // a lazy turn to and fro, and now and then a full flip
@@ -714,6 +797,7 @@ function createCoin() {
       star.position.set(Math.cos(a) * 0.19, tilt.position.y + Math.sin(a) * 0.17 + 0.03, 0.1);
       star.material.opacity = tw < 0.45 ? Math.sin((tw / 0.45) * Math.PI) : 0;
       star.material.rotation = t * 2;
+      knock(dt, push);
     },
   };
 }
@@ -765,10 +849,11 @@ function createHeart() {
 
   const star = sparkle(0.22);
   object.add(star);
+  const knock = knockDown(tilt, heart, star);
 
   return {
     object,
-    update(t) {
+    update(t, dt = 0, push = null) {
       setShine(t);
       // lub-dub
       const ph = (t * 1.25) % 1;
@@ -784,6 +869,7 @@ function createHeart() {
       const a = n * 2.1 + 0.6;
       star.position.set(Math.cos(a) * 0.17, tilt.position.y + Math.sin(a) * 0.15 + 0.03, 0.12);
       star.material.opacity = tw < 0.4 ? Math.sin((tw / 0.4) * Math.PI) : 0;
+      knock(dt, push);
     },
   };
 }

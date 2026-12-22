@@ -30,13 +30,14 @@ The pavement is 0.12 higher than the road; the stage interpolates `y` across a h
 
 ```js
 createSpot(city)        // { object, update(t, taken) }
-createItem(kind, city)  // { object, update(t) }      kind: 'souvenir' | 'heart'
+createItem(kind, city)  // { object, update(t, dt, push) }  kind: 'souvenir' | 'heart'; push: { x, z } or null
 createWarning()         // { object, update(t, strength) }   strength 0..1
 ```
 
 - **Photo spot**: a pulsing pad with a small tripod camera in the city's accent colour. Once taken it becomes a little easel holding a Polaroid-style snapshot with a green tick. Origin is the cell centre on the ground; the stage sets it at the height of that cell (Rome's spots stand on piazza paving in the middle of the field).
 - **Gold coin** (internal kind `souvenir`): a spinning gold coin with a milled rim, a raised star on the canvas texture and a shine that sweeps across it.
 - **Heart**: a glossy red heart, pulsing.
+- **Knocked over by traffic** (coins and hearts): `push` is the direction of travel of a vehicle touching the pick-up, or null. The stage works it out each frame (`stage.pushAt()`, from each vehicle model's body bounds, measured once in its own frame without its ground decals; a vehicle on a raised deck passes over). The pick-up turns to face the push and tips flat onto the road in 0.2 s, sliding 0.14 along it, with its spin and sparkle stopped. It stays down while anything covers it; 0.12 s after the last vehicle clears it hops up, turns back to face the player during the hop, and wobbles upright, 0.9 s in all. A second knock mid-wobble falls from the pose it shows (lean, turn and hop), turning the shorter way round. The knock-down runs on `dt`, so it holds while the game is paused; the idle bob, spin and sparkle keep running as before. The glow on the road never moves. No sound. Purely visual: collection and traffic are unchanged.
 - **Warning**: a striped post with a warning triangle and an amber beacon beside an express lane. Hidden at strength 0, faster and brighter towards 1.
 
 Textures, geometry and materials are cached per colour, so creating an item mid-game is cheap; the glow quad under coins and hearts is one shared geometry. When an item is collected or replaced, the stage frees whatever of it nothing else still uses.
