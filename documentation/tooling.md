@@ -54,7 +54,11 @@ Starts its own server on a free port, so several can run at once. It prints `PAG
 node dev/cover.mjs
 ```
 
-Renders `dev/cover.html` to `documentation/images/cover.jpg` (2560 × 1280, about 0.5 MB). The cover is composed only from art already in the repository: the skyline strips, the Holiday Snap icon, the first frame of each treat's spin strip, the passport seal and the self-hosted fonts. Run it again after changing any of those, or the cover's words, and look at the result before committing. At under 1 MB it can also be uploaded as the repository's social preview in GitHub's settings.
+Renders `dev/cover.html` to `documentation/images/cover.jpg` (2560 × 1280, about 0.5 MB). The cover is composed only from art already in the repository: the skyline strips (`dev/cover-<id>.webp`), the Holiday Snap icon, the first frame of each treat's spin strip, the passport seal and the self-hosted fonts. Run it again after changing any of those, or the cover's words, and look at the result before committing.
+
+The strips are captures of `dev/view.html?city=<id>&top=112` in a 2560 × 1600 window, cropped just above the hedges and saved 1536 pixels wide. Capture them again when one of those five skylines changes. The number after each file name in `cover.html` chooses which part of the strip the card shows.
+
+At under 1 MB the cover can also be uploaded as the repository's social preview in GitHub's settings.
 
 ## `dev/view.html`: the 3D viewer
 

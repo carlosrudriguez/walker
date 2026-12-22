@@ -61,7 +61,7 @@ Collected from the owner's requests so far. Treat these as the brief.
 - [x] All fifteen cities have the front view. The `front` switch and the old view are gone, and the helpers that were copied between cities are in `shared/` (2026-12-22).
 - [ ] Over the triangle budget of 270,000 in the running game: Rio (up to 317,000), Barcelona (281,000) and Rome (276,000), all most at 844 × 390.
 - [ ] Check the frame rate of all fifteen cities on a physical phone, held sideways too. Start with Lima (most draw calls) and Rio (most triangles).
-- [ ] Refresh the README cover when the new skylines are done. Its cards still show the old skylines (`dev/cover-*.webp`).
+- [x] README cover refreshed with the new skylines of the same five cities, captured from the 3D viewer (2026-12-22). `dev/cover.mjs` itself could not run without Playwright in the checkout; the page was rendered through the local Herd site with the same settings.
 
 ### City arrivals
 - [x] Keep each boarding pass on screen until the player taps anywhere or presses a key (2026-12-19).
