@@ -41,6 +41,14 @@ Collected from the owner's requests so far. Treat these as the brief.
 
 ## Open items
 
+### Front-facing 3D skylines (Linear PER-281)
+- [x] Rio rebuilt in 3D. The owner made it the standard for every skyline (2026-12-22). Not committed yet.
+- [ ] Geneve rebuilt in 3D from its picture (2026-12-22). Waiting for the owner's approval. Not committed yet.
+- [ ] Rebuild Berlin, Belgrade and Amsterdam in 3D from their pictures, to [the skyline standard](art-guide.md#the-skyline-standard), then remove the pictures, their old `build()` models and `cities/skyline.js`.
+- [ ] Give the other ten cities the front view, moving or resizing only what ends up hidden, and bring their detail up to the same standard. Once all fifteen have it, drop the `front` switch.
+- [ ] Check the frame rate of Rio and Geneve on a physical phone.
+- [ ] Refresh the README cover when the new skylines are done. Its Rio and Geneve cards still use the old pictures (`dev/cover-rio.webp`, `dev/cover-geneve.webp`).
+
 ### City arrivals
 - [x] Keep each boarding pass on screen until the player taps anywhere or presses a key (2026-12-19).
 
@@ -143,6 +151,9 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Decisions
 
+- **2026-12-22: Rio's skyline is the standard for all fifteen.** The owner: "This is the level of detail and care every single skyline should have." The working rules are in [the art guide](art-guide.md#the-skyline-standard).
+- **2026-12-22: one skyline per city, in real 3D, seen from the front.** The owner's decision (PER-281). All fifteen keep their present landmarks, layout and level of detail. The owner approves each city's in-game art before it goes in; improvements to each city come afterwards. The band leans back instead of using a second camera (two passes) or a lower main camera (lanes harder to read).
+
 - Show language names in their own language without country qualifiers. **Español** uses Mexican Spanish (`es-MX`) and **Português** uses Brazilian Portuguese (`pt-BR`).
 
 - Keep the language choice separate from progress so switching languages never rewrites a passport or changes a player’s score. Use English until the player explicitly chooses a language.
@@ -175,6 +186,23 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-22, Geneve skyline in 3D
+- Did: replaced Geneve's picture and its hidden backup model with one 3D skyline in `js/gfx/cities/geneve/`, following the picture's landmarks and layout. Moving parts: the Jet d'Eau, flags, boats and the flower clock's second hand. `lantern()` moved to `streets.js`, `grade()` to `rio/shapes.js`, and Rio's `water()` now takes its near edge and colours. The offline list is at version 25. Not committed, not yet approved.
+- Verified: in Chromium on the local Herd site, Geneve in the running game at 1280 × 800, 1920 × 1080, 2560 × 1080, 3440 × 1440, 820 × 1180, 844 × 390 and 390 × 844 with no page errors; close-ups beside the picture; repeated changes between Rio and Geneve (no leaked geometry or textures); Rio looks the same after the shared helpers moved; the README cover page loads. All 25 Node tests pass. `node tools/verify.mjs` passes. About 241,000 triangles in 128 draw calls at 1280 × 800, 205,000 on a portrait phone and up to 266,000 in 143 draw calls on phone landscape: inside the triangle budget, slightly over the draw call guideline on wide shapes. 8.3 ms a frame on the development Mac.
+- Signs and swans (2026-12-22, owner's request): three rooftop signs for invented watchmakers (`signs.js`) and a family of three white swans on the lake (`swans.js`). The owner approved the names Piéton, Patience & Fils and Zebrette; a web search showed that Zebrette is a Swatch model, so it became Zébrault, which awaits the owner's word. On an upright phone the Zébrault sign falls off the right edge. Checked again at the same seven sizes, and repeated changes between Rio and Geneve still leak nothing.
+- Watch out for: a device override left on in a test browser gives captures with the wrong field width. Use a new page for each round of captures.
+- Not verified: no physical phone; `tools/playthrough.mjs` and `dev/shot.mjs` (the `playwright` npm package is not installed in this checkout).
+
+### 2026-12-22, Rio skyline in 3D
+- Did: replaced Rio's flat picture and its hidden backup model with one 3D skyline, following the picture's composition. Added the per-city `front`, `wallZ` and `span` settings to the stage and moved the ground behind the far pavement from `ground.js` into the landmark band. Not committed.
+- Verified: in Chromium on the local Herd site, Rio in the running game at 1280 × 800, 1920 × 1080, 2560 × 1080, 390 × 844, 820 × 1180 and 844 × 390 with no page errors, a live resize from desktop to phone, and repeated changes between Rio and Paris (no leaked geometry). The other fourteen cities match captures from before the change, apart from the random rain in London and the dock water in Buenos Aires, which also differ between two captures of the same code. `node tools/verify.mjs` and all Node test files pass. Rio draws about 267,000 triangles in 144 draw calls at 1280 × 800 (101,000 triangles with the picture), at the top of the budget; 212,000 on a portrait phone, and up to about 305,000 on very wide shapes (2560 × 1080 and phone landscape), above it.
+- Detail pass (2026-12-22): the owner found the first version had lost detail against the picture. Rebuilt the Christ statue, cathedral, Arcos da Lapa and Bondinho from close-ups of the picture, and brought the colonial houses, towers, hillside houses, palms and street lamps closer to it. The arches and the cathedral's louvres carry small painted canvas textures. All six sizes above were captured again with no page errors.
+- Tram ride (2026-12-22, owner's notes): the aqueduct now passes behind the cathedral and ends there unseen. The Bondinho rides from behind the Santa Teresa houses (`TRACKSIDE` in `hills.js`) to behind the cathedral and back, turning its trolley pole while hidden. The overhead line runs at the pole's tip (`TROLLEY` in `tram.js`). Verified at the six sizes in the viewer: at both ends of the ride, showing or hiding the tram changes no pixels. Moving the aqueduct, the crown or those houses can break this, so check it again. Now about 269,000 triangles at 1280 × 800 and 310,000 on phone landscape.
+- Cable car (2026-12-22, owner's notes): both cabins now ride the whole line as a pair, one up and one down, and turn back out of sight behind Sugarloaf's summit and behind the hill at the far end. The stations kept their size. `shuttle()` in `skyline.js` times both the cabins and the tram, with a 2 second stop at each hidden end. Same pixel check at the same six sizes for the ends of `CABLE` in `hills.js`.
+- Niterói museum (2026-12-22, owner's request): a small 3D model of Niemeyer's museum on the far shore, between Santa Teresa and the island (`museum.js`). `paintBay()` leaves out the painted towers behind it. Rio now draws about 278,000 triangles in 145 draw calls at 1280 × 800, 220,000 on a portrait phone and up to 318,000 on phone landscape: slightly over the budget on desktop, so trim before adding more.
+- Not verified: no physical phone; `tools/playthrough.mjs` and `dev/shot.mjs` (the `playwright` npm package is not installed in this checkout).
+- Watch out for: Herd and the browser cache old modules between edits. Turn the cache off when comparing captures.
 
 ### 2026-12-21, pick-ups knocked over by traffic
 - Did: vehicles used to drive straight through coins and hearts. Now a vehicle touching a pick-up knocks it flat in its direction of travel; it stays down while covered and springs back upright with a wobble (owner chose this over a hop and an X-ray outline after seeing demos). `props.js` owns the animation (`update(t, dt, push)`); `stage.js` finds the touching vehicle (`pushAt()`). Debug mode now also exposes `walker.stage`.

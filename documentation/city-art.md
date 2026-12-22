@@ -8,16 +8,39 @@ One file per city holds everything that makes it that city: light and weather, t
 
 ## Illustrated skylines
 
-Geneve, Amsterdam, Berlin, Belgrade and Rio use the approved skyline artwork in `assets/skylines/<id>.webp`. Each strip is 1536 pixels wide and ends before the playable kerb. Keep cameras, hedges, pickups, vehicles and the walker out of these textures. They all belong to the 3D field.
+Amsterdam, Berlin and Belgrade use the approved skyline artwork in `assets/skylines/<id>.webp`. Each strip is 1536 pixels wide and ends before the playable kerb. Keep cameras, hedges, pickups, vehicles and the walker out of these textures. They all belong to the 3D field.
 
-`skyline.js` aligns the illustration to the far kerb, extends the sky above it and limits horizontal cropping on phones. The added mist in Geneve, Berlin lights and moving yellow Bondinho in Rio are separate scene objects. The normal camera uses the illustrations. Alternative camera angles and missing artwork use the procedural landmark models. Compare the gameplay camera at 1280 × 800 and 390 × 844 using separate page loads so that the field is built for each width.
+`skyline.js` aligns the illustration to the far kerb, extends the sky above it and limits horizontal cropping on phones. Berlin's lights are separate scene objects. The normal camera uses the illustrations. Alternative camera angles and missing artwork use the procedural landmark models. Compare the gameplay camera at 1280 × 800 and 390 × 844 using separate page loads so that the field is built for each width.
+
+## Front-facing 3D skylines
+
+The owner wants one skyline per city, in real 3D, seen from the front (Linear PER-281). Cities move over one at a time, each approved in the running game first. Rio is the first, and the reference for the rest: follow [the skyline standard](art-guide.md#the-skyline-standard).
+
+A city opts in on its default export:
+
+- `front: true` leans the whole landmark band back 30° about the far kerb, so the camera sees it from 17° above the horizon. The road, camera and rules do not change.
+- `wallZ` moves the sky wall further back (Rio and Geneve use -20 instead of -7.5) for a deeper scene.
+- `span` is the width in units that must stay on screen. On narrower screens the band shrinks as one piece to fit it.
+
+Rio's skyline lives in `js/gfx/cities/rio/`: `skyline.js` holds the composition and animation, `buildings.js` the street fronts, `lapa.js` the aqueduct, `tram.js` the Bondinho, `cathedral.js` the cathedral, `redeemer.js` the Christ statue, `hills.js` the high ground and cable car, `bay.js` the water and painted far shore, `museum.js` Niterói's museum across the bay, `plants.js` the planting and `shapes.js` the sculpting helpers. Its coordinates start at the pavement (`y = 0`). The leaning band faces the sun squarely, which bleaches colours, so `grade()` in `shapes.js` deepens every vertex colour once after baking.
+
+Geneve's skyline lives in `js/gfx/cities/geneve/`: `skyline.js` holds the composition and animation, `hotels.js` the hotel blocks and corner towers, `signs.js` the watchmakers' rooftop signs, `cathedral.js` Saint-Pierre, `garden.js` the lime trees and the flower clock, `harbour.js` the basin, quays and yachts, `lake.js` the Jet d'Eau and the painted Alps, `swans.js` the swan family. Points to keep:
+
+- Saint-Pierre stands on a terrace (`HILL` in `skyline.js`) so that its portal clears the garden's balustrade.
+- The ground plane is opaque, so the harbour water lies at pavement level and the quays rise around it.
+- The jet is two veils and a rising core: transparent sheets whose streak textures scroll under fixed masks, with 150 drops along the crest.
+- The three watch signs are invented houses: Piéton, Patience & Fils and Zébrault. Never use a real brand, or a mark that resembles one, and search for a new name before using it ("Zebrette" turned out to be a Swatch model).
+- The swans follow `COURSE` in `swans.js` in line, cygnet in the middle, on the open water between the mole and the jet.
+- The orange second hand of the flower clock ticks; the cream hands keep the 10:10 of the picture.
+
+Geneve borrows the sculpting helpers, `grade()`, the water, clouds and sailing boat from `rio/shapes.js` and `rio/bay.js`. `lantern()` is in `streets.js`.
 
 ## The fifteen cities
 
 | File | Mood (`night` / `wet` / `rain`) | Landmark band | In the field (`feature`, `field`) |
 | --- | --- | --- | --- |
 | `copenhagen.js` | Crisp morning (0 / 0 / 0) | Marble Church dome, Christiansborg, City Hall, Rosenborg, Church of Our Saviour, Tivoli (Nimb, Pagoda, turning Star Flyer, roller coaster with a moving train), Amalienborg, the Opera, the Black Diamond, Børsen, Round Tower, a short Nyhavn, the Little Mermaid, wind turbines | Chalk drawings, leaves, green cycle-lane lights; parked bikes and lamps on hedge cells |
-| `geneve.js` | Alpine daylight (0 / 0 / 0) | Jet d’Eau, flower clock and lakeside roofs | Tram tracks |
+| `geneve.js` | Alpine daylight (0 / 0 / 0) | Grand hotels with corner domes and invented watch signs on their roofs, Saint-Pierre Cathedral, the flower clock (moving second hand), the harbour with yachts, the Jet d’Eau (moving), Lake Geneva with sailing boats and a family of swans (moving), the Alps | Tram tracks |
 | `paris.js` | Golden hour (0.15 / 0 / 0) | Louvre and its pyramid, Arc de Triomphe, Eiffel Tower, Notre-Dame, Sacré-Cœur, Moulin Rouge (turning sails), Haussmann blocks with corner domes | Pont Alexandre III, Pont Neuf, Pont des Arts; boats and houseboats on the Seine |
 | `amsterdam.js` | Warm daylight (0 / 0 / 0) | Gabled houses, Westerkerk and tulips | Two canals, five bridges and boats |
 | `london.js` | Drizzly afternoon (0.3 / 0.85 / 0.5) | Palace of Westminster and Elizabeth Tower (honey limestone), Westminster Abbey, London Eye (turning), St Paul's, Buckingham Palace, Trafalgar Square, Tower of London, the City with the Shard and the Gherkin, terraces, pubs, a Tube station | Tower Bridge (towers fade while the walker crosses), Westminster and Millennium bridges; clippers, tug and barges, HMS Belfast; LOOK RIGHT paint; Abbey Road NW8 sign |
@@ -28,7 +51,7 @@ Geneve, Amsterdam, Berlin, Belgrade and Rio use the approved skyline artwork in 
 | `belgrade.js` | Sunset (0 / 0 / 0) | Fortress, Saint Sava and Genex Tower | Green steel trusses over timber decks, stone end posts and river barges |
 | `rome.js` | Golden dusk (0.2 / 0 / 0) | Colosseum, St Peter's, the Vittoriano, Castel Sant'Angelo, Trajan's Column, umbrella pines | Palazzo rooftops over the whole labyrinth (`plain: { palazzo: false, fountain: false }`); the Trevi Fountain, Spanish Steps, Four Rivers fountain and Pantheon in their piazzas |
 | `tbilisi.js` | Blue hour (0.75 / 0 / 0) | Narikala, Kartlis Deda, Bridge of Peace, Sameba, Freedom Square and St George, Rustaveli with the Opera and Parliament, the sulphur baths, the leaning clock tower, Metekhi, Rike Park's tubes, cable car (moving); Mtatsminda on the sky wall | Lamp-light pools, leaves, painted crosses; lamps on hedge cells |
-| `rio.js` | Tropical daylight (0 / 0 / 0) | Corcovado, Sugarloaf cable cars, the Bondinho on the Arcos da Lapa behind the cathedral | Wave mosaics, planted islands and a stone crossing, with palms, parasols and striped deckchairs at the surf |
+| `rio.js` | Tropical daylight (0 / 0 / 0) | Christ the Redeemer on Corcovado, the Santa Teresa hillside, the Arcos da Lapa with the moving Bondinho, the Metropolitan Cathedral, Sugarloaf and Morro da Urca with moving cable cars, Guanabara Bay with an island and sailing boats | Wave mosaics, planted islands and a stone crossing, with palms, parasols and striped deckchairs at the surf |
 | `santiago.js` | Clear winter morning (0 / 0.15 / 0) | Gran Torre Costanera and its mall, the Sanhattan towers, La Moneda and its flag, Plaza de Armas and the Cathedral, Santa Lucía, the GAM, Cerro San Cristóbal with the Virgin and cable car, the Andes | Localised warning at the two-way cycle track, puddles |
 | `lima.js` | Misty evening (0.6 / 0.4 / 0) | Barranco (Bajada de los Baños, Puente de los Suspiros, La Ermita, painted casonas, the library park), the Miraflores cliffs with lighthouse, paragliders and Parque del Amor; the Cathedral and Archbishop's Palace small in the haze; Cerro San Cristóbal | The Puente de la Paz (celeste tube truss, red two-way cycle track, glass strip); sodium light pools, puddles and localised bus stop markings |
 
@@ -38,7 +61,7 @@ The `walkThrough` helper in `streets.js` fades individual trusses, shelters and 
 
 ## How the files are organised
 
-The ten procedural cities are long (about 2,100 to 3,200 lines); the five illustrated-skyline cities are short and build mostly from `streets.js` and `skyline.js`. The long files follow the same shape:
+The ten procedural cities are long (about 2,100 to 3,200 lines); the three illustrated-skyline cities are short and build mostly from `streets.js` and `skyline.js`. Rio and Geneve are split into small files in their own folders. The long files follow the same shape:
 
 1. A header comment describing the scene.
 2. Local helpers and texture painters.
@@ -60,6 +83,7 @@ Then look at the image and judge it against the art guide. More viewer options a
 
 Rules that matter most:
 
+- Every skyline meets [the skyline standard](art-guide.md#the-skyline-standard) set by Rio.
 - Nothing may hide the playing field (limits in the art guide).
 - Stay within the performance budget; measure with `stage.renderer.info`.
 - Keep the file valid at every save if others are working at the same time.

@@ -227,13 +227,14 @@ html, body { width: 1280px; height: 640px; overflow: hidden; background: var(--i
 </div>
 
 <script>
+// Rio and Geneve are 3D in the game; their cards keep the pictures beside this file.
 // Postcards: [city label, skyline file, horizontal focus %, left, top, rotation]
 const cards = [
-  ['BERLIN',    'berlin',    50, 4,   56, -8],
-  ['RIO',       'rio',       84, 318, 50,  7, 'right'],
-  ['GENEVE',    'geneve',    72, 0,  300, -4],
-  ['AMSTERDAM', 'amsterdam', 46, 322, 296,  5, 'right'],
-  ['BELGRADE',  'belgrade',  50, 164, 22,  -2],
+  ['BERLIN',    '../assets/skylines/berlin',    50, 4,   56, -8],
+  ['RIO',       'cover-rio',       84, 318, 50,  7, 'right'],
+  ['GENEVE',    'cover-geneve', 72, 0,  300, -4],
+  ['AMSTERDAM', '../assets/skylines/amsterdam', 46, 322, 296,  5, 'right'],
+  ['BELGRADE',  '../assets/skylines/belgrade',  50, 164, 22,  -2],
 ];
 const album = document.getElementById('album');
 // Draw the back card first so the others overlap it.
@@ -241,7 +242,7 @@ for (const [name, file, focus, x, y, r, side] of [cards[4], cards[0], cards[1], 
   const card = document.createElement('div');
   card.className = side ? 'card right' : 'card';
   card.style.cssText = `left:${x}px;top:${y}px;transform:rotate(${r}deg)`;
-  card.innerHTML = `<div class="pic" style="background-image:url(../assets/skylines/${file}.webp);background-position:${focus}% 40%"></div><span class="name">${name}</span>`;
+  card.innerHTML = `<div class="pic" style="background-image:url(${file}.webp);background-position:${focus}% 40%"></div><span class="name">${name}</span>`;
   album.append(card);
 }
 const snap = document.createElement('div');

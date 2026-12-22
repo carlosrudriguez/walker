@@ -1971,14 +1971,6 @@ export function buildGround(game, env, view, skip = new Set(), plain = {}) {
     }
   }
 
-  // ---- ground beyond the far pavement, up to the sky wall ----
-  const far = new THREE.Mesh(
-    quad(XL - 20, XR + 20, FAR_Z - 2, 0, PAVE_H - 0.002),
-    new THREE.MeshStandardMaterial({ color: env.ground || th.plaza, roughness: 0.95 }),
-  );
-  far.receiveShadow = true;
-  group.add(far);
-
   // ---- materials and meshes ----
   const put = (batch, material, o = {}) => {
     if (!batch.p.length) return null;

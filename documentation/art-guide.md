@@ -1,6 +1,6 @@
 # Walker 3D art guide
 
-Walker renders the world with three.js (vendored in `vendor/`, imported as `three` through an import map). Five cities also use approved illustrated backdrops, described in [city-art.md](city-art.md). The fifteen treat models also have pre-rendered WebP strips for the interface. This guide is the contract every art module follows.
+Walker renders the world with three.js (vendored in `vendor/`, imported as `three` through an import map). Three cities also use approved illustrated backdrops, and Rio and Geneve have front-facing 3D skylines; both are described in [city-art.md](city-art.md). The fifteen treat models also have pre-rendered WebP strips for the interface. This guide is the contract every art module follows.
 
 Related pages: [city-art.md](city-art.md) (the fifteen cities), [vehicles.md](vehicles.md), [walker-and-props.md](walker-and-props.md), [rendering.md](rendering.md) (how the stage uses these modules) and [tooling.md](tooling.md) (the viewer and screenshot script).
 
@@ -17,6 +17,31 @@ Quality rules:
 - **Depth.** Layer the scene: tall hero landmarks in front, filler buildings behind and between, trees and street furniture in front, painted hills or skyline on the backdrop.
 - **Life.** Something should move: a flag, a wheel, a cable car, birds, smoke, water shimmer, blinking lights.
 - **Light.** Each city has its own time of day and weather. Night-leaning cities need lit windows (`litChance`), glowing lamps (`mat: 'glow'`) and warm pools of light.
+
+## The skyline standard
+
+**Rio de Janeiro is the reference.** The owner's rule (2026-12-22): every skyline must have Rio's level of detail and care. It applies to all fifteen cities, whether you rebuild a skyline or add to one. Open Rio in the game (`?city=13`) before you start, and again before you call your own city done.
+
+### Before you model
+
+1. **Study references.** Use the city's present skyline and photographs of the real places. The front-view rebuild keeps the same landmarks, arrangement, street furniture and infrastructure. Improvements come afterwards, when the owner asks for them.
+2. **List what makes each landmark itself**, then model every item on the list. For Rio's cathedral: ribs that sweep down without a kink, gridded louvres between them, the window ring under a flared crown, the sunken roof with its cross, the doorway, the steps. A correct outline with blank surfaces is not finished.
+
+### While you model
+
+3. **Lose no detail.** If the present art shows it, the 3D version shows it: folds in a robe, passengers in a tram, balconies, medallions, stairways, lamp posts.
+4. **Give the whole skyline the same care.** Ordinary houses, towers, trees, rock and the far shore are held to the same standard as the landmarks.
+5. **Make it look like a real place.** Things pass behind one another, never into one another. Nothing floats. A bridge, cable or track that leaves the view ends out of sight, behind something. Cables meet what they carry.
+6. **Make movement make sense.** Vehicles travel a whole route and turn back where the player cannot see them, with a short stop (Rio uses 2 seconds). They never reverse in plain view. Paired cable cars counterbalance each other. Rio's `shuttle()` in `rio/skyline.js` does this.
+7. **Respect distance.** Far landmarks are small, slightly hazy and joined to their land, with a clear background behind their outline. Simplify them, but keep the features that identify them.
+
+### Before you show it
+
+8. **Compare close up.** Put each landmark beside its reference at the same magnification and fix the differences. Repeat until what remains is a choice, not an omission.
+9. **Check it at real size**, in the running game, at 1280 × 800, 1920 × 1080, 2560 × 1080, 820 × 1180, 844 × 390 and 390 × 844. The main landmarks must be recognisable on the upright phone.
+10. **Prove that hidden things are hidden.** At each end of a route, render the scene with the vehicle shown and then not shown. No pixel may differ, at any of those sizes.
+11. **Measure the cost** against the [budget](#performance-budget). Trim what nobody can see before touching a landmark.
+12. **Get the owner's approval, one city at a time.** Show desktop and phone captures from the running game, with close-ups beside the references. Say what you changed, what you added on your own initiative and what you did not test. Do not start the next city until this one is approved.
 
 ## Coordinates and scale
 
@@ -167,7 +192,7 @@ Read `js/gfx/kit.js` in full before you start; it is short. In brief:
 ## Performance budget
 
 - Use the baker for almost everything. A city should add at most about 25 draw calls: a few baked meshes, up to about 8 textured meshes or materials, and a handful of animated groups.
-- Keep a city under about 120,000 triangles. Prefer 8 to 16 segments on cylinders and domes.
+- Keep a city's own art light: about 120,000 triangles for the older cities. A rebuilt front-facing skyline may use more, as long as the whole scene, traffic included, stays within the limits in [rendering.md](rendering.md). Rio is slightly over them on desktop and wide screens; do not treat that as the new limit. Prefer 8 to 16 segments on cylinders and domes.
 - Canvas textures: 512 px or smaller unless a hero needs more. Reuse textures across buildings.
 - No per-frame allocation in `update`.
 

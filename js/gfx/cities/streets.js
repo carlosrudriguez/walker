@@ -302,3 +302,15 @@ export function tracks({ game, bake: b, field }) {
     box(b, '#fff1a9', 6.5, 0.025, z + side * (field.d / 2 - 0.05), 60, 0.01, 0.055);
   }
 }
+
+// Cast-iron lamp post with a square lantern.
+export function lantern(b, x, z) {
+  const iron = '#30343a';
+  b.add(G.cyl(0.045, 0.06, 0.1, 8, { base: true }), iron, { at: [x, 0, z] });
+  b.add(G.cyl(0.018, 0.028, 0.78, 8, { base: true }), iron, { at: [x, 0, z] });
+  b.add(G.box(0.13, 0.025, 0.13), iron, { at: [x, 0.785, z] });
+  b.add(G.box(0.1, 0.14, 0.1), '#ffe9b8', { at: [x, 0.865, z], mat: 'glow' });
+  for (const s of [-1, 1]) for (const r of [-1, 1]) b.add(G.box(0.014, 0.15, 0.014), iron, { at: [x + s * 0.052, 0.865, z + r * 0.052] });
+  b.add(G.pyramid(0.17, 0.08), iron, { at: [x, 0.94, z] });
+  b.add(G.sphere(0.018, 6, 5), iron, { at: [x, 1.03, z] });
+}

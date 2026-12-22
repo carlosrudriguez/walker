@@ -62,7 +62,7 @@ Everything lives in [`documentation/`](documentation/).
 | [levels.md](documentation/levels.md) | The fifteen cities as levels, how difficulty rises, how to tune and verify |
 | [controls.md](documentation/controls.md) | Keyboard, continuous drag, City Star taps and installed app controls |
 | [interface.md](documentation/interface.md) | Title, city picker, HUD, arrival card, result screens, fonts, layout |
-| [art-guide.md](documentation/art-guide.md) | The look, scale, what the camera sees, the city art contract, the modelling toolkit, performance budget |
+| [art-guide.md](documentation/art-guide.md) | The look, **the skyline standard every city must meet**, scale, what the camera sees, the city art contract, the modelling toolkit, performance budget |
 
 ### Modules
 
@@ -92,6 +92,7 @@ Everything lives in [`documentation/`](documentation/).
 2. **Traffic stays deterministic.** It is what makes the levels provably beatable.
 3. **No build step, no runtime dependencies on other sites.** Third-party code is vendored; fonts are self-hosted; art and sound are generated in code.
 4. **Look at what you make.** For anything visual, take screenshots at desktop and phone sizes and judge them honestly before calling it done. The owner's bar for graphics is high.
+   **Every skyline must match Rio's level of detail and care.** Follow [the skyline standard](documentation/art-guide.md#the-skyline-standard) for any skyline work.
 5. **Nothing may hide the road.** The player must always see every lane, every vehicle and the walker.
 6. **Respect the contracts**: the art module contract, the vehicle, walker and prop factories, and the element ids `main.js` relies on. They are documented on the pages above.
 7. **Stay inside the performance budget** in [art-guide.md](documentation/art-guide.md) and [rendering.md](documentation/rendering.md).
@@ -105,6 +106,7 @@ Everything lives in [`documentation/`](documentation/).
 - [ ] `node tools/playthrough.mjs 1,10` passes (if you touched `main.js`, `world.js` or the stage).
 - [ ] No `PAGE ERROR` or console errors in `dev/shot.mjs` output for what you changed.
 - [ ] You looked at screenshots at 1280×800 and at a phone size.
+- [ ] Skyline work meets [the skyline standard](documentation/art-guide.md#the-skyline-standard) and the owner has approved it from captures of the running game.
 - [ ] The relevant page in `documentation/` is updated if behaviour or a contract changed.
 - [ ] You left a dated note in [COLLABORATION.md](documentation/COLLABORATION.md) and updated its open items.
 

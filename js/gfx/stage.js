@@ -4,7 +4,7 @@
 
 import { language } from '../i18n.js';
 import { THREE, MAT, Bake, canvasTex } from './kit.js';
-import { buildGround, cellTop, deckY, FAR_Z, sceneX, pruneTextures } from './ground.js';
+import { buildGround, cellTop, deckY, FAR_Z, PAVE_H, sceneX, pruneTextures } from './ground.js';
 import * as fallback from './fallback.js';
 import { CITY_GFX } from './cities/index.js';
 import { CENTER, MIN_HALF, streamOffset, vehiclePose, expressWarning } from '../world.js';
@@ -42,6 +42,9 @@ const SKY_PX_W = 4096;
 const SKY_PX_H = 1024;
 const CAM_PITCH = (47 * Math.PI) / 180;
 const CAM_FOV = 30;
+// The landmark band of a `front` city leans back by this much about the far
+// kerb, so the camera sees it from 17° above the horizon instead of 47°.
+const FRONT_TILT = (30 * Math.PI) / 180;
 // The camera always keeps this point (a landmark top) on screen.
 export const TOP_Y = 5.4;
 export const TOP_Z = -2.6;
@@ -336,8 +339,18 @@ export class Stage {
       new THREE.PlaneGeometry(WALL_W, WALL_H),
       new THREE.MeshBasicMaterial({ map: skyTex, fog: false, toneMapped: false }),
     );
-    wall.position.set(CX, WALL_H / 2, FAR_Z);
+    const wallZ = gfx.wallZ || FAR_Z;
+    wall.position.set(CX, WALL_H / 2, wallZ);
     this.band.add(wall);
+    // the ground from the far pavement to the wall
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(WALL_W * 1.5, 2 - wallZ),
+      new THREE.MeshStandardMaterial({ color: env.ground || game.city.theme.plaza, roughness: 0.95 }),
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.set(CX, PAVE_H - 0.002, wallZ / 2 - 1);
+    ground.receiveShadow = true;
+    this.band.add(ground);
 
     this.hemi.color.set(env.hemi.sky);
     this.hemi.groundColor.set(env.hemi.ground);
@@ -515,6 +528,7 @@ export class Stage {
       cam.lookAt(...o.look);
       cam.updateMatrixWorld();
       this.camBase.copy(cam.position);
+      this.frameBand(1);
       this.span = { x0: CX - 34, x1: CX + 34, z0: FAR_Z, z1: view.R * view.d + 4 };
       this.fitShadow();
       return;
@@ -524,6 +538,10 @@ export class Stage {
     this.dist = dist;
     this.anchor(dist, zNear);
     this.camBase.copy(cam.position);
+    // A city that names its `span` is scaled down as one piece on narrow screens,
+    // so that its landmarks stay in the picture.
+    const span = this.gfx?.span;
+    this.frameBand(span ? Math.min(1, (2 * this.halfWidthAt(0)) / span) : 1);
     this.cityPart?.fit?.(cam, this.width, this.height, this.insets.top);
     const fog = this.env.fog;
     this.scene.fog = new THREE.Fog(fog.color, dist * (1.25 - fog.amount * 0.5), dist * (4.2 - fog.amount * 2.6));
@@ -531,6 +549,16 @@ export class Stage {
     const hw = this.halfWidthAt(FAR_Z) + 3;
     this.span = { x0: CX - hw, x1: CX + hw, z0: FAR_Z, z1: zNear + 2 };
     this.fitShadow();
+  }
+
+  // Lean and scale the landmark band about the middle of the far kerb.
+  frameBand(scale) {
+    const band = this.band;
+    band.rotation.x = this.gfx?.front ? -FRONT_TILT : 0;
+    band.scale.setScalar(scale);
+    const pivot = this._v.set(CX, PAVE_H, 0);
+    band.position.copy(pivot).sub(pivot.multiplyScalar(scale).applyEuler(band.rotation));
+    band.updateMatrixWorld(true);
   }
 
   // Fit the sun's shadow box round what is on screen.
@@ -546,7 +574,9 @@ export class Stage {
     const { x0, x1, z0, z1 } = this.span;
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
     for (const x of [x0, x1]) for (const y of [0, 7]) for (const z of [z0, z1]) {
-      const p = this._v.set(x, y, z).applyMatrix4(inv);
+      const p = this._v.set(x, y, z);
+      if (z === z0) p.applyMatrix4(this.band.matrixWorld);
+      p.applyMatrix4(inv);
       minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
       minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
       minZ = Math.min(minZ, p.z); maxZ = Math.max(maxZ, p.z);
