@@ -3,10 +3,11 @@
  * stations with their red fins, a pylon with a red lamp, two cables and a pair of
  * red cabins. The cabins run on their own cable, one up and one down, hang from
  * it by a jointed arm, and rest and turn back inside the halls, out of sight.
- * shuttle() also times the funicular. Uses kit.js.
+ * Uses kit.js and ../shared/shuttle.js.
  */
 import { THREE, Bake, G } from '../../kit.js';
 import { sweep } from '../shared/shapes.js';
+import { shuttle } from '../shared/shuttle.js';
 import { wall } from './shapes.js';
 
 // Where the cables end inside the two halls, and where they cross the pylon.
@@ -24,14 +25,6 @@ export function cable(k, s) {
   const [[a, b, sag], u] = k < SPLIT ? [SPANS[0], k / SPLIT] : [SPANS[1], (k - SPLIT) / (1 - SPLIT)];
   const [x, y, z] = a.map((v, i) => v + (b[i] - v) * u);
   return [x + s * across.x, y - sag * 4 * u * (1 - u), z + s * across.z];
-}
-
-// There and back with a rest at each end; it speeds up and slows down out of sight.
-export function shuttle(t, ride, wait) {
-  const leg = Math.floor(t / (ride + wait)),
-    u = Math.min(1, (t - leg * (ride + wait)) / ride),
-    at = 0.5 + 0.62 * Math.sin((2 * u - 1) * Math.asin(0.5 / 0.62));
-  return leg % 2 ? 1 - at : at;
 }
 
 // A hall of frosted glass; the cabins come in from the side `open` (1 is +x).
@@ -99,7 +92,7 @@ export function cabins() {
   return {
     mesh,
     update(t) {
-      const k = shuttle(t + 11, RIDE, WAIT);
+      const k = shuttle(t + 11, RIDE, WAIT).at;
       [[-1, k], [1, 1 - k]].forEach(([s, at], i) => {
         spot.position.set(...cable(at, s));
         spot.rotation.z = 0.025 * Math.sin(t * 1.3 + s) * Math.sin(Math.PI * at);

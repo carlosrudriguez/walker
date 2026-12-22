@@ -12,7 +12,6 @@ import { puenteMujer } from './buenosaires/mujer.js';
 import { buildSkyline } from './buenosaires/skyline.js';
 
 export default {
-  front: true,
   wallZ: SHORE_Z,
   span: 23.5,
   env: {

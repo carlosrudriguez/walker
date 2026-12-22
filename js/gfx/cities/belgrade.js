@@ -52,7 +52,6 @@ function savaBridge(f, bounds, ctx) {
 }
 
 export default {
-  front: true,
   wallZ: SHORE_Z,
   span: 32,
   env: {

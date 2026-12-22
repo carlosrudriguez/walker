@@ -11,7 +11,6 @@ import { paintDusk } from './lima/horizon.js';
 import { buildSkyline } from './lima/skyline.js';
 
 export default {
-  front: true,
   wallZ: SHORE_Z,
   span: 20,
   localisedSigns: true,

@@ -20,7 +20,7 @@ Quality rules:
 
 ## The skyline standard
 
-**Rio de Janeiro, Geneve, Berlin, Belgrade and Amsterdam are the reference.** The owner approved all five and made their level of detail and their perspective the standard for the other ten (2026-12-22). It applies whether you rebuild a skyline or add to one. Open the reference cities in the game before you start, and again before you call your own city done.
+**Rio de Janeiro, Geneve, Berlin, Belgrade and Amsterdam are the reference.** The owner approved all five and made their level of detail and their perspective the standard (2026-12-22). The other ten were then rebuilt to it, and the owner approved each one. The standard applies whether you change a skyline or build a new one. Open the reference cities in the game before you start, and again before you call your own city done.
 
 | Look at | For |
 | --- | --- |
@@ -43,7 +43,7 @@ Two rules hold for every skyline: **one version per city**, with no picture or b
 4. **Lose no detail.** If the present art shows it, the new version shows it: folds in a robe, passengers in a tram, balconies, medallions, stairways, lamp posts.
 5. **Give the whole skyline the same care.** Ordinary houses, statues, trees, rock, water and the far shore are held to the same standard as the landmarks. Use the [detail checklist](#detail-checklist).
 6. **Make it look like a real place.** Things pass behind one another, never into one another. Nothing floats. A bridge, cable or track that leaves the view ends out of sight, behind something. Cables meet what they carry.
-7. **Make movement make sense.** Vehicles travel a whole route and turn back where the player cannot see them, with a short stop (Rio uses 2 seconds). They never reverse in plain view. Paired cable cars counterbalance each other. Rio's `shuttle()` in `rio/skyline.js` does this.
+7. **Make movement make sense.** Vehicles travel a whole route and turn back where the player cannot see them, with a short stop (Rio uses 2 seconds). They never reverse in plain view. Paired cable cars counterbalance each other. `shuttle()` in `shared/shuttle.js` times this.
 8. **Respect distance.** Far landmarks are small, slightly hazy and joined to their land, with a clear background behind their outline. Simplify them, but keep the features that identify them.
 9. **No real brands.** Shop signs use generic words. Search the web for an invented name before you use it, and get the owner's approval for it.
 
@@ -57,7 +57,7 @@ Two rules hold for every skyline: **one version per city**, with no picture or b
 
 ### Detail checklist
 
-What the five approved cities have in common. Not every city needs every line, but a bare surface needs a reason.
+What the approved cities have in common. Not every city needs every line, but a bare surface needs a reason.
 
 - **Buildings**: a surface that reads as its material (brick courses, stone joints, tiles, copper seams); windows with frames, bars, sills and something behind the glass; doors with steps; a cornice; a modelled roof with ridges, dormers and chimneys; side walls finished wherever a gap shows them. Neighbours differ in height, colour, roof and dress.
 - **Statues**: anatomy and clothing you can name (shoulders, folds, hands, what they hold) and a pedestal with mouldings.
@@ -67,12 +67,12 @@ What the five approved cities have in common. Not every city needs every line, b
 - **Background**: far districts with recognisable roofs, windows and landmarks in the haze, never a plain silhouette. The sky has weather that suits the city.
 - **Movement**: at least one thing moves, such as a flag, a boat, a wheel or a light.
 
-### Rebuilding one of the ten
+### Building a city's skyline
 
 1. Create `js/gfx/cities/<id>/` and keep `<id>.js` as a short module: light, backdrop, field art and `build`. Every file stays under 400 lines, has one subject and starts with a header comment. `amsterdam/` is the clearest example. `skyline.js` holds only the composition.
 2. Leave the art of the playing field, its features and the rules as they are, unless the owner asks. Move that code into the folder if the city's file is over 400 lines.
-3. Set `front: true`, `wallZ: -20` and a `span`, then place the landmarks again for the front view.
-4. Delete the old landmark band in the same change, along with helpers that nothing uses any more.
+3. Set `wallZ: SHORE_Z` and a `span`, then place the landmarks for the front view.
+4. Delete whatever it replaces in the same change, along with helpers that nothing uses any more.
 5. List the new files in `sw.js` and raise its version once per release (see [installation.md](installation.md)).
 6. Describe the folder, and the points a later agent must not break, in [city-art.md](city-art.md).
 
@@ -92,7 +92,7 @@ What the five approved cities have in common. Not every city needs every line, b
 
 ### The front view
 
-Every city uses this view. `front: true` leans the landmark band back 30° about the far kerb, so the camera sees it from about 17° above the horizon instead of 47°. The camera and the field do not change. Model everything upright; the stage does the leaning.
+Every city uses this view. The stage leans the landmark band back 30° about the far kerb, so the camera sees it from about 17° above the horizon instead of 47°. The camera and the field do not change. Model everything upright; the stage does the leaning.
 
 Measured in the running game with `wallZ: -20` and `span: 20`. "Height" is the tallest thing that still clears the HUD on the centre line, in the band's own units:
 
@@ -110,26 +110,9 @@ What follows from it:
 - **Fronts matter most.** Walls, columns and gables are seen almost straight on; roofs are seen at a shallow angle. Tops that looked large from 47° nearly vanish.
 - **Things hide what stands behind them.** The sight line drops only about 0.15 units for each unit of depth, so a house 3 units tall hides anything lower than that for a long way back. Stagger heights: street furniture, then the row of buildings, then taller or raised landmarks, then hills and the far city. Leave a gap in front of a distant landmark, or stand it on a terrace.
 - **Plan for the phone.** Put the main landmarks within `x` -3 to 16, and check that both ends still look complete on wide screens, to about `x` -20 and 33 at the front and further out behind.
-- **The sky wall is coarse.** Paint sky, haze and mountains on it. Windows, trees and spires in the distance need their own painted panels or models (`belgrade/shore.js`, `amsterdam/horizon.js`).
+- **The sky wall is coarse.** Paint sky, haze and mountains on it. Windows, trees and spires in the distance need their own painted panels (`shared/far-city.js`) or models (`belgrade/shore.js`).
 - **The leaning band faces the sun squarely**, which bleaches and warms colours. `grade()` deepens them once after baking. Mix greys, copper and water bluer than they should look, and give black walls a neutral light end.
 - **The ground plane is opaque.** Water lies at pavement level, with its banks raised round it.
-
-### The old view
-
-These figures hold only for a city without `front`. Since 2026-12-22 there is none, so this section can go together with the switch in `stage.js`.
-
-The strip behind the far pavement: scene `z` from `-7.2` to `-0.5`, with a painted **sky wall** at `z = -7.5`. This is the only part of the screen that is not playable, and it is where the city's landmarks live.
-
-On a landscape screen the top of the picture cuts through the scene, so the visible height depends on depth:
-
-```
-max visible height at depth z  ≈  6.8 + 0.62 * z      (z is negative)
-z = -1.0 → 6.2      z = -2.6 → 5.2      z = -4.5 → 4.0      z = -7.0 → 2.5
-```
-
-So nothing in the band can be taller than about 5 units, and the limit falls with depth: about 4 at mid-depth, 2.5 at the back. But anything standing in the band also **hides the ground behind it for a distance of about its own height** (height / 1.07), so a tall hero at the very front blots out whatever stands behind. What works: low, wide things at the front (palaces, squares, gardens, quays), the tall heroes just behind them and clear of each other, and filler blocks at the back and sides. Wide desktop screens show `x` from about `-8` to `21` in the band; an upright phone only about `0.8` to `12.2`. Spread the heroes so that the most important ones sit within `x` 2 to 11 and all are on screen on a phone, and dress the whole width for desktops.
-
-On a phone held upright the band is taller (up to 36 % of the screen) and more of the sky wall shows. Nothing may look unfinished there.
 
 ### The playing field: nothing may hide the road
 
@@ -143,15 +126,14 @@ Everything below the band is where the game is played. The player must always se
 
 ## The city module contract
 
-Each city is a module, `js/gfx/cities/<id>.js`, with a default export. A rebuilt city keeps its models in a folder of the same name (see [Rebuilding one of the ten](#rebuilding-one-of-the-ten)).
+Each city is a module, `js/gfx/cities/<id>.js`, with a default export. It keeps its models in a folder of the same name (see [Building a city's skyline](#building-a-citys-skyline)).
 
 ```js
 import { THREE, Bake, G, MAT, PROPS, canvasTex, facadeTex, flag, mulberry } from '../kit.js';
 import { PAVE_H, WATER_H, DECK_H, deckY } from '../ground.js';
 
 export default {
-  // The front view, required for every rebuilt skyline.
-  front: true,   // lean the landmark band towards the camera
+  // The front view.
   wallZ: -20,    // depth of the sky wall (SHORE_Z in shared/front.js); -7.5 without it
   span: 20,      // units that must stay on screen; narrower screens shrink the band to fit
 
@@ -266,6 +248,8 @@ Read `js/gfx/kit.js` in full before you start; it is short. In brief:
 | `plants.js`, `trees.js`, `palms.js` | Limes, chestnuts, poplars, cypresses, shrubs, ivy, flower beds, grass; elms and round trees; palms, almond trees, wooded slopes |
 | `people.js` | `person()` for the middle distance, `citizen()` for streets close to the viewer |
 | `streets.js` | `box`, `drum`, `beam`, the street lamp, and bridges, boats and tram tracks for the field |
+| `far-city.js` | The painted far city: `farPanels()` for the two panels before the sky wall, `brush()` for colours that sink into the haze, `crowns()` for trees, `veil()` for mist. Each city paints its own houses and landmarks |
+| `shuttle.js` | `shuttle()`, the timing of anything that runs there and back and turns round out of sight |
 | `water.js`, `sky.js` | A sheet of open water with a sailing boat; clouds for the sky wall |
 
 Three rules keep the folder useful:
@@ -279,7 +263,7 @@ Order of assembly: add everything to one `Bake`, call `peel()` and then `build()
 ## Performance budget
 
 - Use the baker for almost everything. A city should add at most about 25 draw calls: a few baked meshes, up to about 8 textured meshes or materials, and a handful of animated groups.
-- Keep a city's own art light: about 120,000 triangles for the cities still in the old view. A rebuilt skyline may use more, as long as the whole scene, traffic included, stays within the limits in [rendering.md](rendering.md) at every size. Belgrade and Amsterdam stay under 270,000 triangles everywhere, with up to about 150 draw calls on wide screens. Rio goes over on very wide screens; do not treat that as the new limit. Prefer 8 to 16 segments on cylinders and domes.
+- Aim for at most 270,000 triangles for the whole scene, traffic included, and about 150 draw calls, at every size (see [rendering.md](rendering.md)). Rio, Barcelona and Rome go over the first on some screens, and Lima, México City, Santiago and others over the second; the open items in [COLLABORATION.md](COLLABORATION.md) give the figures. Do not treat them as the new limit. Prefer 8 to 16 segments on cylinders and domes.
 - Canvas textures: 512 px or smaller unless a hero needs more. Reuse textures across buildings.
 - No per-frame allocation in `update`.
 

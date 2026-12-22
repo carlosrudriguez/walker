@@ -7,7 +7,7 @@
  */
 import { THREE, Bake, G, mulberry } from '../../kit.js';
 import { hill, mix, sweep } from '../shared/shapes.js';
-import { shuttle } from './cablecar.js';
+import { shuttle } from '../shared/shuttle.js';
 import { block, window_ } from './shapes.js';
 
 const [X, Z, H] = [16.3, -18.1, 2.95];
@@ -129,7 +129,7 @@ export function rides() {
     meshes: [wheel, cars],
     update(t) {
       wheel.rotation.z = -t * 0.09;
-      const k = shuttle(t + 6, 22, 4);
+      const k = shuttle(t + 6, 22, 4).at;
       [k, 1 - k].forEach((at, i) => {
         const [x, y, z] = track(at);
         // the cars pass on the loop halfway

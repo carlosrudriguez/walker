@@ -42,7 +42,7 @@ const SKY_PX_W = 4096;
 const SKY_PX_H = 1024;
 const CAM_PITCH = (47 * Math.PI) / 180;
 const CAM_FOV = 30;
-// The landmark band of a `front` city leans back by this much about the far
+// The landmark band leans back by this much about the far
 // kerb, so the camera sees it from 17° above the horizon instead of 47°.
 const FRONT_TILT = (30 * Math.PI) / 180;
 // The camera always keeps this point (a landmark top) on screen.
@@ -552,7 +552,7 @@ export class Stage {
   // Lean and scale the landmark band about the middle of the far kerb.
   frameBand(scale) {
     const band = this.band;
-    band.rotation.x = this.gfx?.front ? -FRONT_TILT : 0;
+    band.rotation.x = -FRONT_TILT;
     band.scale.setScalar(scale);
     const pivot = this._v.set(CX, PAVE_H, 0);
     band.position.copy(pivot).sub(pivot.multiplyScalar(scale).applyEuler(band.rotation));

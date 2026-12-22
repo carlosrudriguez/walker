@@ -5,14 +5,13 @@
  * blocks fade into the haze round the dome of the Congreso, the lighthouse
  * tower of the Palacio Barolo and the stepped Kavanagh. Uses kit.js.
  */
-import { THREE, canvasTex, mulberry } from '../../kit.js';
+import { mulberry } from '../../kit.js';
 import { mix } from '../shared/shapes.js';
+import { brush, farPanels, veil } from '../shared/far-city.js';
 
 const LEFT = -31,
-  WIDTH = 75,
-  HIGH = 6.6,
-  FOOT = 1.05,
-  PX = 4096;
+  WIDTH = 75;
+const PAGE = { left: LEFT, width: WIDTH, high: 6.6, foot: 1.05, air: '#b8d6f0' };
 
 function cumulus(c, x, y, w, h, rand) {
   const puff = (px, py, r, tone, alpha) => {
@@ -60,29 +59,6 @@ export function paintSky(c, { w, h, sx, sy, unit }) {
     c.fillRect(x, y, l, 1 + rand() * 3);
   }
   for (const [x, y, u, v] of [[3.6, 5.0, 1.5, 0.75], [9.9, 4.9, 1.9, 1.0], [-7.6, 5.1, 2.1, 1.0], [-14.6, 5.2, 2.5, 1.2], [22.5, 5.2, 2.0, 1.0], [28.6, 5.2, 2.6, 1.2], [-23, 5.6, 3, 1.2], [38, 5.6, 3, 1.2], [15.5, 7.3, 3, 1.2], [-2, 8, 3.2, 1.3], [24, 9, 3.4, 1.3], [6.5, 10.4, 3.4, 1.3], [-9, 11.2, 3.2, 1.3]]) cumulus(c, sx(x), sy(y), unit * u, unit * v, rand);
-}
-
-// Every layer mixes its colours towards the haze.
-function brush(p, haze) {
-  const tone = (c) => '#' + mix(c, '#b8d6f0', haze).getHexString();
-  return {
-    rect(x, y, w, h, c) {
-      p.c.fillStyle = tone(c);
-      p.c.fillRect(p.X(x), p.Y(y + h), w * p.U, h * p.U);
-    },
-    poly(points, c) {
-      p.c.fillStyle = tone(c);
-      p.c.beginPath();
-      points.forEach(([x, y], i) => p.c[i ? 'lineTo' : 'moveTo'](p.X(x), p.Y(y)));
-      p.c.fill();
-    },
-    disc(x, y, rx, ry, c, from = Math.PI, to = 2 * Math.PI) {
-      p.c.fillStyle = tone(c);
-      p.c.beginPath();
-      p.c.ellipse(p.X(x), p.Y(y), rx * p.U, ry * p.U, 0, from, to);
-      p.c.fill();
-    },
-  };
 }
 
 const WALLS = ['#e4d4bc', '#c89478', '#f0e6d6', '#b8a898', '#d8b898', '#a8b4c0', '#94603c'];
@@ -174,37 +150,20 @@ function kavanagh(ink, x, y) {
     }
 }
 
-function paint(c, w, h, from) {
-  const U = w / (WIDTH / 2),
-    p = { c, U, X: (x) => (x - from) * U, Y: (v) => h - (v + FOOT) * U };
-  const veil = (y0, y1, alpha) => {
-    const g = c.createLinearGradient(0, p.Y(y0), 0, p.Y(y1));
-    g.addColorStop(0, 'rgba(208,228,246,' + alpha + ')');
-    g.addColorStop(1, 'rgba(208,228,246,0)');
-    c.fillStyle = g;
-    c.fillRect(0, p.Y(y1), w, (y1 - y0) * U);
-  };
+function paint(p) {
+  const mist = (y0, y1, alpha) => veil(p, '208,228,246', y0, y1, alpha);
   layer(p, { haze: 0.8, y: 0.8, h: 1.65, seed: 5, wide: 0.72 });
   const far = brush(p, 0.56);
   congreso(far, 3.9, 1.75);
   barolo(far, 9.0, 1.2);
   kavanagh(far, -9.3, 1.2);
   kavanagh(far, 27.5, 1.1);
-  veil(1.0, 3.6, 0.5);
+  mist(1.0, 3.6, 0.5);
   layer(p, { haze: 0.64, y: 0.4, h: 1.4, seed: 11, wide: 0.8 });
-  veil(0.7, 2.6, 0.46);
+  mist(0.7, 2.6, 0.46);
   layer(p, { haze: 0.46, y: -0.4, h: 1.55, seed: 17, wide: 0.9 });
   crowns(p, { haze: 0.4, y: 0.1, seed: 27, n: 90 });
-  veil(-0.2, 1.7, 0.4);
+  mist(-0.2, 1.7, 0.4);
 }
 
-export function farCity(z) {
-  const w = WIDTH / 2;
-  return [0, 1].map((i) => {
-    const map = canvasTex(PX, Math.round((PX / w) * HIGH), (c, cw, ch) => paint(c, cw, ch, LEFT + i * w));
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, HIGH), new THREE.MeshBasicMaterial({ map, transparent: true, fog: false, toneMapped: false }));
-    panel.position.set(LEFT + (i + 0.5) * w, HIGH / 2, z);
-    panel.renderOrder = -1;
-    return panel;
-  });
-}
+export const farCity = (z) => farPanels(PAGE, z, paint);

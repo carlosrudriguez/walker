@@ -1,19 +1,19 @@
 # City art (`js/gfx/cities/`)
 
-One module per city holds everything that makes it that city (a rebuilt city keeps its models in a folder of the same name): light and weather, the painted far backdrop, 3D landmarks and street dressing. The contract every file follows (exports, coordinates, what the camera sees, style rules, performance budget) is in [art-guide.md](art-guide.md). Read that before editing any of these.
+One module per city holds everything that makes it that city (its models live in a folder of the same name): light and weather, the painted far backdrop, 3D landmarks and street dressing. The contract every file follows (exports, coordinates, what the camera sees, style rules, performance budget) is in [art-guide.md](art-guide.md). Read that before editing any of these.
 
 `index.js` loads city art through `loadCity(id)` and caches it in `CITY_GFX`. The game requests all fifteen modules at start-up. The art viewer requests only its selected city. A file that fails to load falls back to the shared ground and props, so the city remains playable.
 
-`shared/` holds the helpers that several cities use: textures, plants, roofs, sculpting, people, water and street scenery. The [art guide](art-guide.md#shared-helpers-for-skylines) lists them. No city imports from another city's folder.
+`shared/` holds the helpers that several cities use: textures, plants, roofs, sculpting, people, water, street scenery, the painted far city and the timing of cable cars. The [art guide](art-guide.md#shared-helpers-for-skylines) lists them. No city imports from another city's folder.
 
 ## Front-facing 3D skylines
 
 The owner wants one skyline per city, in real 3D, seen from the front (Linear PER-281). All fifteen have it, each approved in the running game. Rio, Geneve, Berlin, Belgrade and Amsterdam came first and are the reference: follow [the skyline standard](art-guide.md#the-skyline-standard).
 
-A city opts in on its default export:
+The stage leans the whole landmark band back 30° about the far kerb, so the camera sees it from 17° above the horizon. The road, camera and rules do not change. What it shows and hides is measured in [the art guide](art-guide.md#the-front-view).
+Each city sets two values on its default export:
 
-- `front: true` leans the whole landmark band back 30° about the far kerb, so the camera sees it from 17° above the horizon. The road, camera and rules do not change. What it shows and hides is measured in [the art guide](art-guide.md#the-front-view).
-- `wallZ` moves the sky wall further back (Rio, Geneve, Berlin, Belgrade and Amsterdam use -20 instead of -7.5) for a deeper scene.
+- `wallZ` moves the sky wall further back (all fifteen use -20 instead of the stage's own -7.5) for a deeper scene.
 - `span` is the width in units that must stay on screen. On narrower screens the band shrinks as one piece to fit it.
 
 Rio's skyline lives in `js/gfx/cities/rio/`: `skyline.js` holds the composition and animation, `buildings.js` the street fronts, `lapa.js` the aqueduct, `tram.js` the Bondinho, `cathedral.js` the cathedral, `redeemer.js` the Christ statue, `hills.js` the high ground and cable car, `bay.js` the island and painted far shore, and `museum.js` Niterói's museum across the bay. Its coordinates start at the pavement (`y = 0`). The leaning band faces the sun squarely, which bleaches colours, so `grade()` in `shared/front.js` deepens every vertex colour once after baking.

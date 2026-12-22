@@ -5,16 +5,15 @@
  * gasholder, the wooded heights to the north, and Canary Wharf far down the
  * river, whose red light blinks. Uses kit.js and ../shared/shapes.js.
  */
-import { THREE, canvasTex, mulberry } from '../../kit.js';
+import { THREE, mulberry } from '../../kit.js';
 import { mix } from '../shared/shapes.js';
+import { crowns, css, farPanels, veil } from '../shared/far-city.js';
 
-const css = (c) => '#' + c.getHexString();
 const LEFT = -34,
   WIDTH = 81,
-  HIGH = 5.6,
   FOOT = 0.6,
-  PX = 4096,
   AIR = '#b9c4cc';
+const PAGE = { left: LEFT, width: WIDTH, high: 5.6, foot: FOOT, air: AIR, leaves: ['#3f5f3c', '#527446', '#688a52', '#86a466'] };
 const WALLS = ['#a08a66', '#8c5242', '#cfcabc', '#7a5a4a', '#b09a74', '#96604c'],
   GOLDEN = '#ffd890';
 
@@ -98,21 +97,6 @@ function terrace(p, { haze, y, h, seed, wide }) {
   }
 }
 
-function crowns(p, { haze, y, seed, n, size, spread = [LEFT, LEFT + WIDTH] }) {
-  const rand = mulberry(seed),
-    { oval } = brush(p, haze);
-  for (let i = 0; i < n; i++) {
-    const x = spread[0] + rand() * (spread[1] - spread[0]),
-      s = size * (0.7 + rand() * 0.6);
-    for (let k = 0; k < 26; k++) {
-      const v = k / 26,
-        a = rand() * 6.3,
-        r = Math.sqrt(rand()) * s;
-      oval(x + r * Math.cos(a), y + s * 0.7 + r * 0.7 * Math.sin(a) + v * s * 0.12, s * 0.24, s * 0.2, ['#3f5f3c', '#527446', '#688a52', '#86a466'][Math.min(3, Math.floor(v * 4 + rand() * 0.6))], 0, 7);
-    }
-  }
-}
-
 // ---------- landmarks; each stands on y at x ----------
 function steeple(ink, x, y, s, tiers, tip) {
   let v = y;
@@ -172,16 +156,8 @@ function canaryWharf(ink, x, y) {
 }
 
 const WHARF = [11.7, 1.5];
-function paint(c, w, h, from) {
-  const U = w / (WIDTH / 2),
-    p = { c, U, X: (x) => (x - from) * U, Y: (v) => h - (v + FOOT) * U };
-  const veil = (y0, y1, alpha) => {
-    const g = c.createLinearGradient(0, p.Y(y0), 0, p.Y(y1));
-    g.addColorStop(0, 'rgba(200,209,215,' + alpha + ')');
-    g.addColorStop(1, 'rgba(200,209,215,0)');
-    c.fillStyle = g;
-    c.fillRect(0, p.Y(y1), w, (y1 - y0) * U);
-  };
+function paint(p) {
+  const mist = (y0, y1, alpha) => veil(p, '200,209,215', y0, y1, alpha);
   // the northern heights, then the river plain
   const hills = brush(p, 0.78),
     ridge = [[LEFT - 1, 0]];
@@ -191,7 +167,7 @@ function paint(c, w, h, from) {
   }
   hills.poly([...ridge, [LEFT + WIDTH + 1, 0]], '#5f7a62');
   crowns(p, { haze: 0.74, y: 1.55, seed: 5, n: 70, size: 0.3 });
-  veil(1.0, 2.5, 0.6);
+  mist(1.0, 2.5, 0.6);
   const far = brush(p, 0.6);
   canaryWharf(far, ...WHARF);
   powerStation(far, -13.6, 1.35);
@@ -205,25 +181,18 @@ function paint(c, w, h, from) {
   steeple(far, 17.9, 1.3, 1, [[0.38, 0.72], [0.28, 0.26], [0.2, 0.26], [0.12, 0.18]], [0.12, 0.4]);
   steeple(far, 29.6, 1.3, 1.05, [[0.4, 0.8], [0.26, 0.34]], [0.26, 0.85]);
   steeple(far, 38.4, 1.3, 1, [[0.4, 0.75], [0.3, 0.3], [0.2, 0.24]], [0.2, 0.7]);
-  veil(0.8, 2.6, 0.5);
+  mist(0.8, 2.6, 0.5);
   terrace(p, { haze: 0.5, y: 0.35, h: 1.05, seed: 11, wide: 0.72 });
   crowns(p, { haze: 0.52, y: 1.25, seed: 21, n: 34, size: 0.34 });
-  veil(0.6, 2.0, 0.42);
+  mist(0.6, 2.0, 0.42);
   terrace(p, { haze: 0.36, y: -0.4, h: 1.25, seed: 17, wide: 0.8 });
   crowns(p, { haze: 0.38, y: 0.62, seed: 27, n: 30, size: 0.36 });
-  veil(-0.2, 1.4, 0.36);
+  mist(-0.2, 1.4, 0.36);
 }
 
 /** The panels, and the red light on Canary Wharf: `blink(t)` makes it pulse. */
 export function farCity(z) {
-  const w = WIDTH / 2;
-  const panels = [0, 1].map((i) => {
-    const map = canvasTex(PX, Math.round((PX / w) * HIGH), (c, cw, ch) => paint(c, cw, ch, LEFT + i * w));
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, HIGH), new THREE.MeshBasicMaterial({ map, transparent: true, fog: false, toneMapped: false }));
-    panel.position.set(LEFT + (i + 0.5) * w, HIGH / 2, z);
-    panel.renderOrder = -1;
-    return panel;
-  });
+  const panels = farPanels(PAGE, z, paint);
   const light = new THREE.Mesh(new THREE.CircleGeometry(0.05, 10), new THREE.MeshBasicMaterial({ color: '#ff4a3c', transparent: true, fog: false, toneMapped: false }));
   light.position.set(WHARF[0], WHARF[1] + 2.28 + FOOT, z + 0.03);
   return { panels: [...panels, light], blink: (t) => (light.material.opacity = 0.25 + 0.75 * Math.max(0, Math.sin(t * 2.4)) ** 2) };

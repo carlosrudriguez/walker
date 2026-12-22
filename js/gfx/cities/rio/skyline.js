@@ -10,6 +10,7 @@ import { water, sailboat, seaLevel } from '../shared/water.js';
 import { palm, almond, leaves } from '../shared/palms.js';
 import { grade } from '../shared/front.js';
 import { lantern } from '../shared/streets.js';
+import { shuttle } from '../shared/shuttle.js';
 import { slab, balconies, classic, colonial } from './buildings.js';
 import { arcade, aqueduct, TRACK } from './lapa.js';
 import { cathedral, louvres } from './cathedral.js';
@@ -83,16 +84,6 @@ function promenade(b) {
   for (let i = 0; i < 12; i++) leaves(b, 3.2 + i * 0.44, 0.3, -5.0, 0.42, rand, 'mid');
   for (let i = 0; i < 60; i++) leaves(b, 3.4 + i * 0.084, 0.2 + ((i * 0.618) % 1) * 1.3, -4.7 - rand() * 0.4, 0.2 + rand() * 0.12, rand, i % 3 ? 'lime' : 'mid');
   for (let i = 0; i < 6; i++) palm(b, 3.68 + i * 0.665, 0, -4.25, 0.5, 0.02, rand, 1.05, { light: true, trunk: 0.7, lush: true });
-}
-
-// There and back again: each leg takes `ride` seconds, easing in and out, and
-// ends with `wait` seconds out of sight. `at` runs from 0 to 1.
-function shuttle(t, ride, wait) {
-  const leg = Math.floor(t / (ride + wait)),
-    u = Math.min(1, (t - leg * (ride + wait)) / ride);
-  const at = 0.5 + 0.62 * Math.sin((2 * u - 1) * Math.asin(0.5 / 0.62)),
-    back = leg % 2 !== 0;
-  return { at: back ? 1 - at : at, back };
 }
 
 export function buildSkyline() {

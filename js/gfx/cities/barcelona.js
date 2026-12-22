@@ -10,7 +10,6 @@ import { paintSky } from './barcelona/hills.js';
 import { buildSkyline } from './barcelona/skyline.js';
 
 export default {
-  front: true,
   wallZ: SHORE_Z,
   span: 20,
   localisedSigns: true,

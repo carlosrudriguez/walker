@@ -58,9 +58,10 @@ Collected from the owner's requests so far. Treat these as the brief.
 - [x] London given the front view, with every landmark kept and Parliament in the tan of the owner's photograph. Approved by the owner (2026-12-22).
 - [x] Santiago given the front view, with every landmark kept and the snowy Andes above the city. Approved by the owner (2026-12-22).
 - [x] Lima given the front view, with every landmark kept, the Puente de la Paz moved to the left and the avenue planted like the Quebrada de Armendáriz. Approved by the owner (2026-12-22).
-- [ ] All fifteen cities now have the front view. Drop the `front` switch from `stage.js` and the old view from the [art guide](art-guide.md#the-old-view), once the owner agrees.
-- [ ] Check the frame rate of Rio, Geneve, Berlin, Belgrade and Amsterdam on a physical phone.
-- [ ] Refresh the README cover when the new skylines are done. Its Rio, Geneve, Berlin, Belgrade and Amsterdam cards still use the old pictures (`dev/cover-*.webp`).
+- [x] All fifteen cities have the front view. The `front` switch and the old view are gone, and the helpers that were copied between cities are in `shared/` (2026-12-22).
+- [ ] Over the triangle budget of 270,000 in the running game: Rio (up to 317,000), Barcelona (281,000) and Rome (276,000), all most at 844 × 390.
+- [ ] Check the frame rate of all fifteen cities on a physical phone, held sideways too. Start with Lima (most draw calls) and Rio (most triangles).
+- [ ] Refresh the README cover when the new skylines are done. Its cards still show the old skylines (`dev/cover-*.webp`).
 
 ### City arrivals
 - [x] Keep each boarding pass on screen until the player taps anywhere or presses a key (2026-12-19).
@@ -203,6 +204,14 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-22, clean-up after the fifteen skylines
+- Did: moved the painted far city that eight cities had copied into `shared/far-city.js`, and the cable car timing that Rio and Tbilisi had copied into `shared/shuttle.js`. Removed the `front` switch from `stage.js` and all fifteen cities, and the old view from the documentation. Both new files are in the offline list, which stays at version 28 because that has not been released.
+- Decided: the other helpers listed under "For `shared/` later" in the notes below stay in their cities. Most only share a name; merging them would change approved art. Move one when a second city really needs it. London keeps its own `brush()`, which can set the haze for a single colour, and Santiago its own `shuttle()`, which eases differently.
+- Verified: in headless Chrome on the local Herd site, fingerprints of every mesh, colour and texture of all fifteen cities at 1280 × 800, 2560 × 1080 and 390 × 844 before and after. They match, apart from London's random rain and a few canvas textures that also vary between runs of the same code. No picture changed where two captures of the old code were identical. The shared timing equals both old copies at 184,616 samples. The running game loads all fifteen at 1280 × 800 and 844 × 390 with no errors, and three tours of all fifteen in one session show steady geometry and texture counts. `tools/verify.mjs` passed before the clean-up, which touched no rules. The Node tests pass.
+- Changed on purpose: a city whose art fails to load now shows its plain band in the front view too, with more sky and less bare ground.
+- Start-up: the game now requests about 400 files. Simulated at 8 Mbps and 150 ms, it was ready in 4.0 s, against 2.8 s with only one city loaded first. Left as it is.
+- Not verified: no physical phone, no frame rates and no full play-through.
 
 ### 2026-12-22, Lima skyline in the front view
 - Did: replaced the landmark band with a 3D skyline in `js/gfx/cities/lima/`, seen from the front, with every landmark kept. The field art moved into the same folder. At the owner's request, the Puente de la Paz now stands on the left (`at: -0.8` in `js/cities.js`, the only change to the rules), and the avenue looks more like the Quebrada de Armendáriz: stone-walled terraces climb to the Miraflores cliffs, planted beds replace the hedge along the far pavement, and a low strip runs along the near one. The owner found the cross on Cerro San Cristóbal wrong, and it was rebuilt. The owner also pointed out that the bridge has no tunnels at its end; the cyclists now follow a red path that bends out of sight behind a planted bank. The new files are in the offline list, which stays at version 28 because that has not been released. Approved by the owner.

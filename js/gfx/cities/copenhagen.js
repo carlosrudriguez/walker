@@ -11,7 +11,6 @@ import { paintSky } from './copenhagen/horizon.js';
 import { buildSkyline } from './copenhagen/skyline.js';
 
 export default {
-  front: true,
   wallZ: SHORE_Z,
   span: 20,
   localisedSigns: true,

@@ -10,7 +10,6 @@ import { paintMorning } from './santiago/horizon.js';
 import { buildSkyline } from './santiago/skyline.js';
 
 export default {
-  front: true,
   wallZ: SHORE_Z,
   span: 21,
   localisedSigns: true,

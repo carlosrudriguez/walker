@@ -5,15 +5,14 @@
  * with the Oude Kerk, the Zuiderkerk, the palace dome, Saint Nicholas, the
  * Munttoren and a windmill among them. Uses kit.js.
  */
-import { THREE, canvasTex, mulberry } from '../../kit.js';
+import { mulberry } from '../../kit.js';
 import { mix } from '../shared/shapes.js';
+import { brush, crowns, css, farPanels, veil } from '../shared/far-city.js';
 
-const css = (c) => '#' + c.getHexString();
 const LEFT = -31,
-  WIDTH = 75,
-  HIGH = 6.6,
-  FOOT = 1.05, // the distant ground, above the streets in front
-  PX = 4096;
+  WIDTH = 75;
+// the distant ground lies above the streets in front
+const PAGE = { left: LEFT, width: WIDTH, high: 6.6, foot: 1.05, air: '#b4cdec', leaves: ['#3c7030', '#4f8636', '#6ba23e', '#8cbc4c'] };
 
 // ---------- the sky ----------
 function cloud(c, x, y, w, h, rand) {
@@ -78,28 +77,6 @@ export function paintSky(c, { w, h, sx, sy, unit }) {
 }
 
 // ---------- the city ----------
-// Every layer mixes its own colours towards the haze.
-function brush(p, haze, air = '#b4cdec') {
-  const tone = (c) => css(mix(c, air, haze));
-  const poly = (points, c) => {
-    p.c.fillStyle = tone(c);
-    p.c.beginPath();
-    points.forEach(([x, y], i) => (i ? p.c.lineTo(p.X(x), p.Y(y)) : p.c.moveTo(p.X(x), p.Y(y))));
-    p.c.fill();
-  };
-  const rect = (x, y, w, h, c) => {
-    p.c.fillStyle = tone(c);
-    p.c.fillRect(p.X(x), p.Y(y + h), w * p.U, h * p.U);
-  };
-  const disc = (x, y, rx, ry, c, from = Math.PI, to = 2 * Math.PI) => {
-    p.c.fillStyle = tone(c);
-    p.c.beginPath();
-    p.c.ellipse(p.X(x), p.Y(y), rx * p.U, ry * p.U, 0, from, to);
-    p.c.fill();
-  };
-  return { poly, rect, disc };
-}
-
 const WALLS = ['#8a4a38', '#9c5a40', '#4a3e40', '#b07850', '#6c4038', '#c8a078'],
   ROOFS = ['#b8583c', '#48566c', '#c4664a', '#3c4a60', '#a44c38'];
 
@@ -145,21 +122,6 @@ function terrace(p, { haze, y, h, seed, wide = 0.75 }) {
   }
 }
 
-function crowns(p, { haze, y, seed, n, size }) {
-  const rand = mulberry(seed),
-    { disc } = brush(p, haze);
-  for (let i = 0; i < n; i++) {
-    const x = LEFT + rand() * WIDTH,
-      s = size * (0.7 + rand() * 0.6);
-    for (let k = 0; k < 26; k++) {
-      const v = k / 26,
-        a = rand() * 6.3,
-        r = Math.sqrt(rand()) * s;
-      disc(x + r * Math.cos(a), y + s * 0.7 + r * 0.7 * Math.sin(a) + v * s * 0.12, s * 0.24, s * 0.2, ['#3c7030', '#4f8636', '#6ba23e', '#8cbc4c'][Math.min(3, Math.floor(v * 4 + rand() * 0.6))], 0, 7);
-    }
-  }
-}
-
 // ---------- landmarks; each stands on y at x, drawn at `s` ----------
 const lit = (ink, x, y, w, h, c) => {
   ink.rect(x - w / 2, y, w, h, c);
@@ -202,16 +164,8 @@ function windmill(ink, x, y, s) {
   }
 }
 
-function paint(c, w, h, from) {
-  const U = w / (WIDTH / 2),
-    p = { c, U, X: (x) => (x - from) * U, Y: (v) => h - (v + FOOT) * U };
-  const veil = (y0, y1, alpha) => {
-    const g = c.createLinearGradient(0, p.Y(y0), 0, p.Y(y1));
-    g.addColorStop(0, 'rgba(204,224,246,' + alpha + ')');
-    g.addColorStop(1, 'rgba(204,224,246,0)');
-    c.fillStyle = g;
-    c.fillRect(0, p.Y(y1), w, (y1 - y0) * U);
-  };
+function paint(p) {
+  const mist = (y0, y1, alpha) => veil(p, '204,224,246', y0, y1, alpha);
   terrace(p, { haze: 0.72, y: 0.9, h: 1.35, seed: 5, wide: 0.9 });
   const far = brush(p, 0.62);
   spire(far, -10.4, 1.6, 1.0, [[0.42, 0.8, '#9c7058'], [0.3, 0.3, '#e0ccac']], [0.3, 0.85, '#48566c']); // the Oude Kerk
@@ -224,22 +178,13 @@ function paint(c, w, h, from) {
   windmill(far, 21.8, 1.75, 0.95);
   spire(far, 27.4, 1.6, 0.95, [[0.46, 0.5, '#a87c60'], [0.32, 0.36, '#ecdcbe'], [0.2, 0.2, '#ecdcbe']], [0.2, 0.42, '#5a6a80']); // the Munttoren
   dome(far, 34.5, 1.8, 0.8, 0.85, '#5c8478', 0.28);
-  veil(1.2, 3.0, 0.55);
+  mist(1.2, 3.0, 0.55);
   terrace(p, { haze: 0.56, y: 0.6, h: 1.25, seed: 11, wide: 0.8 });
   crowns(p, { haze: 0.58, y: 1.5, seed: 21, n: 30, size: 0.4 });
-  veil(0.9, 2.4, 0.5);
+  mist(0.9, 2.4, 0.5);
   terrace(p, { haze: 0.42, y: -0.1, h: 1.3, seed: 17, wide: 0.86 });
   crowns(p, { haze: 0.4, y: 0.9, seed: 27, n: 34, size: 0.42 });
-  veil(0.0, 1.7, 0.42);
+  mist(0.0, 1.7, 0.42);
 }
 
-export function farCity(z) {
-  const w = WIDTH / 2;
-  return [0, 1].map((i) => {
-    const map = canvasTex(PX, Math.round((PX / w) * HIGH), (c, cw, ch) => paint(c, cw, ch, LEFT + i * w));
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, HIGH), new THREE.MeshBasicMaterial({ map, transparent: true, fog: false, toneMapped: false }));
-    panel.position.set(LEFT + (i + 0.5) * w, HIGH / 2, z);
-    panel.renderOrder = -1;
-    return panel;
-  });
-}
+export const farCity = (z) => farPanels(PAGE, z, paint);

@@ -20,7 +20,7 @@ Rio sets `plain.paving` to false to keep generic pavement decals and random kerb
 
 Changing [language](localisation.md) calls `setGame` with the same game. The stage refreshes the demo if the city declares `localisedSigns` or has a bus lane. The shared ground atlas keeps one copy and repaints it when the bus lane label changes.
 
-`frameBand()` leans and scales the landmark band of a city that sets `front` (see [city-art.md](city-art.md#front-facing-3d-skylines)). It runs from `fit()`, so it follows every change of window shape. The ground between the far pavement and the sky wall belongs to the band and leans with it.
+`frameBand()` leans and scales the landmark band (see [city-art.md](city-art.md#front-facing-3d-skylines)). It runs from `fit()`, so it follows every change of window shape. The ground between the far pavement and the sky wall belongs to the band and leans with it.
 
 ## The camera and the field
 

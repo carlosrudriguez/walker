@@ -13,7 +13,6 @@ import { paintDusk } from './mexico/dusk.js';
 
 export default {
   localisedSigns: true,
-  front: true,
   wallZ: SHORE_Z,
   span: 24,
   env: {

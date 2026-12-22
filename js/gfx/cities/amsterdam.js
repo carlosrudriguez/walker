@@ -9,7 +9,6 @@ import { paintSky } from './amsterdam/horizon.js';
 import { buildSkyline } from './amsterdam/skyline.js';
 
 export default {
-  front: true,
   wallZ: SHORE_Z,
   span: 20,
   env: { skyTop: '#6cb1eb', skyBottom: '#ffedd1', water: '#287c88', ground: '#c7b5a5' },

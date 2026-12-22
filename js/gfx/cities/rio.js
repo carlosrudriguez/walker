@@ -234,7 +234,6 @@ function mosaic(ctx) {
 }
 
 export default {
-  front: true,
   wallZ: SHORE_Z,
   span: 26,
   env: { skyTop: '#318fda', skyBottom: '#b2e6f4', ground: '#eedbb6' },

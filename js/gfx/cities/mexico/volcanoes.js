@@ -7,13 +7,13 @@
  * crater. Uses kit.js.
  */
 import { THREE, canvasTex, col, mulberry } from '../../kit.js';
+import { farPanels } from '../shared/far-city.js';
 import { farCity } from './farcity.js';
 
 export const CRATER = [12.3, 4.02]; // on the sky wall
 export const LEFT = -29,
   WIDTH = 71;
-const HIGH = 4.3,
-  PX = 4096;
+const HIGH = 4.3;
 
 // Smooth curve through points, for the ridges.
 const ridge = (pts) => (x) => {
@@ -84,8 +84,8 @@ function mountain(x, y, grain) {
   return blend(base, HAZE, 0.2 + 0.72 * Math.pow(Math.max(0, 1 - y / 2.5), 1.5));
 }
 
-function paint(c, w, h, from) {
-  const U = w / (WIDTH / 2),
+function paint(p) {
+  const { c, w, h, U, from } = p,
     fine = 0.55, // the mountains are shaded at about half size
     [mw, mh] = [Math.round(w * fine), Math.round(h * fine)],
     cv = document.createElement('canvas'),
@@ -102,19 +102,10 @@ function paint(c, w, h, from) {
   m.putImageData(img, 0, 0);
   c.imageSmoothingQuality = 'high';
   c.drawImage(cv, 0, 0, w, h);
-  farCity({ c, U, X: (x) => (x - from) * U, Y: (y) => h - y * U, w });
+  farCity(p);
 }
 
-export function farValley(z) {
-  const w = WIDTH / 2;
-  return [0, 1].map((i) => {
-    const map = canvasTex(PX, Math.round((PX / w) * HIGH), (c, cw, ch) => paint(c, cw, ch, LEFT + i * w));
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, HIGH), new THREE.MeshBasicMaterial({ map, transparent: true, fog: false, toneMapped: false }));
-    panel.position.set(LEFT + (i + 0.5) * w, HIGH / 2, z);
-    panel.renderOrder = -1;
-    return panel;
-  });
-}
+export const farValley = (z) => farPanels({ left: LEFT, width: WIDTH, high: HIGH }, z, paint);
 
 /** Fresh smoke rolling out of the crater; each puff grows, drifts and fades. */
 export function smoke(z) {

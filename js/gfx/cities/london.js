@@ -11,7 +11,6 @@ import { paintSky } from './london/sky.js';
 import { buildSkyline } from './london/skyline.js';
 
 export default {
-  front: true,
   wallZ: SHORE_Z,
   span: 23.5,
   localisedSigns: true,

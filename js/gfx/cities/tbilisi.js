@@ -9,7 +9,6 @@ import { field } from './tbilisi/field.js';
 import { buildSkyline } from './tbilisi/skyline.js';
 
 export default {
-  front: true,
   wallZ: SHORE_Z,
   span: 29,
   env: {

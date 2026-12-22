@@ -6,17 +6,15 @@
  * then the open Sound with its far shore, the Øresund Bridge and distant sails.
  * Uses kit.js and the sea level of ../shared/water.js.
  */
-import { THREE, canvasTex, mulberry } from '../../kit.js';
+import { mulberry } from '../../kit.js';
 import { mix } from '../shared/shapes.js';
+import { brush, crowns, css, farPanels, veil } from '../shared/far-city.js';
 import { RISE } from '../shared/water.js';
 
-const css = (c) => '#' + c.getHexString();
 const LEFT = -31,
   WIDTH = 75,
-  HIGH = 6.6,
-  FOOT = 0, // how far the panels reach below the pavement
-  PX = 4096,
   SHORE = 24.6; // the city ends here and the Sound begins
+const PAGE = { left: LEFT, width: WIDTH, high: 6.6, air: '#bcd3e8', leaves: ['#3c7038', '#4f863e', '#6ba24c', '#9ac45e'] };
 
 // ---------- the sky ----------
 function puff(c, x, y, rx, ry, rgb, a) {
@@ -74,28 +72,7 @@ export function paintSky(c, o) {
     [-14.6, 5.0, 4.2, 0.85], [6.4, 4.75, 2.4, 0.42], [20.8, 4.7, 3.4, 0.6], [-6.4, 4.4, 3, 0.5], [31, 4.7, 4, 0.7], [-26, 5.2, 5, 1], [39, 6, 6, 1.3]].forEach(([x, y, u, v], i) => cloud(c, o, x, y, u, v, i + 1, y < 7 ? 0.88 : 1));
 }
 
-// ---------- brushes; every layer mixes its own colours towards the haze ----------
-function brush(p, haze, air = '#bcd3e8') {
-  const tone = (c) => css(mix(c, air, haze));
-  const poly = (points, c) => {
-    p.c.fillStyle = tone(c);
-    p.c.beginPath();
-    points.forEach(([x, y], i) => (i ? p.c.lineTo(p.X(x), p.Y(y)) : p.c.moveTo(p.X(x), p.Y(y))));
-    p.c.fill();
-  };
-  const rect = (x, y, w, h, c) => {
-    p.c.fillStyle = tone(c);
-    p.c.fillRect(p.X(x), p.Y(y + h), w * p.U, h * p.U);
-  };
-  const disc = (x, y, rx, ry, c, from = Math.PI, to = 2 * Math.PI) => {
-    p.c.fillStyle = tone(c);
-    p.c.beginPath();
-    p.c.ellipse(p.X(x), p.Y(y), rx * p.U, ry * p.U, 0, from, to);
-    p.c.fill();
-  };
-  return { poly, rect, disc };
-}
-
+// ---------- the city ----------
 const WALLS = ['#efe1c0', '#e6c98f', '#d9a08c', '#c9d8e2', '#e2b45a', '#f2eee4', '#c8774e'],
   ROOFS = ['#c2583a', '#b84e32', '#56606e', '#c86444', '#4c5664'],
   COPPER = '#5fae98',
@@ -140,21 +117,6 @@ function terrace(p, { haze, y, h, seed, to, wide = 0.75 }) {
       taper = Math.min(1, 0.45 + (to - x) / 5);
     dwelling(ink, x, y, w, h * (0.72 + rand() * 0.42) * taper, i, rand);
     x += w + (rand() < 0.12 ? 0.25 : 0.02);
-  }
-}
-
-function crowns(p, { haze, y, seed, n, size, to }) {
-  const rand = mulberry(seed),
-    { disc } = brush(p, haze);
-  for (let i = 0; i < n; i++) {
-    const x = LEFT + rand() * (to - LEFT),
-      s = size * (0.7 + rand() * 0.6);
-    for (let k = 0; k < 26; k++) {
-      const v = k / 26,
-        a = rand() * 6.3,
-        r = Math.sqrt(rand()) * s;
-      disc(x + r * Math.cos(a), y + s * 0.6 + r * 0.7 * Math.sin(a) + v * s * 0.12, s * 0.24, s * 0.2, ['#3c7038', '#4f863e', '#6ba24c', '#9ac45e'][Math.min(3, Math.floor(v * 4 + rand() * 0.6))], 0, 7);
-    }
   }
 }
 
@@ -234,16 +196,8 @@ function sound(p) {
   }
 }
 
-function paint(c, w, h, from) {
-  const U = w / (WIDTH / 2),
-    p = { c, U, X: (x) => (x - from) * U, Y: (v) => h - (v + FOOT) * U };
-  const veil = (y0, y1, alpha) => {
-    const g = c.createLinearGradient(0, p.Y(y0), 0, p.Y(y1));
-    g.addColorStop(0, 'rgba(220,234,244,' + alpha + ')');
-    g.addColorStop(1, 'rgba(220,234,244,0)');
-    c.fillStyle = g;
-    c.fillRect(0, p.Y(y1), Math.max(0, p.X(SHORE + 1)), (y1 - y0) * U);
-  };
+function paint(p) {
+  const mist = (y0, y1, alpha) => veil(p, '220,234,244', y0, y1, alpha, Math.max(0, p.X(SHORE + 1)));
   sound(p);
   terrace(p, { haze: 0.74, y: 1.5, h: 1.05, seed: 5, wide: 0.9, to: SHORE - 0.6 });
   const far = brush(p, 0.56);
@@ -257,22 +211,13 @@ function paint(c, w, h, from) {
   needle(far, 18.4, 1.9, 1.15);
   dome(far, 21.9, 2.0, 0.7, 0.72);
   needle(far, -25.4, 1.9, 1.1);
-  veil(1.6, 3.2, 0.5);
+  mist(1.6, 3.2, 0.5);
   terrace(p, { haze: 0.58, y: 1.1, h: 1.15, seed: 11, wide: 0.8, to: SHORE - 0.2 });
-  crowns(p, { haze: 0.56, y: 1.75, seed: 21, n: 26, size: 0.36, to: SHORE });
-  veil(1.3, 2.6, 0.45);
+  crowns(p, { haze: 0.56, y: 1.75, seed: 21, n: 26, size: 0.36, lift: 0.6, to: SHORE });
+  mist(1.3, 2.6, 0.45);
   terrace(p, { haze: 0.42, y: 0.3, h: 1.45, seed: 17, wide: 0.86, to: SHORE });
-  crowns(p, { haze: 0.38, y: 1.3, seed: 27, n: 30, size: 0.38, to: SHORE + 0.4 });
-  veil(0.3, 2.0, 0.34);
+  crowns(p, { haze: 0.38, y: 1.3, seed: 27, n: 30, size: 0.38, lift: 0.6, to: SHORE + 0.4 });
+  mist(0.3, 2.0, 0.34);
 }
 
-export function farCity(z) {
-  const w = WIDTH / 2;
-  return [0, 1].map((i) => {
-    const map = canvasTex(PX, Math.round((PX / w) * HIGH), (c, cw, ch) => paint(c, cw, ch, LEFT + i * w));
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, HIGH), new THREE.MeshBasicMaterial({ map, transparent: true, fog: false, toneMapped: false }));
-    panel.position.set(LEFT + (i + 0.5) * w, HIGH / 2 - FOOT, z);
-    panel.renderOrder = -1;
-    return panel;
-  });
-}
+export const farCity = (z) => farPanels(PAGE, z, paint);

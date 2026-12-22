@@ -9,7 +9,6 @@ import { buildSkyline } from './geneve/skyline.js';
 import { paintAlps } from './geneve/lake.js';
 
 export default {
-  front: true,
   wallZ: SHORE_Z,
   span: 27,
   env: { skyTop: '#5cabe5', skyBottom: '#f1f7ff', ground: '#d3c9b7' },

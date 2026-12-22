@@ -92,7 +92,7 @@ Everything lives in [`documentation/`](documentation/).
 2. **Traffic stays deterministic.** It is what makes the levels provably beatable.
 3. **No build step, no runtime dependencies on other sites.** Third-party code is vendored; fonts are self-hosted; art and sound are generated in code.
 4. **Look at what you make.** For anything visual, take screenshots at desktop and phone sizes and judge them honestly before calling it done. The owner's bar for graphics is high.
-   **Every skyline must match the detail, care and front view of the five approved ones**: Rio, Geneve, Berlin, Belgrade and Amsterdam. Follow [the skyline standard](documentation/art-guide.md#the-skyline-standard) for any skyline work. The owner approves each city on its own.
+   **Every skyline keeps the detail, care and front view of the approved ones.** All fifteen are approved; Rio, Geneve, Berlin, Belgrade and Amsterdam are the reference. Follow [the skyline standard](documentation/art-guide.md#the-skyline-standard) for any skyline work. The owner approves every change to one.
 5. **Nothing may hide the road.** The player must always see every lane, every vehicle and the walker.
 6. **Respect the contracts**: the art module contract, the vehicle, walker and prop factories, and the element ids `main.js` relies on. They are documented on the pages above.
 7. **Stay inside the performance budget** in [art-guide.md](documentation/art-guide.md) and [rendering.md](documentation/rendering.md).

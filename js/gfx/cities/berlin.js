@@ -115,7 +115,6 @@ function platform(ctx) {
 }
 
 export default {
-  front: true,
   wallZ: SHORE_Z,
   span: 29,
   env: {

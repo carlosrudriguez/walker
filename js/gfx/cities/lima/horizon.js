@@ -5,10 +5,10 @@
  * the bay and the islands on the left, and on the right the bare foothills of the
  * Andes with the lights of the outer districts. Uses kit.js.
  */
-import { THREE, canvasTex, mulberry } from '../../kit.js';
+import { mulberry } from '../../kit.js';
 import { mix } from '../shared/shapes.js';
+import { css, farPanels } from '../shared/far-city.js';
 
-const css = (c) => '#' + c.getHexString();
 const SUN = [-14.5, 5.0]; // on the wall, over the sea
 
 // ---------- the sky ----------
@@ -52,17 +52,11 @@ export function paintDusk(c, { w, h, sx, sy, unit: u }) {
 }
 
 // ---------- the distance ----------
-const LEFT = -36,
-  WIDTH = 85,
-  HIGH = 6.4,
-  PX = 4096;
+const PAGE = { left: -36, width: 85, high: 6.4 };
 
 const range = (seed, base, swing) => (x) => base + swing * (0.55 * Math.sin(x * 0.19 + seed) + 0.3 * Math.sin(x * 0.47 + seed * 2.1) + 0.15 * Math.sin(x * 1.1 + seed * 3.7) + 0.05 * Math.sin(x * 2.9 + seed));
 
-function paint(c, w, h, from) {
-  const U = w / (WIDTH / 2),
-    X = (x) => (x - from) * U,
-    Y = (v) => h - v * U;
+function paint({ c, w, U, X, Y }) {
   const veil = (y0, y1, rgb, a) => {
     const g = c.createLinearGradient(0, Y(y0), 0, Y(y1));
     g.addColorStop(0, 'rgba(' + rgb + ',' + a + ')');
@@ -156,13 +150,4 @@ function paint(c, w, h, from) {
 }
 const pick4 = (rand) => ['#c8c0cc', '#a8a4bc', '#d4c0bc', '#b0a0b0'][Math.floor(rand() * 4)];
 
-export function farCity(z) {
-  const w = WIDTH / 2;
-  return [0, 1].map((i) => {
-    const map = canvasTex(PX, Math.round((PX / w) * HIGH), (c, cw, ch) => paint(c, cw, ch, LEFT + i * w));
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, HIGH), new THREE.MeshBasicMaterial({ map, transparent: true, fog: false, toneMapped: false }));
-    panel.position.set(LEFT + (i + 0.5) * w, HIGH / 2, z);
-    panel.renderOrder = -1;
-    return panel;
-  });
-}
+export const farCity = (z) => farPanels(PAGE, z, paint);

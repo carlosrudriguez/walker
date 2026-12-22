@@ -16,7 +16,6 @@ import { buildSkyline } from './rome/skyline.js';
 const PIAZZAS = { ...WALLED, ...OPEN };
 
 export default {
-  front: true,
   wallZ: SHORE_Z,
   span: 20,
   env: {

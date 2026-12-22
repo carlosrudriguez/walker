@@ -5,16 +5,14 @@
  * front of it: roofs, domes and bell towers among pines and cypresses, sinking
  * into the haze hill by hill. Uses kit.js and ../shared/shapes.js.
  */
-import { THREE, canvasTex, mulberry } from '../../kit.js';
+import { mulberry } from '../../kit.js';
 import { mix } from '../shared/shapes.js';
+import { brush, css, farPanels, veil } from '../shared/far-city.js';
 
-const css = (c) => '#' + c.getHexString(),
-  AIR = '#f3bfa0';
 const LEFT = -31,
   WIDTH = 75,
-  HIGH = 6.4,
-  FOOT = 1.0,
-  PX = 4096;
+  FOOT = 1.0;
+const PAGE = { left: LEFT, width: WIDTH, high: 6.4, foot: FOOT, air: '#f3bfa0' };
 
 // ---------- the sky ----------
 export function paintSky(c, { w, h, sx, sy, unit }) {
@@ -89,26 +87,6 @@ export function paintSky(c, { w, h, sx, sy, unit }) {
 }
 
 // ---------- the hills of the city ----------
-function brush(p, haze) {
-  const tone = (c) => css(mix(c, AIR, haze));
-  const poly = (points, c) => {
-    p.c.fillStyle = tone(c);
-    p.c.beginPath();
-    points.forEach(([x, y], i) => (i ? p.c.lineTo(p.X(x), p.Y(y)) : p.c.moveTo(p.X(x), p.Y(y))));
-    p.c.fill();
-  };
-  const rect = (x, y, w, h, c) => {
-    p.c.fillStyle = tone(c);
-    p.c.fillRect(p.X(x), p.Y(y + h), w * p.U, h * p.U);
-  };
-  const disc = (x, y, rx, ry, c, from = Math.PI, to = 2 * Math.PI) => {
-    p.c.fillStyle = tone(c);
-    p.c.beginPath();
-    p.c.ellipse(p.X(x), p.Y(y), rx * p.U, ry * p.U, 0, from, to);
-    p.c.fill();
-  };
-  return { poly, rect, disc };
-}
 const dark = (c, k = 0.25) => css(mix(c, '#4a2430', k));
 
 const WALLS = ['#d88a54', '#e8b878', '#cc7048', '#e8a088', '#f0d4a0', '#c86a48'],
@@ -202,33 +180,16 @@ function layer(p, { haze, base, bumps, seed, green, tall, wide, rows = 3 }) {
   return { ink, ground };
 }
 
-function paint(c, w, h, from) {
-  const U = w / (WIDTH / 2),
-    p = { c, U, X: (x) => (x - from) * U, Y: (v) => h - (v + FOOT) * U };
-  const veil = (y0, y1, alpha) => {
-    const g = c.createLinearGradient(0, p.Y(y0), 0, p.Y(y1));
-    g.addColorStop(0, 'rgba(255,206,164,' + alpha + ')');
-    g.addColorStop(1, 'rgba(255,206,164,0)');
-    c.fillStyle = g;
-    c.fillRect(0, p.Y(y1), w, (y1 - y0) * U);
-  };
+function paint(p) {
+  const mist = (y0, y1, alpha) => veil(p, '255,206,164', y0, y1, alpha);
   const back = layer(p, { haze: 0.62, base: 2.05, seed: 31, green: 0.8, tall: 0.62, wide: 0.7, bumps: [[-7.5, 0.6, 3], [2, 0.5, 3], [12.6, 0.55, 3], [20, 0.75, 4], [30, 0.5, 4], [-17, 0.7, 4], [-27, 0.5, 4], [40, 0.6, 4]] });
   for (const [x, s] of [[-10.2, 0.85], [-4.4, 0.7], [1.6, 0.8], [13.0, 0.72], [19.6, 0.9], [27.5, 0.8], [-18, 0.8], [35, 0.8]]) dome(back.ink, x, back.ground(x) - 0.12, s);
   for (const [x, s] of [[-8.0, 0.8], [6.8, 0.75], [17.4, 0.8], [23.4, 0.8], [-14.5, 0.8]]) tower(back.ink, x, back.ground(x) - 0.25, s);
-  veil(1.2, 3.4, 0.55);
+  mist(1.2, 3.4, 0.55);
   const near = layer(p, { haze: 0.36, base: 1.35, seed: 47, green: 0.5, tall: 0.8, wide: 0.85, rows: 6, bumps: [[-13, 0.45, 3.5], [-3.5, 0.4, 2.6], [8, 0.35, 3], [16.5, 0.45, 3], [26, 0.45, 4], [-24, 0.4, 4], [36, 0.4, 4]] });
   for (const [x, s, t] of [[-15.6, 0.95], [-7.0, 0.85, '#b86a48'], [15.6, 0.8], [22.2, 1.0], [30.5, 0.9, '#b86a48'], [-22.4, 0.9]]) dome(near.ink, x, near.ground(x) - 0.2, s, t);
   for (const [x, s] of [[-12.0, 0.9], [-2.2, 0.85], [18.6, 0.85], [25.4, 0.9], [-20, 0.9]]) tower(near.ink, x, near.ground(x) - 0.3, s);
-  veil(0, 2.2, 0.42);
+  mist(0, 2.2, 0.42);
 }
 
-export function farCity(z) {
-  const w = WIDTH / 2;
-  return [0, 1].map((i) => {
-    const map = canvasTex(PX, Math.round((PX / w) * HIGH), (c, cw, ch) => paint(c, cw, ch, LEFT + i * w));
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(w, HIGH), new THREE.MeshBasicMaterial({ map, transparent: true, fog: false, toneMapped: false }));
-    panel.position.set(LEFT + (i + 0.5) * w, HIGH / 2, z);
-    panel.renderOrder = -1;
-    return panel;
-  });
-}
+export const farCity = (z) => farPanels(PAGE, z, paint);

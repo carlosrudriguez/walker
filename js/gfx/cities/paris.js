@@ -11,7 +11,6 @@ import { field } from './paris/river.js';
 import { buildSkyline } from './paris/skyline.js';
 
 export default {
-  front: true,
   wallZ: SHORE_Z,
   span: 22,
   env: {
