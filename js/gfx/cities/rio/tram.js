@@ -4,7 +4,7 @@
  * Built facing sideways with its wheels on y = 0; skyline.js moves it.
  */
 import { Bake, G } from '../../kit.js';
-import { pane } from './shapes.js';
+import { pane } from '../shared/shapes.js';
 
 export const TROLLEY = 1.04; // height of the trolley pole's tip above the rails
 

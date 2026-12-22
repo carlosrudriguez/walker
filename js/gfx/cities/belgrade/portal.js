@@ -2,13 +2,13 @@
  * The west front of Saint Sava: a marble gable with a mosaic roundel, a frieze
  * that climbs under the eaves, and three deep porches with carved arches,
  * golden mosaics of a saint between angels, panelled bronze doors and a broad
- * flight of steps. Stands on z = 0. Uses kit.js, ./skins.js,
- * ../rio/shapes.js and ../streets.js.
+ * flight of steps. Stands on z = 0. Uses kit.js and the
+ * shapes, skins and streets of ../shared/.
  */
 import { THREE, G, mulberry } from '../../kit.js';
-import { archPane, pane } from '../rio/shapes.js';
-import { box } from '../streets.js';
-import { clad } from './skins.js';
+import { archPane, pane } from '../shared/shapes.js';
+import { box } from '../shared/streets.js';
+import { clad } from '../shared/skins.js';
 
 const MARBLE = '#dccfc6',
   WHITE = '#fff6ea',

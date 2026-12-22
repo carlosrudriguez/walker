@@ -2,32 +2,20 @@
  * Roofs for Amsterdam: pantiles or slates on a ridge that runs back from the
  * street, a steep hipped front, or a ridge along the street, each with caps,
  * chimneys, skylights and dormers. A roof sits on a house whose front stands on
- * z = 0. Uses kit.js, ./skins.js through clad(), ../rio/shapes.js and
- * ../streets.js.
+ * z = 0. Uses kit.js and the roofs, shapes, skins and streets of ../shared/.
  */
 import { THREE, G } from '../../kit.js';
-import { clad } from '../belgrade/skins.js';
-import { pane } from '../rio/shapes.js';
-import { box } from '../streets.js';
+import { clad } from '../shared/skins.js';
+import { pane } from '../shared/shapes.js';
+import { box } from '../shared/streets.js';
 import { CREAM, SHADE } from './gables.js';
+import { hipped } from '../shared/roofs.js';
 
 const COVER = {
   slate: ['slate', '#46546a', '#8794a8', '#6a7688'],
   tile: ['tile', '#a0482e', '#cf7a54', '#dc9670'],
   brown: ['tile', '#5c3a34', '#926258', '#a87a6c'],
 };
-
-// Hipped block; the ridge runs along x and stops `inset` short of each end.
-function hipped(w, d, h, inset) {
-  const x = w / 2,
-    z = d / 2,
-    u = Math.max(0.01, x - inset);
-  const [a, b, c, e, p, q] = [[-x, 0, z], [x, 0, z], [x, 0, -z], [-x, 0, -z], [-u, h, 0], [u, h, 0]];
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute([a, b, q, a, q, p, b, c, q, e, a, p, c, e, p, c, p, q].flat(), 3));
-  g.computeVertexNormals();
-  return g;
-}
 
 function chimney(b, x, y, z, tall, wide = 0.17) {
   clad(b, 'brick', G.box(wide, tall, 0.2), '#7c4634', { at: [x, y + tall / 2, z], to: '#b0725a' });

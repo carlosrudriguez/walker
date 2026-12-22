@@ -3,13 +3,13 @@
  * narrower than the last, with pilasters, louvred windows, black and gold
  * clocks, balustrades with urns and, at the top, the blue imperial crown under
  * a golden orb and cross. Stands on y = 0 around the origin with its door
- * towards +z. The church behind it is in ./nave.js. Uses kit.js, clad() and
- * the helpers of ../rio/shapes.js and ../streets.js.
+ * towards +z. The church behind it is in ./nave.js. Uses kit.js and
+ * the shapes, skins and streets of ../shared/.
  */
 import { G } from '../../kit.js';
-import { clad } from '../belgrade/skins.js';
-import { archPane, pane } from '../rio/shapes.js';
-import { box } from '../streets.js';
+import { clad } from '../shared/skins.js';
+import { archPane, pane } from '../shared/shapes.js';
+import { box } from '../shared/streets.js';
 import { IRON, coping } from './gables.js';
 
 export const BRICK = '#7c6048',

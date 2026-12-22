@@ -1,11 +1,12 @@
 /**
- * Belgrade's planting: limes and chestnuts with boughs, layered crowns and
- * loose leaves at the edge, lighter trees for the distance, poplars, cypresses,
- * shrubs, ivy for the old walls, flower beds and tufts of grass. Crowns wear
- * the leaf skin of ./skins.js. Uses kit.js; everything is added to a Bake.
+ * Planting for temperate cities: limes and chestnuts with boughs, layered crowns
+ * and loose leaves at the edge, lighter trees for the distance, poplars,
+ * cypresses, shrubs, ivy for old walls, flower beds and tufts of grass. Crowns
+ * wear the leaf skin of ./skins.js. Uses kit.js and ./shapes.js; everything is
+ * added to a Bake. Elms and round limes are in ./trees.js, palms in ./palms.js.
  */
 import { THREE, G } from '../../kit.js';
-import { addRaw, mix } from '../rio/shapes.js';
+import { addRaw, mix } from './shapes.js';
 import { clad } from './skins.js';
 
 export const FRESH = [['#649632', '#b7cd64'], ['#6e9e38', '#c1d56e'], ['#588a34', '#a6c158']],

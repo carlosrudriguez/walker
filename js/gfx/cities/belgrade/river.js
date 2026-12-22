@@ -3,11 +3,12 @@
  * little towards the horizon, painted with the reflection of the woods, long
  * currents and the sun's path; glints that shimmer on it; a cargo barge under
  * way, sailing boats, moored rowing boats and the reeds of the near bank.
- * Uses kit.js, streets.js and the sailing boat of ../rio/bay.js.
+ * Uses kit.js and the streets and water of ../shared/.
  */
 import { THREE, Bake, G, canvasTex, mulberry } from '../../kit.js';
-import { box } from '../streets.js';
-import { SHORE_Z, sailboat } from '../rio/bay.js';
+import { box } from '../shared/streets.js';
+import { SHORE_Z } from '../shared/front.js';
+import { sailboat } from '../shared/water.js';
 import { LEFT, WIDTH } from './shore.js';
 import { SUN } from './danube.js';
 

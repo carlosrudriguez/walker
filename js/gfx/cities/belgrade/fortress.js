@@ -3,14 +3,14 @@
  * climb it, five towers under tiled roofs, the lower gate, and the round
  * terrace that carries Pobednik. Everything is placed in scene units; ground()
  * gives the height of the lawn so that ../belgrade/skyline.js can plant trees.
- * Uses ./masonry.js, ./pobednik.js and ../rio/shapes.js.
+ * Uses ./masonry.js, ./pobednik.js and ../shared/.
  */
 import { THREE, G, mulberry } from '../../kit.js';
-import { addRaw, mix } from '../rio/shapes.js';
-import { box } from '../streets.js';
+import { addRaw, mix } from '../shared/shapes.js';
+import { box } from '../shared/streets.js';
+import { meadow } from '../shared/plants.js';
 import { bulwark, gatehouse, rampart } from './masonry.js';
 import { pobednik } from './pobednik.js';
-import { meadow } from './plants.js';
 import { hipHouse } from './town.js';
 
 const LOW = 0.52,

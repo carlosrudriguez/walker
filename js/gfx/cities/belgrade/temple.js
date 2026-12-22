@@ -4,12 +4,12 @@
  * entrance, four bell towers and stepped roofs at the sides, all with carved
  * friezes, twin windows and rose marble bands. The portals are
  * in ./portal.js. The front stands on z = 0, centred on the middle door.
- * Uses kit.js, ./skins.js, ../rio/shapes.js and ../streets.js.
+ * Uses kit.js and the shapes, skins and streets of ../shared/.
  */
 import { THREE, G } from '../../kit.js';
-import { archPane, pane } from '../rio/shapes.js';
-import { box } from '../streets.js';
-import { clad } from './skins.js';
+import { archPane, pane } from '../shared/shapes.js';
+import { box } from '../shared/streets.js';
+import { clad } from '../shared/skins.js';
 import { portal } from './portal.js';
 
 const MARBLE = '#dccfc6',

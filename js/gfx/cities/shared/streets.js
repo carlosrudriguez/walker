@@ -1,7 +1,12 @@
-// Shared miniature architecture. Box coordinates describe centres, drums
-// sit on their y coordinate, and all street furniture sits on the pavement.
-import { G } from '../kit.js';
-import { PAVE_H, WATER_H } from '../ground.js';
+/**
+ * Shared building blocks and street scenery: boxes, drums and beams, bridges,
+ * boats and tram tracks for the playing field, furniture that fades when the
+ * walker passes behind it, and a street lamp. Box coordinates describe centres,
+ * drums sit on their y coordinate, and furniture sits on the pavement.
+ * Uses kit.js and the levels in ground.js.
+ */
+import { G } from '../../kit.js';
+import { PAVE_H, WATER_H } from '../../ground.js';
 
 export const stone = '#fff0d4',
   ink = '#253547';
@@ -197,16 +202,4 @@ export function lantern(b, x, z) {
   for (const s of [-1, 1]) for (const r of [-1, 1]) b.add(G.box(0.014, 0.15, 0.014), iron, { at: [x + s * 0.052, 0.865, z + r * 0.052] });
   b.add(G.pyramid(0.17, 0.08), iron, { at: [x, 0.94, z] });
   b.add(G.sphere(0.018, 6, 5), iron, { at: [x, 1.03, z] });
-}
-
-// A stroller about a quarter of a unit tall, for the pavements of 3D skylines.
-const COATS = ['#d5322c', '#2c5aa0', '#e8862e', '#2f3c55', '#c9a13a', '#8d2f3f'];
-export function person(b, x, y, z, rand, coats = COATS) {
-  const coat = coats[Math.floor(rand() * coats.length)],
-    s = 0.92 + rand() * 0.16;
-  for (const e of [-1, 1]) b.add(G.box(0.022, 0.1, 0.028, { base: true }), '#27324a', { at: [x + e * 0.016, y, z + e * 0.012] });
-  b.add(G.cyl(0.026, 0.038, 0.105 * s, 7, { base: true }), coat, { at: [x, y + 0.095, z] });
-  for (const e of [-1, 1]) b.add(G.box(0.014, 0.085, 0.018), coat, { at: [x + e * 0.042, y + 0.15, z], rot: [0, 0, e * 0.18] });
-  b.add(G.sphere(0.026, 7, 6), '#e9b48c', { at: [x, y + 0.226 * s, z] });
-  b.add(G.sphere(0.028, 7, 4), ['#3a2a20', '#7a4c28', '#1f1d22'][Math.floor(rand() * 3)], { at: [x, y + 0.236 * s, z - 0.006] });
 }

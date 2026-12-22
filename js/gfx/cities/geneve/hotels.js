@@ -3,10 +3,11 @@
  * slate mansards with dormers and chimneys, round corner towers, awnings and
  * cafe terraces. Each function draws in its own frame: the front stands on
  * z = 0 facing +z, centred on x, with the ground at y = 0. Place it with
- * Bake.sub. Uses kit.js geometry and the flat panes in ../rio/shapes.js.
+ * Bake.sub. Uses kit.js geometry and ../shared/shapes.js and roofs.js.
  */
 import { THREE, G } from '../../kit.js';
-import { pane, archPane } from '../rio/shapes.js';
+import { pane, archPane } from '../shared/shapes.js';
+import { slope } from '../shared/roofs.js';
 
 const STONE = '#f1cfa0',
   LIGHT = '#ffe7c6',
@@ -21,24 +22,6 @@ const GROUND = 0.56; // height of the ground floor
 
 function box(b, c, x, y, z, w, h, d, to) {
   b.add(G.box(w, h, d), c, { at: [x, y, z], to });
-}
-
-// Truncated pyramid on y = 0: the steep lower slope of a mansard.
-export function slope(w, d, h, inset) {
-  const x = w / 2,
-    z = d / 2,
-    u = x - inset,
-    v = z - inset;
-  const low = [[-x, 0, z], [x, 0, z], [x, 0, -z], [-x, 0, -z]],
-    high = [[-u, h, v], [u, h, v], [u, h, -v], [-u, h, -v]];
-  const pos = [];
-  for (let i = 0; i < 4; i++) {
-    const j = (i + 1) % 4;
-    pos.push(...low[i], ...low[j], ...high[j], ...low[i], ...high[j], ...high[i]);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  return g;
 }
 
 function flowers(b, x, y, z, w, rand) {

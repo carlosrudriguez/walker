@@ -4,10 +4,11 @@
  * far shore in rio/bay.js. Shares street helpers with the other new cities.
  */
 import { THREE, Bake, G, canvasTex, mulberry } from '../kit.js';
-import { box, drum, beam, stone, walkThrough } from './streets.js';
+import { box, drum, beam, stone, walkThrough } from './shared/streets.js';
+import { SHORE_Z } from './shared/front.js';
+import { palm } from './shared/palms.js';
 import { buildSkyline } from './rio/skyline.js';
-import { paintBay, SHORE_Z } from './rio/bay.js';
-import { palm } from './rio/plants.js';
+import { paintBay } from './rio/bay.js';
 
 function parasol(b, x, z, colour) {
   drum(b, '#93502b', x, 0.131, z, 0.022, 0.786);

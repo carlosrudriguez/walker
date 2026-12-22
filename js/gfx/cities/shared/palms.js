@@ -1,10 +1,45 @@
 /**
- * Rio's planting: coconut palms, round almond trees and wooded slopes.
- * The beach and flower beds in ../rio.js use the full palm; the skyline also
- * uses a lighter one. Built from kit.js geometry and the foliage in shapes.js.
+ * Planting for warm cities: coconut palms, round almond trees and wooded
+ * slopes, with the soft clumps of leaves they share. Near palms are full; a
+ * lighter one serves the distance. Built from kit.js geometry; everything is
+ * added to a Bake.
  */
 import { THREE, G } from '../../kit.js';
-import { leaves } from './shapes.js';
+
+// Four lumpy balls, each used at many sizes.
+const lumps = [1, 2, 3, 4].map((seed) => {
+  const g = G.ico(1, 1),
+    p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      y = p.getY(i),
+      z = p.getZ(i);
+    const k = 1 + 0.13 * Math.sin(x * 5 + seed * 2) + 0.1 * Math.sin(y * 7 + z * 4 + seed);
+    p.setXYZ(i, x * k, y * k * 0.86, z * k);
+  }
+  g.computeVertexNormals();
+  // Round the facets off part of the way: soft clumps with a hand-cut edge.
+  const m = g.attributes.normal;
+  for (let i = 0; i < p.count; i++) {
+    const v = new THREE.Vector3().fromBufferAttribute(p, i).normalize().multiplyScalar(2).add(new THREE.Vector3().fromBufferAttribute(m, i)).normalize();
+    m.setXYZ(i, v.x, v.y, v.z);
+  }
+  return g;
+});
+const LEAVES = {
+  lime: [['#3f7a1c', '#a5cf35'], ['#4c861d', '#bcd944'], ['#37701d', '#93c233']],
+  mid: [['#22591f', '#6fa92f'], ['#2a6424', '#84b838'], ['#1d5222', '#5b9a33']],
+  deep: [['#123f22', '#3f7f33'], ['#174a27', '#4e8d38'], ['#0f3a22', '#357338']],
+};
+export function leaves(b, x, y, z, r, rand, tone = 'mid') {
+  const [dark, light] = LEAVES[tone][Math.floor(rand() * 3)];
+  b.add(lumps[Math.floor(rand() * 4)], dark, {
+    at: [x, y, z],
+    rot: [0, rand() * 6.28, 0],
+    scale: [r * (0.9 + rand() * 0.35), r * (0.8 + rand() * 0.3), r],
+    to: light,
+  });
+}
 
 // Fold each frond about a curved midrib. The two faces catch different
 // amounts of sun, with notches along the outer edge of each leaflet.

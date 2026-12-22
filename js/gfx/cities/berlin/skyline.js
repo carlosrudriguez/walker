@@ -7,9 +7,10 @@
  */
 import { THREE, Bake, PROPS, flag, mulberry } from '../../kit.js';
 import { PAVE_H } from '../../ground.js';
-import { box, lantern, person } from '../streets.js';
-import { grade } from '../rio/shapes.js';
-import { tree } from '../geneve/garden.js';
+import { box, lantern } from '../shared/streets.js';
+import { person } from '../shared/people.js';
+import { grade } from '../shared/front.js';
+import { roundTree } from '../shared/trees.js';
 import { reichstag, POLES, DEDICATION } from './reichstag.js';
 import { gate } from './gate.js';
 import { fernsehturm, beacon, TIP } from './tower.js';
@@ -91,7 +92,7 @@ function planter(b, x, z, s) {
 function plazaLife(b, rand) {
   for (const [x, z, s, crown] of TREES) {
     if (z > -3.5) planter(b, x, z, s);
-    tree(b, x, 0, z, s, rand, { crown, bed: false });
+    roundTree(b, x, 0, z, s, rand, { crown, bed: false });
   }
   for (const x of LAMPS) lantern(b, x, -0.34);
   for (const x of BENCHES) PROPS.bench(b, x, -0.62, { color: '#2c8a5c' });

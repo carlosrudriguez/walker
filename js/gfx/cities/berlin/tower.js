@@ -5,7 +5,7 @@
  * skyline can blink it. Stands on y = 0. Uses kit.js and ./shapes.js.
  */
 import { THREE, G, col, mulberry } from '../../kit.js';
-import { addRaw } from '../rio/shapes.js';
+import { addRaw } from '../shared/shapes.js';
 import { uplit } from './shapes.js';
 
 const BALL = 3.62,

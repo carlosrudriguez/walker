@@ -2,12 +2,12 @@
  * Berlin's town houses behind the landmarks: plain plastered fronts, blue
  * mansard roofs with dormers, and most lamps already lit. Distance is painted
  * in, so houses further back sink into the violet haze. Each block stands on
- * y = 0. Uses ./shapes.js and the mansard from ../geneve/hotels.js.
+ * y = 0. Uses ./shapes.js and the mansard from ../shared/roofs.js.
  */
 import { mulberry } from '../../kit.js';
-import { box } from '../streets.js';
-import { pane } from '../rio/shapes.js';
-import { slope } from '../geneve/hotels.js';
+import { box } from '../shared/streets.js';
+import { pane } from '../shared/shapes.js';
+import { slope } from '../shared/roofs.js';
 import { window_ } from './shapes.js';
 
 // wall, wall in the light, roof, roof in the light, window glass, trim

@@ -3,8 +3,8 @@
  * The skyline behind the far pavement lives in geneve/skyline.js and the
  * painted Alps in geneve/lake.js. Shares street helpers with the other cities.
  */
-import { tracks } from './streets.js';
-import { SHORE_Z } from './rio/bay.js';
+import { tracks } from './shared/streets.js';
+import { SHORE_Z } from './shared/front.js';
 import { buildSkyline } from './geneve/skyline.js';
 import { paintAlps } from './geneve/lake.js';
 

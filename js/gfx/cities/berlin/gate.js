@@ -6,10 +6,10 @@
  * the central passage on x = 0. Uses ./shapes.js.
  */
 import { G } from '../../kit.js';
-import { box } from '../streets.js';
-import { pane } from '../rio/shapes.js';
-import { slope } from '../geneve/hotels.js';
-import { uplit, shaft, sheet } from './shapes.js';
+import { box } from '../shared/streets.js';
+import { pane, shaft } from '../shared/shapes.js';
+import { slope } from '../shared/roofs.js';
+import { uplit, sheet } from './shapes.js';
 import { quadriga } from './quadriga.js';
 
 const SAND = '#c99f50',

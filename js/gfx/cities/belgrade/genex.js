@@ -3,13 +3,13 @@
  * windows sit between deep parapets, ribbed service shafts at their sides,
  * loggias, rooftop plant, the round stair shaft that carries the revolving
  * restaurant and its red and white mast, and the bridge high between them.
- * Stands on y = 0, with the taller tower on the left. Uses kit.js,
- * ./skins.js, ../streets.js and ../rio/shapes.js.
+ * Stands on y = 0, with the taller tower on the left. Uses kit.js
+ * and the shapes, skins and streets of ../shared/.
  */
 import { G, mulberry } from '../../kit.js';
-import { pane } from '../rio/shapes.js';
-import { box } from '../streets.js';
-import { clad } from './skins.js';
+import { pane } from '../shared/shapes.js';
+import { box } from '../shared/streets.js';
+import { clad } from '../shared/skins.js';
 
 const CONCRETE = '#857f80',
   PALE = '#bab2af',

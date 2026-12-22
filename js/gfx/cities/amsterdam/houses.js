@@ -6,9 +6,9 @@
  * streets behind. A front stands on z = 0 facing +z, with its foot on y = 0.
  */
 import { G } from '../../kit.js';
-import { clad } from '../belgrade/skins.js';
-import { mix, pane } from '../rio/shapes.js';
-import { box } from '../streets.js';
+import { clad } from '../shared/skins.js';
+import { mix, pane } from '../shared/shapes.js';
+import { box } from '../shared/streets.js';
 import { CREAM, IRON, SHADE, coping, face, gable, gableStone, hoist, outline } from './gables.js';
 import { roof } from './roofs.js';
 

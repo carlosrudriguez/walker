@@ -4,11 +4,10 @@
  * his right. Bodies are skins drawn through rings whose radius swells over the
  * muscles; the patina follows the relief, dark in the hollows and bright on the
  * worn heights. Stands on y = 0, facing +z, about 1.3 units tall.
- * Uses kit.js, ../rio/shapes.js and the swept limbs of ../berlin/shapes.js.
+ * Uses kit.js and the shapes of ../shared/, among them the swept limbs.
  */
 import { THREE, G, mulberry } from '../../kit.js';
-import { addRaw, loft, mix } from '../rio/shapes.js';
-import { sweep } from '../berlin/shapes.js';
+import { addRaw, loft, mix, sweep } from '../shared/shapes.js';
 
 const DEEP = '#164a42',
   BRONZE = '#2f7f6c',

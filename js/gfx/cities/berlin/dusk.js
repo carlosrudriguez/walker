@@ -5,7 +5,7 @@
  * `backdrop` and paints in scene units through sx() and sy().
  */
 import { THREE, G, col, canvasTex, mulberry } from '../../kit.js';
-import { addRaw } from '../rio/shapes.js';
+import { addRaw } from '../shared/shapes.js';
 
 const HORIZON = 1.35; // height of the far streets on the sky wall
 

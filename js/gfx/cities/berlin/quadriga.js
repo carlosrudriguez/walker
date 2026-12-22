@@ -2,10 +2,10 @@
  * The Quadriga in green bronze: four horses fanned out before a chariot, and
  * winged Victory holding the staff with its wreath, iron cross and eagle.
  * Drawn on y = 0, driving towards +z. The figures are swept limb by limb with
- * sweep() from ./shapes.js.
+ * sweep() from ../shared/shapes.js.
  */
 import { G } from '../../kit.js';
-import { sweep } from './shapes.js';
+import { sweep } from '../shared/shapes.js';
 
 const DEEP = '#0a8a5c',
   BRONZE = '#14b87c',

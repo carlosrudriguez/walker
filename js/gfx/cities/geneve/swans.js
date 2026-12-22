@@ -5,7 +5,7 @@
  * moves the birds, dips the adults' necks and trails the wakes. Uses kit.js.
  */
 import { THREE, Bake, G, canvasTex } from '../../kit.js';
-import { SHORE_Z } from '../rio/bay.js';
+import { SHORE_Z } from '../shared/front.js';
 import { NEAR_Z, lakeLevel } from './lake.js';
 
 const WHITE = '#ffffff',

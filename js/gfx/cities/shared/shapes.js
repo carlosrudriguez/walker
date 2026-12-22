@@ -1,8 +1,8 @@
 /**
- * Sculpting helpers for the Rio skyline: rocky or wooded hills with their own
- * colour per facet, soft foliage clumps and flat faces for windows.
- * Depends only on the shared toolkit in kit.js. Every helper adds to a Bake,
- * so a whole hillside still ends up in one draw call per material.
+ * Sculpting helpers for the 3D skylines: colours that vary per facet, rocky or
+ * wooded hills, skins through rings of points, swept limbs, fluted shafts and
+ * flat faces for doors and windows. Depends only on the shared toolkit in
+ * kit.js. What is added to a Bake still ends up in one draw call per material.
  */
 import { THREE, G, col, mulberry } from '../../kit.js';
 
@@ -104,40 +104,35 @@ export function loft(rings) {
   return g;
 }
 
-// ---------- foliage ----------
-// Four lumpy balls, each used at many sizes.
-const lumps = [1, 2, 3, 4].map((seed) => {
-  const g = G.ico(1, 1),
-    p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i),
-      y = p.getY(i),
-      z = p.getZ(i);
-    const k = 1 + 0.13 * Math.sin(x * 5 + seed * 2) + 0.1 * Math.sin(y * 7 + z * 4 + seed);
-    p.setXYZ(i, x * k, y * k * 0.86, z * k);
-  }
-  g.computeVertexNormals();
-  // Round the facets off part of the way: soft clumps with a hand-cut edge.
-  const m = g.attributes.normal;
-  for (let i = 0; i < p.count; i++) {
-    const v = new THREE.Vector3().fromBufferAttribute(p, i).normalize().multiplyScalar(2).add(new THREE.Vector3().fromBufferAttribute(m, i)).normalize();
-    m.setXYZ(i, v.x, v.y, v.z);
-  }
-  return g;
-});
-const LEAVES = {
-  lime: [['#3f7a1c', '#a5cf35'], ['#4c861d', '#bcd944'], ['#37701d', '#93c233']],
-  mid: [['#22591f', '#6fa92f'], ['#2a6424', '#84b838'], ['#1d5222', '#5b9a33']],
-  deep: [['#123f22', '#3f7f33'], ['#174a27', '#4e8d38'], ['#0f3a22', '#357338']],
-};
-export function leaves(b, x, y, z, r, rand, tone = 'mid') {
-  const [dark, light] = LEAVES[tone][Math.floor(rand() * 3)];
-  b.add(lumps[Math.floor(rand() * 4)], dark, {
-    at: [x, y, z],
-    rot: [0, rand() * 6.28, 0],
-    scale: [r * (0.9 + rand() * 0.35), r * (0.8 + rand() * 0.3), r],
-    to: light,
+// A smooth limb through [x, y, z, across, along] points, closed at both ends.
+export function sweep(points, sides = 8) {
+  const at = points.map((p) => new THREE.Vector3(p[0], p[1], p[2])),
+    n = at.length;
+  const run = at[n - 1].clone().sub(at[0]).normalize();
+  const ref = Math.abs(run.z) < 0.75 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+  const rings = at.map((p, i) => {
+    const t = at[Math.min(n - 1, i + 1)].clone().sub(at[Math.max(0, i - 1)]).normalize(),
+      u = ref.clone().cross(t).normalize(),
+      v = t.clone().cross(u);
+    const [, , , ru, rv = ru] = points[i];
+    return Array.from({ length: sides }, (_, j) => {
+      const a = (j / sides) * Math.PI * 2;
+      return p.clone().addScaledVector(u, ru * Math.cos(a)).addScaledVector(v, rv * Math.sin(a)).toArray();
+    });
   });
+  const cap = (p) => Array.from({ length: sides }, () => p.toArray());
+  return loft([cap(at[0]), ...rings, cap(at[n - 1])]);
+}
+
+// A fluted Doric or Corinthian shaft standing on y = 0.
+export function shaft(r, top, h, flutes = 18) {
+  const g = new THREE.CylinderGeometry(top, r, h, flutes * 2, 1, true),
+    p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) if ((i % (flutes * 2 + 1)) % 2) p.setXYZ(i, p.getX(i) * 0.9, p.getY(i), p.getZ(i) * 0.9);
+  g.translate(0, h / 2, 0);
+  const flat = g.toNonIndexed();
+  flat.computeVertexNormals();
+  return flat;
 }
 
 // ---------- flat faces for doors and windows, facing +z ----------
@@ -151,15 +146,4 @@ export function archPane(w, h) {
   s.lineTo(r, h - r);
   s.absarc(0, h - r, r, 0, Math.PI, false);
   return new THREE.ShapeGeometry(s, 5);
-}
-
-// A leaning skyline faces the sun squarely, which bleaches pale colours.
-// Deepen them once, after baking, so that the palettes can stay natural.
-export function grade(object, warmth = [0.97, 0.89, 0.81]) {
-  object.traverse((part) => {
-    const colour = part.geometry?.attributes.color;
-    if (!colour || part.material.map) return;
-    const c = colour.array;
-    for (let i = 0; i < c.length; i++) c[i] = warmth[i % 3] * Math.pow(c[i], 1.32);
-  });
 }

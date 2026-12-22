@@ -3,10 +3,10 @@
  * quays, the mole that shelters it, bollards, and the yachts at their moorings.
  * Positions are in skyline coordinates; the ground is y = 0. The quays climb
  * gently towards the mole so that the basin reads as sunk below them.
- * Uses kit.js geometry and the skinning helper in ../rio/shapes.js.
+ * Uses kit.js geometry and loft() from ../shared/shapes.js.
  */
 import { THREE, Bake, G, canvasTex, mulberry } from '../../kit.js';
-import { loft } from '../rio/shapes.js';
+import { loft } from '../shared/shapes.js';
 
 const STONE = '#e0c595',
   LIGHT = '#fdeac4',

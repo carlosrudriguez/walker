@@ -55,11 +55,12 @@ js/gfx/vehicles.js      the fourteen vehicle types
 js/gfx/walker.js        the player character and its animation
 js/gfx/props.js         photo spots, souvenirs, hearts, warning signs
 js/gfx/fallback.js      plain stand-in models used if a real one fails
-js/gfx/cities/*.js      one file of 3D art per city, plus index.js (loader) and streets.js (scenery)
-js/gfx/cities/rio/      Rio's 3D skyline, split into small files; shapes, plants and bay also serve Geneve, Berlin, Belgrade and Amsterdam
+js/gfx/cities/*.js      one module of 3D art per city, plus index.js (loader)
+js/gfx/cities/shared/   helpers for the skylines: textures, plants, roofs, shapes, people, water, streets
+js/gfx/cities/rio/      Rio's 3D skyline, split into small files
 js/gfx/cities/geneve/   Geneve's 3D skyline, split into small files
 js/gfx/cities/berlin/   Berlin's 3D skyline, split into small files
-js/gfx/cities/belgrade/ Belgrade's 3D skyline, split into small files; skins, seen and plants also serve Amsterdam
+js/gfx/cities/belgrade/ Belgrade's 3D skyline, split into small files
 js/gfx/cities/amsterdam/  Amsterdam's 3D skyline, split into small files
 vendor/                 three.js r170 and two of its add-ons (MIT)
 tools/                  Node regression tests, browser checks, verifier and play-through bot

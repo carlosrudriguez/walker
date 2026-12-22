@@ -1,11 +1,11 @@
 /**
  * Christ the Redeemer: a carved figure with draped mantle, bell sleeves and
  * open hands, on its black granite base and octagonal terrace.
- * Uses loft() from shapes.js for the carved cloth. Measurements are in
+ * Uses loft() from ../shared/shapes.js for the carved cloth. Measurements are in
  * hundredths of the statue's own frame and are scaled once, in redeemer().
  */
 import { G } from '../../kit.js';
-import { loft, curve } from './shapes.js';
+import { loft, curve } from '../shared/shapes.js';
 
 const LIT = '#fff4df',
   SHADE = '#dcc7a6',

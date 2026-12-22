@@ -3,13 +3,13 @@
  * Renaissance and curved step. outline() draws the top edge of a front,
  * coping() runs a carved white moulding along any such edge, and gable() adds
  * the scrolls, pediments, hoist beams and finials that belong to each style.
- * Fronts stand on z = 0 facing +z. Uses kit.js, clad() of
- * ../belgrade/skins.js, ../rio/shapes.js and ../streets.js.
+ * Fronts stand on z = 0 facing +z. Uses kit.js and the shapes, skins and
+ * streets of ../shared/.
  */
 import { THREE, G } from '../../kit.js';
-import { clad } from '../belgrade/skins.js';
-import { addRaw, archPane, mix, pane } from '../rio/shapes.js';
-import { box } from '../streets.js';
+import { clad } from '../shared/skins.js';
+import { addRaw, archPane, mix, pane } from '../shared/shapes.js';
+import { box } from '../shared/streets.js';
 
 export const CREAM = '#fbf0de',
   SHADE = '#e4d3ba',

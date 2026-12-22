@@ -3,8 +3,8 @@
  * in the field, and the skyline behind the far pavement, which lives in
  * amsterdam/skyline.js with the sky in amsterdam/horizon.js.
  */
-import { boats, crossing } from './streets.js';
-import { SHORE_Z } from './rio/bay.js';
+import { boats, crossing } from './shared/streets.js';
+import { SHORE_Z } from './shared/front.js';
 import { paintSky } from './amsterdam/horizon.js';
 import { buildSkyline } from './amsterdam/skyline.js';
 

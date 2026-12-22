@@ -1,21 +1,22 @@
 /**
  * Assembles the Rio skyline behind the far pavement and animates it: tram,
  * cable cars and sailing boats. The positions here are the composition; the
- * models live beside this file in buildings, lapa, hills, bay and plants.
+ * models live beside this file in buildings, lapa, hills and bay.
  * Called once per city by the stage, through `build` in ../rio.js.
  */
 import { THREE, Bake, G, PROPS, mulberry } from '../../kit.js';
 import { PAVE_H } from '../../ground.js';
+import { water, sailboat, seaLevel } from '../shared/water.js';
+import { palm, almond, leaves } from '../shared/palms.js';
+import { grade } from '../shared/front.js';
+import { lantern } from '../shared/streets.js';
 import { slab, balconies, classic, colonial } from './buildings.js';
 import { arcade, aqueduct, TRACK } from './lapa.js';
 import { cathedral, louvres } from './cathedral.js';
 import { tram } from './tram.js';
 import { corcovado, santaTeresa, shoulder, sugarloaf, cableCar, cablePoint } from './hills.js';
-import { water, island, sailboat, seaLevel } from './bay.js';
+import { island } from './bay.js';
 import { museum } from './museum.js';
-import { palm, almond } from './plants.js';
-import { leaves, grade } from './shapes.js';
-import { lantern } from '../streets.js';
 
 const FRONT = -1.0;
 const RIDE = [0.75, 9.22]; // from behind the Santa Teresa houses to behind the cathedral

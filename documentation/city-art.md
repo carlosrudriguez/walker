@@ -1,24 +1,24 @@
 # City art (`js/gfx/cities/`)
 
-One file per city holds everything that makes it that city: light and weather, the painted far backdrop, 3D landmarks and street dressing. The contract every file follows (exports, coordinates, what the camera sees, style rules, performance budget) is in [art-guide.md](art-guide.md). Read that before editing any of these.
+One module per city holds everything that makes it that city (a rebuilt city keeps its models in a folder of the same name): light and weather, the painted far backdrop, 3D landmarks and street dressing. The contract every file follows (exports, coordinates, what the camera sees, style rules, performance budget) is in [art-guide.md](art-guide.md). Read that before editing any of these.
 
 `index.js` loads city art through `loadCity(id)` and caches it in `CITY_GFX`. The game requests all fifteen modules at start-up. The art viewer requests only its selected city. A file that fails to load falls back to the shared ground and props, so the city remains playable.
 
-`streets.js` shares the small box and lamp helpers, people, bridges, watercraft and tracks used by the five newer cities.
+`shared/` holds the helpers that several cities use: textures, plants, roofs, sculpting, people, water and street scenery. The [art guide](art-guide.md#shared-helpers-for-skylines) lists them. No city imports from another city's folder.
 
 ## Front-facing 3D skylines
 
-The owner wants one skyline per city, in real 3D, seen from the front (Linear PER-281). Cities move over one at a time, each approved in the running game first. Rio is the first, and the reference for the rest: follow [the skyline standard](art-guide.md#the-skyline-standard).
+The owner wants one skyline per city, in real 3D, seen from the front (Linear PER-281). Cities move over one at a time, each approved in the running game first. Rio, Geneve, Berlin, Belgrade and Amsterdam are done and approved, and are the reference for the other ten: follow [the skyline standard](art-guide.md#the-skyline-standard).
 
 A city opts in on its default export:
 
-- `front: true` leans the whole landmark band back 30° about the far kerb, so the camera sees it from 17° above the horizon. The road, camera and rules do not change.
+- `front: true` leans the whole landmark band back 30° about the far kerb, so the camera sees it from 17° above the horizon. The road, camera and rules do not change. What it shows and hides is measured in [the art guide](art-guide.md#the-front-view).
 - `wallZ` moves the sky wall further back (Rio, Geneve, Berlin, Belgrade and Amsterdam use -20 instead of -7.5) for a deeper scene.
 - `span` is the width in units that must stay on screen. On narrower screens the band shrinks as one piece to fit it.
 
-Rio's skyline lives in `js/gfx/cities/rio/`: `skyline.js` holds the composition and animation, `buildings.js` the street fronts, `lapa.js` the aqueduct, `tram.js` the Bondinho, `cathedral.js` the cathedral, `redeemer.js` the Christ statue, `hills.js` the high ground and cable car, `bay.js` the water and painted far shore, `museum.js` Niterói's museum across the bay, `plants.js` the planting and `shapes.js` the sculpting helpers. Its coordinates start at the pavement (`y = 0`). The leaning band faces the sun squarely, which bleaches colours, so `grade()` in `shapes.js` deepens every vertex colour once after baking.
+Rio's skyline lives in `js/gfx/cities/rio/`: `skyline.js` holds the composition and animation, `buildings.js` the street fronts, `lapa.js` the aqueduct, `tram.js` the Bondinho, `cathedral.js` the cathedral, `redeemer.js` the Christ statue, `hills.js` the high ground and cable car, `bay.js` the island and painted far shore, and `museum.js` Niterói's museum across the bay. Its coordinates start at the pavement (`y = 0`). The leaning band faces the sun squarely, which bleaches colours, so `grade()` in `shared/front.js` deepens every vertex colour once after baking.
 
-Geneve's skyline lives in `js/gfx/cities/geneve/`: `skyline.js` holds the composition and animation, `hotels.js` the hotel blocks and corner towers, `signs.js` the watchmakers' rooftop signs, `cathedral.js` Saint-Pierre, `garden.js` the lime trees and the flower clock, `harbour.js` the basin, quays and yachts, `lake.js` the Jet d'Eau and the painted Alps, `swans.js` the swan family. Points to keep:
+Geneve's skyline lives in `js/gfx/cities/geneve/`: `skyline.js` holds the composition and animation, `hotels.js` the hotel blocks and corner towers, `signs.js` the watchmakers' rooftop signs, `cathedral.js` Saint-Pierre, `garden.js` the flower clock, `harbour.js` the basin, quays and yachts, `lake.js` the Jet d'Eau and the painted Alps, `swans.js` the swan family. Points to keep:
 
 - Saint-Pierre stands on a terrace (`HILL` in `skyline.js`) so that its portal clears the garden's balustrade.
 - The ground plane is opaque, so the harbour water lies at pavement level and the quays rise around it.
@@ -26,8 +26,6 @@ Geneve's skyline lives in `js/gfx/cities/geneve/`: `skyline.js` holds the compos
 - The three watch signs are invented houses: Piéton, Patience & Fils and Zébrault. Never use a real brand, or a mark that resembles one, and search for a new name before using it ("Zebrette" turned out to be a Swatch model).
 - The swans follow `COURSE` in `swans.js` in line, cygnet in the middle, on the open water between the mole and the jet.
 - The orange second hand of the flower clock ticks; the cream hands keep the 10:10 of the picture.
-
-Geneve borrows the sculpting helpers, `grade()`, the water, clouds and sailing boat from `rio/shapes.js` and `rio/bay.js`. `lantern()` and `person()` are in `streets.js`.
 
 Berlin's skyline lives in `js/gfx/cities/berlin/`: `skyline.js` holds the composition and animation, `reichstag.js` the parliament and its glass dome, `gate.js` the Brandenburg Gate, `quadriga.js` the bronze group on top, `tower.js` the Fernsehturm, `victory.js` the Siegessäule, `wall.js` the East Side Gallery and the lettering, `club.js` the brick works with its neon door, `houses.js` the town houses, `dusk.js` the painted sky, the plaza and the lamplight, and `shapes.js` the helpers for floodlit stone, lit windows and swept figures. Points to keep:
 
@@ -40,8 +38,6 @@ Berlin's skyline lives in `js/gfx/cities/berlin/`: `skyline.js` holds the compos
 - All pools and halos of lamplight are one instanced mesh.
 - The equaliser dances, the beacon shows for a quarter of a second every two seconds, and the flags ripple.
 
-Berlin borrows trees from `geneve/garden.js`, the mansard shape from `geneve/hotels.js` and `person()` from `streets.js`.
-
 Belgrade's skyline lives in `js/gfx/cities/belgrade/`:
 
 | File | Holds |
@@ -52,12 +48,10 @@ Belgrade's skyline lives in `js/gfx/cities/belgrade/`:
 | `temple.js`, `portal.js` | Saint Sava; its mosaics, bronze doors and steps |
 | `town.js`, `roofs.js` | Street fronts, back houses and cafés; tiled roofs and dormers |
 | `genex.js` | The Genex Tower and the kiosk |
-| `plants.js` | Limes, chestnuts, poplars, cypresses, shrubs, ivy, flower beds and grass |
 | `river.js` | The painted water sheet, glints, sailing boats, the barge and the near bank |
 | `shore.js`, `blocks.js` | The far bank on two painted panels; New Belgrade, villages and Zemun |
 | `danube.js` | The sunset on the sky wall |
-| `skins.js` | Tiling textures for stone, tiles, marble, copper, concrete, plaster, signs and leaves |
-| `seen.js` | Leaves surfaces that face away from the camera out of the picture |
+| `signs.js` | Shop signs, as an extra surface for `clad()` |
 
 Points to keep:
 
@@ -66,13 +60,11 @@ Points to keep:
 - `clad()` adds geometry with a skin to a `Bake`; `peel()` takes it out again as one mesh per skin and must run before `build()`. `clad()` deepens its own tints, because `grade()` skips textured parts.
 - The far bank has its own panels because the sky wall is too coarse for windows and trees. They dip behind the water by `SINK`; less than that shows a pale line at the join.
 - Trees nearer than `z = -4.5` get boughs and full crowns; those behind get the simple tree.
-- `hideBacks()` in `seen.js` sorts triangles that no screen can show to the end of each mesh. This saves about 78,000 triangles and does not change the picture. Shadows still use them all. It relies on the camera staying on the skyline's centre line: if the camera changes, update `EYES`. Use it on still models only.
+- `hideBacks()` in `shared/front.js` sorts triangles that no screen can show to the end of each mesh. This saves about 78,000 triangles and does not change the picture. Shadows still use them all. It relies on the camera staying on the skyline's centre line: if the camera changes, update `EYES`. Use it on still models only.
 - `hideBacks()` also takes the texture off three.js's shared shadow material. Without that, one texture leaks each time the player leaves Belgrade.
 - The shop signs carry generic words (bakery, tavern, bookshop, florist). No real brands.
 - Saint Sava's rear towers stand wider than the front pair, so perspective does not hide them.
 - The two flags ripple, the sailing boats and the barge move, the sun's path glints, and it lies left of the Genex Tower.
-
-Belgrade borrows the swept limbs from `berlin/shapes.js`, `SHORE_Z` from `rio/bay.js`, helpers from `rio/shapes.js`, and `person()` from `streets.js`.
 
 Amsterdam's skyline lives in `js/gfx/cities/amsterdam/`:
 
@@ -83,9 +75,8 @@ Amsterdam's skyline lives in `js/gfx/cities/amsterdam/`:
 | `gables.js` | Bell, neck, step, spout, curved and renaissance gables, hoist beams, gable stones |
 | `roofs.js` | Slate and tiled roofs, dormers, skylights and chimneys |
 | `westerkerk.js`, `nave.js` | The Westertoren with its clock and imperial crown; the church behind it |
-| `street.js` | Elms, tulips, bicycles, benches, lamps, bollards and people |
+| `street.js` | Tulips, bicycles, benches, lamps and bollards |
 | `horizon.js` | The spring sky, and the hazy far city on two painted panels |
-| `skins.js` | Brick, slate and paving textures, added to Belgrade's list |
 
 Points to keep:
 
@@ -95,8 +86,6 @@ Points to keep:
 - The far city stands on panels, because the sky wall is too coarse for windows. `FOOT` lifts it above the roofs. It holds the Oude Kerk, Zuiderkerk, the palace dome, Saint Nicholas, the Munttoren and a windmill.
 - The sills carry gable stones and flowers, never shop names. No real brands.
 - The two flags ripple. Everything else stands still, so `hideBacks()` applies to it.
-
-Amsterdam borrows `clad()`, `peel()`, `hideBacks()` and tree crowns from `belgrade/`, `SHORE_Z` from `rio/bay.js` and helpers from `rio/shapes.js`.
 
 ## The fifteen cities
 
@@ -118,7 +107,7 @@ Amsterdam borrows `clad()`, `peel()`, `hideBacks()` and tree crowns from `belgra
 | `santiago.js` | Clear winter morning (0 / 0.15 / 0) | Gran Torre Costanera and its mall, the Sanhattan towers, La Moneda and its flag, Plaza de Armas and the Cathedral, Santa Lucía, the GAM, Cerro San Cristóbal with the Virgin and cable car, the Andes | Localised warning at the two-way cycle track, puddles |
 | `lima.js` | Misty evening (0.6 / 0.4 / 0) | Barranco (Bajada de los Baños, Puente de los Suspiros, La Ermita, painted casonas, the library park), the Miraflores cliffs with lighthouse, paragliders and Parque del Amor; the Cathedral and Archbishop's Palace small in the haze; Cerro San Cristóbal | The Puente de la Paz (celeste tube truss, red two-way cycle track, glass strip); sodium light pools, puddles and localised bus stop markings |
 
-The `walkThrough` helper in `streets.js` fades individual trusses, shelters and planted areas while a walker occupies them. Test both sides of a hop and the waiting partner in two-player mode. Decks and paths stay visible. The centre bridge in Belgrade keeps its two playable columns.
+The `walkThrough` helper in `shared/streets.js` fades individual trusses, shelters and planted areas while a walker occupies them. Test both sides of a hop and the waiting partner in two-player mode. Decks and paths stay visible. The centre bridge in Belgrade keeps its two playable columns.
 
 `night` above 0.4 switches vehicle headlights on (Berlin, Tbilisi and Lima).
 

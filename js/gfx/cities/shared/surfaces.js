@@ -1,13 +1,11 @@
 /**
- * Surface detail for Belgrade, painted instead of modelled: masonry with moss
- * and cracks, clay roof tiles, marble courses, copper sheets, board-marked
- * concrete, stucco, shop signs and foliage. Each skin is a pale tiling texture that multiplies the
- * vertex colours, so the palettes stay in the models. clad() adds a clad shape
- * to a Bake; peel() takes the clad parts out of the finished Bake as one mesh
- * per skin. Uses kit.js and the vendored geometry merger.
+ * Painters for the surfaces of the 3D skylines: masonry with moss and cracks,
+ * clay tiles, marble courses, copper sheets, board-marked concrete, plaster,
+ * foliage, hand-laid brick, staggered slates and worn setts. Each paints a pale
+ * tile that repeats without a seam and multiplies the vertex colours, so the
+ * palettes stay in the models. ./skins.js turns them into materials.
  */
-import { THREE, canvasTex, col, mulberry } from '../../kit.js';
-import { mergeGeometries } from '../../../../vendor/BufferGeometryUtils.js';
+import { mulberry } from '../../kit.js';
 
 export const grey = (v, a = 1) => 'rgba(' + Math.round(255 * v) + ',' + Math.round(252 * v) + ',' + Math.round(246 * v) + ',' + a + ')';
 
@@ -29,7 +27,7 @@ export function blotches(c, w, h, rand, n, tone, r0, r1) {
   }
 }
 
-function stone(c, w, h) {
+export function ashlar(c, w, h) {
   const rand = mulberry(5),
     rows = 64,
     dy = h / rows;
@@ -75,7 +73,7 @@ function stone(c, w, h) {
   }
 }
 
-function tile(c, w, h) {
+export function tile(c, w, h) {
   const rand = mulberry(8),
     rows = 16,
     cols = 26,
@@ -107,7 +105,7 @@ function tile(c, w, h) {
   blotches(c, w, h, rand, 9, 'rgba(140,140,84,0.24)', 10, 40);
 }
 
-function marble(c, w, h) {
+export function marble(c, w, h) {
   const rand = mulberry(12),
     rows = 12,
     dy = h / rows;
@@ -140,7 +138,7 @@ function marble(c, w, h) {
 }
 
 // One tile is four sheets wide, with standing seams between them.
-function copper(c, w, h) {
+export function copper(c, w, h) {
   const rand = mulberry(15);
   c.fillStyle = grey(0.86);
   c.fillRect(0, 0, w, h);
@@ -166,7 +164,7 @@ function copper(c, w, h) {
   }
 }
 
-function concrete(c, w, h) {
+export function concrete(c, w, h) {
   const rand = mulberry(19),
     cols = 8,
     rows = 12;
@@ -206,7 +204,7 @@ function concrete(c, w, h) {
   blotches(c, w, h, rand, 18, 'rgba(96,86,80,0.18)', 40, 140);
 }
 
-function leaf(c, w, h) {
+export function leaf(c, w, h) {
   const rand = mulberry(23);
   c.fillStyle = grey(0.62);
   c.fillRect(0, 0, w, h);
@@ -227,7 +225,7 @@ function leaf(c, w, h) {
   }
 }
 
-function plaster(c, w, h) {
+export function plaster(c, w, h) {
   const rand = mulberry(31);
   c.fillStyle = grey(0.96);
   c.fillRect(0, 0, w, h);
@@ -244,108 +242,93 @@ function plaster(c, w, h) {
   }
 }
 
-// Shop signs, top to bottom: bakery, tavern, bookshop, florist.
-export const SIGNS = 4;
-function signs(c, w, h) {
-  const names = [['ПЕКАРА', '#7c3f2c', '#ffe7b0'], ['КАФАНА', '#2f4a3c', '#ffe9b8'], ['КЊИЖАРА', '#2c3f60', '#fff0d4'], ['ЦВЕЋАРА', '#6c3450', '#ffe4e0']],
-    dy = h / SIGNS;
-  names.forEach(([name, ground, ink], i) => {
-    c.fillStyle = ground;
-    c.fillRect(0, i * dy, w, dy);
-    c.strokeStyle = ink;
-    c.lineWidth = 3;
-    c.strokeRect(7, i * dy + 7, w - 14, dy - 14);
-    c.fillStyle = ink;
-    c.font = '700 ' + Math.round(dy * 0.56) + 'px Georgia, "Times New Roman", serif';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(name, w / 2, (i + 0.54) * dy, w - 60);
-  });
-}
-// A board facing +z that shows sign number `i`.
-export function signboard(b, i, w, h, at) {
-  const g = new THREE.PlaneGeometry(w, h),
-    uv = g.attributes.uv;
-  for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - (i + 1 - uv.getY(k)) / SIGNS);
-  clad(b, 'signs', g, '#ffffff', { at, wrap: [1, 1] });
-}
-
-// [painter, pixels, scene units across one tile, brightness, casts a shadow]
-export const SKINS = {
-  stone: [stone, 1024, 3.4, 1.16, false],
-  tile: [tile, 512, 0.86, 1.24, true],
-  marble: [marble, 1024, 2.1, 1.04, true],
-  copper: [copper, 512, 1, 1.14, true],
-  concrete: [concrete, 1024, 3.0, 1.12, true],
-  plaster: [plaster, 512, 1.7, 1.06, true],
-  signs: [signs, 512, 1, 1.15, false],
-  leaf: [leaf, 512, 0.5, 1.5, true],
-};
-const WARMTH = [0.97, 0.89, 0.81]; // as grade() in ../rio/shapes.js, which leaves textured parts alone
-const deepen = (c) => WARMTH.map((k, i) => k * Math.pow([c.r, c.g, c.b][i], 1.32));
-
-/**
- * Add `geometry` with a skin. The pattern follows the scene's own units;
- * `wrap: [across, up]` repeats it along the geometry's own uv instead, for
- * domes and shafts. `to` is the colour at the top, as in Bake.add().
- */
-export function clad(b, skin, geometry, colour, { at = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], to = colour, wrap } = {}) {
-  const g = geometry.index ? geometry.toNonIndexed() : geometry.clone();
-  if (!g.attributes.normal) g.computeVertexNormals();
-  const s = typeof scale === 'number' ? [scale, scale, scale] : scale;
-  g.scale(...s);
-  const p = g.attributes.position,
-    uv = new Float32Array(p.count * 2),
-    own = g.attributes.uv,
-    size = SKINS[skin][2];
-  const e = new THREE.Vector3(),
-    f = new THREE.Vector3(),
-    q = new THREE.Vector3();
-  for (let i = 0; i < p.count; i += 3) {
-    q.fromBufferAttribute(p, i);
-    e.fromBufferAttribute(p, i + 1).sub(q);
-    f.fromBufferAttribute(p, i + 2).sub(q);
-    // each face takes the pattern along its own level line and up its slope
-    const n = e.cross(f).normalize(),
-      across = Math.abs(n.y) > 0.98 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(n.z, 0, -n.x).normalize(),
-      up = n.cross(across);
-    for (let k = i; k < i + 3; k++) {
-      q.fromBufferAttribute(p, k);
-      uv.set(wrap && own ? [own.getX(k) * wrap[0], own.getY(k) * wrap[1]] : [q.dot(across) / size, q.dot(up) / size], k * 2);
+export function brick(c, w, h) {
+  const rand = mulberry(41),
+    rows = 48,
+    cols = 14,
+    dy = h / rows,
+    dx = w / cols;
+  c.fillStyle = '#d3c6b8'; // lime mortar
+  c.fillRect(0, 0, w, h);
+  for (let i = 0; i < rows; i++)
+    for (let j = 0; j < cols; j++) {
+      // a long brick and a header in turn, shifted on every other course
+      const x = (j + (i % 2) * 0.5) * dx,
+        cut = dx * 0.66;
+      for (const [u, l] of [[x, cut], [x + cut, dx - cut]]) {
+        const v = 0.74 + rand() * 0.2,
+          k = rand();
+        for (const s of [u, u - w]) {
+          c.fillStyle = k < 0.04 ? grey(0.66) : k > 0.95 ? '#ffe8d2' : grey(v);
+          c.fillRect(s + 1.2, i * dy + 1.2, l - 2.4, dy - 2.4);
+          c.fillStyle = 'rgba(255,255,255,0.16)';
+          c.fillRect(s + 1.2, i * dy + 1.2, l - 2.4, 2.4);
+          c.fillStyle = 'rgba(60,36,30,0.2)';
+          c.fillRect(s + 1.2, (i + 1) * dy - 4, l - 2.4, 2.6);
+        }
+      }
     }
+  blotches(c, w, h, rand, 34, 'rgba(84,58,48,0.2)', 40, 150);
+  blotches(c, w, h, rand, 20, 'rgba(255,244,226,0.2)', 30, 110);
+  // rain marks
+  for (let i = 0; i < 80; i++) {
+    const y = rand() * h,
+      l = 30 + rand() * 130,
+      g = c.createLinearGradient(0, y, 0, y + l);
+    g.addColorStop(0, 'rgba(60,44,40,0.2)');
+    g.addColorStop(1, 'rgba(60,44,40,0)');
+    c.fillStyle = g;
+    c.fillRect(rand() * w, y, 2 + rand() * 7, l);
   }
-  const m = new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), new THREE.Vector3(1, 1, 1));
-  g.applyMatrix4(m);
-  g.computeBoundingBox();
-  const y0 = g.boundingBox.min.y,
-    span = Math.max(1e-6, g.boundingBox.max.y - y0),
-    low = deepen(col(colour)),
-    high = deepen(col(to)),
-    colours = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) {
-    const k = (p.getY(i) - y0) / span;
-    for (let j = 0; j < 3; j++) colours[i * 3 + j] = low[j] + (high[j] - low[j]) * k;
-  }
-  for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
-  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  g.setAttribute('color', new THREE.BufferAttribute(colours, 3));
-  (b.parts[skin] || (b.parts[skin] = [])).push(g);
 }
 
-// Take every clad part out of the Bake and return one mesh per skin.
-export function peel(b) {
-  const meshes = [];
-  for (const [skin, [paint, px, , bright, casts]] of Object.entries(SKINS)) {
-    const list = b.parts[skin];
-    delete b.parts[skin];
-    if (!list) continue;
-    const material = new THREE.MeshStandardMaterial({ map: canvasTex(px, px, paint, { repeat: [1, 1] }), vertexColors: true, roughness: 0.92 });
-    material.color.setScalar(bright);
-    const mesh = new THREE.Mesh(mergeGeometries(list, false), material);
-    for (const g of list) g.dispose();
-    mesh.castShadow = casts;
-    mesh.receiveShadow = true;
-    meshes.push(mesh);
-  }
-  return meshes;
+export function slate(c, w, h) {
+  const rand = mulberry(43),
+    rows = 18,
+    cols = 14,
+    dy = h / rows,
+    dx = w / cols;
+  c.fillStyle = grey(0.5);
+  c.fillRect(0, 0, w, h);
+  for (let i = 0; i < rows; i++)
+    for (let j = 0; j < cols; j++) {
+      const v = 0.72 + rand() * 0.28,
+        x = (j + (i % 2) / 2) * dx,
+        tone = rand();
+      for (const u of [x, x - w]) {
+        c.fillStyle = tone < 0.1 ? '#c8d4e8' : tone > 0.93 ? '#e2d6c8' : grey(v);
+        c.fillRect(u + 0.8, i * dy, dx - 1.6, dy - 2.2);
+        c.fillStyle = 'rgba(20,26,40,0.28)';
+        c.fillRect(u + 0.8, i * dy, dx - 1.6, dy * 0.22);
+        c.fillStyle = 'rgba(255,255,255,0.3)';
+        c.fillRect(u + 0.8, (i + 1) * dy - 4.4, dx - 1.6, 2);
+      }
+    }
+  blotches(c, w, h, rand, 20, 'rgba(120,130,110,0.2)', 20, 90);
+}
+
+export function setts(c, w, h) {
+  const rand = mulberry(47),
+    rows = 24,
+    cols = 12,
+    dy = h / rows,
+    dx = w / cols;
+  c.fillStyle = '#a2968c';
+  c.fillRect(0, 0, w, h);
+  for (let i = 0; i < rows; i++)
+    for (let j = 0; j < cols; j++) {
+      const v = 0.84 + rand() * 0.16,
+        x = (j + (i % 2) / 2) * dx,
+        tone = rand();
+      for (const u of [x, x - w]) {
+        c.fillStyle = tone < 0.12 ? '#e4cfc0' : tone > 0.9 ? '#cfd2d8' : grey(v);
+        c.beginPath();
+        c.roundRect(u + 1.4, i * dy + 1.4, dx - 2.8, dy - 2.8, 4);
+        c.fill();
+        c.fillStyle = 'rgba(255,255,255,0.28)';
+        c.fillRect(u + 5, i * dy + 2.4, dx - 10, 2);
+      }
+    }
+  blotches(c, w, h, rand, 30, 'rgba(110,96,88,0.16)', 40, 150);
+  blotches(c, w, h, rand, 10, 'rgba(120,140,80,0.16)', 16, 60);
 }

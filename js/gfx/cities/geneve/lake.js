@@ -2,11 +2,12 @@
  * Lake Geneva behind the city: the Jet d'Eau with its drifting veil and spray,
  * and the painted far shore with the snowy Alps, green foothills and villages.
  * The jet is a few transparent sheets with scrolling streaks; paintAlps() draws
- * on the stage's sky wall. Uses kit.js and the clouds and shore height that
- * ../rio/bay.js already provides.
+ * on the stage's sky wall. Uses kit.js and the clouds and wall depth
+ * of ../shared/.
  */
 import { THREE, Bake, G, canvasTex, mulberry } from '../../kit.js';
-import { cloud, SHORE_Z } from '../rio/bay.js';
+import { cloud } from '../shared/sky.js';
+import { SHORE_Z } from '../shared/front.js';
 
 export const NEAR_Z = -9;
 const RISE = 1.5;

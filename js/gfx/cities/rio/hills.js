@@ -2,11 +2,11 @@
  * The high ground of the Rio skyline: Corcovado with Christ the Redeemer, the
  * Santa Teresa hillside and its stacked houses, the wooded shoulder behind the
  * cathedral, Sugarloaf, Morro da Urca and the cable car between them.
- * Built from hill() and leaves() in shapes.js, palms and cottages.
+ * Built from hill() and leaves() of ../shared/, palms and cottages.
  */
-import { THREE, Bake, G, mulberry } from '../../kit.js';
-import { hill, curve, granite, turf, mix, leaves } from './shapes.js';
-import { palm, woods } from './plants.js';
+import { Bake, G, mulberry } from '../../kit.js';
+import { hill, curve, granite, turf, mix } from '../shared/shapes.js';
+import { leaves, palm, woods } from '../shared/palms.js';
 import { cottage } from './buildings.js';
 import { redeemer, stairway } from './redeemer.js';
 

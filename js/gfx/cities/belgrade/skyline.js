@@ -7,18 +7,17 @@
  */
 import { THREE, Bake, G, PROPS, flag, mulberry } from '../../kit.js';
 import { PAVE_H } from '../../ground.js';
-import { lantern, person } from '../streets.js';
-import { SHORE_Z } from '../rio/bay.js';
-import { grade } from '../rio/shapes.js';
+import { lantern } from '../shared/streets.js';
+import { person } from '../shared/people.js';
+import { SHORE_Z, grade, hideBacks } from '../shared/front.js';
+import { DEEP, FRESH, MID, cypress, farTree, flowers, poplar, shrub, tree } from '../shared/plants.js';
 import { fortress, ground, MONUMENT } from './fortress.js';
 import { temple } from './temple.js';
 import { townhouse, hipHouse, slab, cafe } from './town.js';
 import { genex, kiosk } from './genex.js';
 import { danube, nearBank } from './river.js';
 import { COAST, farBank } from './shore.js';
-import { hideBacks } from './seen.js';
-import { peel } from './skins.js';
-import { DEEP, FRESH, MID, cypress, farTree, flowers, poplar, shrub, tree } from './plants.js';
+import { peel } from '../shared/skins.js';
 
 const TEMPLE = [6.5, 0, -2.95],
   GENEX = [18.75, 0, -3.7];

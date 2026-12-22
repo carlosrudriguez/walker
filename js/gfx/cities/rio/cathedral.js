@@ -5,7 +5,7 @@
  * carry a painted texture, so louvres() returns a mesh of its own.
  */
 import { THREE, G, canvasTex, mulberry } from '../../kit.js';
-import { curve, pane, mix } from './shapes.js';
+import { curve, pane, mix } from '../shared/shapes.js';
 
 const AT = [9.15, 0, -2.75],
   SIZE = 1.06,

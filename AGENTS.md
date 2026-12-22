@@ -62,7 +62,7 @@ Everything lives in [`documentation/`](documentation/).
 | [levels.md](documentation/levels.md) | The fifteen cities as levels, how difficulty rises, how to tune and verify |
 | [controls.md](documentation/controls.md) | Keyboard, continuous drag, City Star taps and installed app controls |
 | [interface.md](documentation/interface.md) | Title, city picker, HUD, arrival card, result screens, fonts, layout |
-| [art-guide.md](documentation/art-guide.md) | The look, **the skyline standard every city must meet**, scale, what the camera sees, the city art contract, the modelling toolkit, performance budget |
+| [art-guide.md](documentation/art-guide.md) | The look, **the skyline standard every city must meet**, the front view, how to rebuild a city, scale, what the camera sees, the city art contract, the modelling toolkit, performance budget |
 
 ### Modules
 
@@ -78,7 +78,7 @@ Everything lives in [`documentation/`](documentation/).
 | `index.html`, `css/style.css`, `assets/fonts/` | [interface.md](documentation/interface.md) |
 | `js/gfx/stage.js`, `js/gfx/ground.js`, `js/gfx/fallback.js` | [rendering.md](documentation/rendering.md) |
 | `js/gfx/kit.js` | [art-guide.md](documentation/art-guide.md) |
-| `js/gfx/cities/*.js` | [city-art.md](documentation/city-art.md), [art-guide.md](documentation/art-guide.md) |
+| `js/gfx/cities/*.js`, `js/gfx/cities/shared/` | [city-art.md](documentation/city-art.md), [art-guide.md](documentation/art-guide.md) |
 | `js/gfx/vehicles.js` | [vehicles.md](documentation/vehicles.md) |
 | `js/gfx/walker.js`, `js/gfx/props.js` | [walker-and-props.md](documentation/walker-and-props.md) |
 | `js/audio.js`, `js/music.js` | [audio.md](documentation/audio.md) |
@@ -92,7 +92,7 @@ Everything lives in [`documentation/`](documentation/).
 2. **Traffic stays deterministic.** It is what makes the levels provably beatable.
 3. **No build step, no runtime dependencies on other sites.** Third-party code is vendored; fonts are self-hosted; art and sound are generated in code.
 4. **Look at what you make.** For anything visual, take screenshots at desktop and phone sizes and judge them honestly before calling it done. The owner's bar for graphics is high.
-   **Every skyline must match Rio's level of detail and care.** Follow [the skyline standard](documentation/art-guide.md#the-skyline-standard) for any skyline work.
+   **Every skyline must match the detail, care and front view of the five approved ones**: Rio, Geneve, Berlin, Belgrade and Amsterdam. Follow [the skyline standard](documentation/art-guide.md#the-skyline-standard) for any skyline work, one city at a time, each approved by the owner before the next.
 5. **Nothing may hide the road.** The player must always see every lane, every vehicle and the walker.
 6. **Respect the contracts**: the art module contract, the vehicle, walker and prop factories, and the element ids `main.js` relies on. They are documented on the pages above.
 7. **Stay inside the performance budget** in [art-guide.md](documentation/art-guide.md) and [rendering.md](documentation/rendering.md).

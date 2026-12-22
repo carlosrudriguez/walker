@@ -2,10 +2,11 @@
  * Rio's street fronts: modernist slabs, balcony towers, arcaded classical
  * blocks and the painted colonial houses beside the Arcos da Lapa.
  * Each function adds one building to a Bake, standing on y = 0 with the middle
- * of its facade at (x, z). Uses kit.js geometry and the flat panes in shapes.js.
+ * of its facade at (x, z). Uses kit.js geometry and the flat panes in
+ * ../shared/shapes.js.
  */
 import { G } from '../../kit.js';
-import { pane, archPane, mix } from './shapes.js';
+import { pane, archPane, mix } from '../shared/shapes.js';
 
 const GLASS = ['#35566f', '#4a7a90', '#27435a', '#5f93a3'];
 const TRIM = '#ffedd0';

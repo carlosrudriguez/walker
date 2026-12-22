@@ -5,7 +5,7 @@
  * Drawn around x = 0 with the facade on z = 0, from kit.js geometry.
  */
 import { G, mulberry } from '../../kit.js';
-import { pane, archPane } from '../rio/shapes.js';
+import { pane, archPane } from '../shared/shapes.js';
 
 const STONE = '#dfbe94',
   LIGHT = '#ffe6c4',

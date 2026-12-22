@@ -1,29 +1,18 @@
 /**
  * Roofs for Belgrade's houses: hipped slopes under clay tiles with ridge and
  * hip caps, chimneys with pots, skylights, dormers, gutters and vents. Every
- * roof sits on a house whose front stands on z = 0. Uses kit.js, ./skins.js,
- * ../rio/shapes.js and ../streets.js.
+ * roof sits on a house whose front stands on z = 0. Uses kit.js and the
+ * roofs, shapes, skins and streets of ../shared/.
  */
-import { THREE, G } from '../../kit.js';
-import { pane } from '../rio/shapes.js';
-import { box } from '../streets.js';
-import { clad } from './skins.js';
+import { G } from '../../kit.js';
+import { pane } from '../shared/shapes.js';
+import { box } from '../shared/streets.js';
+import { clad } from '../shared/skins.js';
+import { hipped } from '../shared/roofs.js';
 
 const LOW = ['#b06450', '#b86e56', '#a55a48', '#ab6a52'],
   HIGH = ['#de9678', '#e6a282', '#d48a6e', '#dba07e'],
   CAP = '#eab094';
-
-// Hipped roof over w by d; the ridge runs along x.
-function hip(w, d, h, inset) {
-  const x = w / 2,
-    z = d / 2,
-    u = Math.max(0.02, x - inset);
-  const [a, b, c, e, p, q] = [[-x, 0, z], [x, 0, z], [x, 0, -z], [-x, 0, -z], [-u, h, 0], [u, h, 0]];
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute([a, b, q, a, q, p, b, c, q, e, a, p, c, e, p, c, p, q].flat(), 3));
-  g.computeVertexNormals();
-  return g;
-}
 
 function chimney(b, x, y, z, tall) {
   box(b, '#c9ac90', x, y + tall / 2, z, 0.1, tall, 0.1, '#f0dcc0');
@@ -38,7 +27,7 @@ export function roof(b, w, d, h, rise, rand, { inset = d * 0.5, tint = 0, skylig
     D = d + 0.14,
     u = Math.max(0.02, W / 2 - inset),
     y = h + 0.03;
-  clad(b, 'tile', hip(W, D, rise, inset), low, { at: [0, y, -d / 2], to: high });
+  clad(b, 'tile', hipped(W, D, rise, inset), low, { at: [0, y, -d / 2], to: high });
   // caps along the ridge and down the two front hips
   b.add(G.cyl(0.024, 0.024, 2 * u, 5), low, { at: [0, y + rise + 0.004, -d / 2], rot: [0, 0, Math.PI / 2], to: CAP });
   for (const s of [-1, 1]) b.add(G.tube([[(s * W) / 2, y + 0.006, D / 2 - d / 2], [s * u, y + rise + 0.006, -d / 2]], 0.018, 1, 4), low, { to: CAP });

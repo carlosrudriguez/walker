@@ -20,28 +20,61 @@ Quality rules:
 
 ## The skyline standard
 
-**Rio de Janeiro is the reference.** The owner's rule (2026-12-22): every skyline must have Rio's level of detail and care. It applies to all fifteen cities, whether you rebuild a skyline or add to one. Open Rio in the game (`?city=13`) before you start, and again before you call your own city done.
+**Rio de Janeiro, Geneve, Berlin, Belgrade and Amsterdam are the reference.** The owner approved all five and made their level of detail and their perspective the standard for the other ten (2026-12-22). It applies whether you rebuild a skyline or add to one. Open the reference cities in the game before you start, and again before you call your own city done.
+
+| Look at | For |
+| --- | --- |
+| Rio (`?city=13`) | A sculpted landmark, hills, a moving tram and cable car, distance and water |
+| Geneve (`?city=2`) | Grand hotels, a harbour, a mountain backdrop, invented rooftop signs |
+| Berlin (`?city=7`) | Night light, lit windows, glass, columns, a landmark in the distance |
+| Belgrade (`?city=10`) | Stone walls, bronze figures, varied planting, a river and a detailed far bank |
+| Amsterdam (`?city=4`) | A full row of ordinary houses with nothing repeated, roofs, brick, street life |
+
+Two rules hold for every skyline: **one version per city**, with no picture or backup model behind it, and **the [front view](#the-front-view)**.
 
 ### Before you model
 
-1. **Study references.** Use the city's present skyline and photographs of the real places. The front-view rebuild keeps the same landmarks, arrangement, street furniture and infrastructure. Improvements come afterwards, when the owner asks for them.
-2. **List what makes each landmark itself**, then model every item on the list. For Rio's cathedral: ribs that sweep down without a kink, gridded louvres between them, the window ring under a flared crown, the sunken roof with its cross, the doorway, the steps. A correct outline with blank surfaces is not finished.
+1. **Study references.** Use the city's present skyline and photographs of the real places. Keep the same landmarks, arrangement, street furniture and infrastructure. Move or resize only what the front view hides. Improvements beyond that come when the owner asks for them, or as small additions that you list for approval.
+2. **Record the present skyline first**: the running game at 1280 × 800 and 390 × 844, plus a close-up of every landmark. These are the "before" pictures, and you cannot take them once the old art is gone.
+3. **List what makes each landmark itself**, then model every item on the list. For Rio's cathedral: ribs that sweep down without a kink, gridded louvres between them, the window ring under a flared crown, the sunken roof with its cross, the doorway, the steps. A correct outline with blank surfaces is not finished.
 
 ### While you model
 
-3. **Lose no detail.** If the present art shows it, the 3D version shows it: folds in a robe, passengers in a tram, balconies, medallions, stairways, lamp posts.
-4. **Give the whole skyline the same care.** Ordinary houses, towers, trees, rock and the far shore are held to the same standard as the landmarks.
-5. **Make it look like a real place.** Things pass behind one another, never into one another. Nothing floats. A bridge, cable or track that leaves the view ends out of sight, behind something. Cables meet what they carry.
-6. **Make movement make sense.** Vehicles travel a whole route and turn back where the player cannot see them, with a short stop (Rio uses 2 seconds). They never reverse in plain view. Paired cable cars counterbalance each other. Rio's `shuttle()` in `rio/skyline.js` does this.
-7. **Respect distance.** Far landmarks are small, slightly hazy and joined to their land, with a clear background behind their outline. Simplify them, but keep the features that identify them.
+4. **Lose no detail.** If the present art shows it, the new version shows it: folds in a robe, passengers in a tram, balconies, medallions, stairways, lamp posts.
+5. **Give the whole skyline the same care.** Ordinary houses, statues, trees, rock, water and the far shore are held to the same standard as the landmarks. Use the [detail checklist](#detail-checklist).
+6. **Make it look like a real place.** Things pass behind one another, never into one another. Nothing floats. A bridge, cable or track that leaves the view ends out of sight, behind something. Cables meet what they carry.
+7. **Make movement make sense.** Vehicles travel a whole route and turn back where the player cannot see them, with a short stop (Rio uses 2 seconds). They never reverse in plain view. Paired cable cars counterbalance each other. Rio's `shuttle()` in `rio/skyline.js` does this.
+8. **Respect distance.** Far landmarks are small, slightly hazy and joined to their land, with a clear background behind their outline. Simplify them, but keep the features that identify them.
+9. **No real brands.** Shop signs use generic words. Search the web for an invented name before you use it, and get the owner's approval for it.
 
 ### Before you show it
 
-8. **Compare close up.** Put each landmark beside its reference at the same magnification and fix the differences. Repeat until what remains is a choice, not an omission.
-9. **Check it at real size**, in the running game, at 1280 × 800, 1920 × 1080, 2560 × 1080, 820 × 1180, 844 × 390 and 390 × 844. The main landmarks must be recognisable on the upright phone.
-10. **Prove that hidden things are hidden.** At each end of a route, render the scene with the vehicle shown and then not shown. No pixel may differ, at any of those sizes.
-11. **Measure the cost** against the [budget](#performance-budget). Trim what nobody can see before touching a landmark.
-12. **Get the owner's approval, one city at a time.** Show desktop and phone captures from the running game, with close-ups beside the references. Say what you changed, what you added on your own initiative and what you did not test. Do not start the next city until this one is approved.
+10. **Compare close up.** Put each landmark beside its reference at the same magnification and fix the differences. Repeat until what remains is a choice, not an omission. Expect to need at least two passes.
+11. **Check it at real size**, in the running game, at 1280 × 800, 1920 × 1080, 2560 × 1080, 3440 × 1440, 820 × 1180, 844 × 390 and 390 × 844. Load the page afresh for each size. The main landmarks must be recognisable on the upright phone, no tip may be lost behind the HUD at 1280 × 800, and the rows must not end before the edge of the widest screen.
+12. **Prove that hidden things are hidden.** At each end of a route, render the scene with the vehicle shown and then not shown. No pixel may differ, at any of those sizes.
+13. **Measure the cost** against the [budget](#performance-budget). Trim what nobody can see before touching a landmark. Change between cities several times and check that `renderer.info.memory` returns to the same counts.
+14. **Get the owner's approval, one city at a time.** Show desktop and phone captures from the running game, with close-ups beside the references. Say what you changed, what you added on your own initiative and what you did not test. Do not start the next city until this one is approved.
+
+### Detail checklist
+
+What the five approved cities have in common. Not every city needs every line, but a bare surface needs a reason.
+
+- **Buildings**: a surface that reads as its material (brick courses, stone joints, tiles, copper seams); windows with frames, bars, sills and something behind the glass; doors with steps; a cornice; a modelled roof with ridges, dormers and chimneys; side walls finished wherever a gap shows them. Neighbours differ in height, colour, roof and dress.
+- **Statues**: anatomy and clothing you can name (shoulders, folds, hands, what they hold) and a pedestal with mouldings.
+- **Planting**: several species, crowns of many clumps in at least two greens, visible boughs on near trees, flower beds with separate blooms, low plants against walls.
+- **Street**: textured paving, lamps, benches, railings, and people who differ in clothes, hair and pose.
+- **Water**: graded colour, glints, a modelled bank, a boat or two.
+- **Background**: far districts with recognisable roofs, windows and landmarks in the haze, never a plain silhouette. The sky has weather that suits the city.
+- **Movement**: at least one thing moves, such as a flag, a boat, a wheel or a light.
+
+### Rebuilding one of the ten
+
+1. Create `js/gfx/cities/<id>/` and keep `<id>.js` as a short module: light, backdrop, field art and `build`. Every file stays under 400 lines, has one subject and starts with a header comment. `amsterdam/` is the clearest example. `skyline.js` holds only the composition.
+2. Leave the art of the playing field, its features and the rules as they are, unless the owner asks. Move that code into the folder if the city's file is over 400 lines.
+3. Set `front: true`, `wallZ: -20` and a `span`, then place the landmarks again for the front view.
+4. Delete the old landmark band in the same change, along with helpers that nothing uses any more.
+5. List the new files in `sw.js` and raise its version once per release (see [installation.md](installation.md)).
+6. Describe the folder, and the points a later agent must not break, in [city-art.md](city-art.md).
 
 ## Coordinates and scale
 
@@ -57,7 +90,33 @@ Quality rules:
 
 ## What the camera sees
 
-### The landmark band
+### The front view
+
+Every rebuilt skyline uses this view, and the other ten will move to it. `front: true` leans the landmark band back 30° about the far kerb, so the camera sees it from about 17° above the horizon instead of 47°. The camera and the field do not change. Model everything upright; the stage does the leaning.
+
+Measured in the running game with `wallZ: -20` and `span: 20`. "Height" is the tallest thing that still clears the HUD on the centre line, in the band's own units:
+
+| Screen | Height at z = -1 | at z = -5 | at z = -10 | at z = -20 | Width in x at z = -2.5 |
+| --- | --- | --- | --- | --- | --- |
+| 1280 × 800 | 6.2 | 5.9 | 5.6 | 4.9 | -11 to 24 |
+| 1920 × 1080 | 6.2 | 5.9 | 5.6 | 5.0 | -13 to 26 |
+| 2560 × 1080, 3440 × 1440 | 6.1 | 5.9 | 5.6 | 5.0 | -19 to 32 |
+| 844 × 390 | 6.5 | 6.1 | 5.6 | 4.6 | -20 to 33 |
+| 820 × 1180 | 8.4 | 8.1 | 7.9 | 7.3 | -3.6 to 16.6 |
+| 390 × 844 | 10.7 | 10.4 | 9.9 | 9.1 | -3.5 to 16.5 |
+
+What follows from it:
+
+- **Fronts matter most.** Walls, columns and gables are seen almost straight on; roofs are seen at a shallow angle. Tops that looked large from 47° nearly vanish.
+- **Things hide what stands behind them.** The sight line drops only about 0.15 units for each unit of depth, so a house 3 units tall hides anything lower than that for a long way back. Stagger heights: street furniture, then the row of buildings, then taller or raised landmarks, then hills and the far city. Leave a gap in front of a distant landmark, or stand it on a terrace.
+- **Plan for the phone.** Put the main landmarks within `x` -3 to 16, and check that both ends still look complete on wide screens, to about `x` -20 and 33 at the front and further out behind.
+- **The sky wall is coarse.** Paint sky, haze and mountains on it. Windows, trees and spires in the distance need their own painted panels or models (`belgrade/shore.js`, `amsterdam/horizon.js`).
+- **The leaning band faces the sun squarely**, which bleaches and warms colours. `grade()` deepens them once after baking. Mix greys, copper and water bluer than they should look, and give black walls a neutral light end.
+- **The ground plane is opaque.** Water lies at pavement level, with its banks raised round it.
+
+### The old view of the ten remaining cities
+
+These figures hold only for a city without `front`. They go when the last city has moved over.
 
 The strip behind the far pavement: scene `z` from `-7.2` to `-0.5`, with a painted **sky wall** at `z = -7.5`. This is the only part of the screen that is not playable, and it is where the city's landmarks live.
 
@@ -84,13 +143,18 @@ Everything below the band is where the game is played. The player must always se
 
 ## The city module contract
 
-Each city is one file, `js/gfx/cities/<id>.js`, with a default export:
+Each city is a module, `js/gfx/cities/<id>.js`, with a default export. A rebuilt city keeps its models in a folder of the same name (see [Rebuilding one of the ten](#rebuilding-one-of-the-ten)).
 
 ```js
 import { THREE, Bake, G, MAT, PROPS, canvasTex, facadeTex, flag, mulberry } from '../kit.js';
 import { PAVE_H, WATER_H, DECK_H, deckY } from '../ground.js';
 
 export default {
+  // The front view, required for every rebuilt skyline.
+  front: true,   // lean the landmark band towards the camera
+  wallZ: -20,    // depth of the sky wall (SHORE_Z in shared/front.js); -7.5 without it
+  span: 20,      // units that must stay on screen; narrower screens shrink the band to fit
+
   // Light, sky and weather. Every field is optional; see DEFAULT_ENV in stage.js.
   env: {
     skyTop: '#4f9be0', skyBottom: '#d4e9f6',
@@ -189,10 +253,33 @@ Read `js/gfx/kit.js` in full before you start; it is short. In brief:
 - `PROPS.tree / lamp / bollard / bench` and `flag(draw)`.
 - You may add your own helpers **inside your own file**. Do not edit `kit.js`, `stage.js`, `ground.js` or any file you do not own; if you need a change there, say so in your final report.
 
+### Shared helpers for skylines
+
+`js/gfx/cities/shared/` holds what more than one skyline uses. Look there before writing your own.
+
+| File | Holds |
+| --- | --- |
+| `front.js` | `SHORE_Z`, the depth of the sky wall; `grade()`, colour correction for the front view; `hideBacks()`, which leaves out surfaces no camera sees (still models only) |
+| `skins.js`, `surfaces.js` | `clad()` and `peel()` for textured surfaces; the painters for stone, tiles, marble, copper, concrete, plaster, leaves, brick, slate and paving |
+| `shapes.js` | Sculpting: `loft`, `sweep`, `shaft`, `hill`, `curve`, `pane`, `archPane`, colour mixing |
+| `roofs.js` | Hipped and mansard roof shapes |
+| `plants.js`, `trees.js`, `palms.js` | Limes, chestnuts, poplars, cypresses, shrubs, ivy, flower beds, grass; elms and round trees; palms, almond trees, wooded slopes |
+| `people.js` | `person()` for the middle distance, `citizen()` for streets close to the viewer |
+| `streets.js` | `box`, `drum`, `beam`, the street lamp, and bridges, boats and tram tracks for the field |
+| `water.js`, `sky.js` | A sheet of open water with a sailing boat; clouds for the sky wall |
+
+Three rules keep the folder useful:
+
+- **A city never imports from another city's folder.** When a second city needs a helper, move it to `shared/` in the same change.
+- **What belongs to one city stays there**: Amsterdam's gables, Berlin's floodlit stone, Geneve's hotels, Belgrade's Serbian shop signs. A city adds a surface of its own to `SKINS`, as `belgrade/signs.js` does.
+- **A change in `shared/` can alter an approved city.** Capture every city that uses the helper before and after, and compare.
+
+Order of assembly: add everything to one `Bake`, call `peel()` and then `build()`, pass the still models through `hideBacks()`, add the moving parts, and call `grade()` last. `amsterdam/skyline.js` shows it.
+
 ## Performance budget
 
 - Use the baker for almost everything. A city should add at most about 25 draw calls: a few baked meshes, up to about 8 textured meshes or materials, and a handful of animated groups.
-- Keep a city's own art light: about 120,000 triangles for the older cities. A rebuilt front-facing skyline may use more, as long as the whole scene, traffic included, stays within the limits in [rendering.md](rendering.md). Rio is slightly over them on desktop and wide screens; do not treat that as the new limit. Prefer 8 to 16 segments on cylinders and domes.
+- Keep a city's own art light: about 120,000 triangles for the cities still in the old view. A rebuilt skyline may use more, as long as the whole scene, traffic included, stays within the limits in [rendering.md](rendering.md) at every size. Belgrade and Amsterdam stay under 270,000 triangles everywhere, with up to about 150 draw calls on wide screens. Rio goes over on very wide screens; do not treat that as the new limit. Prefer 8 to 16 segments on cylinders and domes.
 - Canvas textures: 512 px or smaller unless a hero needs more. Reuse textures across buildings.
 - No per-frame allocation in `update`.
 
@@ -211,7 +298,7 @@ node dev/shot.mjs "dev/view.html?city=<id>&pos=3,2,1&look=3,1.5,-3" out.png # an
 
 Other viewer options: `t=12` (clock, for animation poses), `player=1&col=-2&row=5` (show the walker; `col` is counted from the middle column), `items=1`, `spots=1`. The script prints `PAGE ERROR` lines if your code throws. Then open the PNG with the Read tool and judge it honestly against the quality rules above.
 
-Always check at least three screen shapes, because the field is different on each: `1280 800`, `1920 1080` and `390 844`.
+Always check at least three screen shapes, because the field is different on each: `1280 800`, `1920 1080` and `390 844`. Skyline work needs all seven sizes in [the standard](#before-you-show-it).
 
 Screenshots are rendered in software, so each takes several seconds. Write your images to the scratch directory you are given, never into the repository.
 

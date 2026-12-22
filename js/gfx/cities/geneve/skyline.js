@@ -7,12 +7,14 @@
  */
 import { THREE, Bake, G, PROPS, flag, mulberry } from '../../kit.js';
 import { PAVE_H } from '../../ground.js';
-import { lantern, person } from '../streets.js';
-import { water, sailboat } from '../rio/bay.js';
-import { grade } from '../rio/shapes.js';
+import { lantern } from '../shared/streets.js';
+import { person } from '../shared/people.js';
+import { water, sailboat } from '../shared/water.js';
+import { grade } from '../shared/front.js';
+import { roundTree } from '../shared/trees.js';
 import { hotel, tower } from './hotels.js';
 import { cathedral } from './cathedral.js';
-import { garden, tree, secondHand, LAWN_TILT } from './garden.js';
+import { LAWN_TILT, garden, secondHand } from './garden.js';
 import { harbour, yacht, MOLE } from './harbour.js';
 import { jet, splash, lakeLevel, NEAR_Z } from './lake.js';
 import { pieton, patience, zebrault } from './signs.js';
@@ -89,7 +91,7 @@ function promenade(b) {
   for (let i = -44; i < 58; i++) b.add(G.box(0.012, 0.006, 0.98), '#cdbb9c', { at: [i, 0.003, -0.5] });
   for (const z of [-0.24, -0.62]) b.add(G.box(104, 0.006, 0.012), '#cdbb9c', { at: [6.5, 0.003, z] });
   for (const [x, z, s, y = 0] of TREES) {
-    tree(b, x, y, z, s, rand);
+    roundTree(b, x, y, z, s, rand);
   }
   for (const x of [-6.6, -2.5, 1.18, 8.12, 11.62, 17.5, 20.3, 22.6, -9.3]) lantern(b, x, -0.3);
   for (const x of [-2.95, 11.95]) PROPS.bench(b, x, -0.34, { color: '#1c6b43' });

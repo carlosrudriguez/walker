@@ -2,12 +2,13 @@
  * Niterói's Museum of Contemporary Art across the bay: Niemeyer's white saucer
  * on its stem, with the ring of slanted windows and the looping ramp, on an
  * ochre headland. Built small, with colours thinned by distance, from kit.js
- * geometry and the hill sculpting in shapes.js. bay.js keeps the painted
+ * geometry and the hill sculpting in ../shared/shapes.js. bay.js keeps the painted
  * towers behind it clear.
  */
 import { G, mulberry } from '../../kit.js';
-import { hill, curve, granite, leaves, mix } from './shapes.js';
-import { seaLevel } from './bay.js';
+import { hill, curve, granite, mix } from '../shared/shapes.js';
+import { leaves } from '../shared/palms.js';
+import { seaLevel } from '../shared/water.js';
 
 const AT = [3.05, -19.0],
   SIZE = 0.88,

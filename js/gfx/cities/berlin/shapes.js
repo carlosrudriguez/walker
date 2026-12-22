@@ -1,12 +1,12 @@
 /**
  * Building blocks for Berlin at dusk: stone lit from below by floodlights,
- * windows with their lamps on, and swept shapes for the bronze figures.
- * Uses kit.js geometry, the sculpting helpers in ../rio/shapes.js and box()
- * from ../streets.js. Everything is added to a Bake.
+ * windows with their lamps on, and sheet roofs with standing seams. Uses
+ * kit.js geometry and the shapes and streets of ../shared/.
+ * Everything is added to a Bake.
  */
 import { THREE, G, col } from '../../kit.js';
-import { addRaw, archPane, loft, pane } from '../rio/shapes.js';
-import { box } from '../streets.js';
+import { addRaw, archPane, pane } from '../shared/shapes.js';
+import { box } from '../shared/streets.js';
 
 export const STONE = '#a88c74',
   STONE_LIGHT = '#dcc3a0',
@@ -55,37 +55,6 @@ export function window_(b, x, y, z, w, h, { arch = false, lit = true, cols = 2, 
   for (let i = 1; i < cols; i++) b.add(pane(bar, h * (arch ? 0.94 : 0.98)), frame, { at: [x + (i / cols - 0.5) * w, y + h * 0.48, z + 0.017] });
   for (let i = 1; i < rows; i++) b.add(pane(w * 0.96, bar), frame, { at: [x, y + (h * i) / rows, z + 0.017] });
   if (sill && surround) box(b, surround, x, y - 0.012, z + 0.02, w + 0.07, 0.022, 0.045);
-}
-
-// A smooth limb through [x, y, z, across, along] points, closed at both ends.
-export function sweep(points, sides = 8) {
-  const at = points.map((p) => new THREE.Vector3(p[0], p[1], p[2])),
-    n = at.length;
-  const run = at[n - 1].clone().sub(at[0]).normalize();
-  const ref = Math.abs(run.z) < 0.75 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
-  const rings = at.map((p, i) => {
-    const t = at[Math.min(n - 1, i + 1)].clone().sub(at[Math.max(0, i - 1)]).normalize(),
-      u = ref.clone().cross(t).normalize(),
-      v = t.clone().cross(u);
-    const [, , , ru, rv = ru] = points[i];
-    return Array.from({ length: sides }, (_, j) => {
-      const a = (j / sides) * Math.PI * 2;
-      return p.clone().addScaledVector(u, ru * Math.cos(a)).addScaledVector(v, rv * Math.sin(a)).toArray();
-    });
-  });
-  const cap = (p) => Array.from({ length: sides }, () => p.toArray());
-  return loft([cap(at[0]), ...rings, cap(at[n - 1])]);
-}
-
-// A fluted Doric or Corinthian shaft standing on y = 0.
-export function shaft(r, top, h, flutes = 18) {
-  const g = new THREE.CylinderGeometry(top, r, h, flutes * 2, 1, true),
-    p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) if ((i % (flutes * 2 + 1)) % 2) p.setXYZ(i, p.getX(i) * 0.9, p.getY(i), p.getZ(i) * 0.9);
-  g.translate(0, h / 2, 0);
-  const flat = g.toNonIndexed();
-  flat.computeVertexNormals();
-  return flat;
 }
 
 // Standing-seam sheet roof between two lines: [x0, x1] at (y0, z0), [u0, u1] at (y1, z1).

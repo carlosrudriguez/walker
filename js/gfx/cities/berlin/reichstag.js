@@ -2,14 +2,14 @@
  * The Reichstag: rusticated base, half-columns between lit windows, a temple
  * front with six columns, corner towers under slate roofs, dark roof statues
  * and Foster's glass dome glowing from inside. The front stands on z = 0,
- * centred on the temple front. Uses ./shapes.js and ../rio/shapes.js; the
+ * centred on the temple front. Uses ./shapes.js and ../shared/; the
  * dedication is lettered by ./wall.js and the flags fly in ./skyline.js.
  */
 import { THREE, G, col } from '../../kit.js';
-import { box } from '../streets.js';
-import { addRaw, pane } from '../rio/shapes.js';
-import { slope } from '../geneve/hotels.js';
-import { STONE, STONE_LIGHT, TRIM, SLATE, SLATE_LIGHT, ZINC, DARK, uplit, window_, sweep, shaft, sheet } from './shapes.js';
+import { box } from '../shared/streets.js';
+import { addRaw, pane, sweep, shaft } from '../shared/shapes.js';
+import { slope } from '../shared/roofs.js';
+import { STONE, STONE_LIGHT, TRIM, SLATE, SLATE_LIGHT, ZINC, DARK, uplit, window_, sheet } from './shapes.js';
 
 const BASE = 0.6, // top of the rusticated base
   EAVES = 1.84,

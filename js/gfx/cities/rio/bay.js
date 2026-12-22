@@ -1,44 +1,14 @@
 /**
- * Guanabara Bay behind the Rio skyline: the water, a wooded island, sailing
- * boats, and the painted far shore with its mountains, towers and clouds.
- * The water and island are 3D; paintBay() draws on the stage's sky wall, which
- * stands at SHORE_Z. Uses kit.js and the hill sculpting in shapes.js.
+ * Guanabara Bay behind the Rio skyline: a wooded island, and the painted far
+ * shore with its mountains, towers and clouds. The island is 3D; paintBay()
+ * draws on the stage's sky wall. Uses kit.js and the shapes, palms, sky and
+ * water of ../shared/.
  */
-import { THREE, Bake, G, canvasTex, mulberry } from '../../kit.js';
-import { hill, curve, granite, mix } from './shapes.js';
-import { woods } from './plants.js';
-
-export const SHORE_Z = -20;
-// The water climbs slightly towards the far shore. It lifts the horizon behind
-// the aqueduct, as a longer view across the bay would.
-const NEAR_Z = -5.6,
-  RISE = 1.5;
-export const seaLevel = (z) => 0.02 + (RISE * (NEAR_Z - z)) / (NEAR_Z - SHORE_Z);
-
-// `near` is where the water begins; the colours run from the far shore forward.
-export function water({ near = NEAR_Z, tones = ['#5cc8df', '#2cb1cf', '#1292b6'] } = {}) {
-  const rand = mulberry(12);
-  const map = canvasTex(1024, 512, (c, w, h) => {
-    const g = c.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, tones[0]);
-    g.addColorStop(0.45, tones[1]);
-    g.addColorStop(1, tones[2]);
-    c.fillStyle = g;
-    c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 1500; i++) {
-      const y = rand() * h;
-      c.fillStyle = ['#ffffff30', '#a9f0f238', '#0a7fa52b', '#ffffff18'][i % 4];
-      c.fillRect(rand() * w, y, 6 + rand() * (14 + y * 0.06), 1 + y / 260);
-    }
-  });
-  map.wrapS = THREE.RepeatWrapping;
-  map.repeat.x = 3;
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(110, Math.hypot(RISE, near - SHORE_Z)), new THREE.MeshStandardMaterial({ map, color: '#c4d2d6', roughness: 0.55 }));
-  sea.rotation.x = Math.atan(RISE / (near - SHORE_Z)) - Math.PI / 2;
-  sea.position.set(6.5, 0.02 + RISE / 2, (near + SHORE_Z) / 2);
-  sea.receiveShadow = true;
-  return sea;
-}
+import { G, mulberry } from '../../kit.js';
+import { hill, curve, granite, mix } from '../shared/shapes.js';
+import { woods } from '../shared/palms.js';
+import { cloud } from '../shared/sky.js';
+import { RISE, seaLevel } from '../shared/water.js';
 
 export function island(b) {
   const rand = mulberry(31),
@@ -53,16 +23,6 @@ export function island(b) {
     woods(p, surface, { n: 52, v0: 0.26, v1: 1, r: 0.27, tones: ['mid', 'lime', 'deep'] }, rand);
     p.add(G.cyl(2.95, 2.95, 0.01, 32), '#d6f7f5', { at: [0, 0.03, 0.05], scale: [1, 1, 0.4] });
   });
-}
-
-export function sailboat() {
-  const b = new Bake();
-  b.add(G.cyl(0.3, 0.2, 0.12, 10), '#f6efe2', { at: [0, 0.06, 0], scale: [1.35, 1, 0.5] });
-  b.add(G.box(0.5, 0.03, 0.2), '#b8683a', { at: [0, 0.13, 0] });
-  b.add(G.cyl(0.012, 0.016, 1.0, 5, { base: true }), '#7b5a3c', { at: [0, 0.1, 0] });
-  b.add(G.extrude([[0.03, 0], [0.42, 0.02], [0.03, 0.86]], 0.02), '#ffffff', { at: [0, 0.2, 0] });
-  b.add(G.extrude([[-0.03, 0.02], [-0.03, 0.74], [-0.34, 0.02]], 0.02), '#f7ecd8', { at: [0, 0.2, 0.02] });
-  return b.build({ castShadow: false });
 }
 
 // ---------- the painted far shore ----------
@@ -113,29 +73,6 @@ function range(c, o, { seed, height, step, top, foot, light, shade }) {
       c.fill();
     }
     c.restore();
-  }
-}
-
-// A drift of small puffs, white above and faintly blue beneath.
-export function cloud(c, x, y, size, rand) {
-  const puff = (u, v, r, colour, alpha) => {
-    const g = c.createRadialGradient(u, v, 0, u, v, r);
-    g.addColorStop(0, 'rgba(' + colour + ',' + alpha + ')');
-    g.addColorStop(0.5, 'rgba(' + colour + ',' + alpha * 0.62 + ')');
-    g.addColorStop(1, 'rgba(' + colour + ',0)');
-    c.fillStyle = g;
-    c.fillRect(u - r, v - r, 2 * r, 2 * r);
-  };
-  const heads = [];
-  for (let i = 0; i < 4; i++) heads.push([(rand() - 0.5) * 2.6, 0.35 + rand() * 0.75]);
-  for (let i = 0; i < 64; i++) {
-    const k = (rand() + rand() - 1) * 2.3;
-    let lift = 0.12;
-    for (const [at, h] of heads) lift = Math.max(lift, h * (1 - Math.pow((k - at) / 0.62, 2)));
-    const v = rand() * lift,
-      r = size * (0.2 + 0.2 * rand());
-    const low = v < 0.12;
-    puff(x + k * size, y - v * size * 0.95, low ? r * 0.8 : r, low ? '214,232,247' : '255,255,255', low ? 0.3 : 0.5);
   }
 }
 

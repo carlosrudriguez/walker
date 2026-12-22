@@ -7,17 +7,16 @@
  */
 import { THREE, Bake, G, flag, mulberry } from '../../kit.js';
 import { PAVE_H } from '../../ground.js';
-import { hideBacks } from '../belgrade/seen.js';
-import { clad, peel } from '../belgrade/skins.js';
-import { SHORE_Z } from '../rio/bay.js';
-import { grade } from '../rio/shapes.js';
-import { box } from '../streets.js';
-import './skins.js';
-import { farCity } from './horizon.js';
+import { hideBacks, SHORE_Z, grade } from '../shared/front.js';
+import { clad, peel } from '../shared/skins.js';
+import { box } from '../shared/streets.js';
+import { SPRING, SUMMER, elm } from '../shared/trees.js';
+import { citizen } from '../shared/people.js';
 import { canalHouse, rearHouse } from './houses.js';
 import { nave } from './nave.js';
-import { SPRING, SUMMER, bench, bicycle, bollard, citizen, elm, lamp, tulips } from './street.js';
+import { bench, bicycle, bollard, lamp, tulips } from './street.js';
 import { tower } from './westerkerk.js';
+import { farCity } from './horizon.js';
 
 const ROW = -2.35, // the house fronts
   CHURCH = [7.75, 0, -3.75],

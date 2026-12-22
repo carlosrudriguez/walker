@@ -5,7 +5,7 @@
  * columns, so all lettering and murals cost one draw call. Uses kit.js.
  */
 import { THREE, G, canvasTex, mulberry } from '../../kit.js';
-import { box } from '../streets.js';
+import { box } from '../shared/streets.js';
 
 export const WALL = { w: 4.66, h: 0.86, d: 0.16 };
 const W = 2048,

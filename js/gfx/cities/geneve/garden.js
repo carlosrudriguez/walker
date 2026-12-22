@@ -1,12 +1,11 @@
 /**
- * Geneva's planting: round lime trees with faceted crowns, and the flower clock
- * of the Jardin Anglais on its sloping lawn. The clock has a yellow and red dial
- * with cream markers and hands, flower ornaments, clipped shrubs, a white
- * balustrade behind and an iron fence in front. Uses kit.js and ../rio/shapes.js.
+ * Geneva's flower clock in the Jardin Anglais, on its sloping lawn. It has a
+ * yellow and red dial with cream markers and hands, flower ornaments, clipped shrubs, a white
+ * balustrade behind and an iron fence in front. Uses kit.js and ../shared/.
  * garden() draws in its own frame: x across, the fence on z = 0, -z uphill.
  */
 import { Bake, G, mulberry } from '../../kit.js';
-import { leaves } from '../rio/shapes.js';
+import { leaves } from '../shared/palms.js';
 
 const LAWN = '#4f9a30',
   LAWN_LIGHT = '#82c33f',
@@ -17,37 +16,6 @@ const TILT = 0.36, // slope of the lawn
   DEPTH = 2.75,
   DIAL = [0, 0, -1.28],
   R = 1.1;
-
-// A round lime tree about `s` units tall: a clear trunk and a faceted crown.
-const facets = [3, 8, 14].map((seed) => {
-  const g = G.ico(1, 1).toNonIndexed(),
-    p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i),
-      y = p.getY(i),
-      z = p.getZ(i),
-      k = 1 + 0.09 * Math.sin(x * 5 + seed) * Math.cos(y * 4 + z * 3 + seed);
-    p.setXYZ(i, x * k, y * k, z * k);
-  }
-  g.computeVertexNormals();
-  return g;
-});
-const CROWN = [['#4f8a1c', '#b2d63c'], ['#5b981f', '#c0de48'], ['#437f1c', '#9fca34']];
-export function tree(b, x, y, z, s, rand, { crown = CROWN, bed = true } = {}) {
-  if (bed) b.add(G.cyl(0.24 * s, 0.26 * s, 0.03, 14, { base: true }), '#4f9030', { at: [x, y, z], to: '#7fbb3c' });
-  b.add(G.cyl(0.036 * s, 0.06 * s, 0.46 * s, 7, { base: true }), '#5d3a20', { at: [x, y, z], to: '#8d6038' });
-  for (const e of [-1, 1]) b.add(G.cyl(0.02 * s, 0.032 * s, 0.26 * s, 5), '#6f4a2b', { at: [x + e * 0.09 * s, y + 0.46 * s, z], rot: [0, 0, -e * 0.75] });
-  const turn = rand() * 6;
-  const lump = (u, v, w, r) => {
-    const [dark, light] = crown[Math.floor(rand() * 3)];
-    b.add(facets[Math.floor(rand() * 3)], dark, { at: [x + u * s, y + v * s, z + w * s], rot: [0, rand() * 6, 0], scale: [r * s, r * s * 0.92, r * s], to: light });
-  };
-  lump(0, 0.86, 0, 0.27);
-  for (let i = 0; i < 5; i++) {
-    const a = turn + i * 1.257;
-    lump(0.27 * Math.cos(a), 0.68 + 0.035 * Math.sin(i * 2.4), 0.22 * Math.sin(a), 0.225);
-  }
-}
 
 function bloom(b, c, x, z, r = 0.034, y = 0.03) {
   b.add(G.ico(r, 0), c, { at: [x, y, z] });

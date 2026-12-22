@@ -6,7 +6,7 @@
  * Munttoren and a windmill among them. Uses kit.js.
  */
 import { THREE, canvasTex, mulberry } from '../../kit.js';
-import { mix } from '../rio/shapes.js';
+import { mix } from '../shared/shapes.js';
 
 const css = (c) => '#' + c.getHexString();
 const LEFT = -31,

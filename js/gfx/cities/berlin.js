@@ -4,8 +4,8 @@
  * pavement lives in berlin/skyline.js and the painted sky in berlin/dusk.js.
  */
 import { THREE, Bake, G, canvasTex, mulberry } from '../kit.js';
-import { box, ink, tracks, walkThrough } from './streets.js';
-import { SHORE_Z } from './rio/bay.js';
+import { box, ink, tracks, walkThrough } from './shared/streets.js';
+import { SHORE_Z } from './shared/front.js';
 import { buildSkyline } from './berlin/skyline.js';
 import { paintDusk } from './berlin/dusk.js';
 

@@ -1,11 +1,27 @@
 /**
- * Spares the graphics card the surfaces nobody can see. The camera only moves
- * along the middle of the skyline, nearer or farther with the screen's shape,
- * so the triangles that face away from it on every screen are sorted to the end
- * of each mesh and left out of the picture; shadows still use them all.
- * Used by ./skyline.js on still models. Depends on three.js alone.
+ * What a skyline in the front view needs: the depth of its sky wall, colours
+ * that survive the sun it leans towards, and a way to spare the graphics card
+ * the surfaces nobody can see. The camera only moves along the middle of the
+ * skyline, nearer or farther with the screen's shape, so hideBacks() sorts the
+ * triangles that face away from it on every screen to the end of each mesh and
+ * leaves them out of the picture; shadows still use them all.
+ * Depends on three.js alone.
  */
 import { THREE } from '../../kit.js';
+
+// Depth of the sky wall. A city passes it to the stage as `wallZ`.
+export const SHORE_Z = -20;
+
+// A leaning skyline faces the sun squarely, which bleaches pale colours.
+// Deepen them once, after baking, so that the palettes can stay natural.
+export function grade(object, warmth = [0.97, 0.89, 0.81]) {
+  object.traverse((part) => {
+    const colour = part.geometry?.attributes.color;
+    if (!colour || part.material.map) return;
+    const c = colour.array;
+    for (let i = 0; i < c.length; i++) c[i] = warmth[i % 3] * Math.pow(c[i], 1.32);
+  });
+}
 
 // Corners of the space the camera keeps to, in the skyline's own frame: from
 // the widest screens (nearest) to the tallest phones (farthest).

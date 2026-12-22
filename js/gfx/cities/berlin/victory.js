@@ -2,12 +2,13 @@
  * The Siegessäule in the distance: a red granite base, the round colonnade
  * with its glowing mosaic, a fluted sandstone shaft ringed with gilded cannon
  * barrels, the viewing platform and golden Victoria ("Goldelse") raising her
- * laurel wreath. Stands on y = 0, facing +z. Uses the floodlit stone and swept
- * shapes in ./shapes.js.
+ * laurel wreath. Stands on y = 0, facing +z. Uses the floodlit stone of
+ * ./shapes.js and the shapes of ../shared/.
  */
 import { G } from '../../kit.js';
-import { box } from '../streets.js';
-import { uplit, shaft, sweep } from './shapes.js';
+import { box } from '../shared/streets.js';
+import { shaft, sweep } from '../shared/shapes.js';
+import { uplit } from './shapes.js';
 
 const HALL = 0.34, // floor of the colonnade
   SHAFT = 1.0, // foot of the fluted column

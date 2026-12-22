@@ -2,11 +2,11 @@
  * The club in an old brick works: a gabled hall with a great arched window,
  * corbelled brickwork and piers, a pink neon door, and a two-storey wing under
  * a sheet roof. The hall's front stands on z = 0, centred on its door. The
- * dancing equaliser is a separate mesh. Uses ./shapes.js and ../rio/shapes.js.
+ * dancing equaliser is a separate mesh. Uses ./shapes.js and ../shared/.
  */
 import { THREE, G } from '../../kit.js';
-import { box } from '../streets.js';
-import { archPane, pane } from '../rio/shapes.js';
+import { box } from '../shared/streets.js';
+import { archPane, pane } from '../shared/shapes.js';
 import { SLATE, SLATE_LIGHT, ZINC, window_, sheet } from './shapes.js';
 
 const BRICK = '#66494c',

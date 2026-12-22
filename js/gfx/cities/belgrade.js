@@ -4,8 +4,8 @@
  * lives in belgrade/skyline.js and the sunset in belgrade/danube.js.
  */
 import { Bake } from '../kit.js';
-import { box, drum, beam, stone, crossing, walkThrough, boats } from './streets.js';
-import { SHORE_Z } from './rio/bay.js';
+import { box, drum, beam, stone, crossing, walkThrough, boats } from './shared/streets.js';
+import { SHORE_Z } from './shared/front.js';
 import { buildSkyline } from './belgrade/skyline.js';
 import { paintDanube } from './belgrade/danube.js';
 

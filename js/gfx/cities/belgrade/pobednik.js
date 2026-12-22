@@ -2,12 +2,12 @@
  * Pobednik, the Victor monument: a tall fluted column of pale stone with a
  * carved capital, on a stepped pedestal with panels, a laurel wreath and
  * mouldings, under the bronze figure of ./victor.js. Stands on y = 0, looking
- * out over the river. Uses kit.js, ./skins.js and ../rio/shapes.js.
+ * out over the river. Uses kit.js, and the shapes and skins of ../shared/.
  */
 import { THREE, G } from '../../kit.js';
-import { pane } from '../rio/shapes.js';
-import { box } from '../streets.js';
-import { clad } from './skins.js';
+import { pane } from '../shared/shapes.js';
+import { box } from '../shared/streets.js';
+import { clad } from '../shared/skins.js';
 import { victor } from './victor.js';
 
 const STONE = '#cfc1ae',

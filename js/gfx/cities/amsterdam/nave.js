@@ -5,9 +5,9 @@
  * the tower stands at the origin and the church runs towards -z.
  */
 import { G } from '../../kit.js';
-import { clad } from '../belgrade/skins.js';
-import { archPane, pane } from '../rio/shapes.js';
-import { box } from '../streets.js';
+import { clad } from '../shared/skins.js';
+import { archPane, pane } from '../shared/shapes.js';
+import { box } from '../shared/streets.js';
 import { coping, face } from './gables.js';
 import { BRICK, BRICK_LIGHT, urn } from './westerkerk.js';
 

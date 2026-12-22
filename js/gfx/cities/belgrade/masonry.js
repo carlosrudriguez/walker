@@ -2,14 +2,14 @@
  * Rough limestone for Belgrade's fortress: battered walls with buttresses, a
  * string course, arrow slits, weathered battlements and ivy, and the
  * many-sided towers with corbels and tiled roofs. The stones and tiles are the
- * skins of ./skins.js. Works in scene units and adds to a Bake. Uses kit.js
- * and the helpers in ../rio/shapes.js, ../streets.js and ./plants.js.
+ * skins of ../shared/skins.js. Works in scene units and adds to a Bake. Uses kit.js
+ * and the shapes, streets and plants of ../shared/.
  */
 import { THREE, G, mulberry } from '../../kit.js';
-import { archPane, pane } from '../rio/shapes.js';
-import { box } from '../streets.js';
-import { ivy } from './plants.js';
-import { clad } from './skins.js';
+import { archPane, pane } from '../shared/shapes.js';
+import { box } from '../shared/streets.js';
+import { ivy } from '../shared/plants.js';
+import { clad } from '../shared/skins.js';
 
 const STONE = '#c6b4a2',
   PALE = '#e8dac8',

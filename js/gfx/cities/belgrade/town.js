@@ -3,13 +3,14 @@
  * shutters, flower boxes, balconies and shops, plain houses for the streets
  * behind, concrete blocks near the river, and the white parasols of the cafes.
  * Fronts stand on z = 0 facing +z, on y = 0. Uses kit.js, ./roofs.js,
- * ./skins.js, ../streets.js and ../rio/shapes.js.
+ * ./signs.js and the shapes, skins and streets of ../shared/.
  */
 import { G } from '../../kit.js';
-import { archPane, pane } from '../rio/shapes.js';
-import { box } from '../streets.js';
+import { archPane, pane } from '../shared/shapes.js';
+import { box } from '../shared/streets.js';
+import { clad } from '../shared/skins.js';
 import { dormer, roof } from './roofs.js';
-import { clad, signboard } from './skins.js';
+import { signboard } from './signs.js';
 
 const TRIM = '#fff2dc',
   SHADOW = '#b79f88',
