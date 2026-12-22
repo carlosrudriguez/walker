@@ -40,8 +40,8 @@ test('new stops pair each City Star with its local treat', () => {
     ['belgrade', 'Tito', 'Ćevapi'],
     ['rio', 'Samba dancer', 'Brigadeiro'],
   ]) {
-    // Rio's and Geneve's skylines are modelled in 3D, so they have no picture.
-    if (!['rio', 'geneve'].includes(id)) {
+    // Berlin's, Geneve's and Rio's skylines are modelled in 3D, so they have no picture.
+    if (!['berlin', 'geneve', 'rio'].includes(id)) {
       const skyline = readFileSync(new URL('../assets/skylines/' + id + '.webp', import.meta.url));
       assert.equal(skyline.toString('ascii', 8, 12), 'WEBP');
     }

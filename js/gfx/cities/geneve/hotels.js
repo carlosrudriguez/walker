@@ -24,7 +24,7 @@ function box(b, c, x, y, z, w, h, d, to) {
 }
 
 // Truncated pyramid on y = 0: the steep lower slope of a mansard.
-function slope(w, d, h, inset) {
+export function slope(w, d, h, inset) {
   const x = w / 2,
     z = d / 2,
     u = x - inset,

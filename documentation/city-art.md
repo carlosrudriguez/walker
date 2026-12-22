@@ -8,9 +8,9 @@ One file per city holds everything that makes it that city: light and weather, t
 
 ## Illustrated skylines
 
-Amsterdam, Berlin and Belgrade use the approved skyline artwork in `assets/skylines/<id>.webp`. Each strip is 1536 pixels wide and ends before the playable kerb. Keep cameras, hedges, pickups, vehicles and the walker out of these textures. They all belong to the 3D field.
+Amsterdam and Belgrade use the approved skyline artwork in `assets/skylines/<id>.webp`. Each strip is 1536 pixels wide and ends before the playable kerb. Keep cameras, hedges, pickups, vehicles and the walker out of these textures. They all belong to the 3D field.
 
-`skyline.js` aligns the illustration to the far kerb, extends the sky above it and limits horizontal cropping on phones. Berlin's lights are separate scene objects. The normal camera uses the illustrations. Alternative camera angles and missing artwork use the procedural landmark models. Compare the gameplay camera at 1280 × 800 and 390 × 844 using separate page loads so that the field is built for each width.
+`skyline.js` aligns the illustration to the far kerb, extends the sky above it and limits horizontal cropping on phones. The normal camera uses the illustrations. Alternative camera angles and missing artwork use the procedural landmark models. Compare the gameplay camera at 1280 × 800 and 390 × 844 using separate page loads so that the field is built for each width.
 
 ## Front-facing 3D skylines
 
@@ -19,7 +19,7 @@ The owner wants one skyline per city, in real 3D, seen from the front (Linear PE
 A city opts in on its default export:
 
 - `front: true` leans the whole landmark band back 30° about the far kerb, so the camera sees it from 17° above the horizon. The road, camera and rules do not change.
-- `wallZ` moves the sky wall further back (Rio and Geneve use -20 instead of -7.5) for a deeper scene.
+- `wallZ` moves the sky wall further back (Rio, Geneve and Berlin use -20 instead of -7.5) for a deeper scene.
 - `span` is the width in units that must stay on screen. On narrower screens the band shrinks as one piece to fit it.
 
 Rio's skyline lives in `js/gfx/cities/rio/`: `skyline.js` holds the composition and animation, `buildings.js` the street fronts, `lapa.js` the aqueduct, `tram.js` the Bondinho, `cathedral.js` the cathedral, `redeemer.js` the Christ statue, `hills.js` the high ground and cable car, `bay.js` the water and painted far shore, `museum.js` Niterói's museum across the bay, `plants.js` the planting and `shapes.js` the sculpting helpers. Its coordinates start at the pavement (`y = 0`). The leaning band faces the sun squarely, which bleaches colours, so `grade()` in `shapes.js` deepens every vertex colour once after baking.
@@ -33,7 +33,20 @@ Geneve's skyline lives in `js/gfx/cities/geneve/`: `skyline.js` holds the compos
 - The swans follow `COURSE` in `swans.js` in line, cygnet in the middle, on the open water between the mole and the jet.
 - The orange second hand of the flower clock ticks; the cream hands keep the 10:10 of the picture.
 
-Geneve borrows the sculpting helpers, `grade()`, the water, clouds and sailing boat from `rio/shapes.js` and `rio/bay.js`. `lantern()` is in `streets.js`.
+Geneve borrows the sculpting helpers, `grade()`, the water, clouds and sailing boat from `rio/shapes.js` and `rio/bay.js`. `lantern()` and `person()` are in `streets.js`.
+
+Berlin's skyline lives in `js/gfx/cities/berlin/`: `skyline.js` holds the composition and animation, `reichstag.js` the parliament and its glass dome, `gate.js` the Brandenburg Gate, `quadriga.js` the bronze group on top, `tower.js` the Fernsehturm, `victory.js` the Siegessäule, `wall.js` the East Side Gallery and the lettering, `club.js` the brick works with its neon door, `houses.js` the town houses, `dusk.js` the painted sky, the plaza and the lamplight, and `shapes.js` the helpers for floodlit stone, lit windows and swept figures. Points to keep:
+
+- `uplit()` paints floodlight into the vertex colours of the unlit `glow` material, so a column is bright at its foot at no lighting cost. It does not cast or receive shadows.
+- The evening sun is pink. Stone has to be mixed yellower, and leaves greener, than they should look.
+- Distance is a colour: `houses.js` has near, mid and far palettes that sink into the violet haze.
+- The murals and the Reichstag's dedication share one canvas texture and one draw call. The kissing profiles are invented faces in the style of the picture.
+- The glass dome is opaque: each pane has its own colour, golden around the mirrored cone in the middle.
+- The Siegessäule stands left of the gate, not on its axis, where the attic would hide it. Keep the gap between the houses and the low trees in front of it, and no painted spire behind it.
+- All pools and halos of lamplight are one instanced mesh.
+- The equaliser dances, the beacon shows for a quarter of a second every two seconds, and the flags ripple.
+
+Berlin borrows trees from `geneve/garden.js`, the mansard shape from `geneve/hotels.js` and `person()` from `streets.js`.
 
 ## The fifteen cities
 
@@ -45,7 +58,7 @@ Geneve borrows the sculpting helpers, `grade()`, the water, clouds and sailing b
 | `amsterdam.js` | Warm daylight (0 / 0 / 0) | Gabled houses, Westerkerk and tulips | Two canals, five bridges and boats |
 | `london.js` | Drizzly afternoon (0.3 / 0.85 / 0.5) | Palace of Westminster and Elizabeth Tower (honey limestone), Westminster Abbey, London Eye (turning), St Paul's, Buckingham Palace, Trafalgar Square, Tower of London, the City with the Shard and the Gherkin, terraces, pubs, a Tube station | Tower Bridge (towers fade while the walker crosses), Westminster and Millennium bridges; clippers, tug and barges, HMS Belfast; LOOK RIGHT paint; Abbey Road NW8 sign |
 | `barcelona.js` | Mediterranean midday (0 / 0 / 0) | Sagrada Família with crane, Casa Batlló, Casa Amatller, La Pedrera, Torre Glòries, the Cathedral and Gothic Quarter with the Carrer del Bisbe bridge, Plaça Reial, Park Güell (wide screens), W Hotel, beach | La Rambla: Miró mosaic, tree grilles and shade, stall outlines, chalk, pigeons |
-| `berlin.js` | Wet dusk (0.68 / 0.64 / 0) | Brandenburg Gate, TV tower and club | Three-section tram, lit boarding shelters and blue cycle lane |
+| `berlin.js` | Wet dusk (0.68 / 0.64 / 0) | The Reichstag with its glowing dome and flags, the Brandenburg Gate with the Quadriga, the Fernsehturm (blinking beacon), the Siegessäule in the distance, the East Side Gallery, a club in a brick works (moving equaliser), town houses with lit windows | Three-section tram, lit boarding shelters and blue cycle lane |
 | `buenosaires.js` | Late-spring afternoon (0 / 0 / 0) | Casa Rosada and the Pirámide de Mayo, Obelisco, Caminito, Biblioteca Nacional, Floralis Genérica, Palacio de Aguas Corrientes, Puerto Madero's warehouses, cranes and towers along the far bank, Belle Époque blocks | Puerto Madero's dock (brick and granite walls, the frigate Sarmiento, yachts) with the Puente de la Mujer; jacarandas in the far hedges; tram rails |
 | `mexico.js` | Sunset (0.35 / 0 / 0) | Chapultepec Castle above its lake with rowing boats, Torre Reforma, Torre BBVA, Bellas Artes, Torre Latinoamericana, the Zócalo with flag, Cathedral and Palacio Nacional, the Monumento a la Revolución, the volcanoes | The Diana, Ángel and Palma roundabouts; Reforma's planted reservation with young jacarandas; jacarandas in the far hedges; green Ecobici lanes |
 | `belgrade.js` | Sunset (0 / 0 / 0) | Fortress, Saint Sava and Genex Tower | Green steel trusses over timber decks, stone end posts and river barges |
@@ -61,7 +74,7 @@ The `walkThrough` helper in `streets.js` fades individual trusses, shelters and 
 
 ## How the files are organised
 
-The ten procedural cities are long (about 2,100 to 3,200 lines); the three illustrated-skyline cities are short and build mostly from `streets.js` and `skyline.js`. Rio and Geneve are split into small files in their own folders. The long files follow the same shape:
+The ten procedural cities are long (about 2,100 to 3,200 lines); the two illustrated-skyline cities are short and build mostly from `streets.js` and `skyline.js`. Rio, Geneve and Berlin are split into small files in their own folders. The long files follow the same shape:
 
 1. A header comment describing the scene.
 2. Local helpers and texture painters.

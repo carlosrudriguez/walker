@@ -33,13 +33,13 @@ const facets = [3, 8, 14].map((seed) => {
   return g;
 });
 const CROWN = [['#4f8a1c', '#b2d63c'], ['#5b981f', '#c0de48'], ['#437f1c', '#9fca34']];
-export function tree(b, x, y, z, s, rand) {
-  b.add(G.cyl(0.24 * s, 0.26 * s, 0.03, 14, { base: true }), '#4f9030', { at: [x, y, z], to: '#7fbb3c' });
+export function tree(b, x, y, z, s, rand, { crown = CROWN, bed = true } = {}) {
+  if (bed) b.add(G.cyl(0.24 * s, 0.26 * s, 0.03, 14, { base: true }), '#4f9030', { at: [x, y, z], to: '#7fbb3c' });
   b.add(G.cyl(0.036 * s, 0.06 * s, 0.46 * s, 7, { base: true }), '#5d3a20', { at: [x, y, z], to: '#8d6038' });
   for (const e of [-1, 1]) b.add(G.cyl(0.02 * s, 0.032 * s, 0.26 * s, 5), '#6f4a2b', { at: [x + e * 0.09 * s, y + 0.46 * s, z], rot: [0, 0, -e * 0.75] });
   const turn = rand() * 6;
   const lump = (u, v, w, r) => {
-    const [dark, light] = CROWN[Math.floor(rand() * 3)];
+    const [dark, light] = crown[Math.floor(rand() * 3)];
     b.add(facets[Math.floor(rand() * 3)], dark, { at: [x + u * s, y + v * s, z + w * s], rot: [0, rand() * 6, 0], scale: [r * s, r * s * 0.92, r * s], to: light });
   };
   lump(0, 0.86, 0, 0.27);

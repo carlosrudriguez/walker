@@ -1,6 +1,6 @@
 # Walker 3D art guide
 
-Walker renders the world with three.js (vendored in `vendor/`, imported as `three` through an import map). Three cities also use approved illustrated backdrops, and Rio and Geneve have front-facing 3D skylines; both are described in [city-art.md](city-art.md). The fifteen treat models also have pre-rendered WebP strips for the interface. This guide is the contract every art module follows.
+Walker renders the world with three.js (vendored in `vendor/`, imported as `three` through an import map). Two cities also use approved illustrated backdrops, and Rio, Geneve and Berlin have front-facing 3D skylines; both are described in [city-art.md](city-art.md). The fifteen treat models also have pre-rendered WebP strips for the interface. This guide is the contract every art module follows.
 
 Related pages: [city-art.md](city-art.md) (the fifteen cities), [vehicles.md](vehicles.md), [walker-and-props.md](walker-and-props.md), [rendering.md](rendering.md) (how the stage uses these modules) and [tooling.md](tooling.md) (the viewer and screenshot script).
 

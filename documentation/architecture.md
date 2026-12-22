@@ -37,7 +37,7 @@ manifest*.webmanifest   home-screen launch settings in each language
 sw.js                   offline game and asset cache
 assets/icons/           Zebra Hop app icons and Air Mail artwork
 assets/fonts/           self-hosted fonts and their licences
-assets/skylines/        illustrated landmark bands for Amsterdam, Berlin and Belgrade
+assets/skylines/        illustrated landmark bands for Amsterdam and Belgrade
 js/i18n.js, js/locales/ language selection, translations and formatting
 js/language-ui.js       language dropdown, focus and keyboard controls
 js/main.js              game loop, input, menus, HUD, saved progress
@@ -57,8 +57,9 @@ js/gfx/walker.js        the player character and its animation
 js/gfx/props.js         photo spots, souvenirs, hearts, warning signs
 js/gfx/fallback.js      plain stand-in models used if a real one fails
 js/gfx/cities/*.js      one file of 3D art per city, plus index.js (loader), streets.js (scenery) and skyline.js (illustrated backdrops)
-js/gfx/cities/rio/      Rio's 3D skyline, split into small files; shapes, plants and bay also serve Geneve
+js/gfx/cities/rio/      Rio's 3D skyline, split into small files; shapes, plants and bay also serve Geneve and Berlin
 js/gfx/cities/geneve/   Geneve's 3D skyline, split into small files
+js/gfx/cities/berlin/   Berlin's 3D skyline, split into small files
 vendor/                 three.js r170 and two of its add-ons (MIT)
 tools/                  Node regression tests, browser checks, verifier and play-through bot
 dev/                    viewer pages, a screenshot script and the README cover source

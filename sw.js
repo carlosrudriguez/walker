@@ -2,7 +2,7 @@
 // Cache storage is shared with other projects on the same GitHub Pages host.
 const scope = self.registration.scope;
 const prefix = 'walker:' + scope + ':';
-const version = prefix + '25';
+const version = prefix + '26';
 const files = [
   'index.html',
   'manifest.webmanifest',
@@ -18,7 +18,6 @@ const files = [
   'assets/icons/walker-maskable.png',
   'assets/skylines/amsterdam.webp',
   'assets/skylines/belgrade.webp',
-  'assets/skylines/berlin.webp',
   'assets/souvenirs/amsterdam.webp',
   'assets/souvenirs/barcelona.webp',
   'assets/souvenirs/belgrade.webp',
@@ -44,6 +43,17 @@ const files = [
   'js/gfx/cities/barcelona.js',
   'js/gfx/cities/belgrade.js',
   'js/gfx/cities/berlin.js',
+  'js/gfx/cities/berlin/club.js',
+  'js/gfx/cities/berlin/dusk.js',
+  'js/gfx/cities/berlin/gate.js',
+  'js/gfx/cities/berlin/houses.js',
+  'js/gfx/cities/berlin/quadriga.js',
+  'js/gfx/cities/berlin/reichstag.js',
+  'js/gfx/cities/berlin/shapes.js',
+  'js/gfx/cities/berlin/skyline.js',
+  'js/gfx/cities/berlin/tower.js',
+  'js/gfx/cities/berlin/victory.js',
+  'js/gfx/cities/berlin/wall.js',
   'js/gfx/cities/buenosaires.js',
   'js/gfx/cities/copenhagen.js',
   'js/gfx/cities/geneve.js',

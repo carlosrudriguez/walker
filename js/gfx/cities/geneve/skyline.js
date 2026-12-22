@@ -7,7 +7,7 @@
  */
 import { THREE, Bake, G, PROPS, flag, mulberry } from '../../kit.js';
 import { PAVE_H } from '../../ground.js';
-import { lantern } from '../streets.js';
+import { lantern, person } from '../streets.js';
 import { water, sailboat } from '../rio/bay.js';
 import { grade } from '../rio/shapes.js';
 import { hotel, tower } from './hotels.js';
@@ -82,17 +82,6 @@ function hotels(b) {
       x += dir * (o.w + 0.03);
     }
   }
-}
-
-const COATS = ['#d5322c', '#2c5aa0', '#e8862e', '#2f3c55', '#c9a13a', '#8d2f3f'];
-function person(b, x, y, z, rand) {
-  const coat = COATS[Math.floor(rand() * COATS.length)],
-    s = 0.92 + rand() * 0.16;
-  for (const e of [-1, 1]) b.add(G.box(0.022, 0.1, 0.028, { base: true }), '#27324a', { at: [x + e * 0.016, y, z + e * 0.012] });
-  b.add(G.cyl(0.026, 0.038, 0.105 * s, 7, { base: true }), coat, { at: [x, y + 0.095, z] });
-  for (const e of [-1, 1]) b.add(G.box(0.014, 0.085, 0.018), coat, { at: [x + e * 0.042, y + 0.15, z], rot: [0, 0, e * 0.18] });
-  b.add(G.sphere(0.026, 7, 6), '#e9b48c', { at: [x, y + 0.226 * s, z] });
-  b.add(G.sphere(0.028, 7, 4), ['#3a2a20', '#7a4c28', '#1f1d22'][Math.floor(rand() * 3)], { at: [x, y + 0.236 * s, z - 0.006] });
 }
 
 function promenade(b) {
