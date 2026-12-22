@@ -4,13 +4,7 @@ One file per city holds everything that makes it that city: light and weather, t
 
 `index.js` loads city art through `loadCity(id)` and caches it in `CITY_GFX`. The game requests all fifteen modules at start-up. The art viewer requests only its selected city. A file that fails to load falls back to the shared ground and props, so the city remains playable.
 
-`streets.js` shares the building, bridge, watercraft and track helpers used by the new cities.
-
-## Illustrated skylines
-
-Amsterdam and Belgrade use the approved skyline artwork in `assets/skylines/<id>.webp`. Each strip is 1536 pixels wide and ends before the playable kerb. Keep cameras, hedges, pickups, vehicles and the walker out of these textures. They all belong to the 3D field.
-
-`skyline.js` aligns the illustration to the far kerb, extends the sky above it and limits horizontal cropping on phones. The normal camera uses the illustrations. Alternative camera angles and missing artwork use the procedural landmark models. Compare the gameplay camera at 1280 × 800 and 390 × 844 using separate page loads so that the field is built for each width.
+`streets.js` shares the small box and lamp helpers, people, bridges, watercraft and tracks used by the five newer cities.
 
 ## Front-facing 3D skylines
 
@@ -19,7 +13,7 @@ The owner wants one skyline per city, in real 3D, seen from the front (Linear PE
 A city opts in on its default export:
 
 - `front: true` leans the whole landmark band back 30° about the far kerb, so the camera sees it from 17° above the horizon. The road, camera and rules do not change.
-- `wallZ` moves the sky wall further back (Rio, Geneve and Berlin use -20 instead of -7.5) for a deeper scene.
+- `wallZ` moves the sky wall further back (Rio, Geneve, Berlin, Belgrade and Amsterdam use -20 instead of -7.5) for a deeper scene.
 - `span` is the width in units that must stay on screen. On narrower screens the band shrinks as one piece to fit it.
 
 Rio's skyline lives in `js/gfx/cities/rio/`: `skyline.js` holds the composition and animation, `buildings.js` the street fronts, `lapa.js` the aqueduct, `tram.js` the Bondinho, `cathedral.js` the cathedral, `redeemer.js` the Christ statue, `hills.js` the high ground and cable car, `bay.js` the water and painted far shore, `museum.js` Niterói's museum across the bay, `plants.js` the planting and `shapes.js` the sculpting helpers. Its coordinates start at the pavement (`y = 0`). The leaning band faces the sun squarely, which bleaches colours, so `grade()` in `shapes.js` deepens every vertex colour once after baking.
@@ -48,6 +42,62 @@ Berlin's skyline lives in `js/gfx/cities/berlin/`: `skyline.js` holds the compos
 
 Berlin borrows trees from `geneve/garden.js`, the mansard shape from `geneve/hotels.js` and `person()` from `streets.js`.
 
+Belgrade's skyline lives in `js/gfx/cities/belgrade/`:
+
+| File | Holds |
+| --- | --- |
+| `skyline.js` | The composition: positions, planting, people, flags |
+| `fortress.js`, `masonry.js` | Kalemegdan's hill and terraces; its walls, buttresses, gate and tiled towers |
+| `pobednik.js`, `victor.js` | The column and pedestal; the bronze figure with its falcon and sword |
+| `temple.js`, `portal.js` | Saint Sava; its mosaics, bronze doors and steps |
+| `town.js`, `roofs.js` | Street fronts, back houses and cafés; tiled roofs and dormers |
+| `genex.js` | The Genex Tower and the kiosk |
+| `plants.js` | Limes, chestnuts, poplars, cypresses, shrubs, ivy, flower beds and grass |
+| `river.js` | The painted water sheet, glints, sailing boats, the barge and the near bank |
+| `shore.js`, `blocks.js` | The far bank on two painted panels; New Belgrade, villages and Zemun |
+| `danube.js` | The sunset on the sky wall |
+| `skins.js` | Tiling textures for stone, tiles, marble, copper, concrete, plaster, signs and leaves |
+| `seen.js` | Leaves surfaces that face away from the camera out of the picture |
+
+Points to keep:
+
+- `ground(x, z)` in `fortress.js` is the height of the lawn. Trees and people on the hill use it. The lawn steps up behind two lines, `FRONT` and `INNER`, which must follow the walls that hold the terraces; move both together.
+- The sunset is orange. Copper has to be mixed bluer, tiles and stone greyer, and water much bluer, than they should look.
+- `clad()` adds geometry with a skin to a `Bake`; `peel()` takes it out again as one mesh per skin and must run before `build()`. `clad()` deepens its own tints, because `grade()` skips textured parts.
+- The far bank has its own panels because the sky wall is too coarse for windows and trees. They dip behind the water by `SINK`; less than that shows a pale line at the join.
+- Trees nearer than `z = -4.5` get boughs and full crowns; those behind get the simple tree.
+- `hideBacks()` in `seen.js` sorts triangles that no screen can show to the end of each mesh. This saves about 78,000 triangles and does not change the picture. Shadows still use them all. It relies on the camera staying on the skyline's centre line: if the camera changes, update `EYES`. Use it on still models only.
+- `hideBacks()` also takes the texture off three.js's shared shadow material. Without that, one texture leaks each time the player leaves Belgrade.
+- The shop signs carry generic words (bakery, tavern, bookshop, florist). No real brands.
+- Saint Sava's rear towers stand wider than the front pair, so perspective does not hide them.
+- The two flags ripple, the sailing boats and the barge move, the sun's path glints, and it lies left of the Genex Tower.
+
+Belgrade borrows the swept limbs from `berlin/shapes.js`, `SHORE_Z` from `rio/bay.js`, helpers from `rio/shapes.js`, and `person()` from `streets.js`.
+
+Amsterdam's skyline lives in `js/gfx/cities/amsterdam/`:
+
+| File | Holds |
+| --- | --- |
+| `skyline.js` | The composition: both rows of houses, planting, people, flags |
+| `houses.js` | One canal house from its description, and the plainer houses behind |
+| `gables.js` | Bell, neck, step, spout, curved and renaissance gables, hoist beams, gable stones |
+| `roofs.js` | Slate and tiled roofs, dormers, skylights and chimneys |
+| `westerkerk.js`, `nave.js` | The Westertoren with its clock and imperial crown; the church behind it |
+| `street.js` | Elms, tulips, bicycles, benches, lamps, bollards and people |
+| `horizon.js` | The spring sky, and the hazy far city on two painted panels |
+| `skins.js` | Brick, slate and paving textures, added to Belgrade's list |
+
+Points to keep:
+
+- `LEFT` and `RIGHT` in `skyline.js` list the houses outwards from the church, in the order of the approved picture. Houses beyond the picture's edges only show on wide screens.
+- The tower is scaled to 92.5% of its height so that the weathercock clears the HUD at 1280 × 800.
+- Sunlight warms every wall. Black brick needs its own light end (`CHARCOAL`), or it turns brown.
+- The far city stands on panels, because the sky wall is too coarse for windows. `FOOT` lifts it above the roofs. It holds the Oude Kerk, Zuiderkerk, the palace dome, Saint Nicholas, the Munttoren and a windmill.
+- The sills carry gable stones and flowers, never shop names. No real brands.
+- The two flags ripple. Everything else stands still, so `hideBacks()` applies to it.
+
+Amsterdam borrows `clad()`, `peel()`, `hideBacks()` and tree crowns from `belgrade/`, `SHORE_Z` from `rio/bay.js` and helpers from `rio/shapes.js`.
+
 ## The fifteen cities
 
 | File | Mood (`night` / `wet` / `rain`) | Landmark band | In the field (`feature`, `field`) |
@@ -55,13 +105,13 @@ Berlin borrows trees from `geneve/garden.js`, the mansard shape from `geneve/hot
 | `copenhagen.js` | Crisp morning (0 / 0 / 0) | Marble Church dome, Christiansborg, City Hall, Rosenborg, Church of Our Saviour, Tivoli (Nimb, Pagoda, turning Star Flyer, roller coaster with a moving train), Amalienborg, the Opera, the Black Diamond, Børsen, Round Tower, a short Nyhavn, the Little Mermaid, wind turbines | Chalk drawings, leaves, green cycle-lane lights; parked bikes and lamps on hedge cells |
 | `geneve.js` | Alpine daylight (0 / 0 / 0) | Grand hotels with corner domes and invented watch signs on their roofs, Saint-Pierre Cathedral, the flower clock (moving second hand), the harbour with yachts, the Jet d’Eau (moving), Lake Geneva with sailing boats and a family of swans (moving), the Alps | Tram tracks |
 | `paris.js` | Golden hour (0.15 / 0 / 0) | Louvre and its pyramid, Arc de Triomphe, Eiffel Tower, Notre-Dame, Sacré-Cœur, Moulin Rouge (turning sails), Haussmann blocks with corner domes | Pont Alexandre III, Pont Neuf, Pont des Arts; boats and houseboats on the Seine |
-| `amsterdam.js` | Warm daylight (0 / 0 / 0) | Gabled houses, Westerkerk and tulips | Two canals, five bridges and boats |
+| `amsterdam.js` | Spring daylight (0 / 0 / 0) | Two rows of gabled canal houses, the Westerkerk with its blue crown, elms, tulip beds, bicycles, flags (moving), the old town's spires and a windmill in the haze | Two canals, five bridges and boats |
 | `london.js` | Drizzly afternoon (0.3 / 0.85 / 0.5) | Palace of Westminster and Elizabeth Tower (honey limestone), Westminster Abbey, London Eye (turning), St Paul's, Buckingham Palace, Trafalgar Square, Tower of London, the City with the Shard and the Gherkin, terraces, pubs, a Tube station | Tower Bridge (towers fade while the walker crosses), Westminster and Millennium bridges; clippers, tug and barges, HMS Belfast; LOOK RIGHT paint; Abbey Road NW8 sign |
 | `barcelona.js` | Mediterranean midday (0 / 0 / 0) | Sagrada Família with crane, Casa Batlló, Casa Amatller, La Pedrera, Torre Glòries, the Cathedral and Gothic Quarter with the Carrer del Bisbe bridge, Plaça Reial, Park Güell (wide screens), W Hotel, beach | La Rambla: Miró mosaic, tree grilles and shade, stall outlines, chalk, pigeons |
 | `berlin.js` | Wet dusk (0.68 / 0.64 / 0) | The Reichstag with its glowing dome and flags, the Brandenburg Gate with the Quadriga, the Fernsehturm (blinking beacon), the Siegessäule in the distance, the East Side Gallery, a club in a brick works (moving equaliser), town houses with lit windows | Three-section tram, lit boarding shelters and blue cycle lane |
 | `buenosaires.js` | Late-spring afternoon (0 / 0 / 0) | Casa Rosada and the Pirámide de Mayo, Obelisco, Caminito, Biblioteca Nacional, Floralis Genérica, Palacio de Aguas Corrientes, Puerto Madero's warehouses, cranes and towers along the far bank, Belle Époque blocks | Puerto Madero's dock (brick and granite walls, the frigate Sarmiento, yachts) with the Puente de la Mujer; jacarandas in the far hedges; tram rails |
 | `mexico.js` | Sunset (0.35 / 0 / 0) | Chapultepec Castle above its lake with rowing boats, Torre Reforma, Torre BBVA, Bellas Artes, Torre Latinoamericana, the Zócalo with flag, Cathedral and Palacio Nacional, the Monumento a la Revolución, the volcanoes | The Diana, Ángel and Palma roundabouts; Reforma's planted reservation with young jacarandas; jacarandas in the far hedges; green Ecobici lanes |
-| `belgrade.js` | Sunset (0 / 0 / 0) | Fortress, Saint Sava and Genex Tower | Green steel trusses over timber decks, stone end posts and river barges |
+| `belgrade.js` | Sunset (0 / 0 / 0) | Kalemegdan with its walls, towers and Pobednik, the Temple of Saint Sava on its square, the old town with its cafés, the Genex Tower, the Sava and Danube with sailing boats and a barge (moving), the Great War Island and New Belgrade | Green steel trusses over timber decks, stone end posts and river barges |
 | `rome.js` | Golden dusk (0.2 / 0 / 0) | Colosseum, St Peter's, the Vittoriano, Castel Sant'Angelo, Trajan's Column, umbrella pines | Palazzo rooftops over the whole labyrinth (`plain: { palazzo: false, fountain: false }`); the Trevi Fountain, Spanish Steps, Four Rivers fountain and Pantheon in their piazzas |
 | `tbilisi.js` | Blue hour (0.75 / 0 / 0) | Narikala, Kartlis Deda, Bridge of Peace, Sameba, Freedom Square and St George, Rustaveli with the Opera and Parliament, the sulphur baths, the leaning clock tower, Metekhi, Rike Park's tubes, cable car (moving); Mtatsminda on the sky wall | Lamp-light pools, leaves, painted crosses; lamps on hedge cells |
 | `rio.js` | Tropical daylight (0 / 0 / 0) | Christ the Redeemer on Corcovado, the Santa Teresa hillside, the Arcos da Lapa with the moving Bondinho, the Metropolitan Cathedral, Sugarloaf and Morro da Urca with moving cable cars, Guanabara Bay with an island and sailing boats | Wave mosaics, planted islands and a stone crossing, with palms, parasols and striped deckchairs at the surf |
@@ -74,7 +124,7 @@ The `walkThrough` helper in `streets.js` fades individual trusses, shelters and 
 
 ## How the files are organised
 
-The ten procedural cities are long (about 2,100 to 3,200 lines); the two illustrated-skyline cities are short and build mostly from `streets.js` and `skyline.js`. Rio, Geneve and Berlin are split into small files in their own folders. The long files follow the same shape:
+Ten cities are single long files (about 2,100 to 3,200 lines). Rio, Geneve, Berlin, Belgrade and Amsterdam are split into small files in their own folders. The long files follow the same shape:
 
 1. A header comment describing the scene.
 2. Local helpers and texture painters.

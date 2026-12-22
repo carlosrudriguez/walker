@@ -45,10 +45,11 @@ Collected from the owner's requests so far. Treat these as the brief.
 - [x] Rio rebuilt in 3D. The owner made it the standard for every skyline (2026-12-22).
 - [x] Geneve rebuilt in 3D from its picture, with watch signs and swans. Approved by the owner (2026-12-22).
 - [x] Berlin rebuilt in 3D from its picture, with the Siegessäule added. Approved by the owner (2026-12-22).
-- [ ] Rebuild Belgrade and Amsterdam in 3D from their pictures, to [the skyline standard](art-guide.md#the-skyline-standard), then remove the pictures, their old `build()` models and `cities/skyline.js`.
+- [x] Belgrade rebuilt in 3D from its picture, with a second detail pass. Approved by the owner (2026-12-22).
+- [ ] Amsterdam rebuilt in 3D from its picture (2026-12-22). Awaiting the owner's approval.
 - [ ] Give the other ten cities the front view, moving or resizing only what ends up hidden, and bring their detail up to the same standard. Once all fifteen have it, drop the `front` switch.
-- [ ] Check the frame rate of Rio, Geneve and Berlin on a physical phone.
-- [ ] Refresh the README cover when the new skylines are done. Its Rio, Geneve and Berlin cards still use the old pictures (`dev/cover-*.webp`).
+- [ ] Check the frame rate of Rio, Geneve, Berlin, Belgrade and Amsterdam on a physical phone.
+- [ ] Refresh the README cover when the new skylines are done. Its Rio, Geneve, Berlin, Belgrade and Amsterdam cards still use the old pictures (`dev/cover-*.webp`).
 
 ### City arrivals
 - [x] Keep each boarding pass on screen until the player taps anywhere or presses a key (2026-12-19).
@@ -187,6 +188,18 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-22, Amsterdam skyline in 3D
+- Did: replaced Amsterdam's picture and its hidden backup model with one 3D skyline in `js/gfx/cities/amsterdam/`, following the picture's houses, church, trees and street furniture. New against the picture: a detailed far city with a windmill, two flags, people, bicycles against the fronts, bollards, gable stones and more houses at the sides for wide screens. The canals, bridges and boats in the field are unchanged. Awaiting the owner's approval.
+- Removed: `cities/skyline.js`, `assets/skylines/` (the picture moved to `dev/cover-amsterdam.webp` for the README cover), the `skyline` factory and `fit` hook in `stage.js`, and five helpers in `streets.js` that nothing used any more. No city uses a picture now. The offline list stays at version 27, which has not been released.
+- Verified: in Chromium on the local Herd site, Amsterdam in the running game at 1280 × 800, 1920 × 1080, 2560 × 1080, 3440 × 1440, 820 × 1180, 844 × 390 and 390 × 844 with no page errors; close-ups beside the picture; all fifteen cities load without errors after the change to `stage.js`; 24 changes between Amsterdam, Paris and Berlin, with geometry and texture counts returning to the same level; the README cover page loads. All 25 Node tests and `node tools/verify.mjs` pass. About 232,000 triangles in 115 draw calls at 1280 × 800, 191,000 in 77 on a portrait phone and up to 268,000 in 147 on wide shapes: inside the triangle budget, over the draw call guideline on wide shapes. Frames kept to the development Mac's 8.3 ms refresh.
+- Not verified: no physical phone; `tools/playthrough.mjs` and `dev/shot.mjs` (the `playwright` npm package is not installed in this checkout).
+
+### 2026-12-22, Belgrade skyline in 3D
+- Did: replaced Belgrade's picture and its hidden backup model with one 3D skyline in `js/gfx/cities/belgrade/`, following the picture's landmarks and layout. After the owner's first review, a second pass added detail to every building, the statue, the river, the planting and the far bank. New against the picture: two flags, sailing boats, a barge, Pobednik's sword, shop signs with generic Serbian words, and more of the fortress and town at the sides for wide screens. The bridges and river traffic in the field are unchanged. The offline list is at version 27.
+- Performance: surfaces that no screen can show are left out of the picture (`seen.js`), which saves about 78,000 triangles; a capture before and after was identical.
+- Verified: in Chromium on the local Herd site, Belgrade in the running game at 1280 × 800, 1920 × 1080, 2560 × 1080, 3440 × 1440, 820 × 1180, 844 × 390 and 390 × 844 with no page errors; close-ups beside the picture; 24 changes between Paris, Berlin and Belgrade, with geometry and texture counts returning to the same level; the README cover page loads. All 25 Node tests and `node tools/verify.mjs` pass. About 227,000 triangles in 127 draw calls at 1280 × 800, 193,000 in 101 on a portrait phone and up to 258,000 in 154 on wide shapes: inside the triangle budget, over the draw call guideline on wide shapes. Frames kept to the development Mac's 8.3 ms refresh.
+- Not verified: no physical phone; `tools/playthrough.mjs` and `dev/shot.mjs` (the `playwright` npm package is not installed in this checkout).
 
 ### 2026-12-22, Berlin skyline in 3D
 - Did: replaced Berlin's picture and its hidden backup model with one 3D skyline in `js/gfx/cities/berlin/`, following the picture's landmarks and layout. Two details follow the real buildings instead of the picture: the Reichstag has six columns and its dedication, and the gate's garbled lettering became a carved procession. Passers-by are taller than in the other cities, as in the picture. Moving parts: the club's equaliser, the tower's beacon and the flags. `person()` moved from Geneve to `streets.js`, Geneve's `tree()` takes optional crown colours, and its `slope()` is exported. The offline list is at version 26. Approved by the owner.
