@@ -63,7 +63,7 @@ The numbers artists need about the landmark band, and the rules about what may s
 - A mesh that swaps between several geometries (the pedalling frames of bikes and cargo bikes) lists them all in `userData.geometries`, so none of them is kept or leaked by accident.
 - A pick-up that is collected or replaced is freed at once, except for what other objects still use.
 - When the city changes, `pruneTextures()` in `ground.js` drops the ground textures the new city does not use (each is a canvas of up to a megabyte). The painters are seeded, so a later visit repaints exactly the same picture.
-- **Canvas blur.** In Chromium a canvas `filter: blur()` is applied to a layer the size of the current clip, which is the whole 4096 × 1024 sky wall unless limited. Clip every blurred fill to its own box (Rome's `within()` helper adds four times the blur radius plus 4 px): painting Rome's backdrop fell from about 40 s to 0.3 s in software rendering with no visible change.
+- **Canvas blur.** In Chromium a canvas `filter: blur()` is applied to a layer the size of the current clip, which is the whole 4096 × 1024 sky wall unless limited. Clip every blurred fill to its own box (Rome's former `within()` helper adds four times the blur radius plus 4 px): painting Rome's backdrop fell from about 40 s to 0.3 s in software rendering with no visible change.
 
 ## Things that are easy to break
 

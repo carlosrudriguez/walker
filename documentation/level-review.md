@@ -32,7 +32,7 @@ The scene is too much "Nyhavn with extras". Nyhavn becomes one district among se
 - **The scenery must be improved**: the owner says it does not look as it should and lacks detail.
 - Add **Westminster Abbey** (the owner insisted on it).
 - **Twist (agreed): the Thames with bridges to cross**, as in Paris. Proposed bridges: Tower Bridge, Westminster Bridge and the Millennium Bridge. Tower Bridge must run the right way: the walkway passes through both towers, with the high walkways and chains along it (corrected 17 December after the owner called the first version "just wrong"); its towers fade while the walker crosses so they never hide them.
-- **Colours (owner's correction)**: the Palace of Westminster and Elizabeth Tower are pale honey limestone, not yellow.
+- **Colours (owner's correction)**: the Palace of Westminster and Elizabeth Tower are honey limestone, not yellow. Since 22 December they follow the owner's photograph: a warm tan.
 - **Abbey Road (agreed)**: the zebra crossing, with its beacons and street sign, laid across one of the roads. **The cars stop for the walker**, as at a real zebra crossing. It is a safe way over that one road, placed to one side so that using it costs a detour.
 
 ### 4. Barcelona
@@ -72,7 +72,7 @@ Fine as it is.
 
 ### 10. Lima
 - **The Cathedral becomes secondary.** Feature **Barranco** (the Puente de los Suspiros, the Bajada de los Baños, La Ermita, painted mansions and murals, the square with its clock-tower library) and **the Puente de la Paz** (the pale blue tubular footbridge between Miraflores and Barranco, opened August 2025, with a bike lane and a glass strip in its floor).
-- **Twist (agreed): crossing the big avenue between Barranco and Miraflores.** The avenue lies across the field in its ravine. The player may go **through the traffic**, or **over the Puente de la Paz**, but **fast cyclists ride along the bridge** (along it, not across the walker's path; confirmed), so the walker must dodge them the whole way. Neither way is safe.
+- **Twist (agreed): crossing the big avenue between Barranco and Miraflores.** The avenue lies across the field in its ravine. The player may go **through the traffic**, or **over the Puente de la Paz**, but **fast cyclists ride along the bridge** (along it, not across the walker's path; confirmed), so the walker must dodge them the whole way. Neither way is safe. The bridge stands on the left of the field (owner's decision, 2026-12-22).
 - Keep: the Miraflores cliffs, the lighthouse, the paragliders.
 
 ## What this means for the code

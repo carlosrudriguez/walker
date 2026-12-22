@@ -429,7 +429,7 @@ export const CITIES = [
       lane(1, 4.6, { van: 2, taxi: 2, mototaxi: 2 }, [2.7, 4.7], wave(0.55, 4.4)),
     ],
     features: [
-      { type: 'deck', id: 'paz', rows: [1, 9], at: 0.8, width: 2, bikes: { speed: 6, gap: [3.2, 5.5] } },
+      { type: 'deck', id: 'paz', rows: [1, 9], at: -0.8, width: 2, bikes: { speed: 6, gap: [3.2, 5.5] } },
     ],
     theme: {
       pave: '#cbc4b6', grass: '#7fa35c', road: '#46474b', plaza: '#d8cfbd',

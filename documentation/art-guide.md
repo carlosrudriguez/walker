@@ -53,7 +53,7 @@ Two rules hold for every skyline: **one version per city**, with no picture or b
 11. **Check it at real size**, in the running game, at 1280 × 800, 1920 × 1080, 2560 × 1080, 3440 × 1440, 820 × 1180, 844 × 390 and 390 × 844. Load the page afresh for each size. The main landmarks must be recognisable on the upright phone, no tip may be lost behind the HUD at 1280 × 800, and the rows must not end before the edge of the widest screen.
 12. **Prove that hidden things are hidden.** At each end of a route, render the scene with the vehicle shown and then not shown. No pixel may differ, at any of those sizes.
 13. **Measure the cost** against the [budget](#performance-budget). Trim what nobody can see before touching a landmark. Change between cities several times and check that `renderer.info.memory` returns to the same counts.
-14. **Get the owner's approval, one city at a time.** Show desktop and phone captures from the running game, with close-ups beside the references. Say what you changed, what you added on your own initiative and what you did not test. Do not start the next city until this one is approved.
+14. **Get the owner's approval for each city.** Show desktop and phone captures from the running game, with close-ups beside the references. Say what you changed, what you added on your own initiative and what you did not test.
 
 ### Detail checklist
 
@@ -92,7 +92,7 @@ What the five approved cities have in common. Not every city needs every line, b
 
 ### The front view
 
-Every rebuilt skyline uses this view, and the other ten will move to it. `front: true` leans the landmark band back 30° about the far kerb, so the camera sees it from about 17° above the horizon instead of 47°. The camera and the field do not change. Model everything upright; the stage does the leaning.
+Every city uses this view. `front: true` leans the landmark band back 30° about the far kerb, so the camera sees it from about 17° above the horizon instead of 47°. The camera and the field do not change. Model everything upright; the stage does the leaning.
 
 Measured in the running game with `wallZ: -20` and `span: 20`. "Height" is the tallest thing that still clears the HUD on the centre line, in the band's own units:
 
@@ -114,9 +114,9 @@ What follows from it:
 - **The leaning band faces the sun squarely**, which bleaches and warms colours. `grade()` deepens them once after baking. Mix greys, copper and water bluer than they should look, and give black walls a neutral light end.
 - **The ground plane is opaque.** Water lies at pavement level, with its banks raised round it.
 
-### The old view of the ten remaining cities
+### The old view
 
-These figures hold only for a city without `front`. They go when the last city has moved over.
+These figures hold only for a city without `front`. Since 2026-12-22 there is none, so this section can go together with the switch in `stage.js`.
 
 The strip behind the far pavement: scene `z` from `-7.2` to `-0.5`, with a painted **sky wall** at `z = -7.5`. This is the only part of the screen that is not playable, and it is where the city's landmarks live.
 
