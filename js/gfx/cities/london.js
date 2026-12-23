@@ -2,7 +2,7 @@
  * London: its drizzly afternoon light, the Thames with its three bridges and
  * the Abbey Road crossing in the playing field, and the skyline behind the far
  * pavement, which lives in london/skyline.js with the sky in london/sky.js.
- * Shop signs and road paint follow the player's language.
+ * Road paint follows the player's language; the shop signs stay in English.
  */
 import { SHORE_Z } from './shared/front.js';
 import { bridge } from './london/bridges.js';

@@ -59,7 +59,7 @@ Collected from the owner's requests so far. Treat these as the brief.
 - [x] Santiago given the front view, with every landmark kept and the snowy Andes above the city. Approved by the owner (2026-12-22).
 - [x] Lima given the front view, with every landmark kept, the Puente de la Paz moved to the left and the avenue planted like the Quebrada de Armendáriz. Approved by the owner (2026-12-22).
 - [x] All fifteen cities have the front view. The `front` switch and the old view are gone, and the helpers that were copied between cities are in `shared/` (2026-12-22).
-- [ ] Over the triangle budget of 270,000 in the running game: Rio (up to 317,000), Barcelona (281,000) and Rome (276,000), all most at 844 × 390.
+- [ ] Over the triangle budget of 270,000 in the running game: Barcelona (281,000) and Rome (276,000), both most at 844 × 390. Rio is back under it (2026-12-23).
 - [ ] Check the frame rate of all fifteen cities on a physical phone, held sideways too. Start with Lima (most draw calls) and Rio (most triangles).
 - [x] README cover refreshed with the new skylines of the same five cities, captured from the 3D viewer (2026-12-22). `dev/cover.mjs` itself could not run without Playwright in the checkout; the page was rendered through the local Herd site with the same settings.
 
@@ -76,8 +76,8 @@ Collected from the owner's requests so far. Treat these as the brief.
 ### Code audit (2026-12-22)
 Full report: [audit-2026-12-22.md](audit-2026-12-22.md).
 - [x] Bugs, loading, build speed, orphaned code and stale documentation (2026-12-22).
-- [ ] Seven proposals wait for the owner. They are listed at the end of the report.
-- [ ] `tools/verify.mjs` does not test the stretched collisions that phones use in Rome and Lima.
+- [x] The owner decided on all the proposals; the approved ones are done (2026-12-23).
+- [x] `tools/verify.mjs` tests the stretched collisions of tall phones in Rome and Lima (2026-12-23).
 
 ### Code audit (2026-12-20)
 Full report: [audit-2026-12-20.md](audit-2026-12-20.md).
@@ -165,7 +165,7 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ### Ideas not started
 - [x] Three 15-second city loops and saved audio and solo character settings (2026-12-20).
 - [ ] Ambient city sound.
-- [ ] Load city art on demand. The game currently loads all fifteen city modules before showing the title screen.
+- [x] Load city art on demand: the menu's city first, the others behind the menu (2026-12-23).
 - [ ] Let the resolution scaler recover when a device speeds up again (it only ever lowers).
 - [ ] Selective bloom for lamps and headlights at dusk. Mind the tone-mapping trap described in `rendering.md`.
 - [ ] More life on the pavements (pedestrians, pigeons), as long as nothing hides the road.
@@ -175,6 +175,10 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Decisions
 
+- **2026-12-23: waiting for a city takes the whole screen**, with a pedestrian light that turns green for the last second, and a failed download asks the player to reload.
+- **2026-12-23: no skyline is translated.** The owner: "No need to translate the skyline." Its signs stay as built; only words on the road follow the player's language.
+- **2026-12-23: the offline worker keeps asking the server first.** The owner declined serving the saved copy first, which would show each release one visit later. If the server is silent for four seconds, the saved copy takes over for that visit (owner's request, same day).
+- **2026-12-23: tapping a second direction still ends the held one.** The owner chose to leave the controls as they are.
 - **2026-12-22: Rio's skyline is the standard for all fifteen.** The owner: "This is the level of detail and care every single skyline should have." The working rules are in [the art guide](art-guide.md#the-skyline-standard).
 - **2026-12-22: one skyline per city, in real 3D, seen from the front.** The owner's decision (PER-281). All fifteen keep their present landmarks, layout and level of detail. The owner approves each city's in-game art before it goes in; improvements to each city come afterwards. The band leans back instead of using a second camera (two passes) or a lower main camera (lanes harder to read).
 
@@ -210,6 +214,24 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-23, connections that hang
+- Did: `sw.js` gives a page the saved copy once the server has been silent for four seconds. The rules are in [installation.md](installation.md#updating-the-offline-copy). The version stays at 28, which has not been released.
+- Verified: a new Node test, and Chrome against a server that goes silent before the page, partway through loading, halfway through a file and for one city; the visit after it; a full release over 0.4 Mbps, where every script still came from the server; no network; error pages. Loading times are the same as before.
+- Not verified: no physical phone, Safari, Firefox or live site.
+- Watch out for: cancel abandoned requests. Left open, they filled the connection's 100 slots and the next visit had to wait as well.
+
+### 2026-12-23, city loading screen
+- Did: replaced the small ‘Loading Paris’ label with a full screen in the style of the splash: a pedestrian light on a stamp and a zebra crossing that fills as the files arrive. Design and rules are in [interface.md](interface.md#waiting-for-a-city). A failed city now asks for a reload; it is no longer drawn plain. New module: `js/loading.js`, approved by the owner.
+- Verified: the level verifier, the Node tests, all the browser suites, and play-throughs of Copenhagen, Paris and Lima. Slow, failed and retried downloads were simulated solo, in pairs, when quitting to the menu, at launch and with reduced motion. Real waits were timed at 1, 3, 8 and 25 Mbps. The texts fit in all five languages for every city at twelve screen sizes.
+- Not verified: no physical phone, Safari, Firefox or live site.
+- Watch out for: adding or removing a file in `js/gfx/cities/` means changing `ART_FILES` in `js/loading.js`; `installation.test.mjs` checks it.
+
+### 2026-12-23, the owner's decisions on the audit
+- Did: the menu's city loads before the title and the others behind it, with a short message if the player is quicker. Also the hidden triangles in Geneve, Berlin and Rio, the launches in Buenos Aires, the untranslated skyline, the unused toolkit code and the tall phones in the verifier. Details and measurements are in the [report](audit-2026-12-22.md#the-owners-decisions-23-december-2026).
+- Verified: the level verifier, the Node tests, all the browser suites, and play-throughs of Copenhagen, Paris and Lima. All fifteen cities rendered at three sizes: identical apart from the launches and one pixel in Berlin. Slow and failed city downloads were simulated solo, in pairs, on a phone-sized screen and when quitting to the menu.
+- Not verified: no physical phone, Safari, Firefox or live site.
+- Watch out for: a city's art may not be there yet. Go through `withArt()` in `main.js` before building a game for a city. Copenhagen's modules are in the preload list, so adding or removing one means updating `index.html`; `installation.test.mjs` checks it. The offline list stays at version 28, which has not been released.
 
 ### 2026-12-22, code audit
 - Did: audited the whole repository, then fixed and tested what was found. The game opens faster, survives a lost WebGL context and no longer goes black during a resize. See the [report](audit-2026-12-22.md).

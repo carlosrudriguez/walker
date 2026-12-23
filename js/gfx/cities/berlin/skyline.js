@@ -9,7 +9,7 @@ import { THREE, Bake, PROPS, flag, mulberry } from '../../kit.js';
 import { PAVE_H } from '../../ground.js';
 import { box, lantern } from '../shared/streets.js';
 import { person } from '../shared/people.js';
-import { grade } from '../shared/front.js';
+import { grade, hideBacks } from '../shared/front.js';
 import { roundTree } from '../shared/trees.js';
 import { reichstag, POLES, DEDICATION } from './reichstag.js';
 import { gate } from './gate.js';
@@ -165,7 +165,9 @@ export function buildSkyline() {
   bars.position.set(...CLUB);
   const light = beacon();
   light.position.set(...offset(TOWER, [0, TIP, 0]));
-  object.add(b.build(), ...flags, pictures, bars, light, lights());
+  const models = b.build().children;
+  models.forEach(hideBacks);
+  object.add(...models, ...flags, pictures, bars, light, lights());
   grade(object, [0.98, 0.93, 0.96]);
   return {
     object,

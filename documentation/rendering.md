@@ -18,7 +18,7 @@ The sky wall, the light and the city's landmark band (`build`) are made once per
 
 Rio sets `plain.paving` to false to keep generic pavement decals and random kerb cuts off its wave mosaic and beach.
 
-Changing [language](localisation.md) calls `setGame` with the same game. The stage rebuilds the demo's field if the city declares `localisedSigns` or has a bus lane, and its skyline only if it declares `localisedSigns`. The shared ground atlas keeps one copy and repaints it when the bus lane label changes.
+Changing [language](localisation.md) calls `setGame` with the same game. The stage rebuilds the demo's field if the city declares `localisedSigns` or has a bus lane. It keeps the skyline, which carries no translated words. The shared ground atlas keeps one copy and repaints it when the bus lane label changes.
 
 `frameBand()` leans and scales the landmark band (see [city-art.md](city-art.md#front-facing-3d-skylines)). It runs from `fit()`, so it follows every change of window shape. The ground between the far pavement and the sky wall belongs to the band and leans with it.
 

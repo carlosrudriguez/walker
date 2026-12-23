@@ -64,20 +64,24 @@
   <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3.5v17M3.5 12h17M9 6.5l3-3 3 3M9 17.5l3 3 3-3M6.5 9l-3 3 3 3M17.5 9l3 3-3 3"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-retry" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4.5 4.5v4.7h4.7"/></symbol>
+  <!-- the globe and flight line behind the splash and the city loading screen -->
+  <g id="mail-globe" fill="none">
+    <g transform="translate(188 413) rotate(-21) scale(.84)" stroke="#9b7748" opacity=".16" stroke-width="1.15">
+      <circle r="320"/>
+      <ellipse rx="80" ry="320"/><ellipse rx="166" ry="320"/>
+      <ellipse rx="240" ry="320"/><ellipse rx="297" ry="320"/>
+      <path d="M0 -320V320M-320 0H320M-311 -75H311M-311 75H311M-283 -150H283M-283 150H283M-229 -224H229M-229 224H229M-155 -280H155M-155 280H155M-79 -310H79M-79 310H79"/>
+    </g>
+    <path stroke="#d94624" opacity=".55" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 7" d="M-20 565C55 700 171 621 225 536S325 293 417 335"/>
+    <g fill="#d94624"><circle cx="-20" cy="565" r="4"/><circle cx="417" cy="335" r="4"/></g>
+  </g>
 </svg>
 
 <!-- Air Mail stays above the menu until the first game frame. -->
-<div id="splash" role="status" data-label="loading" aria-label="Loading Walker">
+<div id="splash" class="air-mail" role="status" data-label="loading" aria-label="Loading Walker">
   <div class="mail" aria-hidden="true">
     <svg class="mail-map" viewBox="0 0 390 844" fill="none">
-      <g transform="translate(188 413) rotate(-21) scale(.84)" stroke="#9b7748" opacity=".16" stroke-width="1.15">
-        <circle r="320"/>
-        <ellipse rx="80" ry="320"/><ellipse rx="166" ry="320"/>
-        <ellipse rx="240" ry="320"/><ellipse rx="297" ry="320"/>
-        <path d="M0 -320V320M-320 0H320M-311 -75H311M-311 75H311M-283 -150H283M-283 150H283M-229 -224H229M-229 224H229M-155 -280H155M-155 280H155M-79 -310H79M-79 310H79"/>
-      </g>
-      <path stroke="#d94624" opacity=".55" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 7" d="M-20 565C55 700 171 621 225 536S325 293 417 335"/>
-      <g fill="#d94624"><circle cx="-20" cy="565" r="4"/><circle cx="417" cy="335" r="4"/></g>
+      <use href="#mail-globe"/>
     </svg>
     <div class="mail-title">WALKER</div>
     <div class="mail-photo"><img src="assets/icons/walker-512.png" alt="" fetchpriority="high"></div>
@@ -343,11 +347,49 @@
   <h2 id="keepsake-name"></h2>
   <p id="keepsake-note"></p>
 </dialog>
-<!-- Every module the title screen needs apart from the city art, so that they
-     arrive together instead of one import level at a time. They stay below the
-     splash, which must paint first. tools/installation.test.mjs checks the list. -->
+<!-- A city was chosen before its art arrived: js/loading.js. The light is red
+     until the last second, then the green man walks. -->
+<div id="loading" class="air-mail" hidden>
+  <div class="mail">
+    <svg class="mail-map" viewBox="0 0 390 844" fill="none" aria-hidden="true"><use href="#mail-globe"/></svg>
+    <div id="loading-text" role="status"></div>
+    <div class="mail-photo" aria-hidden="true">
+      <svg class="signal" viewBox="0 0 120 120">
+        <rect class="signal-post" x="56" y="100" width="8" height="24"/>
+        <rect class="signal-case" x="34" y="9" width="52" height="96" rx="11"/>
+        <circle class="lamp" cx="60" cy="33.5" r="20"/>
+        <circle class="lamp" cx="60" cy="80.5" r="20"/>
+        <g class="man red" transform="translate(48 16)">
+          <circle cx="12" cy="4.5" r="3.6"/>
+          <path d="M8.3 12.500v8.500M15.7 12.500v8.5" stroke-width="3"/>
+          <path d="M12 13v7" stroke-width="7"/>
+          <path d="M10.2 20v11M13.8 20v11" stroke-width="3.4"/>
+        </g>
+        <g class="man green" transform="translate(48 63)"><g>
+          <circle cx="13" cy="4.5" r="3.6"/>
+          <path class="limb back" d="M12.3 12 9.5 16.500l1 4.5" stroke-width="2.8"/>
+          <path class="limb" d="M12.3 12l3.2 4.5 3.5 2" stroke-width="2.8"/>
+          <path d="M12.3 12.5 12 20" stroke-width="5"/>
+          <path class="leg back" d="M12 20.500l-1.5 5.5-4 5" stroke-width="3.4"/>
+          <path class="leg" d="M12 20.500l3 5 1 6" stroke-width="3.4"/>
+        </g></g>
+        <path class="hood" d="M39 33.5a21 21 0 0 1 42 0M39 80.5a21 21 0 0 1 42 0"/>
+      </svg>
+    </div>
+    <div id="loading-bar" role="progressbar" aria-labelledby="loading-text" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <svg id="crosser" viewBox="0 0 24 34" aria-hidden="true"></svg>
+    </div>
+    <button id="btn-reload" class="btn primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-retry"/></svg><span data-i18n="reload"></span></button>
+  </div>
+</div>
+
+<!-- Every module the title screen needs on a first visit, Copenhagen's art
+     included, so that they arrive together instead of one import level at a
+     time. They stay below the splash, which must paint first.
+     tools/installation.test.mjs checks the list. -->
 <link rel="modulepreload" href="js/i18n.js">
 <link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/loading.js">
 <link rel="modulepreload" href="js/gfx/vehicles.js">
 <link rel="modulepreload" href="js/gfx/walker.js">
 <link rel="modulepreload" href="js/gfx/props.js">
@@ -377,19 +419,65 @@
 <link rel="modulepreload" href="js/rome.js">
 <link rel="modulepreload" href="js/team.js">
 <link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/skyline.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/horizon.js">
+<link rel="modulepreload" href="js/gfx/cities/shared/water.js">
+<link rel="modulepreload" href="js/gfx/cities/shared/front.js">
+<link rel="modulepreload" href="js/gfx/cities/shared/far-city.js">
+<link rel="modulepreload" href="js/gfx/cities/shared/shapes.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/folk.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/parts.js">
+<link rel="modulepreload" href="js/gfx/cities/shared/streets.js">
+<link rel="modulepreload" href="js/gfx/cities/shared/skins.js">
+<link rel="modulepreload" href="js/gfx/cities/shared/surfaces.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/flags.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/water.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/land.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/ferries.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/ships.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/pier.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/town.js">
+<link rel="modulepreload" href="js/gfx/cities/shared/roofs.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/boulevard.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/nimb.js">
+<link rel="modulepreload" href="js/gfx/cities/shared/plants.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/rosenborg.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/roundtower.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/nyhavn.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/cafes.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/mermaid.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/saviour.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/marblechurch.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/equestrian.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/amalienborg.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/opera.js">
+<link rel="modulepreload" href="js/gfx/cities/shared/people.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/borsen.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/christiansborg.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/diamond.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/tivoli.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/rides.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/coaster.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/gate.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/pagoda.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/square.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/cityhall.js">
+<link rel="modulepreload" href="js/gfx/cities/copenhagen/field.js">
 <script type="module">
   const splash = document.getElementById('splash');
   const query = new URLSearchParams(location.search);
   const animate = !query.has('debug') && !query.has('city') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let i18n;
+  let main;
   try {
     i18n = await import('./js/i18n.js');
     i18n.restoreLanguage();
     i18n.translatePage();
-    // Let the stamp land while the city modules load.
+    // Let the stamp land while the first city loads.
     const intro = animate ? splash.getAnimations({ subtree: true }) : [];
     const animation = Promise.allSettled(intro.map(a => a.finished));
-    await Promise.all([import('./js/main.js'), animation]);
+    [main] = await Promise.all([import('./js/main.js'), animation]);
     // Debug tools can pause frame callbacks until the game accepts input.
     if (!query.has('debug')) await new Promise(requestAnimationFrame);
     if (animate) await splash.animate({ opacity: [1, 0] }, 240).finished.catch(() => {});
@@ -410,6 +498,7 @@
   }
   // Only now: the offline copy is every file of the game, and fetching it
   // earlier competes with the files the player is waiting for.
+  await main?.artLoaded;
   navigator.serviceWorker?.register('./sw.js').catch(error => {
     console.warn('Walker offline play unavailable', error);
   });

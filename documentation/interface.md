@@ -17,6 +17,17 @@ On each page load the tourist appears on a perforated postage stamp. The red sea
 
 The page keeps `#app` inert and ignores game keys until the animation and module initialisation finish. The first frame precedes a short fade to the menu. Reduced motion and direct city links skip the wait and fade. Debug mode lets test tools advance frames manually, so it reveals the game as soon as the modules are ready. Returning to the menu within the same page does not replay the introduction. If the game module fails, the splash offers a retry that reloads the page, and shows the error message in small type so a report from a phone names the cause.
 
+## Waiting for a city
+
+`#loading` (`js/loading.js`) covers the game when a city is chosen before its art has arrived. It shares the splash's envelope, globe and stamp (`.air-mail`, `.mail`, `#mail-globe`, `.mail-photo`), so a change to one changes both. The stamp shows a pedestrian light, over the words ‘Loading Paris’ and a zebra crossing.
+
+- **It appears after 0.3 s**, so a short wait shows nothing.
+- **The stripes are real progress**: the share of all the city art files that have arrived. `ART_FILES` is their number; change it when you add or remove a file in `js/gfx/cities/`. `installation.test.mjs` checks it.
+- **The green man walks during the last second.** The figure on the crossing turns from red to green with the light. `timeLeft()` estimates that second from the pace of the files so far, aiming at 85% of them, because a city is usually complete by then. If the city is late the figure walks back and forth; if it is early the walk still finishes, which adds at most one second. `WALK` and the `cross` animation in `style.css` must agree.
+- **A failed download** turns the light red and asks the player to reload, with a button. Stamps are saved; the score of the run and a two-player match are not. If the first city fails at launch, the splash says so and offers the same.
+- **Reduced motion** changes the light without the walk or its second.
+- Phones on their side have their own layout, with the stamp on the left.
+
 ## Page structure
 
 ```
@@ -37,6 +48,7 @@ The page keeps `#app` inert and ignores game keys until the animation and module
   section#screen-win     two-page passport spread
 dialog#settings          audio switches and solo character selector
 dialog#keepsake          album close-up: #keepsake-city, #keepsake-art, #keepsake-name, #keepsake-note
+#loading                 the wait for a city, outside #app because #app is inert meanwhile
 ```
 
 Only one `.screen` is visible at a time; `show()` in `main.js` toggles the `hidden` class. The stylesheet also reads `body.in-game` and `body[data-mode]`.

@@ -29,6 +29,7 @@
   --accent-lo: #b42d14;
   --amber: #ffc857;
   --ok: #5fd9a1;
+  --ok-lo: #1f9d63;
   --warn: #ffc04a;
   --low: #ff5d4d;
   --glass-line: rgba(255, 255, 255, 0.13);
@@ -1619,7 +1620,7 @@ kbd {
 }
 
 /* Air Mail. Fit the original 390 × 844 composition inside either orientation. */
-#splash {
+.air-mail {
   position: fixed;
   inset: 0;
   z-index: 100;
@@ -1628,7 +1629,7 @@ kbd {
   overflow: hidden;
   background: radial-gradient(ellipse at 52% 43%, #fff9ea 20%, #f1e5c9);
 }
-#splash::before, #splash::after {
+.air-mail::before, .air-mail::after {
   content: "";
   position: absolute;
   inset-inline: 0;
@@ -1643,8 +1644,8 @@ kbd {
   text-align: center;
   font: 13px/1.35 var(--text);
 }
-#splash::before { top: 0; }
-#splash::after { bottom: 0; }
+.air-mail::before { top: 0; }
+.air-mail::after { bottom: 0; }
 .mail {
   position: relative;
   width: min(100vw, 46.2vh);
@@ -1666,20 +1667,21 @@ kbd {
   left: 17.5%;
   top: 36%;
   width: 65%;
+  container-type: inline-size;
   transform: rotate(-8deg);
   filter: drop-shadow(.5cqw 2.2cqw 2cqw #46280c38);
   animation: mail-post .65s .05s both;
 }
-.mail-photo img {
+.mail-photo > * {
   display: block;
   width: 100%;
   aspect-ratio: 1;
   padding: 6.92%;
   background: #fffdf2;
-  --holes: radial-gradient(circle at 0 50%, transparent .94cqw, black 1cqw) 0 0/100% 5% repeat-y,
-    radial-gradient(circle at 100% 50%, transparent .94cqw, black 1cqw) 0 0/100% 5% repeat-y,
-    radial-gradient(circle at 50% 0, transparent .94cqw, black 1cqw) 0 0/5% 100% repeat-x,
-    radial-gradient(circle at 50% 100%, transparent .94cqw, black 1cqw) 0 0/5% 100% repeat-x;
+  --holes: radial-gradient(circle at 0 50%, transparent 1.4462cqw, black 1.5385cqw) 0 0/100% 5% repeat-y,
+    radial-gradient(circle at 100% 50%, transparent 1.4462cqw, black 1.5385cqw) 0 0/100% 5% repeat-y,
+    radial-gradient(circle at 50% 0, transparent 1.4462cqw, black 1.5385cqw) 0 0/5% 100% repeat-x,
+    radial-gradient(circle at 50% 100%, transparent 1.4462cqw, black 1.5385cqw) 0 0/5% 100% repeat-x;
   -webkit-mask: var(--holes);
   -webkit-mask-composite: source-in;
   mask: var(--holes);
@@ -1718,4 +1720,130 @@ kbd {
 @keyframes mail-stamp {
   0% { transform: rotate(14deg) scale(1.8); opacity: 0; }
   75% { transform: rotate(14deg) scale(.92); opacity: 1; }
+}
+
+/* The wait for a city (js/loading.js), on the splash's envelope. */
+#loading { animation: loading-in 0.2s; }
+#loading[hidden] { display: none; }
+@keyframes loading-in { from { opacity: 0; } }
+#loading .mail-photo {
+  top: 34%;
+  animation: none;
+}
+#loading-text {
+  inset: auto 6% 69%;
+  font: 800 12cqw/0.95 var(--display);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.signal { background: linear-gradient(var(--amber), var(--amber)) content-box, #fffdf2; }
+.signal-post, .signal-case { fill: var(--ink); }
+.lamp { fill: var(--ink-2); }
+.hood {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.man, #crosser {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 0;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.man path, #crosser path { fill: none; }
+.signal .man { opacity: 0.13; color: var(--cream); }
+#loading:not(.go) .red {
+  opacity: 1;
+  color: var(--low);
+  filter: drop-shadow(0 0 3px var(--low));
+}
+#loading.go .green {
+  opacity: 1;
+  color: var(--ok);
+  filter: drop-shadow(0 0 3px var(--ok));
+}
+
+/* Zebra crossing: faint stripes, painted over as far as --filled. */
+#loading-bar {
+  --stripes: repeating-linear-gradient(90deg, var(--cream) 0 5%, transparent 5% 10%) 2.5% 0;
+  top: 82%;
+  left: 14%;
+  width: 72%;
+  height: 11cqw;
+  border-radius: 1.5cqw;
+  background: var(--ink);
+  container-type: inline-size;
+}
+#loading-bar::before, #loading-bar::after {
+  content: "";
+  position: absolute;
+  inset: 12% 2.5%;
+  background: var(--stripes);
+  opacity: 0.2;
+}
+#loading-bar::after {
+  opacity: 1;
+  clip-path: inset(0 calc(100% - var(--filled, 0%)) 0 0);
+  transition: clip-path 0.2s;
+}
+#crosser {
+  position: absolute;
+  z-index: 1;
+  bottom: 35%;
+  left: 0;
+  height: 175%;
+  overflow: visible;
+  color: var(--accent);
+}
+#loading.go #crosser {
+  color: var(--ok-lo);
+  animation: cross 2s linear infinite;
+}
+#loading.go .leg, #loading.go .limb { animation: stride 0.25s ease-in-out infinite alternate; }
+#loading.go .back { animation-direction: alternate-reverse; }
+.leg { transform-origin: 12px 20.5px; }
+.limb { transform-origin: 12.3px 12px; }
+/* Waiting at the kerb: feet together. */
+#crosser .leg { transform: rotate(11deg); }
+#crosser .leg.back { transform: rotate(-22deg); }
+/* One second over. If the city is late, one second back, and so on. */
+@keyframes cross {
+  0% { transform: none; }
+  49.99% { transform: translateX(calc(100cqw - 100%)); }
+  50% { transform: translateX(calc(100cqw - 100%)) scaleX(-1); }
+  99.99% { transform: scaleX(-1); }
+}
+@keyframes stride {
+  from { transform: rotate(-24deg); }
+  to { transform: rotate(24deg); }
+}
+
+#btn-reload {
+  display: none;
+  top: 82%;
+  left: 18%;
+  width: 64%;
+}
+.failed #btn-reload { display: flex; }
+.failed #loading-bar { display: none; }
+.failed #loading-text {
+  font-size: 7cqw;
+  line-height: 1.1;
+  text-transform: none;
+}
+/* A phone on its side: the stamp on the left, the rest beside it. */
+@media (orientation: landscape) and (max-height: 500px) {
+  #loading .mail {
+    width: min(100vw, 216.4vh);
+    width: min(100vw, 216.4dvh);
+    aspect-ratio: 844 / 390;
+  }
+  #loading .mail-map { inset: -36% 0; height: 172%; }
+  #loading .mail-photo { top: 18%; left: 14%; width: 30%; }
+  #loading-text { inset: auto 8% 52% 52%; font-size: 5.6cqw; }
+  .failed #loading-text { font-size: 3.4cqw; }
+  #loading-bar { top: 64%; left: 53%; width: 38%; height: 5.6cqw; border-radius: 0.8cqw; }
+  #btn-reload { top: 58%; left: 57%; width: 30%; }
 }

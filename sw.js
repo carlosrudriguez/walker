@@ -419,6 +419,7 @@ const files = [
   'js/locales/fr-FR.js',
   'js/locales/it-IT.js',
   'js/locales/pt-BR.js',
+  'js/loading.js',
   'js/main.js',
   'js/progress.js',
   'js/rome.js',
@@ -448,6 +449,55 @@ self.addEventListener('activate', event => {
   )));
 });
 
+// A connection can hang: no answer and no error. After this long without a
+// single byte from the server, the page gets the saved copy of everything.
+const SILENCE = 4000; // ms
+const hung = new Set(); // the pages on such a connection, until they are reloaded
+let heard = 0; // when the server last sent anything, for whichever file
+
+async function ask(request, signal) {
+  // Revalidate every file, so a release never mixes with stale copies in the
+  // HTTP cache.
+  const response = await fetch(request, { cache: 'no-cache', signal });
+  heard = Date.now();
+  // Read a copy to its end: a connection can also hang halfway through a file.
+  const reader = response.clone().body?.getReader();
+  while (reader && !(await reader.read()).done) heard = Date.now();
+  return response;
+}
+
+// Resolves to the reply, or to nothing once the server has gone silent.
+function unlessSilent(reply) {
+  const asked = Date.now();
+  let timer;
+  const silence = new Promise(resolve => {
+    (function check() {
+      const left = Math.max(asked, heard) + SILENCE - Date.now();
+      if (left > 0) timer = setTimeout(check, left);
+      else resolve();
+    })();
+  });
+  return Promise.race([reply, silence]).finally(() => clearTimeout(timer));
+}
+
+// Prefer the live checkout, including during local development. An error page
+// (404, 5xx) is no better than no network: use the snapshot then too.
+async function answer(request, key, page) {
+  const snapshot = () => caches.match(key, { cacheName: version });
+  const saved = hung.has(page) && await snapshot();
+  if (saved) return saved;
+
+  const waiting = new AbortController();
+  const reply = ask(request, waiting.signal).catch(() => Response.error());
+  const response = await unlessSilent(reply);
+  if (!response) hung.add(page);
+  if (response?.ok || response?.type === 'opaqueredirect') return response;
+  const copy = await snapshot();
+  if (!copy) return reply;
+  waiting.abort(); // requests left open would block the next visit's
+  return copy;
+}
+
 self.addEventListener('fetch', event => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -456,13 +506,5 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') url.search = '';
   const key = url.href === scope ? scope + 'index.html' : url.href;
   if (!urls.has(key)) return;
-
-  // Prefer the live checkout, including during local development. Revalidate
-  // every file, so a release never mixes with stale copies in the HTTP cache.
-  // An error page (404, 5xx) is no better than no network: use the snapshot then too.
-  const snapshot = () => caches.match(key, { cacheName: version });
-  event.respondWith(fetch(request, { cache: 'no-cache' }).then(async (response) => {
-    if (response.ok || response.type === 'opaqueredirect') return response;
-    return (await snapshot()) || response;
-  }).catch(async () => (await snapshot()) || Response.error()));
+  event.respondWith(answer(request, key, event.resultingClientId || event.clientId));
 });

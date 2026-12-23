@@ -9,7 +9,8 @@ import { setupTeam, handoff } from './team-ui.js';
 import { CITIES } from './cities.js';
 import { Game, SOUVENIR_COST, expressWarning, CENTER } from './world.js';
 import { Stage, loadParts } from './gfx/stage.js';
-import { loadCity } from './gfx/cities/index.js';
+import { CITY_GFX, loadCity } from './gfx/cities/index.js';
+import { waitForCity, closeLoading } from './loading.js';
 import { cellTop } from './gfx/ground.js';
 import { Fx } from './fx2d.js';
 import { routeProgress, nextStop } from './progress.js';
@@ -287,7 +288,23 @@ function refit() {
   setGame(g);
 }
 
+// Most cities' art arrives behind the menu. If the player is quicker, the
+// loading screen covers the game, which takes no input until the art is here.
+// After a failed download that screen stays and asks for a reload.
+async function withArt(city, go) {
+  if (CITY_GFX[city.id]) return go();
+  $('app').inert = true;
+  if (!await waitForCity(city, loadCity(city.id))) return;
+  $('app').inert = false;
+  go();
+  closeLoading();
+}
+
 function toMenu() {
+  withArt(CITIES[nextStop(save, CITIES)], showMenu);
+}
+
+function showMenu() {
   party = null;
   setGame(makeGame(CITIES[nextStop(save, CITIES)], { demo: true }));
   buildPicker();
@@ -336,6 +353,10 @@ setupLanguagePicker(() => {
 });
 
 function startCity(i, score) {
+  withArt(CITIES[i], () => arrive(i, score));
+}
+
+function arrive(i, score) {
   cityIndex = i;
   startScore = score;
   const city = CITIES[i];
@@ -969,14 +990,19 @@ if (window.ResizeObserver) {
 }
 applyAudio();
 settings.querySelector('input[value="' + save.character + '"]').checked = true;
-await Promise.all([loadParts(), ...CITIES.map((c) => loadCity(c.id))]);
+// developer shortcut: ?city=7 jumps straight to the seventh city
+const direct = params.has('city') ? Math.max(1, Math.min(CITIES.length, parseInt(params.get('city'), 10) || 1)) - 1 : null;
+const first = CITIES[direct ?? nextStop(save, CITIES)];
+const [, firstLoaded] = await Promise.all([loadParts(), loadCity(first.id)]);
+// The splash shows this and offers a reload.
+if (!firstLoaded) throw new Error(t('cityFailed', { city: cityText(first).name }));
 // Measure the screen first, so the menu's city is built for its real shape.
 layout();
-toMenu();
-if (params.has('city')) {
-  // developer shortcut: ?city=7 jumps straight to the seventh city
-  const i = Math.max(1, Math.min(CITIES.length, parseInt(params.get('city'), 10) || 1)) - 1;
-  startCity(i, 0);
-}
+showMenu();
+if (direct !== null) arrive(direct, 0);
 if (params.has('debug')) window.walker = { get game() { return game; }, get mode() { return mode; }, get stage() { return stage; }, save };
 requestAnimationFrame(frame);
+
+// The other cities arrive behind the menu. index.html waits for them before it
+// makes the offline copy.
+export const artLoaded = Promise.all(CITIES.map((c) => loadCity(c.id)));

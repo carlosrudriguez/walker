@@ -80,7 +80,7 @@ The target for Lima is the feel of Barcelona before the speed reductions. Barcel
 node tools/verify.mjs
 ```
 
-For every photo spot, twelve starting moments and four screen shapes (phone, tablet, desktop, wide: the field's width differs on each), it searches for a safe route, using a deliberately slow player (one action per 0.2 s) with a safety margin around the walker. It prints, per city, the **slack** for its tightest screen: the largest margin (in cells) at which every start still has a route. Bigger is easier. It fails if any city drops below 0.2. It takes a couple of minutes; `node tools/verify.mjs lima` checks one city and prints a line per screen shape.
+For every photo spot, twelve starting moments and four screen shapes (phone, tablet, desktop, wide: the field's width differs on each), plus two tall phones with deeper rows in Rome and Lima, where the depth changes the collisions, it searches for a safe route, using a deliberately slow player (one action per 0.2 s) with a safety margin around the walker. It prints, per city, the **slack** for its tightest screen: the largest margin (in cells) at which every start still has a route. Bigger is easier. It fails if any city drops below 0.2. It takes a couple of minutes; `node tools/verify.mjs lima` checks one city and prints a line per screen shape.
 
 The search stays off the zebra crossing, so the proof never relies on traffic reacting to the player.
 

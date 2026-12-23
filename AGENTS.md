@@ -49,7 +49,7 @@ Everything lives in [`documentation/`](documentation/).
 | [level-review.md](documentation/level-review.md) | You are working on stage 1: the owner's brief for every city and the general guidance. |
 | [deployment.md](documentation/deployment.md) | Before your first commit: the one-branch rule and how to push. |
 | [tooling.md](documentation/tooling.md) | You need to test, take screenshots or force a game state. |
-| [audit-2026-12-22.md](documentation/audit-2026-12-22.md) | You want the latest code audit: loading, speed and bugs fixed, how it was tested, and the proposals waiting for the owner. |
+| [audit-2026-12-22.md](documentation/audit-2026-12-22.md) | You want the latest code audit: loading, speed and bugs fixed, how it was tested, and what the owner decided. |
 | [audit-2026-12-20.md](documentation/audit-2026-12-20.md) | You want to know what the December 2026 code audit found, fixed and left, and how it was verified. |
 
 ### How the game works (features)
@@ -75,6 +75,7 @@ Everything lives in [`documentation/`](documentation/).
 | `js/stars.js`, `js/star-ui.js`, `js/gfx/visitors.js` | [city-stars.md](documentation/city-stars.md) |
 | `js/i18n.js`, `js/language-ui.js`, `js/locales/` | [localisation.md](documentation/localisation.md) |
 | `js/team.js`, `js/team-ui.js`, `css/team.css` | [pass-and-play.md](documentation/pass-and-play.md) |
+| `js/loading.js` | [interface.md](documentation/interface.md#waiting-for-a-city) |
 | `js/progress.js` | [game-loop.md](documentation/game-loop.md) |
 | `js/main.js` | [game-loop.md](documentation/game-loop.md), [controls.md](documentation/controls.md), [interface.md](documentation/interface.md) |
 | `index.html`, `css/style.css`, `assets/fonts/` | [interface.md](documentation/interface.md) |

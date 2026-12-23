@@ -6,13 +6,13 @@
 
 export const CITY_GFX = {};
 
+// Resolves to whether the city's art is here. One that fails stays out of
+// CITY_GFX, so the next call tries again.
 export async function loadCity(id) {
-  if (CITY_GFX[id]) return CITY_GFX[id];
   try {
-    CITY_GFX[id] = (await import(`./${id}.js`)).default || {};
+    CITY_GFX[id] ??= (await import(`./${id}.js`)).default || {};
   } catch (err) {
     console.error(`City art for ${id} failed to load`, err);
-    CITY_GFX[id] = {};
   }
-  return CITY_GFX[id];
+  return id in CITY_GFX;
 }

@@ -40,6 +40,7 @@ assets/fonts/           self-hosted fonts and their licences
 js/i18n.js, js/locales/ language selection, translations and formatting
 js/language-ui.js       language dropdown, focus and keyboard controls
 js/main.js              game loop, input, menus, HUD, saved progress
+js/loading.js           the pedestrian light shown while a city's art arrives
 js/cities.js            the fifteen levels and each city's colours
 js/rome.js              Rome's street maze: blocks, winding streets and their traffic
 js/progress.js          passport stamps, legacy saves and next destination

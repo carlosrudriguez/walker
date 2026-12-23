@@ -129,7 +129,7 @@ Everything below the band is where the game is played. The player must always se
 Each city is a module, `js/gfx/cities/<id>.js`, with a default export. It keeps its models in a folder of the same name (see [Building a city's skyline](#building-a-citys-skyline)).
 
 ```js
-import { THREE, Bake, G, MAT, PROPS, canvasTex, facadeTex, flag, mulberry } from '../kit.js';
+import { THREE, Bake, G, MAT, PROPS, canvasTex, flag, mulberry } from '../kit.js';
 import { PAVE_H, WATER_H, DECK_H, deckY } from '../ground.js';
 
 export default {
@@ -231,8 +231,8 @@ Read `js/gfx/kit.js` in full before you start; it is short. In brief:
 
 - `G.*` geometry helpers: `box`, `rbox` (rounded), `cyl`, `cone`, `sphere`, `ico`, `dome`, `torus`, `lathe`, `extrude` (2D outline, with optional holes and bevel), `prism` (gable roof), `pyramid`, `tube`, `plane`. Pass `{ base: true }` to sit a shape on `y = 0`.
 - `new Bake()` then `b.add(geometry, colour, { at, rot, scale, mat, to })` and finally `b.build()`. `b.sub({ at, rot, scale }, (part) => { ... })` builds a sub-assembly in its own frame and places it as a whole. The baker merges everything into one mesh per material, which keeps the game fast. Materials: `matte` (default), `flat` (faceted), `paint` (glossy), `glass`, `metal`, `glow` (unlit, for lights).
-- `facadeTex({...})` for textured window walls; `canvasTex(w, h, draw)` for any custom texture (clock faces, signs, mosaics, arcades with transparency).
-- `PROPS.tree / lamp / bollard / bench` and `flag(draw)`.
+- `canvasTex(w, h, draw)` for any custom texture (clock faces, signs, mosaics, arcades with transparency).
+- `PROPS.bench` and `flag(draw)`. Trees, lamps and people are in `cities/shared/`.
 - You may add your own helpers **inside your own file**. Do not edit `kit.js`, `stage.js`, `ground.js` or any file you do not own; if you need a change there, say so in your final report.
 
 ### Shared helpers for skylines
@@ -263,7 +263,7 @@ Order of assembly: add everything to one `Bake`, call `peel()` and then `build()
 ## Performance budget
 
 - Use the baker for almost everything. A city should add at most about 25 draw calls: a few baked meshes, up to about 8 textured meshes or materials, and a handful of animated groups.
-- Aim for at most 270,000 triangles for the whole scene, traffic included, and about 150 draw calls, at every size (see [rendering.md](rendering.md)). Rio, Barcelona and Rome go over the first on some screens, and Lima, México City, Santiago and others over the second; the open items in [COLLABORATION.md](COLLABORATION.md) give the figures. Do not treat them as the new limit. Prefer 8 to 16 segments on cylinders and domes.
+- Aim for at most 270,000 triangles for the whole scene, traffic included, and about 150 draw calls, at every size (see [rendering.md](rendering.md)). Barcelona and Rome go over the first on some screens, and Lima, México City, Santiago and others over the second; the open items in [COLLABORATION.md](COLLABORATION.md) give the figures. Do not treat them as the new limit. Prefer 8 to 16 segments on cylinders and domes.
 - Canvas textures: 512 px or smaller unless a hero needs more. Reuse textures across buildings.
 - No per-frame allocation in `update`.
 

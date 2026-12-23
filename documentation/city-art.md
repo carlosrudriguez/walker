@@ -2,7 +2,7 @@
 
 One module per city holds everything that makes it that city (its models live in a folder of the same name): light and weather, the painted far backdrop, 3D landmarks and street dressing. The contract every file follows (exports, coordinates, what the camera sees, style rules, performance budget) is in [art-guide.md](art-guide.md). Read that before editing any of these.
 
-`index.js` loads city art through `loadCity(id)` and caches it in `CITY_GFX`. The game requests all fifteen modules at start-up. The art viewer requests only its selected city. A file that fails to load falls back to the shared ground and props, so the city remains playable.
+`index.js` loads city art through `loadCity(id)` and caches it in `CITY_GFX`. The game loads the menu's city before the title and the others [behind the menu](game-loop.md#start-up). The art viewer requests only its selected city. `loadCity()` resolves to whether the art is here. If it is not, the game [asks the player to reload](interface.md#waiting-for-a-city); a city that fails behind the menu is tried again, unseen, when it is chosen.
 
 `shared/` holds the helpers that several cities use: textures, plants, roofs, sculpting, people, water, street scenery, the painted far city and the timing of cable cars. The [art guide](art-guide.md#shared-helpers-for-skylines) lists them. No city imports from another city's folder.
 
@@ -304,7 +304,7 @@ Points to keep:
 - Buckingham Palace stands on a slope so that it shows over the Parliament roofs, and the Central Tower stands to the left to clear it.
 - The Eye needs a quiet background: keep County Hall low and pale. Its capsules clear the boarding deck (`DECK`) and the drive wheels; check a whole turn if you move either.
 - The Embankment wall hides the first 1.45 units of ground behind it.
-- Shop names follow the player's language (`localisedSigns`). The station and bus stops carry plain pictograms, not the roundel. The Crown is a generic pub name. No real brands.
+- The shop names stay in English in every language, as no skyline is translated (owner's decision, 2026-12-23). `localisedSigns` is for the paint on the road. The station and bus stops carry plain pictograms, not the roundel. The Crown is a generic pub name. No real brands.
 - The flags cast no shadow. If they did, one texture would leak at each change of city.
 - `peelFine()` moves tiny and distant parts into a mesh that casts no shadow. Run it before `peel()`.
 - The Eye, two flags and the light on Canary Wharf move. The rest stands still, so `hideBacks()` applies to it.
@@ -402,7 +402,7 @@ Each city is a short module, with its models in small files in a folder of the s
 2. Local helpers and texture painters.
 3. One function per landmark or district, each adding geometry to a `Bake`.
 4. `backdrop(c, o)`: 2D painting on the sky wall.
-5. The default export: `env`, `backdrop`, `build(ctx)` returning `{ object, update(t, dt) }`. A module may also set `topY` on its default export to tell the camera the height of its tallest landmark (the stage defaults to 5.4); no city does so at present.
+5. The default export: `env`, `backdrop`, `build(ctx)` returning `{ object, update(t, dt) }`.
 
 Almost everything is merged by the baker into a few meshes. Moving parts (the London Eye, cable cars, turbines, flags, paragliders) are separate small groups animated in `update`.
 

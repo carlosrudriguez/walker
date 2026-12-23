@@ -55,6 +55,7 @@ const ROW_D_MAX = 1.7; // and rows are stretched at most this much to fill the r
 // The model modules are loaded defensively: if one fails to load, or one of its
 // factories throws, the plain stand-in from fallback.js is used instead.
 const parts = { ...fallback };
+const PLAIN = {}; // the art of a city whose module failed to load
 
 export async function loadParts() {
   const wanted = {
@@ -151,7 +152,7 @@ export class Stage {
   }
 
   setGame(game) {
-    const gfx = CITY_GFX[game.city.id] || {};
+    const gfx = CITY_GFX[game.city.id] || PLAIN;
     const signsChanged = this.bandLanguage !== language.locale
       && (gfx.localisedSigns || game.rows.some(row => row.lane?.surface === 'bus'));
     if (this.game === game && !signsChanged) return;
@@ -162,14 +163,15 @@ export class Stage {
     // their shader programs) on the graphics card.
     this.retire(this.world);
     this.rain = null;
-    this.gfx = gfx;
     this.featureParts = null;
     const view0 = game.view.d ? game.view : { ...game.view, d: 1, R: game.R };
     // The sky, the light and the landmark band belong to the city, not to the
-    // shape of the field, so they are built once and kept while the city stays.
-    const newCity = this.bandCity !== game.city.id;
-    // A bus lane has words in the road only: its city keeps the skyline.
-    if (newCity || (signsChanged && gfx.localisedSigns)) this.buildBand(game, gfx);
+    // shape of the field, so they are built once and kept while the city stays,
+    // unless its art had failed to load and is here now.
+    const newCity = this.bandCity !== game.city.id || this.gfx !== gfx;
+    this.gfx = gfx;
+    // Only the field has translated words, so a change of language keeps the band.
+    if (newCity) this.buildBand(game, gfx);
     this.bandLanguage = language.locale;
     const env = this.env;
     this.sun.target.position.set(CX, 0, (view0.R * view0.d) / 2);
@@ -468,13 +470,12 @@ export class Stage {
   // landmarks still fit under the HUD.
   distToFill(zNear) {
     const topLim = 1 - (2 * (this.insets.top + 8)) / this.height;
-    const topY = (this.gfx && this.gfx.topY) || TOP_Y;
     let lo = 6;
     let hi = 240;
     for (let i = 0; i < 28; i++) {
       const mid = (lo + hi) / 2;
       this.anchor(mid, zNear);
-      if (this.ndc(CX, topY, TOP_Z).y <= topLim) hi = mid;
+      if (this.ndc(CX, TOP_Y, TOP_Z).y <= topLim) hi = mid;
       else lo = mid;
     }
     return hi;

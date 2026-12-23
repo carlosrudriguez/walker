@@ -1,17 +1,17 @@
 /**
  * Everything in the skyline that is drawn rather than built: the Great Clock's
- * dials, the clocks of St Paul's and the Abbey, shop fascias in the player's
- * language, the pub's painted sign, wordless pictograms for the station and the
+ * dials, the clocks of St Paul's and the Abbey, shop fascias in
+ * English whatever the player's language, the pub's painted sign, wordless pictograms for the station and the
  * bus stop, a map and posters. All share one atlas and one draw call. stamp()
  * adds a picture to a Bake, peelSigns() takes them all out as one mesh.
- * Generic words and pictograms only. Uses kit.js and i18n.js.
+ * Generic words and pictograms only. Uses kit.js.
  */
-import { t } from '../../../i18n.js';
 import { THREE, canvasTex } from '../../kit.js';
 import { mergeGeometries } from '../../../../vendor/BufferGeometryUtils.js';
 
 const SIZE = 1024;
-export const SHOPS = ['books', 'fish', 'tea', 'tailor', 'crown', 'ales', 'florist', 'bakery'];
+const WORDS = { books: 'BOOKS', fish: 'FISH & CHIPS', tea: 'TEA ROOM', tailor: 'TAILOR', crown: 'THE CROWN', ales: 'ALES & PIES', florist: 'FLORIST', bakery: 'BAKERY' };
+export const SHOPS = Object.keys(WORDS);
 const PAINT = { books: '#1f4a3a', fish: '#7a1f24', tea: '#1d2f55', tailor: '#2b2b2e', crown: '#14301f', ales: '#14301f', florist: '#5b2a5e', bakery: '#8a621f' };
 export const shopPaint = (name) => PAINT[name];
 
@@ -223,8 +223,8 @@ function paint(c) {
     k.textBaseline = 'middle';
     k.fillText(text, w / 2, h * 0.54, w - 40);
   };
-  for (const name of SHOPS) draw[name] = (k, w, h) => words(k, w, h, t(name), PAINT[name], name === 'crown' || name === 'ales' ? '#f0c95e' : '#f8f2e2');
-  draw.stop = (k, w, h) => words(k, w, h, t('busStop'), '#b8232a', '#ffffff');
+  for (const name of SHOPS) draw[name] = (k, w, h) => words(k, w, h, WORDS[name], PAINT[name], name === 'crown' || name === 'ales' ? '#f0c95e' : '#f8f2e2');
+  draw.stop = (k, w, h) => words(k, w, h, 'BUS STOP', '#b8232a', '#ffffff');
   for (const [name, [x, y, w, h]] of Object.entries(CELLS)) {
     c.save();
     c.translate(x, y);

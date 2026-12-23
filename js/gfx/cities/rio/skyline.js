@@ -8,7 +8,7 @@ import { THREE, Bake, G, PROPS, mulberry } from '../../kit.js';
 import { PAVE_H } from '../../ground.js';
 import { water, sailboat, seaLevel } from '../shared/water.js';
 import { palm, almond, leaves } from '../shared/palms.js';
-import { grade } from '../shared/front.js';
+import { grade, hideBacks } from '../shared/front.js';
 import { lantern } from '../shared/streets.js';
 import { shuttle } from '../shared/shuttle.js';
 import { slab, balconies, classic, colonial } from './buildings.js';
@@ -100,7 +100,9 @@ export function buildSkyline() {
   sugarloaf(b);
   island(b);
   museum(b);
-  object.add(b.build(), arcade(), louvres(), water());
+  const models = b.build().children;
+  models.forEach(hideBacks);
+  object.add(...models, arcade(), louvres(), water());
 
   const bondinho = tram();
   bondinho.name = 'bondinho';

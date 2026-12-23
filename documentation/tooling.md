@@ -28,7 +28,7 @@ Covers collisions, translations, the offline and preload lists, music, route and
 node tools/verify.mjs
 ```
 
-The full Node run takes several minutes. `node tools/verify.mjs paris` checks one city. The verifier searches for a safe route to every photo spot on four screen shapes and fails if any city is too tight. Run it after any change to `js/world.js` or `js/cities.js`. Details in [levels.md](levels.md).
+The full Node run takes several minutes. `node tools/verify.mjs paris` checks one city. The verifier searches for a safe route to every photo spot on four screen shapes, and on two tall phones in Rome and Lima, and fails if any city is too tight. Run it after any change to `js/world.js` or `js/cities.js`. Details in [levels.md](levels.md).
 
 ## `tools/playthrough.mjs`: does the real game work end to end?
 
@@ -105,7 +105,7 @@ For touch behaviour use Playwright's `devices['iPhone 13']`. Launch Chromium wit
 
 ## What has and has not been verified
 
-The level verifier covers all fifteen cities on four screen shapes. Run `node tools/route.test.mjs` to check the route, collection pairings, legacy passport migration and Amsterdam bridge placement. The fifteen-city release was checked in Chromium at desktop and emulated phone sizes, including the route, Treats, Encounters and the full passport.
+The level verifier covers all fifteen cities on four screen shapes, and Rome and Lima on two more. Run `node tools/route.test.mjs` to check the route, collection pairings, legacy passport migration and Amsterdam bridge placement. The fifteen-city release was checked in Chromium at desktop and emulated phone sizes, including the route, Treats, Encounters and the full passport.
 
 The automated browser checks use Chromium. Reports from an iPhone informed the fixed layout and rotation changes. Confirmation of the latest fix on a physical iPhone remains open. See the [collaboration notes](COLLABORATION.md#open-items) for current manual checks.
 

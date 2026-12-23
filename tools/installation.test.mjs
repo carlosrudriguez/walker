@@ -2,18 +2,26 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
+import { CITIES } from '../js/cities.js';
 
 const scope = 'https://example.org/walker/';
 const read = path => readFileSync(new URL('../' + path, import.meta.url));
 
-function worker(caches) {
+const offline = async () => { throw new Error('Offline'); };
+
+// Time runs forty times faster inside the worker.
+function worker(caches, fetch = offline) {
   const handlers = {};
   const self = {
     registration: { scope },
     addEventListener(type, handler) { handlers[type] = handler; },
   };
-  const fetch = async () => { throw new Error('Offline'); };
-  runInNewContext(read('sw.js').toString(), { self, caches, fetch, URL, Request, Response });
+  const time = {
+    Date: { now: () => performance.now() * 40 },
+    setTimeout: (run, ms) => setTimeout(run, ms / 40),
+    clearTimeout,
+  };
+  runInNewContext(read('sw.js').toString(), { self, caches, fetch, URL, Request, Response, AbortController, ...time });
   return handlers;
 }
 
@@ -64,10 +72,10 @@ test('offline city links share the menu HTML and unrelated requests pass through
   assert.equal(request('dev/view.html'), undefined);
 });
 
-test('the page preloads exactly the modules it needs before the city art', () => {
+test('the page preloads exactly the modules a first visit needs for the title screen', () => {
   const preloaded = [...read('index.html').toString().matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map(m => m[1]);
-  // stage.js loads the three model modules by name, so that one may fail alone
-  const pending = ['js/i18n.js', 'js/main.js', 'js/gfx/vehicles.js', 'js/gfx/walker.js', 'js/gfx/props.js'];
+  // the three model modules and the first city are loaded by name, so that one may fail alone
+  const pending = ['js/i18n.js', 'js/main.js', 'js/gfx/vehicles.js', 'js/gfx/walker.js', 'js/gfx/props.js', `js/gfx/cities/${CITIES[0].id}.js`];
   const needed = new Set();
   while (pending.length) {
     const file = pending.pop();
@@ -78,4 +86,58 @@ test('the page preloads exactly the modules it needs before the city art', () =>
     }
   }
   assert.deepEqual(preloaded.sort(), [...needed].sort());
+});
+
+test('the loading screen counts every file of the city art', () => {
+  const files = readdirSync(new URL('../js/gfx/cities', import.meta.url), { recursive: true }).filter(name => name.endsWith('.js'));
+  const [, counted] = read('js/loading.js').toString().match(/ART_FILES = (\d+)/);
+  assert.equal(+counted, files.length);
+});
+
+test('a connection that hangs gives the whole visit the saved copy; a slow one does not', async () => {
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms / 40));
+  const saved = { match: async () => 'saved' };
+  function visit(fetch) {
+    const asked = [];
+    const worked = worker(saved, request => { asked.push(request.url); return fetch(request); });
+    const get = (path, page) => {
+      let result;
+      worked.fetch({
+        request: { method: 'GET', url: new URL(path, scope).href, mode: 'cors' },
+        clientId: page,
+        respondWith(response) { result = response; },
+      });
+      return result;
+    };
+    return { asked, get };
+  }
+  const body = (chunks, gap, end) => new Response(new ReadableStream({
+    async start(stream) {
+      for (let i = 0; i < chunks; i++) {
+        await pause(gap);
+        stream.enqueue(new Uint8Array(1));
+      }
+      if (end) stream.close();
+    },
+  }));
+
+  const silent = visit(() => new Promise(() => {}));
+  assert.equal(await silent.get('js/main.js', 'a'), 'saved');
+  assert.equal(await silent.get('js/world.js', 'a'), 'saved');
+  assert.equal(silent.asked.length, 1, 'the same page does not wait twice');
+  await silent.get('js/main.js', 'b');
+  assert.equal(silent.asked.length, 2, 'the next visit asks the server again');
+
+  const halfway = visit(async () => body(1, 0, false));
+  assert.equal(await halfway.get('js/main.js', 'a'), 'saved');
+
+  // Eight seconds for one file, but never four without a byte. Another file
+  // that is still waiting its turn must not be given up either.
+  let turn;
+  const slow = visit(request => (request.url.endsWith('main.js')
+    ? Promise.resolve(turn = body(4, 2000, true))
+    : pause(9000).then(() => body(1, 0, true))));
+  const [first, second] = await Promise.all([slow.get('js/main.js', 'a'), slow.get('js/world.js', 'a')]);
+  assert.equal(first, turn);
+  assert.notEqual(second, 'saved');
 });

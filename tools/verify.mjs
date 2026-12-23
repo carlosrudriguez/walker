@@ -31,9 +31,13 @@ const VIEWS = [
   { name: 'wide', near: 12, spread: 5 },
 ];
 
+// Tall phones deepen the rows by `d`, up to 1.7 in stage.js. Collisions follow
+// where traffic does not run along a row: Rome's bends and Lima's bridge.
+const DEEP = [1.35, 1.7].map((d) => ({ ...VIEWS[0], name: `phone x${d}`, d }));
+
 function viewFor(city, v) {
   const R = city.rows.length + 2;
-  return { half: Array.from({ length: R }, (_, r) => v.near + Math.round((v.spread * (R - 1 - r)) / (R - 1))) };
+  return { d: v.d, half: Array.from({ length: R }, (_, r) => v.near + Math.round((v.spread * (R - 1 - r)) / (R - 1))) };
 }
 
 function safeStep(game, t, c, r, nc, nr, margin) {
@@ -110,9 +114,10 @@ console.log('city            lanes  slack  avg-time  worst-time  limit   tightes
 for (const city of CITIES) {
   if (only && city.id !== only) continue;
   let worst = null;
-  for (const v of VIEWS) {
+  const stretches = new Game(city, { demo: true, view: viewFor(city, VIEWS[0]) }).streams.some((st) => st.path.kind !== 'row');
+  for (const v of stretches ? [...VIEWS, ...DEEP] : VIEWS) {
     const m = measure(city, v);
-    if (only) console.log(`  ${v.name.padEnd(8)} slack ${String(m.slack).padStart(4)}  avg ${m.avg.toFixed(1)}  worst ${m.worst.toFixed(1)}`);
+    if (only) console.log(`  ${v.name.padEnd(11)} slack ${String(m.slack).padStart(4)}  avg ${m.avg.toFixed(1)}  worst ${m.worst.toFixed(1)}`);
     if (!worst || m.slack < worst.slack) worst = { ...m, view: v.name };
   }
   if (worst.slack < 0.2) ok = false;

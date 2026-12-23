@@ -7,8 +7,9 @@
 The page restores the [language preference](localisation.md) from `walker.language` and translates the interface before importing `main.js`.
 
 1. Create the `Stage` (3D), `Fx` (2D effects), `Sfx` (sound effects) and `Music` (city soundtracks).
-2. `await` the model modules (`loadParts()`) and all fifteen city art modules (`loadCity`). Each loads defensively: a broken file logs an error and falls back, it does not stop the game.
-3. `layout()`, `toMenu()`, then start `requestAnimationFrame(frame)`. Measure first: before `layout()` the stage is 1×1 pixels, which asks for the widest possible field.
+2. `await` the model modules (`loadParts()`) and the art of the menu's city (`loadCity`), or of the city in `?city=`. A broken model module logs an error and falls back to a plain stand-in. If the city's art fails, start-up stops and the splash offers a reload.
+3. `layout()`, `showMenu()`, then start `requestAnimationFrame(frame)`. Measure first: before `layout()` the stage is 1×1 pixels, which asks for the widest possible field.
+4. Load the art of the other cities behind the menu. `main.js` exports the promise as `artLoaded`; `index.html` waits for it before it makes the [offline copy](installation.md#updating-the-offline-copy).
 
 ## Modes
 
@@ -30,7 +31,8 @@ The page restores the [language preference](localisation.md) from `walker.langua
 
 ## Flow
 
-- `startCity(i, score)` builds a `Game`, hands it to the stage (`setGame`), fills the arrival card and enters `intro`.
+- `startCity(i, score)` and `toMenu()` go through `withArt()`. If the city's art has not arrived, it makes the page inert and shows the [loading screen](interface.md#waiting-for-a-city) until it has. If the art fails, that screen stays and asks for a reload.
+- `arrive(i, score)` builds a `Game`, hands it to the stage (`setGame`), fills the arrival card and enters `intro`.
 - `dismissIntro()` starts solo play or shows the first player's Ready screen in pass-and-play.
 - When `game.done === 'clear'`: `onClear()` updates the save, then shows the city-complete screen, or the victory screen when the passport fills. "Next" carries the score to the following destination. After Lima it offers any missing stops.
 - When `game.done === 'over'`: `onOver()`. "Try again" restarts the same city with the score the player arrived with (`startScore`) and fresh lives.

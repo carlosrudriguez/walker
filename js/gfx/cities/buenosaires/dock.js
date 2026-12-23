@@ -205,7 +205,8 @@ export function dock(ctx) {
       }
     }
     // boats under way: launches one way, a rowing eight and a launch the other.
-    // Each lane is one baked group that slides and wraps by its period.
+    // Each lane is one baked group that slides and wraps by its period, so the
+    // launches of a lane look alike: they trade places when it wraps.
     const period = 15;
     const n = Math.ceil((xb - xa) / period) + 1;
     const laneA = new Bake();
@@ -214,9 +215,9 @@ export function dock(ctx) {
     const zLB = zA + len * 0.66;
     for (let i = 0; i < n; i++) {
       const x0 = xa + i * period;
-      boatAt(laneA, x0 + 2, WY, zLA, 0, 1, (p) => launch(p, i));
+      boatAt(laneA, x0 + 2, WY, zLA, 0, 1, (p) => launch(p, 1));
       boatAt(laneB, x0 + 5, WY, zLB, PI, 1, (p) => rowingEight(p));
-      boatAt(laneB, x0 + 12, WY, zLB, PI, 1, (p) => launch(p, i + 1));
+      boatAt(laneB, x0 + 12, WY, zLB, PI, 1, (p) => launch(p, 2));
     }
     const gA = laneA.build();
     const gB = laneB.build();

@@ -10,7 +10,7 @@ import { PAVE_H } from '../../ground.js';
 import { lantern } from '../shared/streets.js';
 import { person } from '../shared/people.js';
 import { water, sailboat } from '../shared/water.js';
-import { grade } from '../shared/front.js';
+import { grade, hideBacks } from '../shared/front.js';
 import { roundTree } from '../shared/trees.js';
 import { hotel, tower } from './hotels.js';
 import { cathedral } from './cathedral.js';
@@ -134,7 +134,9 @@ export function buildSkyline() {
   b.sub({ at: [3.35, HILL, -4.75], scale: 0.92 }, cathedral);
   b.sub({ at: GARDEN }, garden);
   const basin = harbour(b, YACHTS);
-  object.add(b.build(), basin, water({ near: NEAR_Z, tones: ['#5cbaee', '#2596d8', '#1583c4'] }));
+  const models = b.build().children;
+  models.forEach(hideBacks);
+  object.add(...models, basin, water({ near: NEAR_Z, tones: ['#5cbaee', '#2596d8', '#1583c4'] }));
 
   const flags = [[-2.6, 2.95, -1.9, 1.5], [10.6, 2.8, -1.9, 1.2], [19.25, 3.0, -1.9, 1.5], [16.0, 0, -0.72, 2.75], [15.2, MOLE.y, MOLE.z, 1.1]].map(([x, y, z, h]) => {
     const f = flag(swiss, { h, w: 0.46, fh: 0.36 });
