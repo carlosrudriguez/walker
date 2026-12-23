@@ -63,7 +63,8 @@ Collected from the owner's requests so far. Treat these as the brief.
   - [x] Geneve: approved by the owner (2026-12-23).
   - [x] Rio and Berlin, with a detailed far city for Berlin: approved by the owner (2026-12-23).
   - [x] Lima's houses, churches and Miraflores towers: approved by the owner (2026-12-23).
-- [ ] Over the triangle budget of 270,000 in the running game: Barcelona (281,000) and Rome (276,000), both most at 844 × 390. Rio is under it (265,455 at 844 × 390, 2026-12-23).
+- [x] Repeating painted surfaces stored at 512 pixels, in all fifteen cities: approved by the owner (2026-12-23).
+- [ ] Over the triangle budget of 270,000 in the running game: Barcelona (281,000), Buenos Aires (278,000), Rome (277,000) and Paris (271,000), all at 844 × 390 (2026-12-23). Rio is under it (265,455 at 844 × 390, 2026-12-23).
 - [ ] Check the frame rate of all fifteen cities on a physical phone, held sideways too. Start with Lima (most draw calls) and Rio (most triangles).
 - [x] README cover refreshed with the new skylines of the same five cities, captured from the 3D viewer (2026-12-22). `dev/cover.mjs` itself could not run without Playwright in the checkout; the page was rendered through the local Herd site with the same settings.
 
@@ -219,6 +220,13 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 
 ## Notes
 
+### 2026-12-23, smaller painted surfaces in all fifteen cities
+- Did: at the owner's request, `peel()` in `shared/skins.js` stores repeating patterns at 512 pixels at most (`STORED`). They are still painted at full size and then reduced, because painting straight at 512 would double the size of every joint and stain. Sheets of drawings, one unit across, such as shop signs and carved letters, keep their full size. Every city wears at least one of the reduced skins. Offline version 30.
+- Measured: estimated texture memory falls by 8 to 21% for each city, about 15% overall (1,423 to 1,205 MB added over the fifteen). The time to the first finished frame does not change (six cities, within 8 ms). Between 0.6 and 4.8% of pixels differ; the largest difference is 28 levels in 255, in Lima's stone.
+- Left unfinished: nothing. The owner approved all fifteen skylines the same day. To undo it, set `STORED` to 1024.
+- Verified: geometry, triangles and draw calls of all fifteen cities identical to before, only the reduced paintings differ; close-ups of the spots that change most in every city; the running game of all fifteen at 1280 × 800 and 844 × 390; steady counts over repeated city changes; the level verifier, the Node tests, and play-throughs of Copenhagen and Lima. One of 16 runs of Paris logged console errors; at that minute the local Herd server had refused 18 requests, the likely cause, and they did not come back.
+- Not verified: no physical phone or tablet, no frame rates, no other browser.
+
 ### 2026-12-23, review of the four repainted skylines
 - Did: four independent reviews of Geneve, Rio, Berlin and Lima, one for each city, for bugs, unused code and loading time. They found no functional bugs and no leaks. Fixed what could be fixed without changing the picture:
   - `clad()` works in plain numbers, which every city that uses it gains from; `brush()` in `far-city.js` mixes each colour once and skips what lies on the other panel; `peel()` can share its paintings between Bakes (`maps`), used by Lima and Santiago.
@@ -227,7 +235,7 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
   - Removed an unused option and two needless exports, and corrected comments that were no longer true.
 - Measured: `buildSkyline()` on a first visit, medians on one Mac: Geneve 178 to 152 ms, Berlin 125 to 104, Rio 150 to 134, Lima 290 to 278, Santiago 170 to 161. Geneve, Rio and Berlin still take longer than before they were repainted (131, 100 and 95). Lima uses two textures fewer (about 11 MB), Santiago one.
 - Decided by the owner: the rail without pillars on the right of the Redeemer's terrace is gone (`redeemer.js`); the short gaps in every second scored course of Lima's plaster stay as they are.
-- Open: whether to store the 1024-pixel skins at 512. Tried in a scratch copy, painted at full size and then reduced: 13 to 17 MB less for each of the four cities, no change in loading time, and 1 to 5% of pixels differ, mostly by 3 levels in 255 or fewer; the largest is 28, in Lima's stone. Painting straight at 512 would double the size of every joint and stain.
+- Followed by: storing the 1024-pixel skins at 512, in the note above.
 - Verified: every vertex and painting of all fifteen cities compared with the approved state, identical but for the reordered facets of Rio's arches, tram and cabins; Rio's picture at nine sizes and many clock times; the running game of the four cities at seven sizes with no errors; repeated city changes with steady counts; the level verifier, the Node tests, and play-throughs of all four.
 - Not verified: no physical phone or tablet, no frame rates, no other browser.
 - Watch out for: Chrome sometimes rounds a large painted canvas, such as Rio's sky, differently from one page load to the next, by up to 3 levels in 255. Repeat a capture before blaming the code.

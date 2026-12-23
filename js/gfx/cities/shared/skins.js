@@ -10,6 +10,8 @@ import { ashlar, brick, concrete, copper, leaf, marble, plaster, setts, slate, t
 
 // [painter, pixels, scene units across one tile, brightness, casts a shadow, and
 // whether it shines by itself, as floodlit stone does at night].
+// Patterns painted larger than STORED are kept at that size. A sheet of drawings,
+// one unit across, keeps its own, so that letters and cut-out edges stay crisp.
 // A city adds a surface of its own with Object.assign, as belgrade/signs.js does.
 export const SKINS = {
   stone: [ashlar, 1024, 3.4, 1.16, false],
@@ -23,6 +25,7 @@ export const SKINS = {
   slate: [slate, 512, 0.95, 1.3, true],
   setts: [setts, 1024, 2.6, 1.08, false],
 };
+const STORED = 512;
 const DEPTH = 1.32,
   WARMTH = [0.97, 0.89, 0.81]; // as grade() in ./front.js, which leaves textured parts alone
 export const deepen = (c) => WARMTH.map((k, i) => k * Math.pow([c.r, c.g, c.b][i], DEPTH));
@@ -131,15 +134,27 @@ function deepenAll(tint) {
   return colours;
 }
 
+// A painter that works at its full size, where its strokes are at home, and hands
+// over a smaller copy: from where the camera stands nobody can tell, and it takes
+// a quarter of the memory.
+const reduced = (paint, px) => (c, w, h) => {
+  const full = document.createElement('canvas');
+  full.width = full.height = px;
+  paint(full.getContext('2d'), px, px);
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(full, 0, 0, w, h);
+};
+
 // Take every clad part out of the Bake and return one mesh per skin. A city that
 // peels several Bakes passes them the same `maps`, to paint each skin only once.
 export function peel(b, maps = {}) {
   const meshes = [];
-  for (const [skin, [paint, px, , bright, casts, shines]] of Object.entries(SKINS)) {
+  for (const [skin, [paint, px, across, bright, casts, shines]] of Object.entries(SKINS)) {
     const list = b.parts[skin];
     delete b.parts[skin];
     if (!list) continue;
-    const map = (maps[skin] ||= canvasTex(px, px, paint, { repeat: [1, 1] }));
+    const size = across === 1 ? px : Math.min(px, STORED);
+    const map = (maps[skin] ||= canvasTex(size, size, size < px ? reduced(paint, px) : paint, { repeat: [1, 1] }));
     const material = shines ? new THREE.MeshBasicMaterial({ map, vertexColors: true, toneMapped: false, fog: false }) : new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.92 });
     material.color.setScalar(bright);
     const mesh = new THREE.Mesh(mergeGeometries(list, false), material);

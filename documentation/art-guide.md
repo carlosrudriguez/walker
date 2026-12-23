@@ -242,7 +242,7 @@ Read `js/gfx/kit.js` in full before you start; it is short. In brief:
 | File | Holds |
 | --- | --- |
 | `front.js` | `SHORE_Z`, the depth of the sky wall; `grade()`, colour correction for the front view; `hideBacks()`, which leaves out surfaces no camera sees (still models only); `hideBacksAt()`, the same for a model that moves or stands in a group, given the places it passes |
-| `skins.js`, `surfaces.js` | `clad()` and `peel()` for textured surfaces; the painters for stone, tiles, marble, copper, concrete, plaster, leaves, brick, slate and paving. `painted: true` keeps the geometry's own colours, and a skin can shine by itself, for floodlit stone. A city that peels several Bakes passes each `peel()` the same `maps` object, so that a skin is painted and stored once |
+| `skins.js`, `surfaces.js` | `clad()` and `peel()` for textured surfaces; the painters for stone, tiles, marble, copper, concrete, plaster, leaves, brick, slate and paving. `painted: true` keeps the geometry's own colours, and a skin can shine by itself, for floodlit stone. A city that peels several Bakes passes each `peel()` the same `maps` object, so that a skin is painted and stored once. A repeating pattern painted larger than 512 px is reduced to 512 (`STORED`); a sheet of drawings, one unit across, keeps its full size so that letters and cut-out edges stay crisp |
 | `shapes.js` | Sculpting: `loft`, `sweep`, `shaft`, `hill`, `curve`, `pane`, `archPane`, colour mixing |
 | `roofs.js` | Hipped and mansard roof shapes |
 | `plants.js`, `trees.js`, `palms.js` | Limes, chestnuts, poplars, cypresses, shrubs, ivy, flower beds, grass; elms and round trees (`leafy: true` clads the crown in leaves); palms, almond trees, wooded slopes (`leafy` too) |
