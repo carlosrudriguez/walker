@@ -23,7 +23,7 @@ export function dragonFountain(b) {
   for (let i = 0; i < 8; i++) {
     // water falling from the rim
     const a = (i / 8) * TAU + 0.2;
-    if (Math.cos(a) > -0.2) for (const [r, y, tilt] of [[0.305, 0.345, -0.75], [0.325, 0.29, -0.25], [0.335, 0.2, -0.05]]) b.add(pane(0.022, y > 0.25 ? 0.07 : 0.15), '#d8eef6', { at: [Math.sin(a) * r, y, Math.cos(a) * r], rot: [0, a, 0], to: '#ffffff', ...FINE });
+    if (Math.cos(a) > -0.2) for (const [r, y] of [[0.305, 0.345], [0.325, 0.29], [0.335, 0.2]]) b.add(pane(0.022, y > 0.25 ? 0.07 : 0.15), '#d8eef6', { at: [Math.sin(a) * r, y, Math.cos(a) * r], rot: [0, a, 0], to: '#ffffff', ...FINE });
   }
   const add = (g, o = {}) => b.add(g, BRONZE, { to: LIGHT, ...o });
   b.add(G.cyl(0.25, 0.25, 0.01, 16), '#4f94ae', { at: [0, 0.355, 0], to: '#8cc8da', mat: 'spark' });

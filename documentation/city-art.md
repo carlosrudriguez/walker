@@ -335,7 +335,7 @@ Points to keep:
 - The big flag stands left of the palace's centre, or it covers the hill. Nothing tall may stand between the hill and Costanera, where the cable car runs.
 - The front view hides the courtyards of La Moneda. One is seen through the open gate, and the orange trees stand before the wings.
 - Shop signs are generic Spanish words. No real brands. The towers and the GAM keep their names as landmarks.
-- Small parts go into the Bake `n`, which casts no shadow; only the main bodies go into `b`, because what casts a shadow counts twice.
+- Small parts go into the Bake `n`, which casts no shadow; only the main bodies go into `b`, because what casts a shadow is drawn twice. The second drawing is not in `renderer.info`.
 - The two flags, the condors, the funicular, the cabins and the warning lights move. The rest stands still, so `hideBacks()` applies to it.
 - In the running game a phone on its side takes about 264,000 triangles in 204 draw calls. Measure before you add anything.
 

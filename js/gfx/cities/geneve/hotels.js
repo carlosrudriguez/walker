@@ -108,7 +108,7 @@ export function terrace(b, x, w) {
   }
 }
 
-function groundFloor(b, { w, bays, style, rand }) {
+function groundFloor(b, { w, bays, style }) {
   const dx = w / bays;
   for (let j = 0; j < bays; j++) {
     const x = (j - (bays - 1) / 2) * dx,
@@ -125,7 +125,7 @@ function groundFloor(b, { w, bays, style, rand }) {
     if (style[j % style.length] !== 'c' || (j && style[(j - 1) % style.length] === 'c')) continue;
     let k = j;
     while (k + 1 < bays && style[(k + 1) % style.length] === 'c') k++;
-    terrace(b, ((j + k) / 2 - (bays - 1) / 2) * dx, (k - j + 1) * dx * 0.94, rand);
+    terrace(b, ((j + k) / 2 - (bays - 1) / 2) * dx, (k - j + 1) * dx * 0.94);
   }
 }
 
@@ -142,7 +142,7 @@ export function hotel(b, { w, h, d = 1.7, bays, dress, style = 'a', rise = 0.62,
   for (const s of [-1, 1])
     for (let i = 0; i < Math.floor((h - GROUND) / 0.12); i++)
       b.add(pane(i % 2 ? 0.1 : 0.14, 0.1), TRIM, { at: [s * (w / 2 - (i % 2 ? 0.05 : 0.07)), GROUND + 0.07 + i * 0.12, 0.004] });
-  groundFloor(b, { w: w - 0.2, bays, style, rand });
+  groundFloor(b, { w: w - 0.2, bays, style });
   const dy = (h - GROUND - 0.06) / dress.length;
   dress.forEach((kind, i) => storey(b, { w: w - 0.2, bays, y: GROUND + i * dy, dy, dress: kind, rand }));
   box(b, TRIM, 0, GROUND - 0.03, 0.02, w + 0.03, 0.04, 0.08);

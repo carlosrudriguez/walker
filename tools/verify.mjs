@@ -62,6 +62,7 @@ function solve(game, spot, t0, margin, limit) {
         const nc = c + dc;
         const nr = r + dr;
         if ((dc || dr) && !game.canMove(c, r, nc, nr)) continue;
+        if (next.has(nr * GRID_W + nc)) continue; // already reached at this step
         const cell = game.cells[nr][nc];
         if (cell.zebra || cell.zebraKerb) continue;
         if (cell.spot && cell.spot !== spot) continue;

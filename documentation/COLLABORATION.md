@@ -73,6 +73,12 @@ Collected from the owner's requests so far. Treat these as the brief.
 ### Rome rendering
 - [x] ~~Check the cost of the canvas blur filters in Rome on real devices.~~ Cause found and fixed (2026-12-20, code audit): each blurred fill was filtered over the whole 4096 × 1024 sky wall. Clipping each fill to its own box cut painting from about 40 s to 0.3 s in SwiftShader with an unchanged picture. Still worth a look on a real phone.
 
+### Code audit (2026-12-22)
+Full report: [audit-2026-12-22.md](audit-2026-12-22.md).
+- [x] Bugs, loading, build speed, orphaned code and stale documentation (2026-12-22).
+- [ ] Seven proposals wait for the owner. They are listed at the end of the report.
+- [ ] `tools/verify.mjs` does not test the stretched collisions that phones use in Rome and Lima.
+
 ### Code audit (2026-12-20)
 Full report: [audit-2026-12-20.md](audit-2026-12-20.md).
 - [x] Resize during the last photo or last fall, zebra waits and coins lost or regenerated on resize, tick, boarding-pass keys, mute, star announcement, offline fallback (2026-12-20).
@@ -204,6 +210,13 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-22, code audit
+- Did: audited the whole repository, then fixed and tested what was found. The game opens faster, survives a lost WebGL context and no longer goes black during a resize. See the [report](audit-2026-12-22.md).
+- Verified: 75 frozen renders identical to the pixel against the original, the level verifier, the Node tests, all the browser suites, and play-throughs of Copenhagen and Lima.
+- Not verified: no physical phone, Safari, Firefox or live site, and nobody listened to the sound.
+- Left unfinished: the proposals in the report need the owner's decision. Nothing is committed.
+- Watch out for: a module imported at start-up now needs a `modulepreload` link in `index.html`; `installation.test.mjs` fails without it. Do not draw a city before its first `update()`: three.js then keeps the bounds of moving parts from before they are in place. When comparing renders with fixed random numbers, give three.js its own sequence, or London's rain changes whenever the number of objects does. The offline list stays at version 28, which has not been released.
 
 ### 2026-12-22, clean-up after the fifteen skylines
 - Did: moved the painted far city that eight cities had copied into `shared/far-city.js`, and the cable car timing that Rio and Tbilisi had copied into `shared/shuttle.js`. Removed the `front` switch from `stage.js` and all fifteen cities, and the old view from the documentation. Both new files are in the offline list, which stays at version 28 because that has not been released.

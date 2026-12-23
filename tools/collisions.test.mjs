@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { CITIES } from '../js/cities.js';
 import { Game, colPath, polyPath, rowPath } from '../js/world.js';
 
 // Isolate a single vehicle, with its centre five cells along the path.
@@ -35,3 +36,42 @@ for (const dir of [-1, 1]) {
     }
   });
 }
+
+const lima = CITIES.find((c) => c.id === 'lima');
+
+test('cyclists hit a walker who has stepped off the bridge and waits on the cycle path', () => {
+  const [bridge] = new Game(lima).features.filter((f) => f.type === 'deck');
+  for (const [from, dir, ramp] of [[bridge.r1, 'down', bridge.r1 + 1], [bridge.r0, 'up', bridge.r0 - 1]]) {
+    let crossed = 0;
+    for (let t = 0; t < 20; t += 0.9) {
+      const game = new Game(lima);
+      game.t = t;
+      game.timeLeft = 1000;
+      const p = Object.assign(game.player, { col: bridge.c0, fc: bridge.c0, row: from, fr: from });
+      game.input(dir);
+      for (let i = 0; i < 14; i++) game.update(1 / 120);
+      if (p.state === 'dead') continue; // a bike arrived during the hop itself
+      assert.equal(p.row, ramp);
+      for (let i = 0; i < 120 * 20 && p.state !== 'dead'; i++) game.update(1 / 120);
+      assert.equal(p.cause, 'hit');
+      crossed += 1;
+    }
+    assert.ok(crossed > 0);
+  }
+});
+
+test('a pick-up kept on a resize can still be reached', () => {
+  // Rome: this stretch of street joins the rest only outside the wider screen.
+  const rome = CITIES.find((c) => c.id === 'rome');
+  for (let half = 8; half <= 26; half++) {
+    const view = { half: Array.from({ length: rome.rows.length + 2 }, (_, r) => Math.min(28, half + Math.max(0, 11 - r))) };
+    const field = new Game(rome, { view });
+    const places = new Set(field.itemPlaces().map(String));
+    const items = [];
+    for (let row = 1; row < field.last; row++) {
+      for (let col = 0; col < 61; col++) items.push({ kind: 'souvenir', col, row });
+    }
+    const game = new Game(rome, { view, carry: { ...field.snapshot(), items } });
+    for (const { col, row } of game.items) assert.ok(places.has(String([col, row])), `half ${half}: ${col}, ${row}`);
+  }
+});

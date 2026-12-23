@@ -58,7 +58,7 @@ export function obelisco(b, rand) {
       p.add(pane(0.006, H / 26), JOINT, { at: [(i % 2 ? 0.1 : -0.1) * wide(k) * 1.6, foot + H * (k + 0.5 / 26), wide(k) / 2 + 0.002] });
     }
     // engraved panel, door with a step, and the lookout's window near the tip
-    for (const [turn, s] of [[0, 1], [Math.PI / 2, 1]])
+    for (const turn of [0, Math.PI / 2])
       p.sub({ rot: [0, turn, 0] }, (q) => {
         const z = wb / 2 + 0.004;
         q.add(pane(0.17, 0.3), '#8a8072', { at: [0, foot + 0.15, z + 0.004] });

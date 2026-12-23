@@ -434,8 +434,9 @@ const files = [
 const urls = new Set(files.map(file => new URL(file, scope).href));
 
 self.addEventListener('install', event => {
-  // Reuse fresh responses from the first page load. Refresh the full set on updates.
-  const policy = self.registration.active ? 'reload' : 'default';
+  // Reuse fresh responses from the first page load. On updates check every file
+  // with the server, which sends only those that have changed.
+  const policy = self.registration.active ? 'no-cache' : 'default';
   event.waitUntil(caches.open(version).then(cache =>
     cache.addAll([...urls].map(url => new Request(url, { cache: policy })))
   ));

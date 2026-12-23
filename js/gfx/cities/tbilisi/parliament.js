@@ -42,8 +42,8 @@ export function parliament(b, night) {
     window_(b, x, foot + 0.02, -0.348, 0.13, i === 6 ? 0.62 : 0.5, { kind: 'round', cols: 2, rows: 4, frame: '#6a3a20', trim: PALE, sill: false, warm: i % 3 });
     b.add(G.sphere(0.02, 6, 5), '#fff0c0', { at: [x + 0.135, 0.92, -0.25], mat: 'glow' });
   }
-  for (const s of [-1, 1]) clad(b, 'stone', arcade(1.16, 1.02, 0.1, 5, 0.86).toNonIndexed(), STONE[0], { at: [s * 1.17, foot, 0.06], to: STONE[1] });
-  clad(b, 'stone', arcade(1.2, 1.02, 0.1, 5, 0.9).toNonIndexed(), STONE[0], { at: [0, foot, 0.12], to: STONE[1] });
+  for (const s of [-1, 1]) clad(b, 'stone', arcade(1.16, 1.02, 0.1, 5, 0.86), STONE[0], { at: [s * 1.17, foot, 0.06], to: STONE[1] });
+  clad(b, 'stone', arcade(1.2, 1.02, 0.1, 5, 0.9), STONE[0], { at: [0, foot, 0.12], to: STONE[1] });
   // half columns with capitals on every pier
   for (const [x0, w, z] of [[-1.17, 1.16, 0.06], [0, 1.2, 0.12], [1.17, 1.16, 0.06]])
     for (let i = 0; i <= 5; i++) {

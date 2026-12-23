@@ -3,7 +3,7 @@
  * the lights of the town, the arcaded upper station of the funicular, its track
  * with two small cars, the red and white television mast on three legs, and the
  * great wheel of the park, which turns. Uses kit.js, the hill and sweeps of
- * ../shared/shapes.js and the timing of ./cablecar.js.
+ * ../shared/shapes.js and the timing of ../shared/shuttle.js.
  */
 import { THREE, Bake, G, mulberry } from '../../kit.js';
 import { hill, mix, sweep } from '../shared/shapes.js';

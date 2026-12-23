@@ -35,7 +35,7 @@ function batter(g) {
 
 function body(b) {
   const wall = () => {
-    const g = archWall(FOOT * 2, H, OPEN, SPRING, 0.34).toNonIndexed();
+    const g = archWall(FOOT * 2, H, OPEN, SPRING, 0.34);
     g.translate(0, 0, FOOT - 0.17);
     return batter(g);
   };

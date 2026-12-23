@@ -31,7 +31,7 @@ const deepen = (c) => WARMTH.map((k, i) => k * Math.pow([c.r, c.g, c.b][i], 1.32
  * domes and shafts. `to` is the colour at the top, as in Bake.add().
  */
 export function clad(b, skin, geometry, colour, { at = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], to = colour, wrap } = {}) {
-  const g = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+  const g = geometry.index ? geometry.toNonIndexed() : new THREE.BufferGeometry().copy(geometry);
   if (!g.attributes.normal) g.computeVertexNormals();
   const s = typeof scale === 'number' ? [scale, scale, scale] : scale;
   g.scale(...s);

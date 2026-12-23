@@ -283,9 +283,7 @@ function refit() {
   const old = game;
   const g = new Game(old.city, { view, team: old.team && party, demo: old.demo, carry: old.demo ? null : old.snapshot() });
   g.done = old.done;
-  g.clearBonus = old.clearBonus;
   if (old.team) g.team.refit(g, old);
-  else if (!old.demo) g.timeLeft = old.city.time;
   setGame(g);
 }
 
@@ -428,7 +426,7 @@ function onClear() {
     <dt style="--i:0">${miniature(city)} ${cityText(city).treatName}</dt><dd style="--i:0">${collected(city) ? t('collected') : t('coins', { count: game.coins, cost: SOUVENIR_COST })}</dd>
     <dt style="--i:0">${t('road')}</dt><dd style="--i:0">+${fmt(road)}</dd>
     <dt style="--i:1">${t('bonus')}</dt><dd style="--i:1">+500</dd>
-    <dt style="--i:2">${t('remaining', { count: remaining })}</dt><dd style="--i:2">+${lives}</dd>
+    <dt style="--i:2">${t('remaining', { count: remaining })}</dt><dd style="--i:2">+${fmt(lives)}</dd>
     <dt class="total" style="--i:3">${t('score')}</dt><dd class="total" style="--i:3" id="clear-total">${fmt(game.score)}</dd>`;
   $('btn-next-label').textContent = t('next', { city: cityText(CITIES[followingCity]).name });
   setMode('clear');
@@ -492,6 +490,11 @@ function toggleSound() {
   applyAudio();
   persist();
 }
+
+// The game can pause behind the dialog, when the page is hidden.
+settings.addEventListener('close', () => {
+  if (mode === 'pause') $(PRIMARY.pause).focus({ preventScroll: true });
+});
 
 settings.addEventListener('change', ({ target }) => {
   if (target.name === 'character') {
@@ -651,8 +654,11 @@ function confirm() {
   else if (PRIMARY[mode]) $(PRIMARY[mode]).click();
 }
 
+// Any click may start or wake the sound: it can be suspended while the game is
+// paused, and the first city's jingle plays straight after the first click.
+document.addEventListener('click', () => sfx.unlock(), true);
+
 function dismissIntro() {
-  sfx.unlock();
   if (game.team) game.team.ready = true;
   setMode(game.team ? 'ready' : 'play');
 }
@@ -660,12 +666,15 @@ function dismissIntro() {
 $('screen-intro').addEventListener('click', dismissIntro);
 
 window.addEventListener('keydown', (e) => {
+  // Holding Enter must not press a focused button again and again.
+  if (e.repeat && e.key === 'Enter') e.preventDefault();
   if ($('app').inert || $('keepsake').open || settings.open) return;
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (mode === 'intro') {
     // A modifier on its own or a function key (F5, F11, F12) is not a press to start.
     if (MODIFIER_ONLY.has(e.key) || /^F\d+$/.test(e.key)) return;
     e.preventDefault();
+    sfx.unlock();
     if (!e.repeat) dismissIntro();
     return;
   }
@@ -691,7 +700,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (e.key === 'Enter' || e.key === ' ') {
-    if (document.activeElement && document.activeElement.tagName === 'BUTTON' && (mode !== 'play' || e.target === $('btn-settings'))) return;
+    if (document.activeElement && document.activeElement.tagName === 'BUTTON' && (mode !== 'play' || [$('btn-settings'), $('btn-pause')].includes(e.target))) return;
     e.preventDefault();
     if (!e.repeat) confirm();
   } else if (e.key === 'Escape' && mode === 'menu') {
@@ -769,8 +778,10 @@ if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
       return x >= r.left && x < r.right && y >= r.top && y < r.bottom
         && getComputedStyle(el).visibility === 'visible';
     };
+    const list = $('language-list');
     for (const el of root.querySelectorAll('button, label')) {
-      if (contains(el)) return el;
+      // A language scrolled out of the open list has bounds but is not on screen.
+      if (contains(el) && (!list.contains(el) || contains(list))) return el;
     }
     return null;
   }
@@ -824,11 +835,13 @@ $('btn-over-menu').addEventListener('click', toMenu);
 $('btn-win-menu').addEventListener('click', toMenu);
 $('btn-resume').addEventListener('click', togglePause);
 $('btn-quit').addEventListener('click', toMenu);
-$('btn-pause').addEventListener('click', togglePause);
+$('btn-pause').addEventListener('click', (e) => {
+  togglePause();
+  if (e.detail) e.currentTarget.blur(); // after a mouse click, Space must not pause again
+});
 $('btn-how').addEventListener('click', () => setHow(true));
 $('btn-how-close').addEventListener('click', () => setHow(false));
 $('btn-settings').addEventListener('click', () => {
-  sfx.unlock();
   held = drag = null;
   if (game) game.buffer = null;
   settings.showModal();
@@ -903,7 +916,8 @@ let prev = performance.now();
 function frame(now) {
   // Ask for the next frame first, so one faulty frame cannot stop the game.
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - prev) / 1000);
+  // never backwards: a frame is stamped with its start, which can be before `prev`
+  const dt = Math.max(0, Math.min(0.05, (now - prev) / 1000));
   prev = now;
   step(dt);
   stage.shake = fx.shake;

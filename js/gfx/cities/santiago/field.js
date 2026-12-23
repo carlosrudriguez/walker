@@ -363,5 +363,5 @@ export function fieldArt(ctx) {
     mesh.name = 'santiago-decals';
     object.add(mesh);
   }
-  return { object, update() {} };
+  return { object };
 }

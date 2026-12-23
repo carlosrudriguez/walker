@@ -149,7 +149,7 @@ export function jet() {
   // the crest breaks into drops
   const n = 150,
     positions = new THREE.BufferAttribute(new Float32Array(n * 3), 3),
-    drops = Array.from({ length: n }, () => [rand(), rand(), rand()]);
+    drops = Float64Array.from({ length: n * 3 }, rand); // three numbers for each
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', positions);
   const mist = new THREE.Points(geo, new THREE.PointsMaterial({ size: 1.6, sizeAttenuation: false, color: '#f8ffff', transparent: true, opacity: 0.45, depthWrite: false, toneMapped: false, fog: false }));
@@ -166,8 +166,9 @@ export function jet() {
     for (const { map, speed } of veils) map.offset.y = (t * speed) % 1;
     core.material.map.offset.y = (-t * 1.15) % 1;
     for (let i = 0; i < n; i++) {
-      const [start, u, v] = drops[i],
-        k = (start + t * (0.2 + 0.1 * v)) % 1;
+      const u = drops[i * 3 + 1],
+        v = drops[i * 3 + 2],
+        k = (drops[i * 3] + t * (0.2 + 0.1 * v)) % 1;
       // each drop leaves the crest somewhere along its curve, drifts and falls
       const x = -(0.05 + 1.5 * u * u + 0.25 * k),
         crest = 0.975 - 0.7 * Math.pow(Math.min(1, -x / 1.95), 2.5);

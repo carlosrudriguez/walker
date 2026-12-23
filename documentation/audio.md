@@ -37,7 +37,7 @@ The owner approved all three loops. The game plays them at a gain of 0.19.
 | Night Bus | 2, 5, 8, 11, 14 |
 | Postcard Dash | 3, 6, 9, 12, 15 |
 
-Each score lasts eight bars at 128 bpm (15 seconds). `renderLoop` mixes mono samples at 24 kHz and wraps note tails and echoes to the start of the buffer. Web Audio loops the cached buffer independently of frame timing.
+Each score lasts eight bars at 128 bpm (15 seconds). `renderLoop` mixes mono samples at 24 kHz and wraps note tails and echoes to the start of the buffer. The loop is rendered when its city is selected, so that play does not start with a pause. Web Audio loops the cached buffer independently of frame timing.
 
 `Music` shares the unlocked effects context and connects through its own gain node. Selecting a city resets the playhead. Play starts after the boarding pass and any handoff. Pausing, muting music or passing to another player preserves the position. Results and menus stop playback. Opening Settings during play freezes the crossing and keeps the music audible while the player adjusts it.
 

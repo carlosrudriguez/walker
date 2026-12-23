@@ -19,17 +19,17 @@ const SIZE = 256,
 
 // Smooth random height between the points of a lattice, 0 to 1.
 function noise(x, y) {
-  const i = Math.floor(x),
-    j = Math.floor(y),
+  const i = Math.floor(x) | 0,
+    j = Math.floor(y) | 0,
     f = x - i,
     g = y - j,
+    p = (j & 255) << 8,
+    q = ((j + 1) & 255) << 8,
+    l = i & 255,
+    r = (i + 1) & 255,
     u = f * f * (3 - 2 * f),
-    v = g * g * (3 - 2 * g),
-    a = (i & 255) + (j & 255) * SIZE,
-    b = ((i + 1) & 255) + (j & 255) * SIZE,
-    c = (i & 255) + ((j + 1) & 255) * SIZE,
-    d = ((i + 1) & 255) + ((j + 1) & 255) * SIZE;
-  return (TABLE[a] * (1 - u) + TABLE[b] * u) * (1 - v) + (TABLE[c] * (1 - u) + TABLE[d] * u) * v;
+    v = g * g * (3 - 2 * g);
+  return (TABLE[p + l] * (1 - u) + TABLE[p + r] * u) * (1 - v) + (TABLE[q + l] * (1 - u) + TABLE[q + r] * u) * v;
 }
 // The same with sharp crests, for spurs of rock.
 const ridge = (x, y) => 1 - Math.abs(2 * noise(x, y) - 1);
@@ -72,6 +72,12 @@ export function range(c, o, { skyline, seed, base, cut = 0.5, scale = 1, snow, t
     stride = w / Math.round(w),
     n = Math.round(w),
     H = new Float32Array((n + 1) * (ROWS + 1));
+  // how far up its crest a range has climbed at each step of the walk
+  const climbs = new Float64Array(ROWS + 1);
+  for (let j = 0; j <= ROWS; j++) {
+    const s = (j / ROWS) * DEEP;
+    climbs[j] = s <= 1 ? 0.12 * s + 0.88 * step(-0.55, 1.12, s) ** 1.9 : 0.97 - (s - 1) * 4;
+  }
   for (let i = 0; i <= n; i++) {
     const x = x0 + (i * stride) / unit,
       top = skyline(x);
@@ -89,8 +95,7 @@ export function range(c, o, { skyline, seed, base, cut = 0.5, scale = 1, snow, t
         sum += r * size;
         weight = Math.min(1, 0.25 + r * 1.35);
       }
-      const climb = s <= 1 ? 0.12 * s + 0.88 * step(-0.55, 1.12, s) ** 1.9 : 0.97 - (s - 1) * 4;
-      H[i * (ROWS + 1) + j] = top * climb * (1 - cut + cut * 1.55 * sum);
+      H[i * (ROWS + 1) + j] = top * climbs[j] * (1 - cut + cut * 1.55 * sum);
     }
   }
   const high = Math.ceil(unit * 6),
@@ -99,6 +104,7 @@ export function range(c, o, { skyline, seed, base, cut = 0.5, scale = 1, snow, t
     [rockSun, rockShade, snowSun, snowShade, foot] = tones.map(rgb),
     sky = rgb(air),
     dz = (DEEP * DEPTH) / ROWS; // how far back one row lies, in scene units
+  const colour = new Float64Array(3);
   for (let i = 0; i < n; i++) {
     let drawn = 0;
     const x = x0 + (i * stride) / unit;
@@ -122,12 +128,14 @@ export function range(c, o, { skyline, seed, base, cut = 0.5, scale = 1, snow, t
       const low = step(0.95, 0.1, h),
         shade = 1 + 0.16 * rough;
       const deep = mist ? Math.min(1, veil + (1 - veil) * Math.pow(step(mist, 0, h + lift * s), 1.25)) : veil;
-      const colour = [0, 1, 2].map((k) => {
-        const rock = (rockShade[k] + (rockSun[k] - rockShade[k]) * sun) * (1 - low * 0.6) + foot[k] * (0.82 + 0.28 * sun) * low * 0.6,
+      const lowRock = 1 - low * 0.6,
+        lowFoot = 0.82 + 0.28 * sun;
+      for (let k = 0; k < 3; k++) {
+        const rock = (rockShade[k] + (rockSun[k] - rockShade[k]) * sun) * lowRock + foot[k] * lowFoot * low * 0.6,
           ice = snowShade[k] + (snowSun[k] - snowShade[k]) * sun,
           v = rock * shade * (1 - white) + ice * white;
-        return v + (sky[k] - v) * deep;
-      });
+        colour[k] = v + (sky[k] - v) * deep;
+      }
       for (let y = Math.floor(drawn); y < rise && y < high; y++) {
         const p = ((high - 1 - y) * n + i) * 4;
         px[p] = colour[0];

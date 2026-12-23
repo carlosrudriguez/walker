@@ -61,13 +61,15 @@ export function banners(list) {
   mesh.name = 'flags';
   mesh.frustumCulled = false;
   const p = g.attributes.position,
-    base = p.array.slice();
+    base = p.array.slice(),
+    along = Float64Array.from(rest, ([k]) => k), // of each corner: its place from the pole, 0 to 1
+    width = Float64Array.from(rest, ([, w]) => w); // and the width of its flag
   return {
     mesh,
     update(t) {
       for (let i = 0; i < p.count; i++) {
-        const [k, w] = rest[i];
-        const bend = Math.sin(k * 6.5 - t * 4.6 + base[i * 3]) * k * w;
+        const k = along[i],
+          bend = Math.sin(k * 6.5 - t * 4.6 + base[i * 3]) * k * width[i];
         p.setZ(i, base[i * 3 + 2] + bend * 0.1);
         p.setY(i, base[i * 3 + 1] + bend * 0.045);
       }

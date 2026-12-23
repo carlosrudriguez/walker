@@ -52,36 +52,51 @@ const ROCK = ['#5c4a86', '#d0869a'].map(tone),
   SNOW = ['#a99be0', '#fff2e0'].map(tone),
   WOOD = ['#5e4e84', '#a87498'].map(tone),
   HAZE = tone('#ffb684');
-const blend = (a, b, k) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, k)));
+const clamp = (k) => Math.max(0, Math.min(1, k));
 
-/** Colour of the mountains at a point of the wall, or nothing for the sky. */
-function mountain(x, y, grain) {
-  const [px, peak] = CRATER,
-    down = peak - 0.05 * noise(x * 9) - 0.12 * Math.exp(-(((x - px - 0.02) / 0.12) ** 2)) - y,
-    cone = down > 0 ? (x - px) / (half(down) * (1 + 0.03 * noise(y * 7))) : 2;
-  let base, snow, light;
+// What the ridges need to know about a column of pixels, whatever its height.
+const column = (x) => ({
+  x,
+  rim: CRATER[1] - 0.05 * noise(x * 9) - 0.12 * Math.exp(-(((x - CRATER[0] - 0.02) / 0.12) ** 2)),
+  near: Math.abs(x - CRATER[0]) < 8.3, // the cone is never wider
+  top: IZTA(x) + 0.035 * noise(x * 6.3) + 0.018 * noise(x * 17),
+  low: SIERRA(x) + 0.03 * noise(x * 5),
+  slope: (IZTA(x + 0.18) - IZTA(x - 0.18)) / 0.36,
+  snowline: 1.8 + 0.22 * wander(x * 4.1 + 9),
+  cover: [0.44 * wander(x * 1.9 + 40), 0.26 * wander(x * 5.3), 0.1 * wander(x * 16)],
+});
+
+/** Paints one pixel of the mountains into `data` at `o`; the sky stays clear. */
+function mountain(at, y, bulge, haze, grain, data, o) {
+  const { x, top, low, slope } = at,
+    down = at.rim - y,
+    cone = at.near && down > 0 ? (x - CRATER[0]) / (half(down) * bulge) : 2;
+  let pair = ROCK, snow = false, light, k;
   if (Math.abs(cone) < 1) {
     const gully = noise(cone * 15 + 0.5 * Math.sin(y * 3)) * Math.min(1, down * 1.6);
-    light = 0.5 + 0.42 * Math.sin(cone * 1.35) + gully * 0.34 + grain;
+    k = light = 0.5 + 0.42 * Math.sin(cone * 1.35) + gully * 0.34 + grain;
     snow = down < 0.95 + 0.42 * noise(cone * 11 + 2) + 0.15 * noise(cone * 29) - 0.12 * cone;
-    base = blend(ROCK[0], ROCK[1], light);
   } else {
-    const top = IZTA(x) + 0.035 * noise(x * 6.3) + 0.018 * noise(x * 17),
-      low = SIERRA(x) + 0.03 * noise(x * 5);
     if (y < top) {
-      const d = top - y,
-        slope = (IZTA(x + 0.18) - IZTA(x - 0.18)) / 0.36;
-      light = 0.5 - slope * 0.42 + (wander(x * 3.1 + d * 1.6 * Math.max(-1, Math.min(1, slope * 3))) * 0.6 + wander(x * 8.3 + d * 3) * 0.3) * 0.5 * Math.min(1, d * 4 + 0.3) + grain;
-      snow = y > 1.8 + 0.22 * wander(x * 4.1 + 9) && d < 0.36 + 0.44 * wander(x * 1.9 + 40) + 0.26 * wander(x * 5.3) + 0.1 * wander(x * 16) + (top - 2.4) * 0.42;
-      base = blend(ROCK[0], ROCK[1], light);
+      const d = top - y;
+      k = light = 0.5 - slope * 0.42 + (wander(x * 3.1 + d * 1.6 * Math.max(-1, Math.min(1, slope * 3))) * 0.6 + wander(x * 8.3 + d * 3) * 0.3) * 0.5 * Math.min(1, d * 4 + 0.3) + grain;
+      snow = y > at.snowline && d < 0.36 + at.cover[0] + at.cover[1] + at.cover[2] + (top - 2.4) * 0.42;
     } else if (y < low) {
-      light = 0.45 + noise(x * 3 + (low - y) * 4) * 0.4 + grain;
-      base = blend(WOOD[0], WOOD[1], light);
-    } else return null;
+      k = light = 0.45 + noise(x * 3 + (low - y) * 4) * 0.4 + grain;
+      pair = WOOD;
+    } else return;
     if (y < low && y > low - 0.03) light += 0.1;
   }
-  if (snow) base = blend(SNOW[0], SNOW[1], light * 1.12);
-  return blend(base, HAZE, 0.2 + 0.72 * Math.pow(Math.max(0, 1 - y / 2.5), 1.5));
+  if (snow) {
+    pair = SNOW;
+    k = light * 1.12;
+  }
+  k = clamp(k);
+  for (let i = 0; i < 3; i++) {
+    const v = pair[0][i] + (pair[1][i] - pair[0][i]) * k;
+    data[o + i] = v + (HAZE[i] - v) * haze;
+  }
+  data[o + 3] = 255;
 }
 
 function paint(p) {
@@ -94,11 +109,13 @@ function paint(p) {
   cv.height = mh;
   const m = cv.getContext('2d'),
     img = m.createImageData(mw, mh);
-  for (let j = 0; j < mh; j++)
-    for (let i = 0; i < mw; i++) {
-      const rgb = mountain(from + i / fine / U, HIGH - (j + 0.5) / fine / U, (rand() - 0.5) * 0.09);
-      if (rgb) img.data.set([...rgb, 255], (j * mw + i) * 4);
-    }
+  const columns = Array.from({ length: mw }, (_, i) => column(from + i / fine / U));
+  for (let j = 0; j < mh; j++) {
+    const y = HIGH - (j + 0.5) / fine / U,
+      bulge = 1 + 0.03 * noise(y * 7),
+      haze = clamp(0.2 + 0.72 * Math.pow(Math.max(0, 1 - y / 2.5), 1.5));
+    for (let i = 0; i < mw; i++) mountain(columns[i], y, bulge, haze, (rand() - 0.5) * 0.09, img.data, (j * mw + i) * 4);
+  }
   m.putImageData(img, 0, 0);
   c.imageSmoothingQuality = 'high';
   c.drawImage(cv, 0, 0, w, h);

@@ -4,7 +4,6 @@
  * (skyline.js), the sky and the distance (horizon.js) and the chalk, bicycles
  * and leaves of the playing field (field.js).
  */
-import { THREE, Bake } from '../kit.js';
 import { SHORE_Z } from './shared/front.js';
 import { fieldArt } from './copenhagen/field.js';
 import { paintSky } from './copenhagen/horizon.js';
@@ -31,11 +30,6 @@ export default {
 
   // Rebuilt for every window shape.
   field(ctx) {
-    const shared = !!ctx.bake;
-    const b = ctx.bake || new Bake();
-    fieldArt(ctx, b);
-    const object = shared ? new THREE.Group() : b.build();
-    object.name = 'copenhagen-field';
-    return { object, update() {} };
+    fieldArt(ctx, ctx.bake);
   },
 };

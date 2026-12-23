@@ -91,8 +91,11 @@ export class Team {
     const p = game.player;
     if (p.state === 'photo') place(p, game.spots);
     else if (p.state !== 'dead') {
+      // A bridge or a zebra can move sideways and leave them in the traffic.
+      const was = old.cellAt(p.col, p.row);
+      const now = game.cellAt(p.col, p.row);
       if (old.team.atStop(p) && !p.hop) place(p, this.stops);
-      else if (!game.inView(p.col, p.row) || game.cellAt(p.col, p.row).k === 'block' ||
+      else if (!game.inView(p.col, p.row) || now.k !== was.k || !now.zebra !== !was.zebra ||
                old.city.id === 'rome' || p.hop) {
         game.respawn(false);
       }

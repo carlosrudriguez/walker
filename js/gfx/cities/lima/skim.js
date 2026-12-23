@@ -32,8 +32,15 @@ export function skim(b, least = 0.0002) {
       const p = g.attributes.position.array,
         keep = [];
       for (let i = 0; i < p.length; i += 9) {
-        const [ux, uy, uz, vx, vy, vz] = [p[i + 3] - p[i], p[i + 4] - p[i + 1], p[i + 5] - p[i + 2], p[i + 6] - p[i], p[i + 7] - p[i + 1], p[i + 8] - p[i + 2]],
-          [dx, dy, dz] = [EYE[0] - p[i], EYE[1] - p[i + 1], EYE[2] - p[i + 2]],
+        const ux = p[i + 3] - p[i],
+          uy = p[i + 4] - p[i + 1],
+          uz = p[i + 5] - p[i + 2],
+          vx = p[i + 6] - p[i],
+          vy = p[i + 7] - p[i + 1],
+          vz = p[i + 8] - p[i + 2],
+          dx = EYE[0] - p[i],
+          dy = EYE[1] - p[i + 1],
+          dz = EYE[2] - p[i + 2],
           far = Math.hypot(dx, dy, dz),
           seen = (Math.abs((uy * vz - uz * vy) * dx + (uz * vx - ux * vz) * dy + (ux * vy - uy * vx) * dz) / 2 / far) * (NEAR / far) ** 2;
         const aside = Math.abs(p[i] - EYE[0]);

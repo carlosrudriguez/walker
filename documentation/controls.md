@@ -49,7 +49,7 @@ The cog opens a modal dialog. Tab moves between controls, Space toggles a switch
 
 ## Sound unlock
 
-Browsers require a user gesture to start audio. Supported game keys, pointer presses on the field and boarding-pass dismissal call `sfx.unlock()` to create or resume the audio context. See [audio.md](audio.md).
+Browsers require a user gesture to start audio. Supported game keys, pointer presses on the field, boarding-pass dismissal and any click on the page call `sfx.unlock()` to create or resume the audio context. See [audio.md](audio.md).
 
 ## Adding a control
 

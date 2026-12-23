@@ -25,7 +25,7 @@ try {
     });
     await page.route('**/gfx/stage.js', async route => {
       const response = await route.fetch();
-      await route.fulfill({response, body:(await response.text()).replace('this.renderer.render(', 'if(window.paint) this.renderer.render(')});
+      await route.fulfill({response, body:(await response.text()).replaceAll('this.renderer.render(', 'if(window.paint) this.renderer.render(')});
     });
     const tick = (n = 1, render = false) => page.evaluate(([n,r]) => advance(n,r), [n,render]);
     const key = k => page.keyboard.press(k);
@@ -119,7 +119,7 @@ try {
   });
   await page.route('**/gfx/stage.js', async route => {
     const response = await route.fetch();
-    await route.fulfill({response, body:(await response.text()).replace('this.renderer.render(', 'if(false) this.renderer.render(')});
+    await route.fulfill({response, body:(await response.text()).replaceAll('this.renderer.render(', 'if(false) this.renderer.render(')});
   });
   await page.goto((process.argv[2] || 'http://127.0.0.1:3000') + '/?city=3&debug');
   await page.waitForFunction(() => window.walker);

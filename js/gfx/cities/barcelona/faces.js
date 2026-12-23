@@ -41,7 +41,7 @@ const WARMTH = [0.97, 0.89, 0.81]; // as grade() in ../shared/front.js, which le
 
 /** Lay the cell `name` over `geometry`, whose uv must run from 0 to 1. */
 export function face(b, name, geometry, { at = [0, 0, 0], rot = [0, 0, 0], tint = '#ffffff' } = {}) {
-  const g = geometry.index ? geometry.toNonIndexed() : geometry.clone(),
+  const g = geometry.index ? geometry.toNonIndexed() : new THREE.BufferGeometry().copy(geometry),
     [, x, y, w, h] = CELLS[name],
     uv = g.attributes.uv,
     n = g.attributes.position.count,

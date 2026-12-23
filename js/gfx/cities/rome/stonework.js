@@ -14,7 +14,6 @@ export const TAU = Math.PI * 2;
 export const STONE = '#c9b496', // travertine in shade and in the evening sun
   PALE = '#f2e4cc',
   TRIM = '#fbf0dc',
-  JOINT = '#a48c72',
   DARK = '#3a2c28',
   GOLD = '#dc9f2c',
   GOLD_LIGHT = '#ffe48c',

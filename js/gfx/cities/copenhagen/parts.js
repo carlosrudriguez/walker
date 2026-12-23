@@ -14,12 +14,12 @@ import { box } from '../shared/streets.js';
 
 export const TAU = Math.PI * 2;
 export const PAL = {
-  white: '#fffaf0', cream: '#f8ecd6', shade: '#e0d2ba',
+  white: '#fffaf0', shade: '#e0d2ba',
   granite: '#cfc8bb', graniteLight: '#efe8da', sand: '#d2bd94', sandLight: '#f3e4c2',
   brick: '#86452f', brickLight: '#bd7a58', tile: '#a8452a', tileLight: '#df8358',
   slate: '#38424e', slateLight: '#74808e', iron: '#23282c', ironLight: '#5a6468',
   copper: '#3f8f80', copperLight: '#a4dccb', copperDark: '#2a6a60',
-  gold: '#d69a1e', goldLight: '#ffe07a', bulb: '#ffe08a', wood: '#8a5c38', woodLight: '#c79a64',
+  gold: '#d69a1e', goldLight: '#ffe07a', bulb: '#ffe08a', wood: '#8a5c38',
 };
 const GLASS = ['#26313f', '#2f3b4b', '#212a36'],
   SKY = ['#7d97b4', '#a2b8ce', '#5e7690'];

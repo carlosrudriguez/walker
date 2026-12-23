@@ -37,7 +37,7 @@ function bones(b) {
     tone: (x, y, z) => mix(mix(BONE, PALE, ease(0.02, 0.15, z) * 0.75 + y * 0.35), SHADE, ease(1.04, 0.9, nearest(x, y)) * 0.8),
   });
   // glass behind the holes: shops below, stained discs above
-  for (const [x, y, rx, ry] of HOLES.slice(0, 5)) {
+  for (const [x, , rx] of HOLES.slice(0, 5)) {
     pane(b, x, 0.155, -0.075, rx * 1.75, 0.31, '#4a3424', '#1e2630');
     pane(b, x, 0.1, -0.07, rx * 1.3, 0.16, '#ffd890', '#f0a850');
     pane(b, x, 0.14, -0.066, 0.01, 0.28, PALE);

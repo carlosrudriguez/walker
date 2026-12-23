@@ -20,7 +20,7 @@ import { t } from '../i18n.js';
 export const PAVE_H = 0.12; // pavements sit this far above the asphalt
 export const WATER_H = -0.28; // water surface
 export const DECK_H = 1.12; // a raised bridge over traffic
-export const FAR_Z = -7.5; // where the painted sky wall stands
+export const FAR_Z = -7.5; // the far end of the ground; the sky wall too, unless the city sets `wallZ`
 export const X_SHIFT = 6 - CENTER; // game x (in cells) + X_SHIFT = scene x; the centre column spans x 6..7
 
 // Game cell coordinates to scene coordinates. `d` is the depth of one row in

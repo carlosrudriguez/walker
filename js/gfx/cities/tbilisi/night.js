@@ -93,11 +93,16 @@ function lamplit(material) {
 
 // Light the still models with the lamps. Surfaces turned away from a lamp stay
 // dark; unlit parts (windows, bulbs) are left as they are.
+const cellKey = (i, k) => i * 1024 + k;
 export function kindle(meshes, night) {
   const cells = new Map();
   for (const lamp of night.lamps) {
-    const [x, , , reach] = lamp;
-    for (let i = Math.floor(x - reach); i <= Math.floor(x + reach); i++) (cells.get(i) || cells.set(i, []).get(i)).push(lamp);
+    const [x, , z, reach] = lamp;
+    for (let i = Math.floor(x - reach); i <= Math.floor(x + reach); i++)
+      for (let k = Math.floor(z - reach); k <= Math.floor(z + reach); k++) {
+        const key = cellKey(i, k);
+        (cells.get(key) || cells.set(key, []).get(key)).push(lamp);
+      }
   }
   for (const mesh of meshes) {
     if (mesh.material.isMeshBasicMaterial) continue;
@@ -105,20 +110,22 @@ export function kindle(meshes, night) {
       n = mesh.geometry.attributes.normal.array,
       out = new Float32Array(p.length);
     for (let i = 0; i < p.length; i += 3) {
-      const near = cells.get(Math.floor(p[i]));
+      const near = cells.get(cellKey(Math.floor(p[i]), Math.floor(p[i + 2])));
       if (!near) continue;
-      for (const [x, y, z, reach, r, g, b] of near) {
-        const u = x - p[i],
-          v = y - p[i + 1],
-          w = z - p[i + 2],
+      for (let q = 0; q < near.length; q++) {
+        const lamp = near[q],
+          reach = lamp[3],
+          u = lamp[0] - p[i],
+          v = lamp[1] - p[i + 1],
+          w = lamp[2] - p[i + 2],
           d2 = (u * u + v * v + w * w) / (reach * reach);
         if (d2 >= 1) continue;
         const d = Math.sqrt(d2) * reach || 1e-3,
           facing = (u * n[i] + v * n[i + 1] + w * n[i + 2]) / d;
         const k = ((1 - d2) * (1 - d2) * Math.max(0, facing * 0.85 + 0.15)) / (1 + 3 * d2);
-        out[i] += r * k;
-        out[i + 1] += g * k;
-        out[i + 2] += b * k;
+        out[i] += lamp[4] * k;
+        out[i + 1] += lamp[5] * k;
+        out[i + 2] += lamp[6] * k;
       }
     }
     mesh.geometry.setAttribute('lamp', new THREE.BufferAttribute(out, 3));

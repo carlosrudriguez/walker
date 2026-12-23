@@ -343,6 +343,40 @@
   <h2 id="keepsake-name"></h2>
   <p id="keepsake-note"></p>
 </dialog>
+<!-- Every module the title screen needs apart from the city art, so that they
+     arrive together instead of one import level at a time. They stay below the
+     splash, which must paint first. tools/installation.test.mjs checks the list. -->
+<link rel="modulepreload" href="js/i18n.js">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/gfx/vehicles.js">
+<link rel="modulepreload" href="js/gfx/walker.js">
+<link rel="modulepreload" href="js/gfx/props.js">
+<link rel="modulepreload" href="js/locales/en-GB.js">
+<link rel="modulepreload" href="js/locales/es-MX.js">
+<link rel="modulepreload" href="js/locales/fr-FR.js">
+<link rel="modulepreload" href="js/locales/it-IT.js">
+<link rel="modulepreload" href="js/locales/pt-BR.js">
+<link rel="modulepreload" href="js/language-ui.js">
+<link rel="modulepreload" href="js/gfx/visitors.js">
+<link rel="modulepreload" href="js/stars.js">
+<link rel="modulepreload" href="js/star-ui.js">
+<link rel="modulepreload" href="js/team-ui.js">
+<link rel="modulepreload" href="js/cities.js">
+<link rel="modulepreload" href="js/world.js">
+<link rel="modulepreload" href="js/gfx/stage.js">
+<link rel="modulepreload" href="js/gfx/cities/index.js">
+<link rel="modulepreload" href="js/gfx/ground.js">
+<link rel="modulepreload" href="js/fx2d.js">
+<link rel="modulepreload" href="js/progress.js">
+<link rel="modulepreload" href="js/music.js">
+<link rel="modulepreload" href="js/audio.js">
+<link rel="modulepreload" href="js/gfx/kit.js">
+<link rel="modulepreload" href="vendor/BufferGeometryUtils.js">
+<link rel="modulepreload" href="js/gfx/fallback.js">
+<link rel="modulepreload" href="vendor/RoundedBoxGeometry.js">
+<link rel="modulepreload" href="js/rome.js">
+<link rel="modulepreload" href="js/team.js">
+<link rel="modulepreload" href="vendor/three.module.min.js">
 <script type="module">
   const splash = document.getElementById('splash');
   const query = new URLSearchParams(location.search);
@@ -374,15 +408,11 @@
       location.reload();
     });
   }
-</script>
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(error => {
-        console.warn("Walker offline play unavailable", error);
-      });
-    });
-  }
+  // Only now: the offline copy is every file of the game, and fetching it
+  // earlier competes with the files the player is waiting for.
+  navigator.serviceWorker?.register('./sw.js').catch(error => {
+    console.warn('Walker offline play unavailable', error);
+  });
 </script>
 </body>
 </html>

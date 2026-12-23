@@ -259,7 +259,7 @@ export function expressWarning(st, t, s0, s1, lead = 1.3) {
 // ---------- layout ----------
 
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-const SPOT_AT = { 3: [-0.62, 0, 0.62], 4: [-0.78, -0.26, 0.26, 0.78], 5: [-0.84, -0.42, 0, 0.42, 0.84] };
+const SPOT_AT = { 3: [-0.62, 0, 0.62], 4: [-0.78, -0.26, 0.26, 0.78] };
 
 // The view tells the game how many columns either side of the centre are
 // playable in each row. Without one (tools, tests) the field is 13 columns wide.
@@ -416,7 +416,7 @@ export class Game {
     this.streams = L.streams;
     this.features = L.features;
     this.spots = L.spots;
-    this.lives = opts.lives ?? 3;
+    this.lives = 3;
     this.maxLives = 3;
     this.score = opts.score ?? 0;
     this.timeLeft = city.time;
@@ -463,16 +463,14 @@ export class Game {
   }
 
   // Pick-ups still on the road when the field is rebuilt stay where they are.
-  // Any that now fall outside the field are placed again elsewhere.
+  // Any that now fall outside the cells a pick-up may use are placed again elsewhere.
   carryItems(items) {
-    const kept = items.filter((it) => {
-      const cell = this.inView(it.col, it.row) && this.cells[it.row][it.col];
-      return cell && cell.k === 'road' && !cell.zebra && !cell.deck && !cell.ramp;
-    });
+    const all = this.itemPlaces();
+    const kept = items.filter((it) => all.some(([c, r]) => c === it.col && r === it.row));
     const lost = items.filter((it) => !kept.includes(it)).map((it) => it.kind);
     this.items = kept;
     if (!lost.length) return;
-    const places = this.itemPlaces().filter(([c, r]) => !kept.some((it) => it.col === c && it.row === r));
+    const places = all.filter(([c, r]) => !kept.some((it) => it.col === c && it.row === r));
     for (const kind of lost) this.placeItem(places, kind);
   }
 
@@ -545,7 +543,7 @@ export class Game {
     if (!places.length) return;
     const i = (this.rand() * places.length) | 0;
     const [col, row] = places.splice(i, 1)[0];
-    this.items.push({ kind, col, row, born: this.t });
+    this.items.push({ kind, col, row });
   }
 
   spawnItems() {
@@ -613,6 +611,8 @@ export class Game {
   land() {
     const p = this.player;
     p.state = 'idle';
+    p.fc = p.col; // the hop is over: the cell it began on no longer counts
+    p.fr = p.row;
     const cell = this.cells[p.row][p.col];
     if (cell.spot) {
       cell.spot.taken = !this.team;
@@ -658,7 +658,6 @@ export class Game {
     p.knock = stream && stream.path.kind !== 'col' ? stream.dir : 0;
     p.deadX = pos.x;
     p.deadY = pos.y;
-    p.deadDeck = this.onDeck(p.col, p.row);
     p.hop = 0;
     this.buffer = null;
     this.lives -= 1;
@@ -725,8 +724,7 @@ export class Game {
         if (this.team?.turn === 2) {
           this.team.pass(this);
         } else if (this.team || this.spots.every((s) => s.taken)) {
-          this.clearBonus = 500 + (this.lives + (this.team?.waiting.lives ?? 0)) * 200;
-          this.score += this.clearBonus;
+          this.score += 500 + (this.lives + (this.team?.waiting.lives ?? 0)) * 200;
           this.done = 'clear';
           this.emit('clear');
         } else {

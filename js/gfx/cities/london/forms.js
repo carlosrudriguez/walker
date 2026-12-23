@@ -103,7 +103,6 @@ const cool = (c) => {
 export function coat(b, skin, geometry, colour, o = {}) {
   clad(b, skin, geometry, cool(colour), { ...o, to: cool(o.to || colour) });
 }
-export const wall = (b, skin, colour, x, y, z, w, h, d, to) => coat(b, skin, G.box(w, h, d, { base: true }), colour, { at: [x, y, z], to });
 
 // A block with softened edges, centred on x and z and standing on y = 0: far
 // lighter than a rounded box, for car bodies and signs. `lean` pulls the top in.

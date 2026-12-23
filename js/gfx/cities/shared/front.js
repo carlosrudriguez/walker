@@ -19,25 +19,40 @@ export function grade(object, warmth = [0.97, 0.89, 0.81]) {
     const colour = part.geometry?.attributes.color;
     if (!colour || part.material.map) return;
     const c = colour.array;
-    for (let i = 0; i < c.length; i++) c[i] = warmth[i % 3] * Math.pow(c[i], 1.32);
+    // flat colours repeat from corner to corner: work each out once
+    for (let k = 0; k < 3; k++) {
+      let was = -1,
+        now = 0;
+      for (let i = k; i < c.length; i += 3) {
+        if (c[i] !== was) now = warmth[k] * Math.pow((was = c[i]), 1.32);
+        c[i] = now;
+      }
+    }
   });
 }
 
 // Corners of the space the camera keeps to, in the skyline's own frame: from
 // the widest screens (nearest) to the tallest phones (farthest).
 const EYES = [];
-for (const x of [5, 8]) for (const [y, z] of [[6, 31], [13, 31], [38, 195], [66, 195]]) EYES.push(new THREE.Vector3(x, y, z));
+for (const x of [5, 8]) for (const [y, z] of [[6, 31], [13, 31], [38, 195], [66, 195]]) EYES.push([x, y, z]);
 
-const a = new THREE.Vector3(),
-  e = new THREE.Vector3(),
-  f = new THREE.Vector3();
-
+// Does the triangle starting at p[i] turn its back on every eye? Plain numbers,
+// as a city asks this of some hundred thousand triangles.
 function facesAway(p, i) {
-  a.fromBufferAttribute(p, i);
-  e.fromBufferAttribute(p, i + 1).sub(a);
-  f.fromBufferAttribute(p, i + 2).sub(a);
-  e.cross(f);
-  return EYES.every((eye) => f.copy(eye).sub(a).dot(e) <= 0);
+  const x = p[i],
+    y = p[i + 1],
+    z = p[i + 2],
+    ex = p[i + 3] - x,
+    ey = p[i + 4] - y,
+    ez = p[i + 5] - z,
+    fx = p[i + 6] - x,
+    fy = p[i + 7] - y,
+    fz = p[i + 8] - z,
+    nx = ey * fz - ez * fy,
+    ny = ez * fx - ex * fz,
+    nz = ex * fy - ey * fx;
+  for (const [u, v, w] of EYES) if (!((u - x) * nx + (v - y) * ny + (w - z) * nz <= 0)) return false;
+  return true;
 }
 
 // `mesh` must be unindexed, stand unmoved in the skyline and have a one-sided material.
@@ -46,12 +61,12 @@ export function hideBacks(mesh) {
     p = g.attributes.position,
     seen = [],
     hidden = [];
-  for (let i = 0; i < p.count; i += 3) (facesAway(p, i) ? hidden : seen).push(i);
-  const order = [...seen, ...hidden];
-  for (const attribute of Object.values(g.attributes)) {
-    const size = attribute.itemSize * 3,
-      from = attribute.array.slice();
-    order.forEach((i, k) => attribute.array.set(from.subarray(i * attribute.itemSize, i * attribute.itemSize + size), k * size));
+  for (let i = 0; i < p.count; i += 3) (facesAway(p.array, i * 3) ? hidden : seen).push(i);
+  const order = seen.concat(hidden);
+  for (const { array, itemSize } of Object.values(g.attributes)) {
+    const from = array.slice();
+    let to = 0;
+    for (const i of order) for (let j = i * itemSize, end = j + 3 * itemSize; j < end; j++) array[to++] = from[j];
   }
   g.setDrawRange(0, seen.length * 3);
   mesh.onBeforeShadow = (renderer, object, camera, shadowCamera, geometry, depth) => {

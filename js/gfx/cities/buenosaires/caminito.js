@@ -10,7 +10,7 @@ import { mix, pane } from '../shared/shapes.js';
 import { box } from '../shared/streets.js';
 import { bud, rod } from './rods.js';
 
-export const PAINT = { yellow: '#f8c020', blue: '#1f74c8', red: '#dc3830', green: '#24a05c', orange: '#f07c24', cream: '#fff2d4', rose: '#ec5c94', sky: '#4cb4e0', violet: '#8458b8' };
+export const PAINT = { yellow: '#f8c020', blue: '#1f74c8', red: '#dc3830', green: '#24a05c', orange: '#f07c24', cream: '#fff2d4', rose: '#ec5c94', sky: '#4cb4e0' };
 const P = PAINT,
   WOOD = '#5c4438';
 

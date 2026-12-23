@@ -116,21 +116,25 @@ function synthesise(voice, note, track) {
 // buffers and resume at the same beat after a pause or a change of player.
 export class Music {
   buffers = [];
+  loops = []; // rendered but not yet handed to Web Audio
   offset = 0;
 
   select(cityIndex) {
     this.stop();
     this.track = cityIndex % scores.length;
     this.offset = 0;
+    // Render before the boarding pass, not on the frame in which play starts.
+    if (!this.buffers[this.track]) this.loops[this.track] ??= renderLoop(this.track);
   }
 
   play(ctx) {
     if (!ctx || this.source) return;
     if (!this.buffers[this.track]) {
-      const data = renderLoop(this.track);
+      const data = this.loops[this.track];
       const buffer = ctx.createBuffer(1, data.length, sampleRate);
       buffer.copyToChannel(data, 0);
       this.buffers[this.track] = buffer;
+      this.loops[this.track] = null;
     }
     this.source = ctx.createBufferSource();
     this.source.buffer = this.buffers[this.track];

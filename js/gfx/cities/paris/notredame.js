@@ -103,7 +103,7 @@ function portal(b, x, w, h, middle) {
   }
 }
 
-export function westFront(b, rand) {
+export function westFront(b) {
   // the storey of the portals, pierced by three deep arches
   const hole = (x, w, h) => pointed(w, h).map(([p, q]) => [p + x, q]),
     doors = [[-0.7, 0.42, 0.66], [0, 0.48, 0.74], [0.7, 0.42, 0.66]];
@@ -150,7 +150,7 @@ export function westFront(b, rand) {
     for (const u of [-0.36, 0.36]) clad(p, 'parisStone', G.box(0.1, H3, 0.1, { base: true }), ST, { at: [u, 0, 0.02], to: HI });
   });
   arcadeGallery(b);
-  for (const s of [-1, 1]) tower(b, s, rand);
+  for (const s of [-1, 1]) tower(b, s);
 }
 
 // A pierced parapet w wide, `n` posts.
@@ -181,7 +181,7 @@ function arcadeGallery(b) {
   }
 }
 
-function tower(b, s, rand) {
+function tower(b, s) {
   const w = 0.8,
     x = s * (W / 2 - w / 2),
     z = -D / 2 - 0.065;

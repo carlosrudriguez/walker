@@ -35,7 +35,7 @@ export function elm(b, x, z, s, rand, { crown = SPRING, full = true } = {}) {
 
 // A round lime tree about `s` units tall: a clear trunk and a faceted crown.
 const facets = [3, 8, 14].map((seed) => {
-  const g = G.ico(1, 1).toNonIndexed(),
+  const g = G.ico(1, 1),
     p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),

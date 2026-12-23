@@ -26,7 +26,8 @@ export class Sfx {
       this.master.gain.value = this.on ? 0.5 : 0;
       this.master.connect(this.ctx.destination);
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    // iOS also reports `interrupted`, after a call or a change of app
+    if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.ctx.resume().catch(() => {});
   }
 
   tone(freq, dur, { type = 'square', vol = 0.2, slide = 0, delay = 0 } = {}) {

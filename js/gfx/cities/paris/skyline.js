@@ -65,7 +65,7 @@ function blocks(b, rand) {
 function cathedral(b, rand) {
   island(b, rand);
   b.sub(CATHEDRAL, (p) => {
-    westFront(p, rand);
+    westFront(p);
     nave(p);
     parvis(p);
     p.sub({ at: [-0.35, 0.02, 0.95], rot: [0, 0.78, 0] }, charlemagne);

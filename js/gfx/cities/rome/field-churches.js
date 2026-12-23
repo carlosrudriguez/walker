@@ -46,7 +46,7 @@ function cupola(K, x, y, z, r, rng) {
 }
 
 // A Romanesque brick bell tower: storeys of paired openings under a tiled cap.
-export function bellTower(K, x, z, w, h, rng) {
+export function bellTower(K, x, z, w, h) {
   const S = K.solid;
   const k0 = rgb('#a56a4a');
   const k1 = rgb('#dca47c');
@@ -83,7 +83,7 @@ export function bellTower(K, x, z, w, h, rng) {
 }
 
 // A medieval tower house with battlements.
-export function towerHouse(K, x, z, w, h, rng) {
+export function towerHouse(K, x, z, w, h) {
   const S = K.solid;
   const k0 = rgb('#9c6c4c');
   const k1 = rgb('#d2a07a');

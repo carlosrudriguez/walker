@@ -7,7 +7,7 @@
 ```js
 {
   id: 'london', name: 'London', country: 'United Kingdom', seed: 303,
-  tip: 'They drive on the left. Look right first!',   // shown on the arrival card
+  tip: 'They drive on the left. At Abbey Road, the cars stop for you.', // shown on the arrival card
   treatName: 'Pint of beer', stamp: '#012169',              // album label and accent colour
   treatNote: 'Beer in British pubs comes by the pint: 568 ml.', // two lines in the album close-up
   leftHand: true,                                      // optional, London only
@@ -33,7 +33,7 @@
 { type: 'bridge', id: 'neuf', rows: [3, 4], at: 0, width: 2 }          // a way over water
 { type: 'island', id: 'angel', row: 5, at: 0, width: 3, narrowWidth: 1 } // a gap in a barrier
 { type: 'zebra',  id: 'abbey-road', rows: [6, 8], at: -0.9, width: 2 }  // traffic gives way
-{ type: 'deck',   id: 'paz', rows: [1, 9], at: 0.8, width: 2, bikes: { speed: 4.6, gap: [4.5, 8] } }
+{ type: 'deck',   id: 'paz', rows: [1, 9], at: -0.8, width: 2, bikes: { speed: 6, gap: [3.2, 5.5] } }
 ```
 
 Rome is the exception: its rows are blank and `build: buildRome` (from `js/rome.js`) generates the labyrinth.

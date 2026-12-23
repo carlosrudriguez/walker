@@ -31,7 +31,7 @@ const WIN = { trim: BLUSH, frame: CREAM };
 const wall = (b, x0, x1, y0, y1, z, d) => clad(b, 'plaster', G.box(x1 - x0, y1 - y0, d), ROSE, { at: [(x0 + x1) / 2, (y0 + y1) / 2, z - d / 2], to: PINK });
 
 // An open gallery of `n` arches: a dark back wall with doors, piers and columns.
-function loggia(b, x0, x1, y, h, z, n, rand) {
+function loggia(b, x0, x1, y, h, z, n) {
   const w = x1 - x0,
     dx = w / n;
   b.add(pane(w, h), DEEP, { at: [(x0 + x1) / 2, y + h / 2, z + 0.003], to: '#8c4e50' });
@@ -204,7 +204,7 @@ function gatehouse(b, rand) {
   for (let i = 0; i < 6; i++) b.add(G.extrude([[0, 0], [0.13, 0], [0, -0.11]], 0.03), PINK, { at: [x + (i / 5 - 0.5) * 0.76, 1.365, z + 0.03], rot: [0, -Math.PI / 2, 0], to: BLUSH });
   balusters(b, x - 0.42, x + 0.42, 1.39, z + 0.205, 0.1, CREAM, { step: 0.05, posts: 4 });
   // the loggia of five arches with paired windows beside it, statues between
-  loggia(b, x - 0.38, x + 0.38, 1.4, 0.45, z, 5, rand);
+  loggia(b, x - 0.38, x + 0.38, 1.4, 0.45, z, 5);
   for (const e of [-1, 1]) {
     for (const u of [0.61, 0.71]) win(b, x + e * u, 1.46, 0.062, 0.32, rand, { z, arch: true, ...WIN, edge: 0.02, rows: 2, cols: 1 });
     b.add(archPane(0.1, 0.34), SHADE, { at: [x + e * 0.475, 1.42, z + 0.004], to: '#d08478' });
@@ -233,7 +233,7 @@ function gatehouse(b, rand) {
 export function rosada(b, rand) {
   // granite pavement in front, then the fronts from left to right
   box(b, '#d8c4ba', 0, 0.012, 0.16, 6.16, 0.024, 0.34, '#f4e4da');
-  const gallery = (n) => (x0, x1, z) => loggia(b, x0 + 0.02, x1 - 0.02, FIRST + 0.04, 0.52, z, n, rand);
+  const gallery = (n) => (x0, x1, z) => loggia(b, x0 + 0.02, x1 - 0.02, FIRST + 0.04, 0.52, z, n);
   const pairs = (n) => (x0, x1, z) => {
     for (let i = 0; i < n; i++) for (const e of [-1, 1]) win(b, x0 + ((i + 0.5) / n) * (x1 - x0) + e * 0.055, FIRST + 0.14, 0.08, 0.38, rand, { z, arch: true, ...WIN, edge: 0.024, cols: 1 });
     balusters(b, x0 + 0.02, x1 - 0.02, FIRST + 0.02, z + 0.045, 0.08, BLUSH, { step: 0.052 });

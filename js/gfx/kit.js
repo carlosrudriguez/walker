@@ -116,16 +116,29 @@ const _e = new THREE.Euler();
 const _p = new THREE.Vector3();
 const _s = new THREE.Vector3();
 
+// An unindexed copy with positions and normals only. clone() would first build a
+// whole default shape of the same kind and throw it away.
+function bare(geo) {
+  const g = new THREE.BufferGeometry();
+  const { position, normal } = geo.attributes;
+  if (geo.index) {
+    g.setIndex(geo.index);
+    g.setAttribute('position', position);
+    if (normal) g.setAttribute('normal', normal);
+    return g.toNonIndexed();
+  }
+  g.setAttribute('position', position.clone());
+  if (normal) g.setAttribute('normal', normal.clone());
+  return g;
+}
+
 export class Bake {
   constructor() {
     this.parts = {};
   }
 
   add(geo, color, o = {}) {
-    let g = geo.index ? geo.toNonIndexed() : geo.clone();
-    for (const name of Object.keys(g.attributes)) {
-      if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
-    }
+    const g = bare(geo);
     if (!g.attributes.normal) g.computeVertexNormals();
     const at = o.at || [0, 0, 0];
     const rot = o.rot || [0, 0, 0];

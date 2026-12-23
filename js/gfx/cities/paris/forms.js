@@ -70,10 +70,10 @@ const ONE = [1, 1, 1];
 
 // A frame of its own inside a baker. Returns add(geo, colour, o), which works
 // like Bake.add but places the part relative to (x, y, z), turned by ry and
-// scaled by s. add.M is the frame's matrix, add.pt() converts a point.
+// scaled by s.
 export function placer(b, x, y, z, ry = 0, s = 1) {
   const M = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(_up, ry), new THREE.Vector3(s, s, s));
-  const add = (geo, color, o = {}) => {
+  return (geo, color, o = {}) => {
     const at = o.at || ZERO;
     const rot = o.rot || ZERO;
     const sc = o.scale === undefined ? ONE : typeof o.scale === 'number' ? [o.scale, o.scale, o.scale] : o.scale;
@@ -81,12 +81,6 @@ export function placer(b, x, y, z, ry = 0, s = 1) {
     geo.applyMatrix4(M);
     b.add(geo, color, { mat: o.mat, to: o.to });
   };
-  add.M = M;
-  add.pt = (px, py, pz) => {
-    _p4.set(px, py, pz).applyMatrix4(M);
-    return [_p4.x, _p4.y, _p4.z];
-  };
-  return add;
 }
 
 // Outline of a pointed (Gothic) arch w wide and h tall, standing on y = 0.

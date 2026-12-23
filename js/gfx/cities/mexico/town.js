@@ -126,7 +126,7 @@ export function casona(b, o, rand) {
     b.add(new THREE.CircleGeometry(0.055, 12), '#4a5670', { at: [0, h + 0.145, 0.032], to: '#8c9cbc' });
     for (const e of [-1, 1]) balustrade(b, e > 0 ? 0.42 : -w / 2, e > 0 ? w / 2 : -0.42, h + 0.04, 0.02, TRIM[1], { posts: 2 });
   } else for (let i = 0; i <= bays; i++) urn(b, (i / bays - 0.5) * (w - 0.05), h + 0.03, 0.01, 0.12, TRIM);
-  if (o.turret) turret(b, o.turret * (w / 2 - 0.2), h, rand);
+  if (o.turret) turret(b, o.turret * (w / 2 - 0.2), h);
 }
 
 // A corner lantern with a dome of glazed tiles.
@@ -181,8 +181,9 @@ export function behind(b, { w, d = 1.3, h, kind = 0, far = false }, rand) {
   box(b, TRIM[1], 0, h + 0.03, 0, w + 0.05, 0.06, 0.05);
   for (const s of [-1, 1]) box(b, TRIM[0], (s * w) / 2, h + 0.03, -d / 2, 0.05, 0.06, d);
   const roof = ROOFS[Math.floor(rand() * ROOFS.length)];
-  if (far) box(b, roof[0], 0, h + 0.005, -d / 2, w - 0.06, 0.02, d - 0.06, roof[1]);
-  if (!far || rand() < 0.5) azotea(b, h + 0.015, w, d, rand, !far && rand() < 0.4, roof);
+  const busy = !far || rand() < 0.5;
+  if (!busy) box(b, roof[0], 0, h + 0.005, -d / 2, w - 0.06, 0.02, d - 0.06, roof[1]);
+  if (busy) azotea(b, h + 0.015, w, d, rand, !far && rand() < 0.4, roof);
   // some keep a garden along the parapet
   if (!far && rand() < 0.3) for (let i = 0; i < 5; i++) b.add(G.ico(0.045 + rand() * 0.02, 0), '#4c8040', { at: [(i / 4 - 0.5) * w * 0.6, h + 0.09, -0.07], to: i % 2 ? '#a8c860' : '#f08cb0' });
 }

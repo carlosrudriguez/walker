@@ -105,7 +105,7 @@ function tiledRoof(b, x, y, z, w, d, h = 0.26) {
 }
 
 // Arcaded town block: framed windows, cornices, and a tiled roof or an attic.
-export function classic(b, { x, z, w, h, d = 1.1, c, to, floors = 3, bays = 4, roof = 'attic', shutter }, rand) {
+export function classic(b, { x, z, w, h, d = 1.1, c, to, floors = 3, bays = 4, roof = 'attic' }, rand) {
   const base = 0.5,
     dy = (h - base - 0.08) / floors,
     dx = (w - 0.08) / bays,
@@ -122,7 +122,6 @@ export function classic(b, { x, z, w, h, d = 1.1, c, to, floors = 3, bays = 4, r
       face(b, pane(dx * 0.42, dy * 0.6), pick(GLASS, rand), u, y, z + 0.014, '#7fa9b5');
       face(b, pane(0.012, dy * 0.6), TRIM, u, y, z + 0.018);
       block(b, TRIM, u, y - dy * 0.42, z + 0.02, dx * 0.66, 0.022, 0.06);
-      if (shutter) for (const s of [-1, 1]) face(b, pane(dx * 0.14, dy * 0.62), shutter, u + s * dx * 0.36, y, z + 0.012);
     }
   }
   for (const [y, t, out] of [[base - 0.05, 0.045, 0.09], [h - 0.07, 0.035, 0.08], [h - 0.03, 0.05, 0.14]]) block(b, light, x, y, z - 0.02, w + 0.03, t, out + 0.04);

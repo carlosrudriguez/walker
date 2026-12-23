@@ -17,7 +17,7 @@ const BARK = '#5a3c28',
 
 // Uneven, faceted clumps of foliage.
 const clumps = [2, 5, 9, 13].map((seed) => {
-  const g = G.ico(1, 1).toNonIndexed(),
+  const g = G.ico(1, 1),
     p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)],

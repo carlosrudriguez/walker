@@ -132,3 +132,19 @@ for (let width = 4; width <= 18; width++) {
   assert.ok(g.team.stops.length > 0);
   for (const stop of g.team.stops) assert.ok(seen.has(g.cellAt(stop.col, stop.row)));
 }
+
+// A resize moves Lima's bridge and London's zebra sideways. The active walker
+// must not be left standing in the traffic that now runs where they were.
+for (const [id, type] of [['lima', 'deck'], ['london', 'zebra']]) {
+  const city = CITIES.find(c => c.id === id);
+  const view = width => ({ half: Array(city.rows.length + 2).fill(width) });
+  for (const [from, to] of [[4, 16], [16, 4], [16, 11]]) {
+    const old = new Game(city, { team: options(0), view: view(from) });
+    const { c0, r0 } = old.features.find(f => f.type === type);
+    Object.assign(old.player, { col: c0, fc: c0, row: r0, fr: r0 });
+    const g = new Game(city, { team: options(0), view: view(to), carry: old.snapshot() });
+    g.team.refit(g, old);
+    const cell = g.cellAt(g.player.col, g.player.row);
+    assert.ok(cell[type] || g.player.row === g.last, id + ' ' + from + ' to ' + to);
+  }
+}

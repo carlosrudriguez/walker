@@ -169,7 +169,7 @@ function terrace(b) {
   marble(b, 0, FLOOR, -1.25, 3.3, TOP - FLOOR - 0.02, 1.0);
 }
 
-export function bellasArtes(b, rand) {
+export function bellasArtes(b) {
   terrace(b);
   for (const s of [-1, 1]) {
     pavilion(b, s);
@@ -177,5 +177,5 @@ export function bellasArtes(b, rand) {
   }
   centre(b);
   porch(b);
-  bellasDome(b, TOP, M, rand);
+  bellasDome(b, TOP, M);
 }

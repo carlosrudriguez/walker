@@ -128,6 +128,14 @@ export class Stage {
     this.span = { x0: -20, x1: 33, z0: FAR_Z, z1: 16 };
     this.viewOverride = null;
     this.quality = 1; // lowered automatically on slow devices
+    this.drawn = false; // whether the current game has had its first frame
+    // A phone may drop the WebGL context and give it back. three.js uploads the
+    // models and pictures again (its own listener runs first), but the reflections
+    // were drawn on the graphics card and must be drawn again.
+    canvas.addEventListener('webglcontextrestored', () => {
+      this.pmrem = new THREE.PMREMGenerator(this.renderer);
+      if (this.game) this.reflect();
+    });
   }
 
   // ---------- building a city ----------
@@ -148,6 +156,7 @@ export class Stage {
       && (gfx.localisedSigns || game.rows.some(row => row.lane?.surface === 'bus'));
     if (this.game === game && !signsChanged) return;
     this.game = game;
+    this.drawn = false;
     // The old scene is freed only after the new one has drawn its first frame,
     // keeping whatever the two share (cached models, materials, textures and
     // their shader programs) on the graphics card.
@@ -159,7 +168,9 @@ export class Stage {
     // The sky, the light and the landmark band belong to the city, not to the
     // shape of the field, so they are built once and kept while the city stays.
     const newCity = this.bandCity !== game.city.id;
-    if (newCity || signsChanged) this.buildBand(game, gfx);
+    // A bus lane has words in the road only: its city keeps the skyline.
+    if (newCity || (signsChanged && gfx.localisedSigns)) this.buildBand(game, gfx);
+    this.bandLanguage = language.locale;
     const env = this.env;
     this.sun.target.position.set(CX, 0, (view0.R * view0.d) / 2);
     this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunDir, 60);
@@ -319,7 +330,6 @@ export class Stage {
   buildBand(game, gfx) {
     this.retire(this.band);
     this.bandCity = game.city.id;
-    this.bandLanguage = language.locale;
     const env = (this.env = mergeEnv(DEFAULT_ENV, gfx.env || {}));
     this.scene.background = new THREE.Color(env.skyTop);
     const skyTex = canvasTex(SKY_PX_W, SKY_PX_H, (c, w, h) => {
@@ -360,6 +370,23 @@ export class Stage {
     this.sunDir = new THREE.Vector3(...env.sun.dir).normalize();
     this.renderer.toneMappingExposure = env.exposure;
 
+    this.reflect();
+
+    this.cityPart = null;
+    if (gfx.build) {
+      try {
+        this.cityPart = gfx.build({ game, env, city: game.city, theme: game.city.theme });
+        if (this.cityPart && this.cityPart.object) this.band.add(this.cityPart.object);
+      } catch (err) {
+        console.error(`Building ${game.city.id} failed`, err);
+        this.cityPart = null;
+      }
+    }
+  }
+
+  // What shiny surfaces reflect: the city's sky above, its ground below.
+  reflect() {
+    const env = this.env;
     const envTex = canvasTex(64, 32, (c, w, h) => {
       const g = c.createLinearGradient(0, 0, 0, h);
       g.addColorStop(0, env.skyTop);
@@ -375,17 +402,6 @@ export class Stage {
     envTex.dispose();
     this.scene.environment = this.envRT.texture;
     this.scene.environmentIntensity = 0.55;
-
-    this.cityPart = null;
-    if (gfx.build) {
-      try {
-        this.cityPart = gfx.build({ game, env, city: game.city, theme: game.city.theme });
-        if (this.cityPart && this.cityPart.object) this.band.add(this.cityPart.object);
-      } catch (err) {
-        console.error(`Building ${game.city.id} failed`, err);
-        this.cityPart = null;
-      }
-    }
   }
 
   makeRain(amount) {
@@ -408,6 +424,10 @@ export class Stage {
     if (insets) this.insets = insets;
     this.applyPixelRatio();
     this.fit();
+    // A new size clears the canvas after this frame was drawn: draw it again,
+    // or the picture goes black while the window is being resized. Not before the
+    // first frame of a city: its moving parts are not in place until update().
+    if (this.drawn) this.renderer.render(this.scene, this.camera);
   }
 
   place(dist, tz) {
@@ -685,6 +705,7 @@ export class Stage {
     for (const w of this.warnings) {
       const k = expressWarning(w.st, game.t, w.s0, w.s1);
       w.prop.update(t, k);
+      w.glow.visible = k > 0;
       w.glow.material.opacity = k > 0 ? (0.1 + 0.14 * (0.5 + 0.5 * Math.sin(t * 22))) * k : 0;
     }
 
@@ -750,9 +771,13 @@ export class Stage {
   }
 
   render() {
+    this.watchFrameRate(); // first, as a change of resolution clears the canvas
+    // After a build, start every shader before the first draw, so that the
+    // graphics card prepares them side by side and none is left for mid-play.
+    if (this.retired) this.renderer.compile(this.scene, this.camera);
     this.renderer.render(this.scene, this.camera);
+    this.drawn = true;
     this.releaseRetired();
-    this.watchFrameRate();
   }
 
   // If the device cannot keep up, render fewer pixels rather than drop frames.
@@ -789,22 +814,21 @@ function texturesOf(m, out) {
   return out;
 }
 
-// Every geometry, material and texture drawn under root.
+// Every geometry and texture drawn under root.
 function inUse(root) {
   const live = new Set();
   root.traverse((o) => {
     if (o.geometry) live.add(o.geometry);
     if (o.userData.geometries) for (const g of o.userData.geometries) live.add(g);
-    for (const m of materialsOf(o)) {
-      live.add(m);
-      for (const t of texturesOf(m, [])) live.add(t);
-    }
+    for (const m of materialsOf(o)) for (const t of texturesOf(m, [])) live.add(t);
   });
   if (root.environment) live.add(root.environment);
   return live;
 }
 
 // Free the graphics memory held by root, except anything in `live` and the shared kit materials.
+// Materials are not disposed of: they hold no memory there but their shader programs, which
+// the next city, retry or coin would only have to compile again. There are about a hundred.
 function release(root, live) {
   root.traverse((o) => {
     if (o.isInstancedMesh) o.dispose();
@@ -813,7 +837,6 @@ function release(root, live) {
     for (const m of materialsOf(o)) {
       if (SHARED_MATS.has(m)) continue;
       for (const t of texturesOf(m, [])) if (!live.has(t)) t.dispose();
-      if (!live.has(m)) m.dispose();
     }
   });
 }

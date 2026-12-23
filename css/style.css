@@ -433,11 +433,11 @@ h2 {
 .btn + .btn { margin-top: 0.6em; }
 
 :focus { outline: none; }
-.btn:focus-visible, .dest:focus-visible, .icon-btn:focus-visible {
+.btn:focus-visible, .dest:focus-visible, .icon-btn:focus-visible, .route-head button:focus-visible, .audio-option input:focus-visible {
   outline: 3px solid var(--amber);
   outline-offset: 3px;
 }
-.paper .btn:focus-visible, .paper .dest:focus-visible {
+.paper .btn:focus-visible, .paper .dest:focus-visible, .route-head button:focus-visible, .audio-option input:focus-visible {
   outline-color: var(--ink);
 }
 

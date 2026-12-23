@@ -101,7 +101,7 @@ To try a city directly, add `?city=7` (any number from 1 to 15) to the address.
 Browsers do not load JavaScript modules from `file://`, so serve the folder:
 
 ```bash
-python3 -m http.server 3000 --bind 127.0.0.1
+python3 -m http.server 3000 --bind 127.0.0.1 --protocol HTTP/1.1
 ```
 
 Then open http://127.0.0.1:3000.

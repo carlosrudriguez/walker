@@ -63,3 +63,19 @@ test('offline city links share the menu HTML and unrelated requests pass through
   assert.equal(request('../another-project/'), undefined);
   assert.equal(request('dev/view.html'), undefined);
 });
+
+test('the page preloads exactly the modules it needs before the city art', () => {
+  const preloaded = [...read('index.html').toString().matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map(m => m[1]);
+  // stage.js loads the three model modules by name, so that one may fail alone
+  const pending = ['js/i18n.js', 'js/main.js', 'js/gfx/vehicles.js', 'js/gfx/walker.js', 'js/gfx/props.js'];
+  const needed = new Set();
+  while (pending.length) {
+    const file = pending.pop();
+    if (needed.has(file)) continue;
+    needed.add(file);
+    for (const [, from] of read(file).toString().matchAll(/(?:^|[};])\s*(?:import|export)\b[^'"`;]*?from\s*['"]([^'"]+)['"]/gm)) {
+      pending.push(from === 'three' ? 'vendor/three.module.min.js' : new URL(from, 'https://x/' + file).pathname.slice(1));
+    }
+  }
+  assert.deepEqual(preloaded.sort(), [...needed].sort());
+});

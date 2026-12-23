@@ -20,7 +20,7 @@ export const STONE = '#a88c74',
 // lamps shine, `high` at the top, shaded by the direction each facet faces.
 const LIGHT = new THREE.Vector3(-0.42, 0.25, 0.87).normalize();
 export function uplit(b, geometry, low, high, { at = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], range, bend = 0.75, depth = 0.5 } = {}) {
-  const g = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+  const g = geometry.index ? geometry.toNonIndexed() : new THREE.BufferGeometry().copy(geometry);
   for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
   g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), new THREE.Vector3(...scale)));
   g.computeBoundingBox();

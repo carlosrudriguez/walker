@@ -7,8 +7,10 @@ The browser tools need Playwright on Node’s module path and a Chromium executa
 ## Run the game locally
 
 ```bash
-python3 -m http.server 3000 --bind 127.0.0.1
+python3 -m http.server 3000 --bind 127.0.0.1 --protocol HTTP/1.1
 ```
+
+Keep `--protocol HTTP/1.1` (Python 3.11 or later). Without it the server opens a connection for every file, about 830 on a first visit, and drops some: a check then fails with `ERR_CONNECTION_RESET` or a city shows without its art.
 
 Run this from the repository root, then open http://127.0.0.1:3000. Modules require HTTP or HTTPS. If you use a different port, pass the server URL to the browser checks that use this server. The play-through and screenshot tools start their own servers.
 
@@ -18,7 +20,7 @@ Run this from the repository root, then open http://127.0.0.1:3000. Modules requ
 node --test tools/*.test.mjs
 ```
 
-Covers collisions, translations, offline asset lists, music, route and save migration, City Stars, and pass-and-play.
+Covers collisions, translations, the offline and preload lists, music, route and save migration, City Stars, and pass-and-play.
 
 ## `tools/verify.mjs`: are the levels beatable?
 
@@ -32,10 +34,10 @@ The full Node run takes several minutes. `node tools/verify.mjs paris` checks on
 
 ```bash
 node tools/playthrough.mjs          # all fifteen cities
-node tools/playthrough.mjs 1,10     # just these
+node tools/playthrough.mjs 1,15     # just these
 ```
 
-A Chromium bot loads the game, plans routes from the live state and presses arrow keys to reach the city-complete screen. It checks input, simulation, rendering and screen flow together. With software rendering, allow several minutes per city. Run at least cities 1 and 10 before publishing changes to `main.js`, `world.js` or the stage.
+A Chromium bot loads the game, plans routes from the live state and presses arrow keys to reach the city-complete screen. It checks input, simulation, rendering and screen flow together. With software rendering, allow several minutes per city. Run at least cities 1 and 15 (Copenhagen and Lima, the easiest and the hardest) before publishing changes to `main.js`, `world.js` or the stage.
 
 ## `dev/shot.mjs`: screenshots
 
@@ -106,6 +108,10 @@ For touch behaviour use Playwright's `devices['iPhone 13']`. Launch Chromium wit
 The level verifier covers all fifteen cities on four screen shapes. Run `node tools/route.test.mjs` to check the route, collection pairings, legacy passport migration and Amsterdam bridge placement. The fifteen-city release was checked in Chromium at desktop and emulated phone sizes, including the route, Treats, Encounters and the full passport.
 
 The automated browser checks use Chromium. Reports from an iPhone informed the fixed layout and rotation changes. Confirmation of the latest fix on a physical iPhone remains open. See the [collaboration notes](COLLABORATION.md#open-items) for current manual checks.
+
+## Souvenirs and albums
+
+`node tools/souvenirs.mjs` checks the rules for souvenirs in all fifteen cities. Its name does not end in `.test.mjs`, so the suite above does not include it. With the local server running, `node tools/collection.mjs 3000` checks the albums and collected souvenirs in Chromium. Unlike the other browser checks, it takes a port number instead of a URL.
 
 ## Language checks
 

@@ -6,7 +6,8 @@
 import { THREE, canvasTex } from '../../kit.js';
 
 const SEG = 8,
-  EACH = (SEG + 1) * 2;
+  EACH = (SEG + 1) * 2,
+  at = new THREE.Vector3(); // reused, as update() runs every frame
 
 export class Flags {
   list = [];
@@ -51,9 +52,9 @@ export class Flags {
 
   update(t) {
     const p = this.position.array,
-      c = this.colour.array,
-      at = new THREE.Vector3();
-    this.list.forEach(({ anchor, w, h, phase, boat }, f) => {
+      c = this.colour.array;
+    for (let f = 0; f < this.list.length; f++) {
+      const { anchor, w, h, phase, boat } = this.list[f];
       at.copy(anchor);
       if (boat) at.applyEuler(boat.rotation).add(boat.position);
       for (let i = 0; i <= SEG; i++) {
@@ -64,10 +65,14 @@ export class Flags {
           y = at.y + wave * 0.085 * h - u * u * 0.1 * h,
           z = at.z + Math.cos(ph) * 0.07 * w * u,
           v = (f * EACH + i * 2) * 3;
-        p.set([x, y, z, x - 0.03 * h * u, y - h * (1 - 0.04 * wave), z], v);
+        p[v] = x;
+        p[v + 1] = y;
+        p[v + 2] = p[v + 5] = z;
+        p[v + 3] = x - 0.03 * h * u;
+        p[v + 4] = y - h * (1 - 0.04 * wave);
         c.fill(0.86 + 0.2 * Math.cos(ph) * Math.min(1, u * 3), v, v + 6);
       }
-    });
+    }
     this.position.needsUpdate = true;
     this.colour.needsUpdate = true;
   }

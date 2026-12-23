@@ -86,8 +86,8 @@ export function cityBlocks(K) {
           if (!blockBehind(r, c + dc) || rng() > 0.16) continue;
           const tx = xOf(c + dc) + 0.3 + rng() * 0.4;
           const tz = r * d + d * 0.5 + rng() * 0.15;
-          if (rng() < 0.7) bellTower(K, tx, tz, 0.15 + rng() * 0.03, 0.7 + rng() * 0.22, rng);
-          else towerHouse(K, tx, tz, 0.28, 0.56 + rng() * 0.12, rng);
+          if (rng() < 0.7) bellTower(K, tx, tz, 0.15 + rng() * 0.03, 0.7 + rng() * 0.22);
+          else towerHouse(K, tx, tz, 0.28, 0.56 + rng() * 0.12);
           specials++;
           break;
         }
@@ -142,7 +142,7 @@ export function cityBlocks(K) {
         chiesa(K, x, x + w, 0.02, d - INSET, { rng, low: false }, true);
       } else {
         house(K, x, x + w, 0.02, d - INSET, { rng, eaves, row: 1, kind: rng() < 0.2 ? 'terrace' : rng() < 0.3 ? 'split' : rng() < 0.4 ? 'gable' : 'hip' });
-        if (k === 7) bellTower(K, x + w * 0.5, d * 0.4, 0.17, 0.95 + rng() * 0.15, rng);
+        if (k === 7) bellTower(K, x + w * 0.5, d * 0.4, 0.17, 0.95 + rng() * 0.15);
       }
       x += w;
       n++;

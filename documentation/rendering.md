@@ -7,8 +7,8 @@ The stage is the bridge between the simulation and three.js. `main.js` gives it 
 The sky wall, the light and the city's landmark band (`build`) are made once per city (`buildBand`) and kept while the window changes shape. Everything else, the field, is torn down and rebuilt for each new game, which includes every change of window shape:
 
 1. **Environment** from the city's art module (`env`, merged over `DEFAULT_ENV`): sky colours, sun, hemisphere light, fog, exposure, plus `night`, `wet` and `rain`.
-2. **Sky wall**: a 96 by 24 unit plane at `z = -7.5` (`FAR_Z`) carrying a 4096 by 1024 canvas texture. It is filled with the sky gradient, then the city's `backdrop()` paints distant scenery on it.
-3. **Reflections**: a tiny sky-gradient environment map, so paint, glass and wet roads reflect the right colours.
+2. **Sky wall**: a 96 by 24 unit plane carrying a 4096 by 1024 canvas texture. It is filled with the sky gradient, then the city's `backdrop()` paints distant scenery on it. It stands at the `wallZ` of the city’s art module, which every city sets to -20; `FAR_Z` (-7.5) is only the default.
+3. **Reflections**: a tiny sky-gradient environment map, so paint, glass and wet roads reflect the right colours (`reflect()`). It is drawn on the graphics card, so it is drawn again when a browser drops the WebGL context and restores it.
 4. **Features**: for each named feature of the level the city's art module may return its own model (`feature(f, box, ctx)`); otherwise `ground.js` draws a plain one.
 5. **Ground** (`buildGround` in `ground.js`), cell by cell from `game.cells`: asphalt at `y = 0`; pavements and medians at `PAVE_H = 0.12`; water at `WATER_H`; kerb stones wherever a cell meets a lower one; lane paint; hedges, planters and Rome's blocks; plain bridges, islands, crossings, decks and fountains. On top of that, surface detail laid flat from a sprite atlas: manholes, drains, cracks, patches, tyre and oil marks, worn paint, paving patterns per style, quay walls, ripples on water. It is seeded from the city, so a city looks the same every time, and costs about 15 draw calls and 15,000 to 30,000 triangles.
 6. **City field art**: the module's `field(ctx)` result (flat detail and things on cells the walker cannot use).
@@ -18,7 +18,7 @@ The sky wall, the light and the city's landmark band (`build`) are made once per
 
 Rio sets `plain.paving` to false to keep generic pavement decals and random kerb cuts off its wave mosaic and beach.
 
-Changing [language](localisation.md) calls `setGame` with the same game. The stage refreshes the demo if the city declares `localisedSigns` or has a bus lane. The shared ground atlas keeps one copy and repaints it when the bus lane label changes.
+Changing [language](localisation.md) calls `setGame` with the same game. The stage rebuilds the demo's field if the city declares `localisedSigns` or has a bus lane, and its skyline only if it declares `localisedSigns`. The shared ground atlas keeps one copy and repaints it when the bus lane label changes.
 
 `frameBand()` leans and scales the landmark band (see [city-art.md](city-art.md#front-facing-3d-skylines)). It runs from `fit()`, so it follows every change of window shape. The ground between the far pavement and the sky wall belongs to the band and leans with it.
 
@@ -56,10 +56,11 @@ The numbers artists need about the landmark band, and the rules about what may s
 
 ## Performance
 
-- Budget per city, all in: roughly 80 to 130 draw calls and 120,000 to 270,000 triangles. Measure with `stage.renderer.info` in the viewer.
+- Budget per city, traffic included: roughly 80 to 130 draw calls and 120,000 to 270,000 triangles. Measure with `stage.renderer.info` in the viewer. three.js clears those counts after drawing the shadows, so they leave the shadow pass out. With it, a city at 1280 × 800 can draw about twice as many triangles (Copenhagen 468,000 instead of 231,000).
 - Shadows: one directional light, PCF soft shadows, 2048 px map (1024 on small screens).
-- Pixel ratio is capped (1.75, or 2 on small screens). `watchFrameRate()` then lowers resolution in steps when the average frame takes over 25 ms, down to 55 % of the cap. It never raises it again within a session. `setGame()` restarts its sampling after every build, so the stall of building a city and compiling its shaders is never counted against the device.
-- **Freeing the old scene.** `setGame()` and `buildBand()` do not dispose the old world and band straight away: they `retire()` them, build the new scene, and only then `releaseRetired()` frees the geometries, materials and textures that the new scene does not use. Models, materials and textures cached by `vehicles.js`, `props.js` and `ground.js` are therefore kept on the graphics card across a retry, a refit or a return to the menu instead of being uploaded and compiled again; anything the previous city alone used is freed. The shared `kit.js` materials (`MAT`) are never disposed. Every texture slot of a material is considered, not only `map`.
+- Pixel ratio is capped (1.75, or 2 on small screens). `watchFrameRate()` then lowers resolution in steps when the average frame takes over 25 ms, down to 55 % of the cap. It never raises it again within a session. `setGame()` restarts its sampling after every build, so the stall of building a city and compiling its shaders is never counted against the device. It runs before the frame is drawn, and `resize()` draws the city again, because a change of size clears the canvas.
+- **Freeing the old scene.** `setGame()` and `buildBand()` do not dispose the old world and band straight away: they `retire()` them, build the new scene, and only then `releaseRetired()` frees the geometries and textures that the new scene does not use. Models and textures cached by `vehicles.js`, `props.js` and `ground.js` are therefore kept on the graphics card across a retry, a refit or a return to the menu instead of being uploaded again; anything the previous city alone used is freed. Materials are never disposed of: that would throw away their shader programs, which the next city would compile again. Their number levels off at about ninety after a tour of every city. Every texture slot of a material is considered, not only `map`.
+- After a build, `render()` calls `renderer.compile()` before the first draw, so that the graphics card prepares the shaders side by side.
 - A mesh that swaps between several geometries (the pedalling frames of bikes and cargo bikes) lists them all in `userData.geometries`, so none of them is kept or leaked by accident.
 - A pick-up that is collected or replaced is freed at once, except for what other objects still use.
 - When the city changes, `pruneTextures()` in `ground.js` drops the ground textures the new city does not use (each is a canvas of up to a megabyte). The painters are seeded, so a later visit repaints exactly the same picture.
