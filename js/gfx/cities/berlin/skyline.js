@@ -9,7 +9,8 @@ import { THREE, Bake, PROPS, flag, mulberry } from '../../kit.js';
 import { PAVE_H } from '../../ground.js';
 import { box, lantern } from '../shared/streets.js';
 import { person } from '../shared/people.js';
-import { grade, hideBacks } from '../shared/front.js';
+import { SHORE_Z, grade, hideBacks } from '../shared/front.js';
+import { peel } from '../shared/skins.js';
 import { roundTree } from '../shared/trees.js';
 import { reichstag, POLES, DEDICATION } from './reichstag.js';
 import { gate } from './gate.js';
@@ -18,7 +19,7 @@ import { victoryColumn, CROWN } from './victory.js';
 import { wall, prints, WALL } from './wall.js';
 import { club, equaliser } from './club.js';
 import { block, terrace } from './houses.js';
-import { plaza, lamplight } from './dusk.js';
+import { plaza, lamplight, farCity } from './dusk.js';
 
 const REICHSTAG = [-3.1, 0, -3.2],
   GATE = [6.5, 0, -2.75],
@@ -92,7 +93,7 @@ function planter(b, x, z, s) {
 function plazaLife(b, rand) {
   for (const [x, z, s, crown] of TREES) {
     if (z > -3.5) planter(b, x, z, s);
-    roundTree(b, x, 0, z, s, rand, { crown, bed: false });
+    roundTree(b, x, 0, z, s, rand, { crown, bed: false, leafy: true });
   }
   for (const x of LAMPS) lantern(b, x, -0.34);
   for (const x of BENCHES) PROPS.bench(b, x, -0.62, { color: '#2c8a5c' });
@@ -102,6 +103,8 @@ function plazaLife(b, rand) {
   // two people on the way to the park
   for (const x of [6.4, 6.56]) berliner(b, x, 0, -7.6, rand, ['#2f2b52']);
 }
+
+const EVENING_AIR = [1.01, 1.045, 1.185];
 
 function lights() {
   const list = [];
@@ -165,9 +168,13 @@ export function buildSkyline() {
   bars.position.set(...CLUB);
   const light = beacon();
   light.position.set(...offset(TOWER, [0, TIP, 0]));
-  const models = b.build().children;
+  // Painted surfaces are deepened for sunlit cities; EVENING_AIR brings their
+  // blue back in line with grade() below.
+  const painted = peel(b);
+  for (const { material } of painted) EVENING_AIR.forEach((k, i) => (material.color['rgb'[i]] *= k));
+  const models = [...painted, ...b.build().children];
   models.forEach(hideBacks);
-  object.add(...models, ...flags, pictures, bars, light, lights());
+  object.add(...farCity(SHORE_Z + 0.3), ...models, ...flags, pictures, bars, light, lights());
   grade(object, [0.98, 0.93, 0.96]);
   return {
     object,

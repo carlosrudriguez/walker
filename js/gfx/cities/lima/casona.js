@@ -3,12 +3,13 @@
  * and centred on x = 0: a republican casona with an iron balcony, a colonial house
  * with closed wooden balconies, a seaside rancho behind its veranda, or a plain
  * wall for a mural, each under its own cornice, parapet and roof clutter.
- * Uses kit.js, ./forms.js for mouldings and ./openings.js for doors and windows.
+ * Uses kit.js, ./forms.js for plaster and mouldings and ./openings.js for doors
+ * and windows.
  */
 import { G } from '../../kit.js';
 import { mix } from '../shared/shapes.js';
 import { shrub, FRESH, MID } from '../shared/plants.js';
-import { CREAM, SHADE, balustrade, pick, rod, urn } from './forms.js';
+import { CREAM, SHADE, balustrade, pick, plaster, rod, urn } from './forms.js';
 import { closedBalcony, door, ironBalcony, wallLamp, window } from './openings.js';
 
 const plane = (b, x, y, z, w, h, c, o) => b.add(G.plane(w, h), c, { at: [x, y, z], ...o });
@@ -34,13 +35,13 @@ const CROWNS = {
       line = [...half, ...half.slice(0, -1).reverse().map(([x, v]) => [-x, v])],
       up = Math.min(1.1, 0.72 + w * 0.25);
     b.add(G.extrude(line.map(([x, v]) => [x * (w + 0.06), v * up + 0.03]), 0.07), trim, { at: [0, y, -0.03] });
-    b.add(G.extrude(line.map(([x, v]) => [x * (w - 0.04), v * up]), 0.07), mix(wall, SHADE, 0.2), { at: [0, y, -0.02], to: wall });
+    plaster(b, G.extrude(line.map(([x, v]) => [x * (w - 0.04), v * up]), 0.07), mix(wall, SHADE, 0.2), { at: [0, y, -0.02], to: wall, seed: w * 5 });
     b.add(G.cyl(0.066, 0.066, 0.012, 12), trim, { at: [0, y + 0.17 * up, 0.016], rot: [Math.PI / 2, 0, 0] });
     b.add(G.cyl(0.045, 0.045, 0.012, 10), '#ffc870', { at: [0, y + 0.17 * up, 0.02], rot: [Math.PI / 2, 0, 0], mat: 'glow' });
     for (const s of [-1, 1]) urn(b, s * w * 0.47, y + 0.09, -0.02, 0.7, SHADE, trim);
   },
   parapet(b, w, y, wall, trim) {
-    b.add(G.box(w, 0.15, 0.05, { base: true }), mix(wall, SHADE, 0.25), { at: [0, y, -0.02], to: wall });
+    plaster(b, G.box(w, 0.15, 0.05, { base: true }), mix(wall, SHADE, 0.25), { at: [0, y, -0.02], to: wall, seed: w * 5 });
     b.add(G.box(w + 0.05, 0.028, 0.08), trim, { at: [0, y + 0.155, -0.02] });
     const n = Math.round(w / 0.3);
     for (let i = 0; i < n; i++) plane(b, ((i + 0.5) / n - 0.5) * w, y + 0.08, 0.008, 0.2, 0.07, trim);
@@ -75,7 +76,7 @@ function roofLife(b, w, d, y, wall, rand) {
       b.add(G.cyl(0.085, 0.085, 0.17, 10, { base: true }), '#3c5270', { at: [x, y + 0.12, z], to: '#6c8cb0' });
       b.add(G.cyl(0.03, 0.088, 0.03, 10, { base: true }), '#5c7898', { at: [x, y + 0.29, z] });
     } else if (k < 0.84) {
-      b.add(G.box(0.34, 0.3, 0.3, { base: true }), mix(wall, SHADE, 0.3), { at: [x, y, z], to: wall });
+      plaster(b, G.box(0.34, 0.3, 0.3, { base: true }), mix(wall, SHADE, 0.3), { at: [x, y, z], to: wall });
       b.add(G.box(0.4, 0.03, 0.36), '#c86848', { at: [x, y + 0.31, z] });
       plane(b, x - 0.06, y + 0.17, z + 0.152, 0.09, 0.12, '#ffb45c', { mat: 'glow', to: '#ffe09a' });
       plane(b, x + 0.09, y + 0.12, z + 0.152, 0.09, 0.23, '#4c5a58');
@@ -94,7 +95,7 @@ function roofLife(b, w, d, y, wall, rand) {
 
 // A lookout room on the roof, with glass all round.
 function mirador(b, x, y, z, wall, trim) {
-  b.add(G.box(0.42, 0.46, 0.42, { base: true }), mix(wall, SHADE, 0.3), { at: [x, y, z], to: wall });
+  plaster(b, G.box(0.42, 0.46, 0.42, { base: true }), mix(wall, SHADE, 0.3), { at: [x, y, z], to: wall });
   b.add(G.box(0.5, 0.035, 0.5), trim, { at: [x, y + 0.13, z] });
   for (const u of [-0.12, 0, 0.12]) {
     plane(b, x + u, y + 0.29, z + 0.213, 0.095, 0.22, '#ffab4a', { to: '#ffe6a4', mat: 'glow' });
@@ -174,7 +175,7 @@ export function house(b, { x = 0, y = 0, z = 0, turn = 0, ...own }, rand) {
   const o = { w: 1.4, h: 1.3, d: 1, wall: '#e2a23a', trim: CREAM, wood: '#7a4426', kind: 'casona', crown: 'balusters', bays: 3, head: 'cornice', ...own },
     { w, h, d, wall, trim } = o;
   b.sub({ at: [x, y, z], rot: [0, turn, 0] }, (p) => {
-    p.add(G.box(w, h, d, { base: true }), mix(wall, '#5c3440', 0.2), { at: [0, 0, -d / 2], to: wall });
+    plaster(p, G.box(w, h, d, { base: true }), mix(wall, '#5c3440', 0.2), { at: [0, 0, -d / 2], to: wall, seed: x * 1.7 + z * 2.3 });
     p.add(G.box(w + 0.03, 0.09, d + 0.03, { base: true }), mix(trim, '#8c7868', 0.55), { at: [0, 0, -d / 2], to: mix(trim, '#8c7868', 0.25) });
     for (const s of [-1, 1]) {
       p.add(G.box(0.06, h, 0.03, { base: true }), mix(trim, SHADE, 0.35), { at: [s * (w / 2 - 0.028), 0, 0.006], to: trim });
@@ -183,7 +184,7 @@ export function house(b, { x = 0, y = 0, z = 0, turn = 0, ...own }, rand) {
     if (o.kind !== 'rancho' && o.kind !== 'blank') p.add(G.box(w + 0.03, 0.03, 0.05), trim, { at: [0, h * 0.5, 0.01] });
     FRONTS[o.kind](p, o, rand);
     cornice(p, w, d, h, trim, o.far);
-    p.add(G.box(w - 0.04, 0.02, d - 0.04), pick(['#a98f7c', '#b8a690', '#b39484', '#a7a39a'], rand), { at: [0, h + 0.02, -d / 2] });
+    plaster(p, G.box(w - 0.04, 0.02, d - 0.04), pick(['#a98f7c', '#b8a690', '#b39484', '#a7a39a'], rand), { at: [0, h + 0.02, -d / 2] });
     CROWNS[o.crown](p, w, h + 0.015, wall, trim, o.far);
     if (o.tower !== undefined) mirador(p, o.tower * w, h + 0.02, -d * 0.45, wall, trim);
     else roofLife(p, w, d, h + 0.03, wall, rand);

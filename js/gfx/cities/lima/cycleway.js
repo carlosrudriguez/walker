@@ -76,9 +76,9 @@ function settle(skyline, lanes, size) {
   ravine(b, p, cx);
   lanes.forEach((from, i) => pave(p, cx, i * 2 - 1, from, size));
   fine(low, (f) => p.into(f));
+  for (const part of [b, low]) skim(part, 0.00045);
   for (const part of [b, low]) veil(part, (z) => 0.5 * smooth((-z - 5.5) / 13));
   const light = lightMesh([b], halos);
-  for (const part of [b, low]) skim(part, 0.00045);
   gather([b]);
   const object = b.build();
   object.add(...low.build({ castShadow: false }).children);

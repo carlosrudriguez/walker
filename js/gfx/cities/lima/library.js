@@ -5,7 +5,7 @@
  * centred on x. Uses kit.js, ./forms.js and the clock face in ./prints.js.
  */
 import { G } from '../../kit.js';
-import { archPts, balustrade, halo, pool, urn, wash } from './forms.js';
+import { archPts, balustrade, halo, plaster, pool, urn, wash } from './forms.js';
 import { print } from './prints.js';
 
 const WALL = '#eebc6c',
@@ -20,13 +20,13 @@ export const FLAG = [0.98, Y + H + 0.05, -0.3];
 
 function hall(b) {
   b.add(G.box(W + 0.12, Y, D + 0.3, { base: true }), '#c4b498', { at: [0, 0, -D / 2 + 0.1], to: '#e8dcc4' });
-  b.add(G.box(W, H, D, { base: true }), WALL, { at: [0, Y, -D / 2], to: HIGH });
+  plaster(b, G.box(W, H, D, { base: true }), WALL, { at: [0, Y, -D / 2], to: HIGH });
   // seven arches, the middle one the entrance, with readers' lamps inside
   const n = 7,
     aw = (W - 0.24) / n,
     x = (i) => -W / 2 + 0.12 + (i + 0.5) * aw;
   b.add(G.box(W - 0.2, 0.46, 0.01, { base: true }), '#ff9f3a', { at: [0, Y + 0.02, 0.006], mat: 'glow', to: '#ffe2a0' });
-  b.add(G.extrude([[-W / 2, 0], [W / 2, 0], [W / 2, H], [-W / 2, H]], 0.06, { holes: Array.from({ length: n }, (_, i) => archPts(x(i), 0.03, aw * 0.62, 0.27, 8)) }), WALL, { at: [0, Y, 0.13], to: HIGH });
+  plaster(b, G.extrude([[-W / 2, 0], [W / 2, 0], [W / 2, H], [-W / 2, H]], 0.06, { holes: Array.from({ length: n }, (_, i) => archPts(x(i), 0.03, aw * 0.62, 0.27, 8)) }), WALL, { at: [0, Y, 0.13], to: HIGH });
   for (const s of [-1, 1]) b.add(G.box(0.05, H, 0.16, { base: true }), WALL, { at: [s * (W / 2 - 0.025), Y, 0.07], to: HIGH });
   for (let i = 0; i < n; i++) {
     b.add(G.extrude(archPts(0, 0, aw * 0.76, 0.27, 8), 0.02, { holes: [archPts(0, 0.0001, aw * 0.62, 0.27, 8)] }), TRIM, { at: [x(i), Y + 0.03, 0.165] });
@@ -52,7 +52,7 @@ function hall(b) {
   }
   for (let i = 0; i < 3; i++) b.add(G.box(0.7 + i * 0.12, 0.026, 0.09), '#f0e6d0', { at: [0, 0.056 - i * 0.024, 0.28 + i * 0.07] });
   // the arms of the town over the entrance
-  b.add(G.box(0.82, 0.2, 0.09, { base: true }), WALL, { at: [0, Y + H + 0.04, 0.14], to: HIGH });
+  plaster(b, G.box(0.82, 0.2, 0.09, { base: true }), WALL, { at: [0, Y + H + 0.04, 0.14], to: HIGH });
   b.add(G.prism(0.9, 0.16, 0.12), TRIM, { at: [0, Y + H + 0.24, 0.14] });
   b.add(G.prism(0.66, 0.1, 0.13), WALL, { at: [0, Y + H + 0.262, 0.142] });
   b.add(G.extrude([[-0.07, 0.17], [0.07, 0.17], [0.07, 0.08], [0.04, 0.02], [0, 0], [-0.04, 0.02], [-0.07, 0.08]].reverse(), 0.03), '#f0c860', { at: [0, Y + H + 0.06, 0.19] });
@@ -66,7 +66,7 @@ function clockTower(b) {
     z = -0.2;
   let y = Y + H + 0.04;
   const stage = (w, h, wall = WALL) => {
-    b.add(G.box(w, h, w, { base: true }), wall, { at: [0, y, z], to: HIGH });
+    plaster(b, G.box(w, h, w, { base: true }), wall, { at: [0, y, z], to: HIGH });
     for (const a of [-1, 1]) for (const c of [-1, 1]) b.add(G.box(0.07, h, 0.07, { base: true }), LOW, { at: [(a * w) / 2, y, z + (c * w) / 2], to: TRIM });
   };
   const ledge = (w) => {

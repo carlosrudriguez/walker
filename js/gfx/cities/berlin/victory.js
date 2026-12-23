@@ -15,7 +15,7 @@ const HALL = 0.34, // floor of the colonnade
   PLATFORM = 3.17;
 export const CROWN = 3.65; // the figure's waist, where her halo sits
 
-const gild = (b, g, o = {}) => uplit(b, g, '#ffb52a', '#fff3a0', { depth: 0.62, ...o });
+const gild = (b, g, o = {}) => uplit(b, g, '#ffb52a', '#fff3a0', { depth: 0.62, skin: null, ...o });
 
 function base(b) {
   for (let i = 0; i < 3; i++) box(b, '#a08c90', 0, 0.02 + i * 0.035, 0, 1.3 - i * 0.07, 0.035, 1.3 - i * 0.07, '#d0bfc0');

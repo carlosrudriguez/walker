@@ -1,11 +1,13 @@
 /**
  * Rio's Metropolitan Cathedral: sixteen concrete fins that sweep down from a
  * polygonal crown, with panels of gridded louvres between them, a glazed
- * doorway and a cross. Fins and masonry go into the shared Bake; the louvres
+ * doorway and a cross. Fins and masonry go into the shared Bake, clad in the
+ * weathered concrete of ../shared/skins.js, so the skyline must peel(); the louvres
  * carry a painted texture, so louvres() returns a mesh of its own.
  */
 import { THREE, G, canvasTex, mulberry } from '../../kit.js';
 import { curve, pane, mix } from '../shared/shapes.js';
+import { clad } from '../shared/skins.js';
 
 const AT = [9.15, 0, -2.75],
   SIZE = 1.06,
@@ -17,6 +19,12 @@ const angle = (i) => ((i + 0.5) / FINS) * Math.PI * 2;
 const visible = (a) => Math.cos(a) > -0.25;
 
 const quad = (list, p, q, r, s) => list.push(...p, ...q, ...r, ...p, ...r, ...s);
+// Sharp edges between the faces of a turned shape.
+function faceted(geometry) {
+  const g = geometry.index ? geometry.toNonIndexed() : geometry;
+  g.computeVertexNormals();
+  return g;
+}
 function mesh(list) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(list, 3));
@@ -46,14 +54,14 @@ function fins(b) {
       quad(sides, point(y0, 1), point(y0, 1, true), point(y1, 1, true), point(y1, 1));
       quad(sides, point(y0, -1, true), point(y0, -1), point(y1, -1), point(y1, -1, true));
     }
-    b.add(mesh(front), '#ead2ae', { to: '#fff2dc' });
-    b.add(mesh(sides), '#a98d6b', { to: '#d6bd98' });
+    clad(b, 'concrete', mesh(front), '#ead2ae', { to: '#fff2dc' });
+    clad(b, 'concrete', mesh(sides), '#a98d6b', { to: '#d6bd98' });
   }
 }
 
 function crown(b) {
   const turn = [0, Math.PI / FINS, 0];
-  const band = (r0, r1, h, y, c, to) => b.add(G.cyl(r1, r0, h, FINS, { base: true }), c, { at: [0, y, 0], rot: turn, to, mat: 'flat' });
+  const band = (r0, r1, h, y, c, to) => clad(b, 'concrete', faceted(G.cyl(r1, r0, h, FINS, { base: true })), c, { at: [0, y, 0], rot: turn, to });
   band(1.1, 1.13, 0.085, 2.17, '#e6cfac', '#fff0d8');
   band(0.93, 0.98, 0.36, 2.25, '#8b7359', '#a88d6e');
   // a recessed bay between every pair of fins, with its little window
@@ -68,7 +76,7 @@ function crown(b) {
     });
   }
   // lid with a raised rim around a sunken deck
-  b.add(G.lathe([[1.02, 2.56], [1.23, 2.62], [1.26, 2.66], [1.26, 2.75], [1.2, 2.78], [1.14, 2.78], [1.12, 2.7], [0, 2.7]], FINS), '#f1dcba', { rot: turn, to: '#fff8ea', mat: 'flat' });
+  clad(b, 'concrete', faceted(G.lathe([[1.02, 2.56], [1.23, 2.62], [1.26, 2.66], [1.26, 2.75], [1.2, 2.78], [1.14, 2.78], [1.12, 2.7], [0, 2.7]], FINS)), '#f1dcba', { rot: turn, to: '#fff8ea' });
   const box = (c, x, y, z, w, h, d, to) => b.add(G.box(w, h, d), c, { at: [x, y, z], to });
   box('#dcc6a4', 0, 2.83, 0.1, 0.66, 0.27, 0.56, '#f8e8cd');
   box('#fff1d8', 0, 2.975, 0.1, 0.72, 0.035, 0.62);
@@ -106,7 +114,7 @@ export function cathedral(b) {
   b.sub({ at: AT, scale: SIZE }, (p) => {
     // shallow steps fan out from the foot
     // (cut off straight at the back, where the aqueduct passes)
-  for (let i = 0; i < 5; i++) p.add(steps(2.5 - i * 0.07), i % 2 ? '#ead6b6' : '#cdb592', { at: [0, i * 0.018, 0] });
+    for (let i = 0; i < 5; i++) clad(p, 'concrete', steps(2.5 - i * 0.07), i % 2 ? '#ead6b6' : '#cdb592', { at: [0, i * 0.018, 0] });
     fins(p);
     crown(p);
     doorway(p);

@@ -1,11 +1,13 @@
 /**
  * Christ the Redeemer: a carved figure with draped mantle, bell sleeves and
  * open hands, on its black granite base and octagonal terrace.
- * Uses loft() from ../shared/shapes.js for the carved cloth. Measurements are in
+ * Uses loft() from ../shared/shapes.js for the carved cloth, and the concrete of
+ * ../shared/skins.js for the terrace, so the skyline must peel(). Measurements are in
  * hundredths of the statue's own frame and are scaled once, in redeemer().
  */
 import { G } from '../../kit.js';
 import { loft, curve } from '../shared/shapes.js';
+import { clad } from '../shared/skins.js';
 
 const LIT = '#fff4df',
   SHADE = '#dcc7a6',
@@ -67,6 +69,12 @@ function sleeve(s, t, a, lift = 0) {
   return [s * x, (top + bottom) / 2 + ((top - bottom) / 2 + lift) * y, depth * Math.sin(a)];
 }
 
+// Hand and brow, each shape used more than once.
+const PALM = G.rbox(5, 1.7, 3.6, 0.7),
+  FINGER = G.rbox(4.2, 1.1, 0.8, 0.4),
+  THUMB = G.rbox(3.4, 1.1, 1, 0.45),
+  BROW = G.rbox(2.2, 0.6, 1, 0.25);
+
 function arm(b, s) {
   const ring = (t, n = 26) => Array.from({ length: n }, (_, j) => sleeve(s, t, (j / n) * Math.PI * 2 * s));
   const rings = Array.from({ length: 19 }, (_, i) => ring(i / 18));
@@ -85,9 +93,9 @@ function arm(b, s) {
     b.add(G.tube(path, 0.3, 18, 5), FOLD);
   }
   b.add(G.cyl(1.5, 2, 8, 10), LIT, { at: [s * 31.5, 47.2, 0], rot: [0, 0, (s * Math.PI) / 2] });
-  b.add(G.rbox(5, 1.7, 3.6, 0.7), LIT, { at: [s * 36.6, 47.3, 0.3] });
-  for (let k = 0; k < 4; k++) b.add(G.rbox(4.2, 1.1, 0.8, 0.4), LIT, { at: [s * (40.2 - Math.abs(k - 1.4) * 0.5), 47.4, -1.2 + k * 0.95], rot: [0, 0, s * 0.06] });
-  b.add(G.rbox(3.4, 1.1, 1, 0.45), LIT, { at: [s * 36.4, 49.1, 1.2], rot: [0, 0, s * 0.7] });
+  b.add(PALM, LIT, { at: [s * 36.6, 47.3, 0.3] });
+  for (let k = 0; k < 4; k++) b.add(FINGER, LIT, { at: [s * (40.2 - Math.abs(k - 1.4) * 0.5), 47.4, -1.2 + k * 0.95], rot: [0, 0, s * 0.06] });
+  b.add(THUMB, LIT, { at: [s * 36.4, 49.1, 1.2], rot: [0, 0, s * 0.7] });
 }
 
 function head(b) {
@@ -100,7 +108,7 @@ function head(b) {
   b.add(G.cone(0.75, 2.6, 5), LIT, { at: [0, 57.6, 5.2], rot: [-0.18, 0, 0] });
   for (const s of [-1, 1]) {
     b.add(G.sphere(0.85, 8, 6), FOLD, { at: [s * 1.6, 58.4, 4.5], scale: [1, 0.55, 0.5] });
-    b.add(G.rbox(2.2, 0.6, 1, 0.25), LIT, { at: [s * 1.6, 59.4, 4.6], rot: [0, 0, -s * 0.1] });
+    b.add(BROW, LIT, { at: [s * 1.6, 59.4, 4.6], rot: [0, 0, -s * 0.1] });
   }
   b.add(G.rbox(1.9, 0.45, 0.5, 0.2), FOLD, { at: [0, 55, 4.85] });
 }
@@ -109,13 +117,35 @@ function head(b) {
 export function redeemer(b, x, y, z) {
   b.sub({ at: [x, y, z], scale: 0.0225 }, (p) => {
     const turn = [0, Math.PI / 8, 0];
-    p.add(G.cyl(30, 31, 13, 8, { base: true }), '#cdb291', { rot: turn, to: '#f0dcbf', mat: 'flat' });
-    p.add(G.cyl(31.6, 31.6, 2, 8, { base: true }), '#f6e6cc', { at: [0, 12.4, 0], rot: turn, mat: 'flat' });
+    // eight flat sides, with the pattern wound three times round them
+    const terrace = (r0, r1, h, y, colour, to) => {
+      const g = G.cyl(r1, r0, h, 8, { base: true }).toNonIndexed();
+      g.computeVertexNormals();
+      clad(p, 'concrete', g, colour, { at: [0, y, 0], rot: turn, to, wrap: [3, h / 50] });
+    };
+    terrace(31, 30, 13, 0, '#cdb291', '#f0dcbf');
+    terrace(31.6, 31.6, 2, 12.4, '#f6e6cc');
+    // a parapet of little pillars round the edge
+    for (let i = 0; i < 8; i++)
+      for (let k = 0; k < 6; k++) {
+        const a = (i / 8) * Math.PI * 2,
+          u = (k - 2.5) * 4;
+        if (Math.cos(a) < 0.1) continue;
+        box(p, '#f3e2c6', 28.6 * Math.sin(a) + u * Math.cos(a), 16, 28.6 * Math.cos(a) - u * Math.sin(a), 1, 3, 1);
+      }
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      if (Math.cos(a) >= 0.1) p.add(G.box(24, 0.9, 1.4), LIT, { at: [28.6 * Math.sin(a), 17.8, 28.6 * Math.cos(a)], rot: [0, a, 0] });
+    }
     p.add(G.cyl(29.5, 29.5, 0.4, 8, { base: true }), '#cbb594', { at: [0, 14.3, 0], rot: turn });
     for (let i = -2; i <= 2; i++) box(p, '#a98f70', i * 5.6, 6.4, 28.75, 0.45, 12, 0.3);
     box(p, '#4a4b5a', 0, 21.5, 0, 25, 14.5, 21, '#6b6a78');
     box(p, '#7b7a88', 0, 28.9, 0, 26, 1, 22);
-    box(p, '#33333f', 0, 19.5, 10.6, 5, 8.6, 0.4);
+    // courses of polished granite round the chapel door
+    for (const y of [17.6, 21, 24.4]) box(p, '#3a3a48', 0, y, 10.55, 25, 0.3, 0.1);
+    for (const x of [-9, -5, 5, 9]) box(p, '#3a3a48', x, 21.5, 10.55, 0.3, 14, 0.1);
+    box(p, '#8b8a98', 0, 19.7, 10.55, 6.4, 9.6, 0.4);
+    box(p, '#2a2a36', 0, 19.5, 10.7, 5, 8.6, 0.4);
     p.sub({ at: [0, 29.2, 0] }, (figure) => {
       robe(figure);
       arm(figure, -1);

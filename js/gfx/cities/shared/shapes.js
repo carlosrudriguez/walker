@@ -31,9 +31,10 @@ const bumps = (a, v, seed) =>
 
 // A hill seen from the front. `profile(v)` gives its half-width from the foot
 // (v = 0) to the top (v = 1), `paint(a, v, rand)` the colour of each facet.
-// Angle 0 faces the camera. Returns a function that finds points on the surface.
+// Angle 0 faces the camera. `add(b, geometry)` may give the ground a skin of its own.
+// Returns a function that finds points on the surface.
 export function hill(b, o) {
-  const { x, z, rx, rz, h, profile, seed = 1, rough = 0.07, lean = 0, rings = 12, sides = 28, paint } = o;
+  const { x, z, rx, rz, h, profile, seed = 1, rough = 0.07, lean = 0, rings = 12, sides = 28, paint, add = addRaw } = o;
   const rand = mulberry(seed * 97 + 5);
   const surface = (a, v, lift = 0) => {
     const r = profile(v) * (1 + rough * bumps(a, v, seed)) + lift;
@@ -74,7 +75,7 @@ export function hill(b, o) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
   g.computeVertexNormals();
-  addRaw(b, g);
+  add(b, g);
   return surface;
 }
 

@@ -7,7 +7,8 @@
 import { THREE, G } from '../../kit.js';
 import { box } from '../shared/streets.js';
 import { archPane, pane } from '../shared/shapes.js';
-import { SLATE, SLATE_LIGHT, ZINC, window_, sheet } from './shapes.js';
+import { clad } from '../shared/skins.js';
+import { SLATE, SLATE_LIGHT, ZINC, masonry, window_, sheet } from './shapes.js';
 
 const BRICK = '#66494c',
   BRICK_LIGHT = '#8d6a66',
@@ -20,12 +21,11 @@ const HALL = { w: 2.86, eaves: 2.2, ridge: 2.98, d: 3.4 },
   WING = { x: 2.86, w: 2.86, h: 2.36, d: 2.4, z: -0.12 };
 const ARCH = { r: 0.62, y: 1.12 };
 
-function courses(b, x, z, w, y0, y1) {
-  for (let y = y0 + 0.07; y < y1; y += 0.07) b.add(pane(w, 0.007), DEEP, { at: [x, y, z] });
-}
+// Hand-laid brick.
+const bricks = (b, x, y, z, w, h, d, low = BRICK, high = BRICK_LIGHT) => masonry(b, low, x, y, z, w, h, d, high, 'berlinBrick');
 
 function pier(b, x, y, z, w, h, d) {
-  box(b, BRICK, x, y + h / 2, z, w, h, d, BRICK_LIGHT);
+  bricks(b, x, y + h / 2, z, w, h, d);
   box(b, EDGE, x, y + h, z, w + 0.06, 0.05, d + 0.06);
   box(b, DEEP, x, y + h - 0.07, z, w + 0.03, 0.03, d + 0.03);
   b.add(G.pyramid(w + 0.02, 0.09, d + 0.02), ZINC, { at: [x, y + h + 0.025, z], to: STEEL });
@@ -45,7 +45,7 @@ function corbels(b, x0, y0, x1, y1, z, n) {
 
 function gable(b, { w, eaves, ridge, d, z }) {
   const half = w / 2;
-  b.add(G.extrude([[-half, 0], [half, 0], [half, eaves], [0, ridge], [-half, eaves]], d), BRICK, { at: [0, 0, z - d / 2], to: BRICK_LIGHT });
+  clad(b, 'berlinBrick', G.extrude([[-half, 0], [half, 0], [half, eaves], [0, ridge], [-half, eaves]], d), BRICK, { at: [0, 0, z - d / 2], to: BRICK_LIGHT });
   const slant = Math.atan2(ridge - eaves, half),
     long = Math.hypot(half, ridge - eaves);
   for (const s of [-1, 1]) {
@@ -57,10 +57,8 @@ function gable(b, { w, eaves, ridge, d, z }) {
 function hall(b) {
   const { w, eaves, ridge, d } = HALL,
     half = w / 2;
-  box(b, BRICK, 0, eaves / 2, -d / 2 - 0.1, w - 0.04, eaves, d, BRICK_LIGHT);
+  bricks(b, 0, eaves / 2, -d / 2 - 0.1, w - 0.04, eaves, d);
   gable(b, { w, eaves, ridge, d: 0.24, z: 0 });
-  courses(b, 0, 0.003, w, 0.2, eaves);
-  for (let i = 1; i < 9; i++) b.add(pane(w * (1 - i / 10), 0.007), DEEP, { at: [0, eaves + (i * (ridge - eaves)) / 10, 0.003] });
   // sheet roof between the front gable and the taller one behind
   for (const s of [-1, 1]) {
     const eave = [s * (half + 0.04), eaves - 0.02],
@@ -88,7 +86,7 @@ function hall(b) {
   // the long side wall, seen at an angle
   for (let i = 0; i < 5; i++) {
     for (const [y, h] of [[0.4, 0.42], [1.2, 0.6]]) box(b, '#33203a', -half + 0.012, y + h / 2, -0.55 - i * 0.4, 0.03, h, 0.17);
-    box(b, BRICK, -half + 0.01, eaves / 2, -0.35 - i * 0.4, 0.06, eaves, 0.07, BRICK_LIGHT);
+    bricks(b, -half + 0.01, eaves / 2, -0.35 - i * 0.4, 0.06, eaves, 0.07);
   }
   box(b, DEEP, 0, 0.1, 0.02, w + 0.04, 0.2, 0.12, BRICK);
 }
@@ -125,8 +123,7 @@ function neonDoor(b) {
 function wing(b) {
   const { x, w, h, d, z } = WING;
   b.sub({ at: [x, 0, z] }, (p) => {
-    box(p, BRICK, 0, h / 2, -d / 2, w, h, d, BRICK_LIGHT);
-    courses(p, 0, 0.003, w, 0.2, h - 0.16);
+    bricks(p, 0, h / 2, -d / 2, w, h, d);
     box(p, DEEP, 0, 0.1, 0, w + 0.02, 0.2, 0.08, BRICK);
     corbels(p, -w / 2 + 0.06, h - 0.02, w / 2 - 0.06, h - 0.02, 0, 26);
     box(p, EDGE, 0, h + 0.01, -0.02, w + 0.06, 0.05, 0.2);
@@ -143,7 +140,7 @@ function wing(b) {
     }
     // sheet roof rising to a second storey set back from the street
     sheet(p, [-w / 2 - 0.02, w / 2 - 0.1], [h + 0.05, 0.02], [-w / 2 - 0.02, w / 2 - 0.1], [h + 0.38, -1.1], '#48659a', '#7f9bca', 11);
-    box(p, '#8d6c7c', 0.3, h + 0.62, -1.75, 1.95, 0.75, 1.3, '#b08e98');
+    bricks(p, 0.3, h + 0.62, -1.75, 1.95, 0.75, 1.3, '#8d6c7c', '#b08e98');
     box(p, SLATE, 0.3, h + 1.02, -1.72, 2.08, 0.06, 1.44, SLATE_LIGHT);
     for (const u of [-0.32, 0.3, 0.92]) window_(p, u, h + 0.4, -1.096, 0.36, 0.44, { cols: 3, rows: 2, surround: EDGE });
     box(p, '#4c4a72', -1.05, h + 0.52, -1.5, 0.8, 0.5, 0.9, '#6d6a98');

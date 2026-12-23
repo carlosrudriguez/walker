@@ -5,7 +5,7 @@
  */
 import { THREE, G } from '../../kit.js';
 import { mix } from '../shared/shapes.js';
-import { additive, archPts, halo, lerp, pool, wash } from './forms.js';
+import { additive, archPts, halo, lerp, plaster, pool, wash } from './forms.js';
 
 const NAVY = '#27479a',
   WHITE = '#f6f3ea';
@@ -28,7 +28,7 @@ export function lighthouse(b) {
   for (let i = 0; i < bands; i++) {
     const [a, c] = [lerp(R0, R1, i / bands), lerp(R0, R1, (i + 1) / bands)],
       tone = i % 2 ? WHITE : NAVY;
-    b.add(G.cyl(c, a, SHAFT / bands, 20, { base: true, open: true }), mix(tone, '#1c2038', 0.16), { at: [0, BASE + (i * SHAFT) / bands, 0], to: tone });
+    plaster(b, G.cyl(c, a, SHAFT / bands, 20, { base: true, open: true }), mix(tone, '#1c2038', 0.16), { at: [0, BASE + (i * SHAFT) / bands, 0], to: tone });
     b.add(G.torus(a + 0.003, 0.006, 3, 20), i % 2 ? '#d8d4ca' : '#1c3478', { at: [0, BASE + (i * SHAFT) / bands, 0], rot: [Math.PI / 2, 0, 0] });
   }
   for (let i = 0; i < 4; i++) {

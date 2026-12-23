@@ -9,7 +9,7 @@ import { mix } from '../shared/shapes.js';
 import { farTree, shrub, FRESH, MID } from '../shared/plants.js';
 import { palm } from '../shared/palms.js';
 import { person } from '../shared/people.js';
-import { CREAM, DUSK, LIT, halo, lerp, pick, pool } from './forms.js';
+import { CREAM, DUSK, LIT, halo, lerp, pick, plaster, pool } from './forms.js';
 import { fountain } from './park.js';
 import { lamp } from './street.js';
 import { ground } from './land.js';
@@ -22,7 +22,7 @@ const X = [5.3, 12.1],
 export function plazaMayor(b, rand) {
   const [w, d] = [X[1] - X[0], Z[0] - Z[1]],
     cx = (X[0] + X[1]) / 2;
-  b.add(G.box(w, 0.6, d), '#b09a84', { at: [cx, PLAZA - 0.3, (Z[0] + Z[1]) / 2], to: '#dcc9a8' });
+  plaster(b, G.box(w, 0.6, d), '#b09a84', { at: [cx, PLAZA - 0.3, (Z[0] + Z[1]) / 2], to: '#dcc9a8' });
   b.add(G.box(w + 0.06, 0.05, 0.1), CREAM, { at: [cx, PLAZA + 0.02, Z[0]] });
   for (const z of [-9.5, -9.95]) b.add(G.box(w - 0.3, 0.006, 0.03), '#fff4dc', { at: [cx, PLAZA + 0.004, z] });
   for (const [x, wide] of [[6.0, 0.8], [8.5, 0.9], [9.6, 0.8], [11.3, 0.9]]) {
@@ -42,7 +42,7 @@ function low(b, x, y, z, w, h, rand) {
   const wall = pick(WALLS, rand),
     d = 0.8,
     n = Math.max(2, Math.round(w / 0.24));
-  b.add(G.box(w, h, d, { base: true }), mix(wall, '#6c4c58', 0.25), { at: [x, y, z], to: wall });
+  plaster(b, G.box(w, h, d, { base: true }), mix(wall, '#6c4c58', 0.25), { at: [x, y, z], to: wall });
   b.add(G.box(w + 0.05, 0.03, d + 0.05), CREAM, { at: [x, y + h, z] });
   b.add(G.box(w - 0.03, 0.09, 0.03, { base: true }), wall, { at: [x, y + h + 0.01, z + d / 2 - 0.02] });
   b.add(G.box(w - 0.1, 0.012, d - 0.12), pick(['#b49a86', '#c4ae98', '#a89a90'], rand), { at: [x, y + h + 0.02, z - 0.02] });

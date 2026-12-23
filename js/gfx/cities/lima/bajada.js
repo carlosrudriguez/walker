@@ -2,13 +2,14 @@
  * The ground Barranco stands on: the terrace above the promenade with its painted
  * and flowering wall, the double stair up to the park, and the cleft where the
  * Bajada de los Banos runs down between house walls from the square of La Ermita.
- * Levels come from ./land.js; uses kit.js, the shared plants and stone skin.
+ * Levels come from ./land.js; uses kit.js, the shared plants and stone skin and
+ * the plaster of ./forms.js.
  */
 import { THREE, G } from '../../kit.js';
 import { addRaw, mix } from '../shared/shapes.js';
 import { ivy, shrub, MID } from '../shared/plants.js';
 import { clad } from '../shared/skins.js';
-import { CREAM, IRON, SHADE, archPts, balustrade, halo, lerp, pick, pool, rod, wash } from './forms.js';
+import { CREAM, IRON, SHADE, archPts, balustrade, halo, lerp, pick, plaster, pool, rod, wash } from './forms.js';
 import { print } from './prints.js';
 import { door, wallLamp, window } from './openings.js';
 import { lamp } from './street.js';
@@ -48,7 +49,7 @@ function lie(b) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.computeVertexNormals();
   b.add(g, '#a4937f', { to: '#a09086' });
-  const slab = (x0, x1, z0, z1) => b.add(G.box(x1 - x0, 0.05, z0 - z1), '#c4b49c', { at: [(x0 + x1) / 2, TOP - 0.025, (z0 + z1) / 2] });
+  const slab = (x0, x1, z0, z1) => clad(b, 'stone', G.box(x1 - x0, 0.05, z0 - z1), '#c4b49c', { at: [(x0 + x1) / 2, TOP - 0.025, (z0 + z1) / 2] });
   slab(START, HEAD[0], FRONT, STEPS[1]);
   slab(HEAD[1], END, FRONT, STEPS[1]);
   slab(START, END, STEPS[1], -4.5);
@@ -94,13 +95,13 @@ export function doubleStair(b, x) {
     deep = 0.3,
     half = 0.32,
     z = FRONT + deep / 2;
-  b.add(G.box(half * 2, TOP, deep, { base: true }), '#c8b494', { at: [x, 0, z], to: CREAM });
+  clad(b, 'stone', G.box(half * 2, TOP, deep, { base: true }), '#e6d2b0', { at: [x, 0, z], to: '#fffaec' });
   b.add(G.box(half * 2 + 0.06, 0.04, deep + 0.05), CREAM, { at: [x, TOP + 0.005, z] });
   for (const s of [-1, 1])
     for (let i = 0; i < n; i++) {
       const u = x + s * (half + run * (1 - (i + 0.5) / n)),
         h = (TOP * (i + 1)) / (n + 1);
-      b.add(G.box(run / n, h, deep, { base: true }), '#c0aa88', { at: [u, 0, z], to: mix('#c0aa88', CREAM, (i + 1) / n) });
+      clad(b, 'stone', G.box(run / n, h, deep, { base: true }).translate(u - x, 0, 0), '#e6d2b0', { at: [x, 0, z], to: mix('#e6d2b0', '#fffaec', (i + 1) / n) }); // courses that run on from step to step
       b.add(G.box(run / n + 0.012, 0.016, deep + 0.03), '#fff8e8', { at: [u, h, z] });
       // sloping balustrade
       b.add(G.box(0.026, 0.17, 0.026, { base: true }), SHADE, { at: [u, h, z + deep / 2 - 0.02], to: CREAM });
@@ -133,7 +134,7 @@ function sideWall(b, side, rand) {
     wall = side < 0 ? '#e0903c' : '#c8584a';
   b.sub({ at: [(front + back) / 2, 0, (FRONT + STEPS[0]) / 2], rot: [0, -side * (Math.PI / 2 + LEAN), 0] }, (p) => {
     const at = (u) => -side * u * -1; // u runs from the mouth (-) to the steps (+)
-    p.add(G.box(long, TOP, 0.12, { base: true }), mix(wall, '#54303c', 0.35), { at: [0, 0, -0.06], to: wall });
+    plaster(p, G.box(long, TOP, 0.12, { base: true }), mix(wall, '#54303c', 0.35), { at: [0, 0, -0.06], to: wall });
     p.add(G.box(long, 0.16, 0.03, { base: true }), '#8c7666', { at: [0, 0, 0.005], to: '#b8a48c' });
     p.add(G.box(long + 0.04, 0.045, 0.16), CREAM, { at: [0, TOP + 0.01, -0.04] });
     door(p, at(-0.22), 0.012, 0.2, 0.52, { tone: side < 0 ? '#2f7a70' : '#3c5a9c', step: false });
@@ -154,12 +155,12 @@ function descent(b, rand) {
   for (let i = 0; i < n; i++) {
     const h = ((i + 1) * TOP) / n,
       z = STEPS[0] - (i + 0.5) * run;
-    b.add(G.box(x1 - x0, h, run, { base: true }), '#8c7c6c', { at: [mid, 0, z], to: mix('#b09c84', '#d8c4a4', i / n) });
+    clad(b, 'stone', G.box(x1 - x0, h, run, { base: true }), '#9c8a78', { at: [mid, 0, z], to: mix('#c4ae94', '#ecd8b6', i / n) });
     b.add(G.box(x1 - x0, 0.016, 0.03), '#f0e4cc', { at: [mid, h, z + run / 2 - 0.01] });
   }
   for (const s of [-1, 1]) {
     const x = mid + (s * (x1 - x0)) / 2;
-    b.add(G.box(0.1, TOP, STEPS[0] - STEPS[1], { base: true }), s < 0 ? '#a86434' : '#98443c', { at: [x + s * 0.05, 0, (STEPS[0] + STEPS[1]) / 2], to: s < 0 ? '#e0903c' : '#c8584a' });
+    plaster(b, G.box(0.1, TOP, STEPS[0] - STEPS[1], { base: true }), s < 0 ? '#a86434' : '#98443c', { at: [x + s * 0.05, 0, (STEPS[0] + STEPS[1]) / 2], to: s < 0 ? '#e0903c' : '#c8584a' });
     b.add(G.box(0.14, 0.04, STEPS[0] - STEPS[1]), CREAM, { at: [x + s * 0.05, TOP + 0.01, (STEPS[0] + STEPS[1]) / 2] });
     // handrails
     const u = x - s * 0.1;

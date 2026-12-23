@@ -117,9 +117,10 @@ export function buildSkyline() {
   cart(b, n, -6.98, -0.5);
   for (let i = 0; i < 36; i++) folk(n, -19 + i * 1.45 + rand() * 0.8, 0, -0.24 - rand() * 0.34, rand);
 
-  const quiet = [...peel(n), ...n.build().children];
+  const maps = {}, // both Bakes wear some of the same skins
+    quiet = [...peel(n, maps), ...n.build().children];
   for (const mesh of quiet) mesh.castShadow = false;
-  const models = [...peel(b), ...b.build().children, ...quiet, q.mesh({ roughness: 0.25, metalness: 0.35 }, 'glass'), f.mesh({ roughness: 0.88, color: '#eedfca' }, 'fronts')];
+  const models = [...peel(b, maps), ...b.build().children, ...quiet, q.mesh({ roughness: 0.25, metalness: 0.35 }, 'glass'), f.mesh({ roughness: 0.88, color: '#eedfca' }, 'fronts')];
   models.forEach(hideBacks);
   // the few parts in a skin of their own stand too far back for their shadow to show
   for (const mesh of models) if (!mesh.name && mesh.geometry.attributes.position.count < 2400) mesh.castShadow = false;

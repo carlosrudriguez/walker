@@ -1,12 +1,57 @@
 /**
  * Building blocks for Berlin at dusk: stone lit from below by floodlights,
  * windows with their lamps on, and sheet roofs with standing seams. Uses
- * kit.js geometry and the shapes and streets of ../shared/.
- * Everything is added to a Bake.
+ * kit.js geometry, the shapes and streets of ../shared/ and the painted surfaces
+ * of ../shared/skins.js, to which it adds the floodlit stone and the club's brick.
+ * Everything is added to a Bake, and the skyline must peel().
  */
-import { THREE, G, col } from '../../kit.js';
+import { THREE, G, col, mulberry } from '../../kit.js';
 import { addRaw, archPane, pane } from '../shared/shapes.js';
 import { box } from '../shared/streets.js';
+import { SKINS, clad } from '../shared/skins.js';
+import { blotches, brick, grey, marble } from '../shared/surfaces.js';
+
+// Sandstone in large blocks, no two alike: honey, grey and sooty ones between
+// sunken joints, with rain marks below.
+function sandstone(c, w, h) {
+  const rand = mulberry(71),
+    rows = 18,
+    dy = h / rows;
+  c.fillStyle = '#b3a398';
+  c.fillRect(0, 0, w, h);
+  for (let i = 0; i < rows; i++) {
+    const n = 7 + (i % 3 === 1 ? 1 : 0),
+      l = w / n;
+    for (let j = 0; j < n; j++) {
+      const x = (j + (i % 2) * 0.5) * l,
+        v = 0.89 + rand() * 0.11,
+        tone = rand();
+      for (const u of [x, x - w]) {
+        c.fillStyle = tone < 0.1 ? '#f0dfc6' : tone > 0.92 ? '#d3cbca' : grey(v);
+        c.fillRect(u + 1.8, i * dy + 1.8, l - 3.6, dy - 3.6);
+        c.fillStyle = 'rgba(255,255,255,0.42)';
+        c.fillRect(u + 2, i * dy + 2, l - 4, 3);
+        c.fillStyle = 'rgba(72,48,48,0.16)';
+        c.fillRect(u + 2, (i + 1) * dy - 6, l - 4, 4);
+      }
+    }
+  }
+  blotches(c, w, h, rand, 40, 'rgba(84,60,60,0.18)', 40, 150);
+  for (let i = 0; i < 130; i++) {
+    const y = rand() * h,
+      l = 30 + rand() * 140,
+      g = c.createLinearGradient(0, y, 0, y + l);
+    g.addColorStop(0, 'rgba(70,46,50,0.22)');
+    g.addColorStop(1, 'rgba(70,46,50,0)');
+    c.fillStyle = g;
+    c.fillRect(rand() * w, y, 2 + rand() * 8, l);
+  }
+}
+Object.assign(SKINS, {
+  berlinStone: [sandstone, 1024, 2.2, 1.12, true],
+  berlinLit: [marble, 1024, 2.1, 1.06, false, true],
+  berlinBrick: [brick, 1024, 2.3, 1.3, true],
+});
 
 export const STONE = '#a88c74',
   STONE_LIGHT = '#dcc3a0',
@@ -16,16 +61,26 @@ export const STONE = '#a88c74',
   ZINC = '#5877a8',
   DARK = '#37354a';
 
+// A block of masonry. Its courses are laid out in the building's own frame, so
+// that they run on from one block to the next.
+export function masonry(b, colour, x, y, z, w, h, d, to, skin = 'berlinStone') {
+  const g = G.box(w, h, d);
+  g.translate(x, y, z);
+  clad(b, skin, g, colour, { to });
+}
+
 // Floodlit stone. Its light is painted into the vertex colours: `low` where the
 // lamps shine, `high` at the top, shaded by the direction each facet faces.
+// `skin: null` leaves out the courses, for gold and paint.
 const LIGHT = new THREE.Vector3(-0.42, 0.25, 0.87).normalize();
-export function uplit(b, geometry, low, high, { at = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], range, bend = 0.75, depth = 0.5 } = {}) {
+export function uplit(b, geometry, low, high, { at = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], bend = 0.75, depth = 0.5, skin = 'berlinLit' } = {}) {
   const g = geometry.index ? geometry.toNonIndexed() : new THREE.BufferGeometry().copy(geometry);
   for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
   g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), new THREE.Vector3(...scale)));
   g.computeBoundingBox();
-  const [y0, y1] = range || [g.boundingBox.min.y, g.boundingBox.max.y];
-  const p = g.attributes.position,
+  const y0 = g.boundingBox.min.y,
+    y1 = g.boundingBox.max.y,
+    p = g.attributes.position,
     n = g.attributes.normal,
     colours = new Float32Array(p.count * 3),
     c = new THREE.Color(),
@@ -37,7 +92,8 @@ export function uplit(b, geometry, low, high, { at = [0, 0, 0], rot = [0, 0, 0],
     c.toArray(colours, i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(colours, 3));
-  addRaw(b, g, 'glow');
+  if (skin) clad(b, skin, g, null, { painted: true });
+  else addRaw(b, g, 'glow');
 }
 
 // A window facing +z, centred on x and standing on y. Lit ones glow, dark ones

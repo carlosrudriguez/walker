@@ -74,7 +74,7 @@ export function fernsehturm(b) {
     step = (TIP - 0.04 - y0) / n;
   for (let i = 0; i < n; i++) {
     const r = 0.072 - i * 0.0045;
-    uplit(b, G.cyl(r - 0.004, r, step, 10, { base: true }), i % 2 ? '#fff4f0' : '#f0303a', i % 2 ? '#fff4f0' : '#ff4a4a', { at: [0, y0 + i * step, 0], depth: 0.35 });
+    uplit(b, G.cyl(r - 0.004, r, step, 10, { base: true }), i % 2 ? '#fff4f0' : '#f0303a', i % 2 ? '#fff4f0' : '#ff4a4a', { at: [0, y0 + i * step, 0], depth: 0.35, skin: null });
   }
 }
 

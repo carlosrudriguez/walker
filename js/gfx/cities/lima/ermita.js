@@ -2,11 +2,11 @@
  * La Ermita at the head of the Bajada: a small yellow church whose roof has fallen
  * in, with a cracked bell gable, bare rafters, patches of brick where the plaster
  * has gone, and the black vultures that keep it company. Stands on y = 0, facing
- * +z. Meant for the floodlit Bake. Uses kit.js and ./forms.js.
+ * +z. Meant for the floodlit Bake. Uses kit.js and ./forms.js, for the plaster too.
  */
 import { G, mulberry } from '../../kit.js';
 import { mix } from '../shared/shapes.js';
-import { archPts, halo, pool, rod, urn, wash } from './forms.js';
+import { archPts, halo, plaster, pool, rod, urn, wash } from './forms.js';
 
 const WALL = '#dda838',
   HIGH = '#f2cc66',
@@ -47,7 +47,7 @@ function vulture(b, x, y, z, turn, spread) {
 function nave(b) {
   b.add(G.box(W + 0.14, Y, D + 0.2, { base: true }), '#b8a88c', { at: [0, 0, -D / 2 + 0.03], to: '#e0d0b0' });
   for (const s of [-1, 1]) {
-    b.add(G.box(0.1, H, D, { base: true }), '#c08c34', { at: [s * (W / 2 - 0.05), Y, -D / 2], to: HIGH });
+    plaster(b, G.box(0.1, H, D, { base: true }), '#c08c34', { at: [s * (W / 2 - 0.05), Y, -D / 2], to: HIGH });
     b.add(G.box(0.14, 0.035, D * 0.62, { base: true }), TRIM, { at: [s * (W / 2 - 0.05), Y + H - 0.02, -D * 0.31] });
     for (let i = 0; i < 3; i++) {
       const z = -0.38 - i * 0.48;
@@ -58,7 +58,7 @@ function nave(b) {
     }
   }
   // the back wall, broken down at one corner
-  b.add(G.extrude([[-W / 2, 0], [W / 2, 0], [W / 2, 0.5], [0.42, 0.62], [0.3, 0.58], [0.16, 0.8], [0, 0.86], [-0.2, 0.92], [-W / 2, 0.92]], 0.1), '#b8883c', { at: [0, Y, -D + 0.05], to: HIGH });
+  plaster(b, G.extrude([[-W / 2, 0], [W / 2, 0], [W / 2, 0.5], [0.42, 0.62], [0.3, 0.58], [0.16, 0.8], [0, 0.86], [-0.2, 0.92], [-W / 2, 0.92]], 0.1), '#b8883c', { at: [0, Y, -D + 0.05], to: HIGH });
   b.add(G.box(W - 0.2, 0.02, D - 0.2), '#6a5a4a', { at: [0, Y + 0.01, -D / 2] });
   patch(b, W / 2 + 0.004, Y + 0.72, -0.42, 0.3, 0.2, 5, Math.PI / 2);
   patch(b, W / 2 + 0.004, Y + 0.18, -1.1, 0.34, 0.22, 6, Math.PI / 2);
@@ -95,7 +95,7 @@ function brokenRoof(b) {
 function front(b) {
   const outline = [[-W / 2, 0], [W / 2, 0], [W / 2, H], [0.45, H], [0.45, H + 0.08], [0.33, H + 0.13], [0.24, H + 0.25], [0.12, H + 0.32], [0, H + 0.34], [-0.12, H + 0.32], [-0.24, H + 0.25], [-0.33, H + 0.13], [-0.45, H + 0.08], [-0.45, H], [-W / 2, H]];
   const oculus = Array.from({ length: 14 }, (_, i) => [Math.cos((-i / 14) * Math.PI * 2) * 0.09, H - 0.13 + Math.sin((-i / 14) * Math.PI * 2) * 0.09]);
-  b.add(G.extrude(outline, 0.12, { holes: [archPts(0, 0.03, 0.32, 0.34, 9), oculus] }), WALL, { at: [0, Y, -0.06], to: HIGH });
+  plaster(b, G.extrude(outline, 0.12, { holes: [archPts(0, 0.03, 0.32, 0.34, 9), oculus] }), WALL, { at: [0, Y, -0.06], to: HIGH });
   // a raised edge follows the curve of the pediment
   outline.slice(2, 15).forEach((p, i, list) => i && rod(b, [list[i - 1][0], list[i - 1][1] + Y, 0.01], [p[0], p[1] + Y, 0.01], 0.02, TRIM, { seg: 5 }));
   // doors of old planks with studs
@@ -134,7 +134,7 @@ function front(b) {
 function bellGable(b) {
   const y = Y + H + 0.3,
     line = [[-0.31, 0], [0.31, 0], [0.31, 0.38], [0.24, 0.47], [0.16, 0.4], [0.1, 0.5], [0.03, 0.44], [-0.03, 0.6], [-0.13, 0.66], [-0.24, 0.6], [-0.31, 0.6]];
-  b.add(G.extrude(line, 0.11, { holes: [archPts(-0.14, 0.1, 0.16, 0.17, 7), archPts(0.14, 0.1, 0.16, 0.12, 7)] }), WALL, { at: [0, y, -0.07], to: HIGH });
+  plaster(b, G.extrude(line, 0.11, { holes: [archPts(-0.14, 0.1, 0.16, 0.17, 7), archPts(0.14, 0.1, 0.16, 0.12, 7)] }), WALL, { at: [0, y, -0.07], to: HIGH });
   b.add(G.box(0.7, 0.04, 0.16), TRIM, { at: [0, y, -0.06] });
   for (const x of [-0.27, 0, 0.27]) b.add(G.box(0.045, 0.36, 0.03, { base: true }), LOW, { at: [x, y + 0.02, -0.005], to: TRIM });
   b.add(G.box(0.34, 0.03, 0.14), TRIM, { at: [-0.15, y + 0.4, -0.06] });

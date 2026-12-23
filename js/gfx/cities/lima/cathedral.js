@@ -6,24 +6,24 @@
  * and doors of ./prints.js.
  */
 import { G } from '../../kit.js';
-import { archPts, halo } from './forms.js';
+import { archPts, halo, plaster } from './forms.js';
 import { print } from './prints.js';
 
 export function cathedral(b) {
   const cx = 0,
     zf = 0;
   const y0 = 0.15;
-  const och = '#f5c85e', ochTop = '#c2913c';
+  const och = '#ffd468', ochTop = '#d8a646';
   const cream = '#f6ecd0', creamLo = '#d9cba6';
   const stone = '#e2d2aa', stoneLo = '#bba982';
   // atrium steps
   for (let i = 0; i < 3; i++) {
     const d = 1.2 - i * 0.14;
-    b.add(G.box(4.84 - i * 0.14, 0.05, d, { base: true }), i === 2 ? '#d8ccb2' : '#c9bda2', { at: [cx, i * 0.05, zf - 0.3 + d / 2] });
+    plaster(b, G.box(4.84 - i * 0.14, 0.05, d, { base: true }), i === 2 ? '#d8ccb2' : '#c9bda2', { at: [cx, i * 0.05, zf - 0.3 + d / 2] });
   }
 
   // the front block between the towers
-  b.add(G.box(2.64, 2.2, 0.5, { base: true }), och, { at: [cx, y0, zf - 0.25], to: ochTop });
+  plaster(b, G.box(2.64, 2.2, 0.5, { base: true }), och, { at: [cx, y0, zf - 0.25], to: ochTop });
   b.add(G.box(2.64, 0.16, 0.52, { base: true }), stoneLo, { at: [cx, y0, zf - 0.25], to: stone });
   b.add(G.box(2.72, 0.07, 0.6, { base: true }), cream, { at: [cx, y0 + 2.2, zf - 0.25] });
   b.add(G.box(2.64, 0.13, 0.04, { base: true }), creamLo, { at: [cx, y0 + 2.27, zf - 0.02] });
@@ -42,7 +42,7 @@ export function cathedral(b) {
     outline.push([Math.cos(a) * 0.5, 2.5 + Math.sin(a) * 0.26]);
   }
   outline.push([-0.5, 2.5], [-0.5, 2.05], [-0.7, 2.05]);
-  b.add(G.extrude(outline, 0.16), stoneLo, { at: [cx, y0, zf + 0.075], to: stone });
+  plaster(b, G.extrude(outline, 0.16), stoneLo, { at: [cx, y0, zf + 0.075], to: stone });
   print(b, 'portal', cx, y0, zf + 0.16, 1.4, 2.8);
   for (const sx of [-0.58, -0.36, 0.36, 0.58]) {
     const x = cx + sx, z = zf + 0.215;
@@ -85,8 +85,8 @@ export function cathedral(b) {
   });
   for (const s of [-1, 1]) {
     const tx = cx + s * 1.78, tz = zf - 0.36;
-    b.add(G.box(1.0, 0.32, 1.0, { base: true }), stoneLo, { at: [tx, 0, tz], to: stone });
-    b.add(G.box(0.92, 2.32, 0.92, { base: true }), och, { at: [tx, 0.3, tz], to: ochTop });
+    plaster(b, G.box(1.0, 0.32, 1.0, { base: true }), stoneLo, { at: [tx, 0, tz], to: stone });
+    plaster(b, G.box(0.92, 2.32, 0.92, { base: true }), och, { at: [tx, 0.3, tz], to: ochTop });
     for (const dx of [-1, 1]) for (const dz of [-1, 1]) b.add(G.box(0.11, 2.32, 0.11, { base: true }), cream, { at: [tx + dx * 0.425, 0.3, tz + dz * 0.425], to: creamLo });
     b.add(G.box(0.99, 0.06, 0.99, { base: true }), cream, { at: [tx, 1.5, tz] });
     // windows
@@ -100,7 +100,7 @@ export function cathedral(b) {
     const by = 2.745;
     for (let k = 0; k < 4; k++) {
       const a = (k * Math.PI) / 2;
-      b.add(belfryWall, och, { at: [tx + Math.sin(a) * 0.355, by, tz + Math.cos(a) * 0.355], rot: [0, a, 0], to: ochTop });
+      plaster(b, belfryWall.clone(), och, { at: [tx + Math.sin(a) * 0.355, by, tz + Math.cos(a) * 0.355], rot: [0, a, 0], to: ochTop });
     }
     b.add(G.box(0.62, 0.7, 0.62, { base: true }), '#e8963a', { at: [tx, by + 0.02, tz], mat: 'glow', to: '#ffc468' });
     for (const dx of [-1, 1]) for (const dz of [-1, 1]) b.add(G.box(0.1, 0.76, 0.1, { base: true }), cream, { at: [tx + dx * 0.37, by, tz + dz * 0.37] });
@@ -117,7 +117,7 @@ export function cathedral(b) {
     }
     // octagonal lantern stage and slate cupola
     const dy = by + 0.86;
-    b.add(G.cyl(0.3, 0.32, 0.32, 8, { base: true }), och, { at: [tx, dy, tz], to: ochTop, mat: 'flat' });
+    plaster(b, G.cyl(0.3, 0.32, 0.32, 8, { base: true }), och, { at: [tx, dy, tz], to: ochTop, facets: true });
     for (let k = 0; k < 4; k++) {
       const a = (k * Math.PI) / 2 + Math.PI / 8;
       b.add(G.box(0.07, 0.17, 0.02), '#ffcf78', { at: [tx + Math.sin(a) * 0.292, dy + 0.17, tz + Math.cos(a) * 0.292], rot: [0, a, 0], mat: 'glow' });
@@ -132,7 +132,7 @@ export function cathedral(b) {
 
   // nave, vault, chapel domes and the dome over the crossing
   const nz0 = zf - 0.5, nl = 3.0, nzc = nz0 - nl / 2;
-  b.add(G.box(2.9, 2.0, nl, { base: true }), '#d9a94c', { at: [cx, y0, nzc], to: '#a98038' });
+  plaster(b, G.box(2.9, 2.0, nl, { base: true }), '#ecbc58', { at: [cx, y0, nzc], to: '#bc9042' });
   b.add(G.box(3.0, 0.07, nl + 0.06, { base: true }), cream, { at: [cx, y0 + 2.0, nzc] });
   b.add(G.box(2.84, 0.03, nl - 0.1, { base: true }), '#9c8478', { at: [cx, y0 + 2.07, nzc] });
   b.add(G.cyl(0.72, 0.72, nl - 0.2, 14), '#7e6f7a', { at: [cx, y0 + 2.05, nzc], rot: [Math.PI / 2, 0, 0], to: '#a99aa2' });
@@ -147,7 +147,7 @@ export function cathedral(b) {
     b.add(G.box(0.05, 0.12, nl, { base: true }), cream, { at: [cx + s * 1.44, y0 + 2.07, nzc] });
   }
   const dz = nz0 - nl + 0.4;
-  b.add(G.cyl(0.46, 0.5, 0.36, 8, { base: true }), '#e0b356', { at: [cx, y0 + 2.5, dz], to: '#b88a3c', mat: 'flat' });
+  plaster(b, G.cyl(0.46, 0.5, 0.36, 8, { base: true }), '#f2c464', { at: [cx, y0 + 2.5, dz], to: '#cc9c48', facets: true });
   b.add(G.cyl(0.53, 0.53, 0.04, 8, { base: true }), cream, { at: [cx, y0 + 2.86, dz] });
   b.add(G.dome(0.47, 12, 6), '#566370', { at: [cx, y0 + 2.9, dz], to: '#93a1ad', mat: 'flat' });
   b.add(G.cyl(0.05, 0.06, 0.12, 6, { base: true }), cream, { at: [cx, y0 + 3.36, dz] });

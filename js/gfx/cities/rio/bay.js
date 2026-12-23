@@ -1,7 +1,8 @@
 /**
- * Guanabara Bay behind the Rio skyline: a wooded island, and the painted far
- * shore with its mountains, towers and clouds. The island is 3D; paintBay()
- * draws on the stage's sky wall. Uses kit.js and the shapes, palms, sky and
+ * Guanabara Bay behind the Rio skyline: a wooded island, the painted far shore
+ * with its mountains, towers and clouds, and the light on the water. The island
+ * is 3D; paintBay() draws on the stage's sky wall and bayWater() on the sheet of
+ * ../shared/water.js. Uses kit.js and the shapes, palms, sky and
  * water of ../shared/.
  */
 import { G, mulberry } from '../../kit.js';
@@ -25,13 +26,48 @@ export function island(b) {
   });
 }
 
+// Swell, sparkle and slow currents, with the green shore upside down at the far edge.
+export function bayWater(c, w, h, rand) {
+  for (let i = 0; i < 80; i++) {
+    const x = rand() * w,
+      y = rand() * h,
+      l = 30 + rand() * 110;
+    c.fillStyle = i % 2 ? 'rgba(196,246,246,0.14)' : 'rgba(4,92,128,0.13)';
+    for (const u of [x - w, x, x + w]) {
+      c.beginPath();
+      c.ellipse(u, y, l, 2 + (y / h) * 9, 0, 0, 7);
+      c.fill();
+    }
+  }
+  for (let i = 0; i < 1500; i++) {
+    const k = Math.pow(rand(), 1.8);
+    c.fillStyle = `rgba(${i % 3 ? '34,122,116' : '226,246,240'},${0.34 * (1 - k)})`;
+    c.fillRect(rand() * w, k * h * 0.13, 5 + rand() * 20, 1.4);
+  }
+  for (let i = 0; i < 4600; i++) {
+    const x = rand() * w,
+      y = h * Math.pow(rand(), 0.8),
+      l = 3 + rand() * (7 + (y / h) * 18),
+      t = 0.7 + (y / h) * 1.2;
+    c.globalAlpha = 0.16 + rand() * 0.28;
+    for (const u of [x - w, x]) {
+      c.fillStyle = i % 6 ? '#a6eef0' : '#ffffff';
+      c.fillRect(u, y, l, t);
+      c.fillStyle = '#0a6f96';
+      c.fillRect(u + 1, y + t, l, t);
+    }
+  }
+  c.globalAlpha = 1;
+}
+
 // ---------- the painted far shore ----------
 const COAST = RISE + 0.22; // height of the far beach on the sky wall
 
 // One mountain range: rounded granite humps, each modelled with lit and shaded
 // facets that fall from the summit to the foot.
-function range(c, o, { seed, height, step, top, foot, light, shade }) {
+function range(c, o, { seed, height, step, top, foot, light, shade, trees }) {
   const rand = mulberry(seed),
+    grain = mulberry(seed + 100), // the finer marks leave the mountains where they are
     { sx, sy, unit } = o;
   for (let x = -46; x < 60; x += step * (0.6 + rand() * 0.8)) {
     const tall = height * (0.42 + rand() * 0.58),
@@ -72,6 +108,31 @@ function range(c, o, { seed, height, step, top, foot, light, shade }) {
       c.closePath();
       c.fill();
     }
+    // gullies that run down from the ridge, one flank lit and one in shade
+    for (let i = 1; i < n; i += 1 + Math.floor(grain() * 2)) {
+      const [px, py] = ridge[i],
+        lean = (i / n - 0.5) * unit * 0.9,
+        run = (base - py) * (0.45 + grain() * 0.5);
+      for (const [side, tone] of [[-1, light], [1, shade]]) {
+        c.fillStyle = tone;
+        c.beginPath();
+        c.moveTo(px, py);
+        c.quadraticCurveTo(px + lean * 0.4, py + run * 0.5, px + lean + side * unit * (0.05 + grain() * 0.1), py + run);
+        c.lineTo(px + lean * 0.8, py + run * 0.92);
+        c.closePath();
+        c.fill();
+      }
+    }
+    // forest, thicker towards the foot
+    for (let i = 0; i < trees * tall * w; i++) {
+      const [px, py] = ridge[Math.floor(grain() * (n + 1))],
+        k = Math.sqrt(grain()),
+        s = unit * (0.014 + grain() * 0.02);
+      c.fillStyle = grain() < 0.5 ? light : shade;
+      c.beginPath();
+      c.ellipse(px + (grain() - 0.5) * unit * 0.3, py + (base - py) * k, s * 1.3, s, 0, 0, 7);
+      c.fill();
+    }
     c.restore();
   }
 }
@@ -88,9 +149,9 @@ export function paintBay(c, o) {
   const rand = mulberry(58);
   for (let i = 0; i < 15; i++) cloud(c, sx(-40 + i * 6.6 + rand() * 3.4), sy(4.9 + rand() * 0.9), unit * (0.5 + rand() * 0.42), rand);
   for (let i = 0; i < 17; i++) cloud(c, sx(-40 + i * 6 + rand() * 4), sy(7.2 + rand() * 6.5), unit * (0.6 + rand() * 0.7), rand);
-  range(c, o, { seed: 5, height: 2.0, step: 3.4, top: '#83b4d6', foot: '#b4d6e8', light: '#c5e2ee26', shade: '#4f86b21c' });
-  range(c, o, { seed: 9, height: 1.72, step: 3.3, top: '#4a8d9c', foot: '#8abcc6', light: '#b9d9a52a', shade: '#24607a24' });
-  range(c, o, { seed: 23, height: 0.72, step: 2.5, top: '#4c9468', foot: '#7db78f', light: '#d5e08a40', shade: '#1f665433' });
+  range(c, o, { seed: 5, height: 2.0, step: 3.4, top: '#83b4d6', foot: '#b4d6e8', light: '#c5e2ee26', shade: '#4f86b21c', trees: 0 });
+  range(c, o, { seed: 9, height: 1.72, step: 3.3, top: '#4a8d9c', foot: '#8abcc6', light: '#b9d9a52a', shade: '#24607a24', trees: 60 });
+  range(c, o, { seed: 23, height: 0.72, step: 2.5, top: '#4c9468', foot: '#7db78f', light: '#d5e08a40', shade: '#1f665433', trees: 260 });
   // towers along the beaches
   for (let i = 0; i < 520; i++) {
     const cluster = Math.sin(i * 0.17) + Math.sin(i * 0.043 + 2);

@@ -38,10 +38,18 @@ export function farPanels(page, z, paint) {
 /** Tools for one layer, which mix every colour towards the haze by `haze`, 0 to 1. */
 export function brush(p, haze, air = p.air) {
   const { c, X, Y, U } = p;
-  const dip = (colour) => (c.fillStyle = css(mix(colour, air, haze)));
+  const dipped = new Map(); // a layer uses few colours, thousands of times
+  const dip = (colour) => {
+    let tone = dipped.get(colour);
+    if (!tone) dipped.set(colour, (tone = css(mix(colour, air, haze))));
+    c.fillStyle = tone;
+  };
+  // each panel paints the whole page: skip what lies on the other one
+  const off = (from, to) => X(to) < -2 || X(from) > p.w + 2;
   return {
     rect(x, y, w, h, colour) {
       dip(colour);
+      if (off(x, x + w)) return;
       c.fillRect(X(x), Y(y + h), w * U, h * U);
     },
     poly(points, colour) {
@@ -53,6 +61,7 @@ export function brush(p, haze, air = p.air) {
     // the upper half of an ellipse, unless told otherwise
     disc(x, y, rx, ry, colour, from = Math.PI, to = 2 * Math.PI) {
       dip(colour);
+      if (off(x - rx, x + rx)) return;
       c.beginPath();
       c.ellipse(X(x), Y(y), rx * U, ry * U, 0, from, to);
       c.fill();

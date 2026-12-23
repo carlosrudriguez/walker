@@ -6,6 +6,7 @@
  */
 import { Bake, G, mulberry } from '../../kit.js';
 import { leaves } from '../shared/palms.js';
+import { clad } from '../shared/skins.js';
 
 const LAWN = '#4f9a30',
   LAWN_LIGHT = '#82c33f',
@@ -17,8 +18,9 @@ const TILT = 0.36, // slope of the lawn
   DIAL = [0, 0, -1.28],
   R = 1.1;
 
+const BLOOMS = {}; // one shape for each size, for hundreds of flowers
 function bloom(b, c, x, z, r = 0.034, y = 0.03) {
-  b.add(G.ico(r, 0), c, { at: [x, y, z] });
+  b.add((BLOOMS[r] ||= G.ico(r, 0)), c, { at: [x, y, z] });
 }
 
 function dial(b, rand) {
@@ -107,7 +109,7 @@ export function garden(b) {
   const rand = mulberry(310);
   b.sub({ rot: [TILT, 0, 0] }, (p) => {
     // the sloping lawn, thick enough to reach the ground
-    p.add(G.extrude([[-3.3, 0], [3.3, 0], [2.95, 1.5], [2.25, DEPTH], [-2.25, DEPTH], [-2.95, 1.5]], 1.2), LAWN, { at: [0, -0.6, 0], rot: [-Math.PI / 2, 0, 0], to: LAWN_LIGHT });
+    clad(p, 'leaf', G.extrude([[-3.3, 0], [3.3, 0], [2.95, 1.5], [2.25, DEPTH], [-2.25, DEPTH], [-2.95, 1.5]], 1.2), LAWN, { at: [0, -0.6, 0], rot: [-Math.PI / 2, 0, 0], to: LAWN_LIGHT });
     // tufts break up the lawn
     for (let i = 0; i < 260; i++) {
       const z = -0.05 - rand() * 2.6,

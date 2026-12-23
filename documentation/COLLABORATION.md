@@ -59,7 +59,11 @@ Collected from the owner's requests so far. Treat these as the brief.
 - [x] Santiago given the front view, with every landmark kept and the snowy Andes above the city. Approved by the owner (2026-12-22).
 - [x] Lima given the front view, with every landmark kept, the Puente de la Paz moved to the left and the avenue planted like the Quebrada de Armendáriz. Approved by the owner (2026-12-22).
 - [x] All fifteen cities have the front view. The `front` switch and the old view are gone, and the helpers that were copied between cities are in `shared/` (2026-12-22).
-- [ ] Over the triangle budget of 270,000 in the running game: Barcelona (281,000) and Rome (276,000), both most at 844 × 390. Rio is back under it (2026-12-23).
+- [x] Painted surfaces for the skylines built before `clad()` existed, or only partly clad (owner's request, 2026-12-23). Rio, Geneve and Berlin had none; Lima had them only on the cliff and the ravine. All four are done and approved.
+  - [x] Geneve: approved by the owner (2026-12-23).
+  - [x] Rio and Berlin, with a detailed far city for Berlin: approved by the owner (2026-12-23).
+  - [x] Lima's houses, churches and Miraflores towers: approved by the owner (2026-12-23).
+- [ ] Over the triangle budget of 270,000 in the running game: Barcelona (281,000) and Rome (276,000), both most at 844 × 390. Rio is under it (265,455 at 844 × 390, 2026-12-23).
 - [ ] Check the frame rate of all fifteen cities on a physical phone, held sideways too. Start with Lima (most draw calls) and Rio (most triangles).
 - [x] README cover refreshed with the new skylines of the same five cities, captured from the 3D viewer (2026-12-22). `dev/cover.mjs` itself could not run without Playwright in the checkout; the page was rendered through the local Herd site with the same settings.
 
@@ -154,7 +158,7 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 - [ ] The London cab is about 0.63 high with its sign (limit for cars is about 0.5); check it does not hide the lane behind.
 - [ ] Moto, cargo, artic and beetle are slightly over the 1,500-triangle vehicle budget.
 - [x] Lima's lighthouse beam is now faint and soft against the misty sky (2026-12-22).
-- [ ] Lima takes up to 234 draw calls in the running game (844 × 390), against a target of about 150.
+- [ ] Lima takes up to 235 draw calls in the running game (844 × 390), against a target of about 150.
 - [ ] Barcelona on the widest screens takes 162 draw calls in the viewer, against a target of about 150. The scene without the skyline already takes 137.
 - [ ] Santiago takes up to 204 draw calls in the running game (844 × 390), against a target of about 150.
 - [ ] London takes up to 163 draw calls in the running game, against a target of about 150.
@@ -214,6 +218,39 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-23, review of the four repainted skylines
+- Did: four independent reviews of Geneve, Rio, Berlin and Lima, one for each city, for bugs, unused code and loading time. They found no functional bugs and no leaks. Fixed what could be fixed without changing the picture:
+  - `clad()` works in plain numbers, which every city that uses it gains from; `brush()` in `far-city.js` mixes each colour once and skips what lies on the other panel; `peel()` can share its paintings between Bakes (`maps`), used by Lima and Santiago.
+  - Geneve's flowers and the hands and brow of Rio's Redeemer reuse their shapes; Rio's flat panes are written straight into the Bake; Lima drops unseen facets before it lays the haze.
+  - `hideBacksAt()` leaves out the unseen backs of Rio's arches, tram and cable cars: 4,500 triangles fewer.
+  - Removed an unused option and two needless exports, and corrected comments that were no longer true.
+- Measured: `buildSkyline()` on a first visit, medians on one Mac: Geneve 178 to 152 ms, Berlin 125 to 104, Rio 150 to 134, Lima 290 to 278, Santiago 170 to 161. Geneve, Rio and Berlin still take longer than before they were repainted (131, 100 and 95). Lima uses two textures fewer (about 11 MB), Santiago one.
+- Decided by the owner: the rail without pillars on the right of the Redeemer's terrace is gone (`redeemer.js`); the short gaps in every second scored course of Lima's plaster stay as they are.
+- Open: whether to store the 1024-pixel skins at 512. Tried in a scratch copy, painted at full size and then reduced: 13 to 17 MB less for each of the four cities, no change in loading time, and 1 to 5% of pixels differ, mostly by 3 levels in 255 or fewer; the largest is 28, in Lima's stone. Painting straight at 512 would double the size of every joint and stain.
+- Verified: every vertex and painting of all fifteen cities compared with the approved state, identical but for the reordered facets of Rio's arches, tram and cabins; Rio's picture at nine sizes and many clock times; the running game of the four cities at seven sizes with no errors; repeated city changes with steady counts; the level verifier, the Node tests, and play-throughs of all four.
+- Not verified: no physical phone or tablet, no frame rates, no other browser.
+- Watch out for: Chrome sometimes rounds a large painted canvas, such as Rio's sky, differently from one page load to the next, by up to 3 levels in 255. Repeat a capture before blaming the code.
+
+### 2026-12-23, Lima's surfaces
+- Did: one new painted skin, `limewash`, with scored courses, flaking coats, cracks and rain streaks, on the houses, La Ermita, the library, the Cathedral, the Archbishop's Palace, the pink church, the Miraflores towers, the lighthouse, the low roofs, the promenade and the slopes of Cerro San Cristóbal. The double stair, the steps of the Bajada and the terrace are laid in the stone of the retaining wall. Nothing was moved or removed. The Palace's roof light, three triangles in a mesh of their own, is now matte, which saves a draw call. In `shared/`, `skins.js` only exports `deepen()`.
+- Left unfinished: nothing. The small houses on the Cerro keep plain walls on purpose: they are a few pixels wide. The owner approved Lima the same day.
+- Verified: in headless Chrome, the running game at the seven sizes of the art guide and at 768 × 1024 with no page or console errors; the picture identical with and without `hideBacks()`; repeated city changes with steady geometry and texture counts; Rio, Berlin and Geneve identical to their approved state; the level verifier, the Node tests and a play-through of Lima. Triangles are the same as before at all seven sizes, at most 266,991 (2560 × 1080), with one more draw call, at most 235 (844 × 390).
+- Not verified: no physical phone or tablet, no frame rates, no other browser.
+
+### 2026-12-23, Rio's and Berlin's surfaces
+- Did: the same treatment as Geneve, after the owner approved that one. Rio: plaster, concrete, clay tiles, streaked granite, leaves and paving; richer windows, balconies, awnings, plants and washing on the street fronts; gullies and forest on the painted mountains; ripples on the bay. Berlin: sandstone, brick, slate, plaster, leaves and setts, floodlit stone with courses, and a new distant city. Buildings and landmarks stand where they did; the strollers in Berlin wear other coats and its tree crowns vary slightly. In `shared/`, all off by default: `leafy` in `palms.js`, `painted` in `clad()`, skins that shine by themselves, and `add` in `hill()`.
+- Left unfinished: Lima (see Open items). The owner approved both cities the same day.
+- Verified: in headless Chrome, the running game at the seven sizes of the art guide with no page or console errors; the picture identical with and without `hideBacks()`; repeated city changes with steady geometry and texture counts; the other cities against the previous code; the level verifier, the Node tests, and play-throughs of Berlin and Rio. At most, Rio has 269,955 triangles and 182 draw calls (254,812 and 182 before), Berlin 199,559 and 160 (189,142 and 151 before), both at 844 × 390.
+- Not verified: no physical phone or tablet, no frame rates, no other browser.
+- Watch out for: Paris, London and Buenos Aires also differ slightly between two captures of the same code.
+
+### 2026-12-23, Geneve's surfaces
+- Did: the owner found Geneve flat beside the other cities. Every large surface now has a painted skin: dressed stone, slate, weathered sandstone, tiles, copper, paving, turf and leaves. Modelled on the façades: brackets under the cornices and balconies, pediments, keystones, string courses, curtains, blinds and lit rooms, lead hips. The Alps have spurs and gullies, the foothills trees, the lake ripples and a reflected shore. Composition, landmarks and signs are as they were. `roundTree()` has a `leafy` option and `water()` a `detail` option; both are off by default. The offline version is 29.
+- Left unfinished: Rio, Berlin and Lima (see Open items). The owner approved Geneve the same day.
+- Verified: in headless Chrome on the local Herd site, the running game at the seven sizes of the art guide with no page or console errors; the picture identical to the pixel with and without `hideBacks()` at all seven sizes; repeated changes between Geneve, Berlin and Rio with steady geometry and texture counts; Berlin, Rio and Tbilisi identical to the committed version; the Node tests. In the running game, 201,000 triangles in 134 draw calls at 1280 × 800 (178,000 in 127 before), 168,000 in 111 on a portrait phone and at most 222,000 in 149 (844 × 390).
+- Not verified: no physical phone or tablet, no frame rates, no other browser. `tools/verify.mjs` and a play-through were not run, as no rule or field art changed.
+- Watch out for: Amsterdam and Belgrade differ slightly between two captures of the same code, so compare them with a tolerance.
 
 ### 2026-12-23, connections that hang
 - Did: `sw.js` gives a page the saved copy once the server has been silent for four seconds. The rules are in [installation.md](installation.md#updating-the-offline-copy). The version stays at 28, which has not been released.

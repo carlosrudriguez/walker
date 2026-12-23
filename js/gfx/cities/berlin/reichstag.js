@@ -9,7 +9,8 @@ import { THREE, G, col } from '../../kit.js';
 import { box } from '../shared/streets.js';
 import { addRaw, pane, sweep, shaft } from '../shared/shapes.js';
 import { slope } from '../shared/roofs.js';
-import { STONE, STONE_LIGHT, TRIM, SLATE, SLATE_LIGHT, ZINC, DARK, uplit, window_, sheet } from './shapes.js';
+import { clad } from '../shared/skins.js';
+import { STONE, STONE_LIGHT, TRIM, SLATE, SLATE_LIGHT, ZINC, DARK, masonry, uplit, window_, sheet } from './shapes.js';
 
 const BASE = 0.6, // top of the rusticated base
   EAVES = 1.84,
@@ -38,7 +39,7 @@ function halfColumn(b, x, z, r = 0.052) {
 
 // Architrave, frieze, dentils and cornice along a front of width w.
 function entablature(b, x, z, w, d) {
-  box(b, STONE_LIGHT, x, EAVES + 0.05, z - d / 2 + 0.03, w, 0.1, d, TRIM);
+  masonry(b, STONE_LIGHT, x, EAVES + 0.05, z - d / 2 + 0.03, w, 0.1, d, TRIM);
   box(b, STONE, x, EAVES + 0.15, z - d / 2 + 0.015, w, 0.1, d, STONE_LIGHT);
   const n = Math.round(w / 0.075);
   for (let i = 0; i < n; i++) box(b, TRIM, x + ((i + 0.5) / n - 0.5) * w, EAVES + 0.22, z + 0.05, 0.036, 0.04, 0.06);
@@ -59,7 +60,7 @@ function wing(b, s) {
   }
   for (let i = 0; i <= 4; i++) halfColumn(b, s * (x0 + i * dx), 0.045);
   // parapet, its statues and the blue skylights behind them
-  box(b, STONE_LIGHT, s * 2.1, TOP + 0.06, -0.02, 1.62, 0.09, 0.07, TRIM);
+  masonry(b, STONE_LIGHT, s * 2.1, TOP + 0.06, -0.02, 1.62, 0.09, 0.07, TRIM);
   sheet(b, [s * 2.1 - 0.82, s * 2.1 + 0.82], [TOP + 0.08, -0.14], [s * 2.1 - 0.82, s * 2.1 + 0.82], [TOP + 0.34, -0.72], '#4a6596', '#7f9cc8', 9);
   for (const x of [1.6, 2.1, 2.6]) statue(b, s * x, TOP + 0.1, 0.0, 0.82);
 }
@@ -68,8 +69,8 @@ function tower(b, s) {
   const { w, z } = TOWER,
     x = s * TOWER.x;
   b.sub({ at: [x, 0, z] }, (p) => {
-    box(p, STONE, 0, TOP / 2, -0.9, w, TOP, 1.8, STONE_LIGHT);
-    box(p, STONE, 0, BASE / 2, -0.88, w + 0.06, BASE, 1.84, STONE_LIGHT);
+    masonry(p, STONE, 0, TOP / 2, -0.9, w, TOP, 1.8, STONE_LIGHT);
+    masonry(p, STONE, 0, BASE / 2, -0.88, w + 0.06, BASE, 1.84, STONE_LIGHT);
     for (const e of [-1, 1]) {
       // paired pilasters on the corners
       for (const u of [0.72, 0.46]) halfColumn(p, e * u, 0.03, 0.06);
@@ -84,15 +85,15 @@ function tower(b, s) {
     // the upper storey
     const h = 0.86,
       W = 1.24;
-    box(p, STONE, 0, TOP + h / 2, -0.8, W, h, 1.24, STONE_LIGHT);
-    box(p, STONE_LIGHT, 0, TOP + 0.09, -0.8, W + 0.09, 0.14, 1.33, TRIM);
+    masonry(p, STONE, 0, TOP + h / 2, -0.8, W, h, 1.24, STONE_LIGHT);
+    masonry(p, STONE_LIGHT, 0, TOP + 0.09, -0.8, W + 0.09, 0.14, 1.33, TRIM);
     for (const e of [-1, 0, 1]) window_(p, e * 0.31, TOP + 0.33, -0.178, 0.14, 0.36, { arch: true, lit: e + s !== 0 || e === 0, rows: 3 });
     for (let k = 0; k < 3; k++) box(p, '#4a3c48', -s * (W / 2 + 0.004), TOP + 0.5, -0.5 - k * 0.3, 0.012, 0.32, 0.12);
     for (const e of [-1, 1]) box(p, TRIM, e * (W / 2 - 0.07), TOP + 0.5, -0.17, 0.1, 0.68, 0.03);
     box(p, TRIM, 0, TOP + h, -0.8, W + 0.16, 0.05, 1.4);
     box(p, STONE_LIGHT, 0, TOP + h + 0.045, -0.8, W + 0.23, 0.04, 1.47, TRIM);
     // slate roof with round dormers and an iron crest
-    p.add(slope(W + 0.12, 1.34, 0.3, 0.13), SLATE, { at: [0, TOP + h + 0.06, -0.8], to: SLATE_LIGHT });
+    clad(p, 'slate', slope(W + 0.12, 1.34, 0.3, 0.13), SLATE, { at: [0, TOP + h + 0.06, -0.8], to: SLATE_LIGHT });
     box(p, SLATE, 0, TOP + h + 0.375, -0.8, W - 0.1, 0.04, 1.12);
     for (const e of [-0.36, 0, 0.36]) {
       p.add(G.cyl(0.07, 0.07, 0.14, 12), SLATE_LIGHT, { at: [e, TOP + h + 0.17, -0.18], rot: [Math.PI / 2, 0, 0] });
@@ -107,7 +108,7 @@ function tower(b, s) {
 
 function templeFront(b) {
   const z = 0.68;
-  for (let i = 0; i < 6; i++) box(b, STONE_LIGHT, 0, 0.03 + i * 0.06, 0.66 - i * 0.075, 2.7 - i * 0.03, 0.06, 0.9, TRIM);
+  for (let i = 0; i < 6; i++) masonry(b, STONE_LIGHT, 0, 0.03 + i * 0.06, 0.66 - i * 0.075, 2.7 - i * 0.03, 0.06, 0.9, TRIM);
   // the hall behind the columns, with five tall windows
   uplit(b, pane(2.4, EAVES - 0.36), '#d98f45', '#7d5f54', { at: [0, (EAVES + 0.36) / 2, 0.012] });
   for (let i = -2; i <= 2; i++) window_(b, i * 0.42, 0.38, 0.016, 0.28, 1.34, { arch: true, cols: 3, rows: 6, sill: false });
@@ -124,18 +125,23 @@ function templeFront(b) {
     }
     box(b, TRIM, x, EAVES - 0.02, z, 0.21, 0.04, 0.21);
   }
-  box(b, STONE, 0, EAVES + 0.12, 0.42, 2.42, 0.24, 0.75, STONE_LIGHT);
+  masonry(b, STONE, 0, EAVES + 0.12, 0.42, 2.42, 0.24, 0.75, STONE_LIGHT);
   box(b, TRIM, 0, EAVES + 0.265, 0.43, 2.62, 0.05, 0.9);
   // pediment: recessed field, coat of arms with figures, raking cornices
   const w = 1.3,
     h = 0.52,
     y = EAVES + 0.29;
-  b.add(G.prism(w * 2 - 0.1, h - 0.03, 0.72), STONE, { at: [0, y, 0.42], to: STONE_LIGHT });
+  clad(b, 'berlinStone', G.prism(w * 2 - 0.1, h - 0.03, 0.72), STONE, { at: [0, y, 0.42], to: STONE_LIGHT });
   for (const s of [-1, 1]) {
     const slant = Math.atan2(h, w),
       long = Math.hypot(w, h);
     b.add(G.box(long + 0.03, 0.07, 0.92), TRIM, { at: [(s * w) / 2, y + h / 2 + 0.02, 0.44], rot: [0, 0, -s * slant] });
     b.add(G.box(long + 0.03, 0.02, 0.96), ZINC, { at: [(s * w) / 2, y + h / 2 + 0.065, 0.42], rot: [0, 0, -s * slant] });
+    // standing seams down the sheets of the gable roof
+    for (let i = 0; i < 9; i++) {
+      const k = (i + 0.5) / 9;
+      b.add(G.box(0.014, 0.014, 0.94), '#8ea6d2', { at: [s * w * k, y + h * (1 - k) + 0.088, 0.42], rot: [0, 0, -s * slant] });
+    }
     for (let i = 0; i < 6; i++) {
       const t = 0.2 + i * 0.115,
         tall = 0.27 * (1 - t) + 0.05;
@@ -143,7 +149,7 @@ function templeFront(b) {
       b.add(G.sphere(0.022, 6, 5), TRIM, { at: [s * (w * t + 0.012), y + tall + 0.025, 0.8] });
     }
     // white pedestals with dark knights on either side of the gable
-    box(b, STONE_LIGHT, s * 1.38, TOP + 0.17, 0.1, 0.26, 0.4, 0.26, TRIM);
+    masonry(b, STONE_LIGHT, s * 1.38, TOP + 0.17, 0.1, 0.26, 0.4, 0.26, TRIM);
     box(b, TRIM, s * 1.38, TOP + 0.38, 0.1, 0.32, 0.04, 0.32);
     statue(b, s * 1.38, TOP + 0.4, 0.1, 1.35);
   }
@@ -208,8 +214,8 @@ function dome(b) {
 
 export function reichstag(b) {
   const W = 7.0;
-  box(b, STONE, 0, TOP / 2, -1.6, W, TOP, 3.2, STONE_LIGHT);
-  box(b, STONE, 0, BASE / 2, -1.57, W, BASE, 3.2, STONE_LIGHT);
+  masonry(b, STONE, 0, TOP / 2, -1.6, W, TOP, 3.2, STONE_LIGHT);
+  masonry(b, STONE, 0, BASE / 2, -1.57, W, BASE, 3.2, STONE_LIGHT);
   for (let i = 1; i < 6; i++) b.add(pane(W, 0.01), '#a68b7a', { at: [0, i * 0.1, 0.0335] });
   for (const s of [-1, 1]) for (let i = 1; i < 6; i++) b.add(pane(TOWER.w + 0.06, 0.01), '#a68b7a', { at: [s * TOWER.x, i * 0.1, TOWER.z + 0.036] });
   box(b, TRIM, 0, BASE, 0.03, W, 0.05, 0.12);
@@ -222,7 +228,7 @@ export function reichstag(b) {
   }
   templeFront(b);
   // dark slate roof around the dome
-  b.add(slope(6.0, 2.5, 0.34, 0.3), SLATE, { at: [0, TOP + 0.08, -1.75], to: SLATE_LIGHT });
+  clad(b, 'slate', slope(6.0, 2.5, 0.34, 0.3), SLATE, { at: [0, TOP + 0.08, -1.75], to: SLATE_LIGHT });
   for (const x of [-2.35, 2.35]) {
     box(b, SLATE, x, TOP + 0.5, -1.2, 0.95, 0.12, 0.8, SLATE_LIGHT);
     b.add(G.lathe([[0.16, 0], [0.13, 0.1], [0.09, 0.14], [0.11, 0.24], [0.04, 0.32], [0, 0.42]], 8), DARK, { at: [x + 0.1, TOP + 0.55, -1.0], to: '#54526c' });

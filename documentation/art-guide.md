@@ -241,16 +241,16 @@ Read `js/gfx/kit.js` in full before you start; it is short. In brief:
 
 | File | Holds |
 | --- | --- |
-| `front.js` | `SHORE_Z`, the depth of the sky wall; `grade()`, colour correction for the front view; `hideBacks()`, which leaves out surfaces no camera sees (still models only) |
-| `skins.js`, `surfaces.js` | `clad()` and `peel()` for textured surfaces; the painters for stone, tiles, marble, copper, concrete, plaster, leaves, brick, slate and paving |
+| `front.js` | `SHORE_Z`, the depth of the sky wall; `grade()`, colour correction for the front view; `hideBacks()`, which leaves out surfaces no camera sees (still models only); `hideBacksAt()`, the same for a model that moves or stands in a group, given the places it passes |
+| `skins.js`, `surfaces.js` | `clad()` and `peel()` for textured surfaces; the painters for stone, tiles, marble, copper, concrete, plaster, leaves, brick, slate and paving. `painted: true` keeps the geometry's own colours, and a skin can shine by itself, for floodlit stone. A city that peels several Bakes passes each `peel()` the same `maps` object, so that a skin is painted and stored once |
 | `shapes.js` | Sculpting: `loft`, `sweep`, `shaft`, `hill`, `curve`, `pane`, `archPane`, colour mixing |
 | `roofs.js` | Hipped and mansard roof shapes |
-| `plants.js`, `trees.js`, `palms.js` | Limes, chestnuts, poplars, cypresses, shrubs, ivy, flower beds, grass; elms and round trees; palms, almond trees, wooded slopes |
+| `plants.js`, `trees.js`, `palms.js` | Limes, chestnuts, poplars, cypresses, shrubs, ivy, flower beds, grass; elms and round trees (`leafy: true` clads the crown in leaves); palms, almond trees, wooded slopes (`leafy` too) |
 | `people.js` | `person()` for the middle distance, `citizen()` for streets close to the viewer |
 | `streets.js` | `box`, `drum`, `beam`, the street lamp, and bridges, boats and tram tracks for the field |
 | `far-city.js` | The painted far city: `farPanels()` for the two panels before the sky wall, `brush()` for colours that sink into the haze, `crowns()` for trees, `veil()` for mist. Each city paints its own houses and landmarks |
 | `shuttle.js` | `shuttle()`, the timing of anything that runs there and back and turns round out of sight |
-| `water.js`, `sky.js` | A sheet of open water with a sailing boat; clouds for the sky wall |
+| `water.js`, `sky.js` | A sheet of open water, on which a city can paint more through `detail`, with a sailing boat; clouds for the sky wall |
 
 Three rules keep the folder useful:
 

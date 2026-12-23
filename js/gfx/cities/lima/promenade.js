@@ -2,12 +2,12 @@
  * The promenade right behind the field, under Barranco's terrace: the paving, palms,
  * benches, lamps, the anticucho cart and the people out for an evening walk, here
  * and on the levels above. What lies left of it is in ./ravine.js.
- * Uses kit.js, the shared people and palms and ./street.js.
+ * Uses kit.js, the shared people and palms, ./forms.js and ./street.js.
  */
 import { G, PROPS } from '../../kit.js';
 import { citizen, person } from '../shared/people.js';
 import { palm } from '../shared/palms.js';
-import { lerp } from './forms.js';
+import { lerp, plaster } from './forms.js';
 import { CLEFT, END, FRONT, HEAD, STEPS, TOP } from './land.js';
 import { DECK } from './suspiros.js';
 import { CLOTHES, foodCart, lamp } from './street.js';
@@ -17,7 +17,7 @@ const WALL = 2.35; // where the sea wall ends
 
 function pavement(b) {
   const long = END - WALL;
-  b.add(G.box(long, 0.01, FRONT * -1), '#d6c4a6', { at: [(WALL + END) / 2, 0.004, FRONT / 2] });
+  plaster(b, G.box(long, 0.01, FRONT * -1), '#dccaac', { at: [(WALL + END) / 2, 0.004, FRONT / 2], seed: 0 }); // its scored courses pass for flagstones
   for (const z of [-0.42, -1.02]) b.add(G.box(long, 0.006, 0.035), '#f6ead2', { at: [(WALL + END) / 2, 0.012, z] });
   for (let x = WALL + 0.3, i = 0; x < 44; x += 0.6, i++) {
     b.add(G.box(0.02, 0.006, 0.6), '#bca88a', { at: [x, 0.011, -0.72] });

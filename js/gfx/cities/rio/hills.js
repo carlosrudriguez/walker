@@ -2,16 +2,81 @@
  * The high ground of the Rio skyline: Corcovado with Christ the Redeemer, the
  * Santa Teresa hillside and its stacked houses, the wooded shoulder behind the
  * cathedral, Sugarloaf, Morro da Urca and the cable car between them.
- * Built from hill() and leaves() of ../shared/, palms and cottages.
+ * Built from hill() and leaves() of ../shared/, palms and cottages. The bare
+ * granite painted here joins the table of ../shared/skins.js.
  */
-import { Bake, G, mulberry } from '../../kit.js';
+import { THREE, Bake, G, mulberry } from '../../kit.js';
 import { hill, curve, granite, turf, mix } from '../shared/shapes.js';
-import { leaves, palm, woods } from '../shared/palms.js';
+import * as planting from '../shared/palms.js';
+import { SKINS, clad } from '../shared/skins.js';
+import { blotches, grey } from '../shared/surfaces.js';
 import { cottage } from './buildings.js';
 import { redeemer, stairway } from './redeemer.js';
 
 const FAR = { light: true, trunk: 0.7, lush: true }; // palms on the slopes
 const PALE = '#fffaf0';
+
+// Every clump on these slopes wears leaves.
+const { palm } = planting;
+const leaves = (b, x, y, z, r, rand, tone) => planting.leaves(b, x, y, z, r, rand, tone, true);
+const woods = (b, surface, o, rand) => planting.woods(b, surface, { ...o, leafy: true }, rand);
+
+// Weathered granite: long dark streaks where the rain runs, pale scars, sheets
+// that split along the slope, and lichen. It repeats across the edges, but for a few streaks.
+function weathered(c, w, h) {
+  const rand = mulberry(66);
+  c.fillStyle = grey(0.86);
+  c.fillRect(0, 0, w, h);
+  blotches(c, w, h, rand, 60, 'rgba(255,248,236,0.4)', 30, 130);
+  blotches(c, w, h, rand, 50, 'rgba(92,70,62,0.24)', 20, 110);
+  for (let i = 0; i < 420; i++) {
+    const x = rand() * w,
+      y = rand() * h,
+      l = h * (0.1 + rand() * 0.42),
+      t = 1.5 + rand() * rand() * 15;
+    for (const v of [y - h, y]) {
+      const g = c.createLinearGradient(0, v, 0, v + l),
+        tone = i % 3 ? '66,48,44' : '255,240,220';
+      g.addColorStop(0, `rgba(${tone},0)`);
+      g.addColorStop(0.25, `rgba(${tone},${0.12 + rand() * 0.24})`);
+      g.addColorStop(1, `rgba(${tone},0)`);
+      c.fillStyle = g;
+      c.fillRect(x, v, t, l);
+    }
+  }
+  // curved joints, each with a lit lip
+  for (let i = 0; i < 46; i++) {
+    const x = rand() * w,
+      y = 20 + rand() * (h - 60),
+      l = 40 + rand() * 170,
+      dip = (rand() - 0.3) * 34;
+    for (const u of [x - w, x])
+      for (const [lift, tone] of [[2.4, 'rgba(255,246,230,0.5)'], [0, 'rgba(56,40,38,0.62)']]) {
+        c.strokeStyle = tone;
+        c.lineWidth = 1.8;
+        c.beginPath();
+        c.moveTo(u, y + lift);
+        c.quadraticCurveTo(u + l * 0.5, y + dip + lift, u + l, y + dip * 0.3 + lift);
+        c.stroke();
+      }
+  }
+  blotches(c, w, h, rand, 40, 'rgba(120,136,82,0.34)', 8, 34);
+  for (let i = 0; i < 2600; i++) {
+    c.fillStyle = i % 2 ? 'rgba(60,46,44,0.22)' : 'rgba(255,250,240,0.3)';
+    c.fillRect(rand() * w, rand() * h, 1 + rand() * 2.4, 1 + rand() * 2);
+  }
+}
+Object.assign(SKINS, { rioRock: [weathered, 1024, 2.6, 1.34, true] });
+
+// Lay the granite over a hill as seen from the street, so that streaks run on
+// from facet to facet.
+function rocky(b, g) {
+  const p = g.attributes.position,
+    uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) uv.set([p.getX(i) / 2.6, (p.getY(i) - p.getZ(i) * 0.5) / 2.6], i * 2);
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  clad(b, 'rioRock', g, null, { painted: true, wrap: [1, 1] });
+}
 
 function box(b, c, x, y, z, w, h, d, to) {
   b.add(G.box(w, h, d), c, { at: [x, y, z], to });
@@ -26,7 +91,7 @@ export function corcovado(b) {
   const rock = granite('#6f4e3c', '#b98a63'),
     grass = turf('#2c5f26', '#6d9f38');
   const surface = hill(b, {
-    x, z, h, rx: 4.7, rz: 3.0, seed: 3, rough: 0.09,
+    x, z, h, rx: 4.7, rz: 3.0, seed: 3, rough: 0.09, add: rocky,
     profile: curve([[0, 1], [0.3, 0.86], [0.55, 0.66], [0.78, 0.42], [0.93, 0.24], [1, 0.17]]),
     paint: (a, v, r) => (v > 0.42 && v < 0.9 && a > 0.7 && a < 1.2 ? rock(a, v, r) : grass(a, v, r)),
   });
@@ -118,7 +183,7 @@ export function sugarloaf(b) {
   const rand = mulberry(63);
   const face = granite('#5d4a45', '#bd9474');
   const loaf = hill(b, {
-    x: 16.2, z: -7.8, h: 5.3, rx: 2.75, rz: 2.2, seed: 5, rough: 0.05, lean: 0.55, rings: 14, sides: 30,
+    x: 16.2, z: -7.8, h: 5.3, rx: 2.75, rz: 2.2, seed: 5, rough: 0.05, lean: 0.55, rings: 14, sides: 30, add: rocky,
     profile: curve([[0, 1], [0.3, 0.94], [0.52, 0.85], [0.7, 0.72], [0.83, 0.56], [0.92, 0.4], [0.98, 0.24], [1, 0.14]]),
     paint: (a, v, r) => (v > 0.93 ? mix('#4b7d2c', '#86ab3f', r()) : face(a, v, r)),
   });
@@ -131,7 +196,7 @@ export function sugarloaf(b) {
   for (let i = -1; i <= 1; i++) box(b, '#3e5a6b', x - 0.1 + i * 0.2, 5.42, z + 0.16, 0.12, 0.16, 0.02);
 
   const urca = hill(b, {
-    x: 19.0, z: -6.0, h: 4.0, rx: 3.7, rz: 2.1, seed: 21, rough: 0.06, rings: 11, sides: 30, lean: -0.3,
+    x: 19.0, z: -6.0, h: 4.0, rx: 3.7, rz: 2.1, seed: 21, rough: 0.06, rings: 11, sides: 30, lean: -0.3, add: rocky,
     profile: curve([[0, 1], [0.25, 0.94], [0.5, 0.82], [0.72, 0.64], [0.9, 0.38], [1, 0.16]]),
     paint: (a, v, r) => (v > 0.8 ? mix('#4b7d2c', '#93b445', r()) : face(a, v, r)),
   });

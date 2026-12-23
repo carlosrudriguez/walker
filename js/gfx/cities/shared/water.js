@@ -13,7 +13,9 @@ export const RISE = 1.5;
 export const seaLevel = (z) => 0.02 + (RISE * (NEAR_Z - z)) / (NEAR_Z - SHORE_Z);
 
 // `near` is where the water begins; the colours run from the far shore forward.
-export function water({ near = NEAR_Z, tones = ['#5cc8df', '#2cb1cf', '#1292b6'] } = {}) {
+// `detail(c, w, h, rand)` paints more on the sheet, far shore at the top; the
+// sheet repeats three times across.
+export function water({ near = NEAR_Z, tones = ['#5cc8df', '#2cb1cf', '#1292b6'], detail } = {}) {
   const rand = mulberry(12);
   const map = canvasTex(1024, 512, (c, w, h) => {
     const g = c.createLinearGradient(0, 0, 0, h);
@@ -27,6 +29,7 @@ export function water({ near = NEAR_Z, tones = ['#5cc8df', '#2cb1cf', '#1292b6']
       c.fillStyle = ['#ffffff30', '#a9f0f238', '#0a7fa52b', '#ffffff18'][i % 4];
       c.fillRect(rand() * w, y, 6 + rand() * (14 + y * 0.06), 1 + y / 260);
     }
+    detail?.(c, w, h, rand);
   });
   map.wrapS = THREE.RepeatWrapping;
   map.repeat.x = 3;

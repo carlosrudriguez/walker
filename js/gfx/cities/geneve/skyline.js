@@ -11,11 +11,12 @@ import { lantern } from '../shared/streets.js';
 import { person } from '../shared/people.js';
 import { water, sailboat } from '../shared/water.js';
 import { grade, hideBacks } from '../shared/front.js';
+import { clad, peel } from '../shared/skins.js';
 import { roundTree } from '../shared/trees.js';
 import { hotel, tower } from './hotels.js';
 import { cathedral } from './cathedral.js';
 import { LAWN_TILT, garden, secondHand } from './garden.js';
-import { harbour, yacht, MOLE } from './harbour.js';
+import { harbour, lakeWater, yacht, MOLE } from './harbour.js';
 import { jet, splash, lakeLevel, NEAR_Z } from './lake.js';
 import { pieton, patience, zebrault } from './signs.js';
 import { swans } from './swans.js';
@@ -74,7 +75,7 @@ const SAILS = [[11.6, -16.2, 0.56], [15.0 - 1.1, -17, 0.56], [18.25, -13.4, 0.72
 function hotels(b) {
   const rand = mulberry(52);
   for (const { x, z = FRONT, turn = 0, ...o } of HOTELS) b.sub({ at: [x, 0, z], rot: [0, turn, 0] }, (p) => hotel(p, o, rand));
-  for (const { x, z, ...o } of TOWERS) b.sub({ at: [x, 0, z] }, (p) => tower(p, o));
+  for (const { x, z, ...o } of TOWERS) b.sub({ at: [x, 0, z] }, (p) => tower(p, o, rand));
   for (const [draw, x, y] of SIGNS) b.sub({ at: [x, y, FRONT - 0.29] }, (p) => draw(p));
   for (const [start, dir] of [[-8.4, -1], [23.6, 1]]) {
     let x = start;
@@ -88,10 +89,10 @@ function hotels(b) {
 
 function promenade(b) {
   const rand = mulberry(64);
-  for (let i = -44; i < 58; i++) b.add(G.box(0.012, 0.006, 0.98), '#cdbb9c', { at: [i, 0.003, -0.5] });
-  for (const z of [-0.24, -0.62]) b.add(G.box(104, 0.006, 0.012), '#cdbb9c', { at: [6.5, 0.003, z] });
+  // paving, left out where the harbour's water lies
+  for (const [x0, x1, back] of [[-44, 12.35, -9], [12.35, 17.05, -1.1], [17.05, 58, -9]]) clad(b, 'setts', G.box(x1 - x0, 0.004, -back), '#dccdb2', { at: [(x0 + x1) / 2, 0.002, back / 2] });
   for (const [x, z, s, y = 0] of TREES) {
-    roundTree(b, x, y, z, s, rand);
+    roundTree(b, x, y, z, s, rand, { leafy: true });
   }
   for (const x of [-6.6, -2.5, 1.18, 8.12, 11.62, 17.5, 20.3, 22.6, -9.3]) lantern(b, x, -0.3);
   for (const x of [-2.95, 11.95]) PROPS.bench(b, x, -0.34, { color: '#1c6b43' });
@@ -130,13 +131,13 @@ export function buildSkyline() {
   const b = new Bake();
   hotels(b);
   promenade(b);
-  b.add(G.box(5.6, HILL, 4.4, { base: true }), '#cbb692', { at: [4.1, 0, -5.75], to: '#eddcb9' });
+  clad(b, 'molasse', G.box(5.6, HILL, 4.4, { base: true }), '#cbb692', { at: [4.1, 0, -5.75], to: '#eddcb9' });
   b.sub({ at: [3.35, HILL, -4.75], scale: 0.92 }, cathedral);
   b.sub({ at: GARDEN }, garden);
   const basin = harbour(b, YACHTS);
-  const models = b.build().children;
+  const models = [...peel(b), ...b.build().children];
   models.forEach(hideBacks);
-  object.add(...models, basin, water({ near: NEAR_Z, tones: ['#5cbaee', '#2596d8', '#1583c4'] }));
+  object.add(...models, basin, water({ near: NEAR_Z, tones: ['#5cbaee', '#2596d8', '#1583c4'], detail: lakeWater }));
 
   const flags = [[-2.6, 2.95, -1.9, 1.5], [10.6, 2.8, -1.9, 1.2], [19.25, 3.0, -1.9, 1.5], [16.0, 0, -0.72, 2.75], [15.2, MOLE.y, MOLE.z, 1.1]].map(([x, y, z, h]) => {
     const f = flag(swiss, { h, w: 0.46, fh: 0.36 });

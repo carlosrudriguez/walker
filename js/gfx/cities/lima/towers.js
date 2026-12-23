@@ -7,7 +7,7 @@
  */
 import { G } from '../../kit.js';
 import { mix } from '../shared/shapes.js';
-import { DUSK, LIT, pick } from './forms.js';
+import { DUSK, LIT, pick, plaster } from './forms.js';
 
 const KINDS = {
   slab: { wall: '#f6ecda', trim: '#fffdf4', glass: 0.68, front: 'balconies' },
@@ -101,10 +101,10 @@ export function tower(b, { x, y, z, w, d = 0.8, h, kind = 'slab', side = 1, top 
       return { w: w * (1 - 0.13 * n), z: d / 2 - 0.1 * n, u: -w * 0.065 * n };
     };
     const full = stepped ? floors - 3 : floors;
-    p.add(G.box(w, full * f, d, { base: true }), dark, { to: wall });
+    plaster(p, G.box(w, full * f, d, { base: true }), dark, { to: wall, seed: x * 1.7 });
     if (stepped) for (let i = full; i < floors; i++) {
       const s = at(i);
-      p.add(G.box(s.w, f, d / 2 + s.z, { base: true }), mix(wall, dark, 0.3), { at: [s.u, i * f, (s.z - d / 2) / 2], to: wall });
+      plaster(p, G.box(s.w, f, d / 2 + s.z, { base: true }), mix(wall, dark, 0.3), { at: [s.u, i * f, (s.z - d / 2) / 2], to: wall });
       for (let k = 0; k < 2; k++) p.add(G.ico(0.04, 0), LEAF, { at: [s.u + s.w / 2 + 0.02 - k * 0.3, i * f + 0.03, s.z + 0.05], mat: 'flat' });
     }
     if (from < 2) {

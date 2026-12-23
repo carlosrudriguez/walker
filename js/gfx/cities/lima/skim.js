@@ -6,6 +6,7 @@
  * ../shared/front.js then deals with the faces turned away.
  */
 import { THREE, Bake } from '../../kit.js';
+import { SKINS } from '../shared/skins.js';
 
 const EYE = [6.5, 9, 31], // the nearest the camera comes, in the skyline's frame
   NEAR = 33,
@@ -41,7 +42,7 @@ export function skim(b, least = 0.0002) {
           dx = EYE[0] - p[i],
           dy = EYE[1] - p[i + 1],
           dz = EYE[2] - p[i + 2],
-          far = Math.hypot(dx, dy, dz),
+          far = Math.sqrt(dx * dx + dy * dy + dz * dz),
           seen = (Math.abs((uy * vz - uz * vy) * dx + (uz * vx - ux * vz) * dy + (ux * vy - uy * vx) * dz) / 2 / far) * (NEAR / far) ** 2;
         const aside = Math.abs(p[i] - EYE[0]);
         if (seen > (aside > EDGE(p[i + 2]) ? rough : aside > 14 ? 1.25 * least : least) * fine) keep.push(i / 3);
@@ -51,7 +52,8 @@ export function skim(b, least = 0.0002) {
       for (const [name, a] of Object.entries(g.attributes)) {
         const n = a.itemSize * 3,
           to = new Float32Array(keep.length * n);
-        keep.forEach((v, k) => to.set(a.array.subarray(v * a.itemSize, v * a.itemSize + n), k * n));
+        let k = 0;
+        for (const v of keep) for (let j = v * a.itemSize, end = j + n; j < end; j++) to[k++] = a.array[j];
         slim.setAttribute(name, new THREE.BufferAttribute(to, a.itemSize));
       }
       g.dispose();
@@ -63,7 +65,8 @@ export function skim(b, least = 0.0002) {
 
 /**
  * Fewer meshes to draw: facets with a flat finish join the matte ones, with normals
- * of their own, and every lit window of `bakes` goes into the last of them.
+ * of their own, every lit window of `bakes` goes into the last of them, and what
+ * the last one wears of the shared skins into the first.
  */
 export function gather(bakes) {
   const last = bakes.at(-1);
@@ -74,5 +77,10 @@ export function gather(bakes) {
     if (parts === last.parts || !parts.glow) continue;
     (last.parts.glow || (last.parts.glow = [])).push(...parts.glow);
     delete parts.glow;
+  }
+  for (const skin of Object.keys(SKINS)) {
+    if (!last.parts[skin]) continue;
+    (bakes[0].parts[skin] || (bakes[0].parts[skin] = [])).push(...last.parts[skin]);
+    delete last.parts[skin];
   }
 }

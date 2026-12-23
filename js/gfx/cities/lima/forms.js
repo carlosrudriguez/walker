@@ -1,11 +1,13 @@
 /**
  * Small shapes and light shared by the Lima models: rods, arch outlines,
- * balustrades, floodlit and hazy colours, and the halos and pools of lamplight,
- * which travel in a Bake as parts of their own and come out as one additive
- * mesh. Everything is built with kit.js.
+ * balustrades, the limewashed plaster of every wall, floodlit and hazy colours,
+ * and the halos and pools of lamplight, which travel in a Bake as parts of their
+ * own and come out as one additive mesh. Uses kit.js and ../shared/skins.js.
  */
-import { THREE, G, MAT, canvasTex, col } from '../../kit.js';
+import { THREE, G, MAT, canvasTex, col, mulberry } from '../../kit.js';
 import { mergeGeometries } from '../../../../vendor/BufferGeometryUtils.js';
+import { SKINS, clad, deepen } from '../shared/skins.js';
+import { blotches, grey } from '../shared/surfaces.js';
 
 export const WARM = '#ffb552', // sodium street light
   HAZE = '#a79fb4', // the colour the distance sinks into
@@ -58,6 +60,78 @@ export function urn(b, x, y, z, s, colour, to = CREAM) {
   b.add(G.lathe([[0.03, 0], [0.018, 0.02], [0.045, 0.06], [0.04, 0.1], [0.02, 0.115], [0.026, 0.13], [0, 0.17]], 7), colour, { at: [x, y, z], scale: s, to });
 }
 
+// ---------- plaster ----------
+// Limewash over quincha: uneven coats, faint courses scored to look like stone,
+// flakes where an older coat shows, hairline cracks and what the garua washed down.
+function limewash(c, w, h) {
+  const rand = mulberry(1551),
+    rows = 20,
+    cols = 9,
+    dy = h / rows,
+    dx = w / cols;
+  c.fillStyle = grey(0.88);
+  c.fillRect(0, 0, w, h);
+  blotches(c, w, h, rand, 60, 'rgba(255,250,240,0.42)', 30, 130);
+  blotches(c, w, h, rand, 60, 'rgba(98,76,52,0.17)', 24, 120);
+  for (let i = 0; i < rows; i++)
+    for (let j = 0; j < cols; j++) {
+      const x = (j + (i % 2) * 0.5) * dx;
+      c.fillStyle = rand() < 0.5 ? 'rgba(255,248,236,' + rand() * 0.16 + ')' : 'rgba(86,64,44,' + rand() * 0.11 + ')';
+      for (const u of [x, x - w]) c.fillRect(u, i * dy, dx, dy);
+      c.fillStyle = 'rgba(80,58,42,0.19)';
+      for (const u of [x, x - w]) c.fillRect(u, i * dy, 2.6, dy);
+      c.fillRect(x % w, i * dy, dx, 3);
+      c.fillStyle = 'rgba(255,250,240,0.22)';
+      c.fillRect(x % w, i * dy + 3, dx, 2.4);
+    }
+  // flakes, each with a line of shade under its upper edge
+  for (let i = 0; i < 15; i++) {
+    const x = 60 + rand() * (w - 120),
+      y = 50 + rand() * (h - 100),
+      r = 12 + rand() * 30,
+      rim = Array.from({ length: 11 }, (_, k) => [Math.cos((k / 11) * Math.PI * 2) * r * (0.7 + rand() * 0.6) * 1.3, Math.sin((k / 11) * Math.PI * 2) * r * (0.6 + rand() * 0.5)]);
+    for (const [drop, tone] of [[-3, 'rgba(76,54,42,0.42)'], [0, 'rgba(255,246,230,0.6)']]) {
+      c.fillStyle = tone;
+      c.beginPath();
+      for (const [u, v] of rim) c.lineTo(x + u, y + v + drop);
+      c.fill();
+    }
+  }
+  c.lineWidth = 2.2;
+  c.strokeStyle = 'rgba(76,54,42,0.28)';
+  for (let i = 0; i < 9; i++) {
+    let [x, y] = [80 + rand() * (w - 160), rand() * h * 0.8];
+    c.beginPath();
+    c.moveTo(x, y);
+    for (let k = 0; k < 6; k++) c.lineTo((x += (rand() - 0.5) * 34), (y += 8 + rand() * 22));
+    c.stroke();
+  }
+  for (let i = 0; i < 90; i++) {
+    const y = Math.floor(rand() * rows) * dy,
+      l = 50 + rand() * 190,
+      g = c.createLinearGradient(0, y, 0, y + l);
+    g.addColorStop(0, i % 4 ? 'rgba(84,62,46,0.28)' : 'rgba(255,250,240,0.36)');
+    g.addColorStop(1, 'rgba(84,62,46,0)');
+    c.fillStyle = g;
+    c.fillRect(rand() * w, y, 4 + rand() * 13, l);
+  }
+}
+Object.assign(SKINS, { limewash: [limewash, 1024, 2.9, 1.42, true] });
+
+/**
+ * Add a plastered `geometry`, with the options of Bake.add(). `seed` moves the
+ * painting along, so that neighbours do not share their stains; `facets` gives
+ * a shaft its edges back.
+ */
+export function plaster(b, geometry, colour, { at = [0, 0, 0], rot = [0, 0, 0], seed = at[0] * 1.7 + at[2] * 2.3, facets = false, ...o } = {}) {
+  const shift = new THREE.Vector3(seed, seed * 0.61, seed),
+    g = facets ? geometry.toNonIndexed() : geometry;
+  if (facets) g.computeVertexNormals();
+  g.translate(...shift);
+  shift.applyEuler(euler.set(...rot));
+  clad(b, 'limewash', g, colour, { at: [at[0] - shift.x, at[1] - shift.y, at[2] - shift.z], rot, ...o });
+}
+
 // ---------- lamplight ----------
 function light(b, geometry, colour, k, at, flat) {
   const g = geometry.toNonIndexed(),
@@ -102,9 +176,11 @@ export function lightMesh(bakes, material = additive({ map: glowTexture() })) {
 // ---------- colour ----------
 /** Sink everything in a Bake into the haze; `k(z)` is the share at depth z. */
 export function veil(b, k, tone = HAZE) {
-  const c = col(tone);
+  const plain = col(tone),
+    worn = new THREE.Color(...deepen(plain)); // plaster has its evening colours already
   for (const [mat, list] of Object.entries(b.parts)) {
     if (mat === 'light') continue;
+    const c = mat === 'limewash' ? worn : plain;
     for (const g of list) {
       const p = g.attributes.position,
         a = g.attributes.color.array;
@@ -120,7 +196,7 @@ export function veil(b, k, tone = HAZE) {
 
 // Lima's skyline has its own haze, painted into the colours, so the stage's fog
 // stays off it. `flood` makes a material shine with its own colour, as stone
-// under floodlights does.
+// under floodlights does; the skins that peel() returns have materials of their own.
 export function clear(object, flood) {
   const own = new Map();
   object.traverse((part) => {
@@ -129,12 +205,12 @@ export function clear(object, flood) {
     if (Object.values(MAT).includes(m)) {
       if (!own.has(m)) own.set(m, m.clone());
       m = part.material = own.get(m);
-      if (flood && !m.isMeshBasicMaterial) {
-        m.onBeforeCompile = (s) => {
-          s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vec3(' + flood + ');');
-        };
-        m.customProgramCacheKey = () => 'lima-flood-' + flood;
-      }
+    }
+    if (flood && !m.isMeshBasicMaterial) {
+      m.onBeforeCompile = (s) => {
+        s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * vec3(' + flood + ');');
+      };
+      m.customProgramCacheKey = () => 'lima-flood-' + flood;
     }
     m.fog = false;
   });

@@ -284,10 +284,36 @@ function chain(c, o, { summits, seed, top, foot, shade, snowline }) {
     trace([[x, v], [x + d * 0.8 + 0.03, v - l * 0.7], [x + d * 1.3, v - l * 1.25], [x + d * 0.45 - 0.02, v - l * 0.66]]);
     c.fill();
   }
+  // spurs run down from the crest, bright on the sunny side and blue beyond it
+  for (let i = 0; i < 2600; i++) {
+    const k = 6 + Math.floor(rand() * (ridge.length - 12)),
+      [x, y] = ridge[k],
+      fall = THREE.MathUtils.clamp((ridge[k + 5][1] - ridge[k - 5][1]) * 1.6, -0.9, 0.9),
+      l = 0.05 + rand() * 0.13;
+    if (y < snowline * 0.8) continue;
+    let u = x,
+      v = y - Math.pow(rand(), 0.8) * (y - 0.2);
+    const snow = v > lower[k][1],
+      sunny = fall > 0,
+      t = 0.014 + rand() * 0.026;
+    c.globalAlpha = (snow ? 0.42 : 0.26) + rand() * 0.34;
+    c.fillStyle = snow ? (sunny ? '#b4d2ee' : '#7aa6d6') : rand() < 0.45 ? '#dcebf8' : sunny ? '#6d9bcd' : '#33659f';
+    const [left, right] = [[], []];
+    for (let j = 0; j <= 4; j++) {
+      const wide = t * Math.sin(Math.PI * (0.15 + j * 0.2));
+      left.push([u - wide, v]);
+      right.unshift([u + wide, v]);
+      u += -fall * l * 0.7 + (rand() - 0.5) * l * 0.8;
+      v -= l * (0.5 + rand() * 0.4);
+    }
+    trace([...left, ...right]);
+    c.fill();
+  }
+  c.globalAlpha = 1;
   c.restore();
 }
 
-function foothills(c, o, { seed, tall, step, top, foot, patches }) {
+function foothills(c, o, { seed, tall, step, top, foot, patches, woods }) {
   const { sx, sy, unit } = o,
     rand = mulberry(seed);
   const phase = rand() * 6;
@@ -312,6 +338,17 @@ function foothills(c, o, { seed, tall, step, top, foot, patches }) {
     c.beginPath();
     c.ellipse(sx(x), sy(COAST + y), unit * (0.1 + rand() * 0.42), unit * (0.02 + rand() * 0.07), (rand() - 0.5) * 0.3, 0, 7);
     c.fill();
+  }
+  // tree tops, each with its lit side
+  for (let i = 0; i < 7000; i++) {
+    const x = -46 + rand() * 106,
+      y = at(x) * Math.sqrt(rand()),
+      s = unit * (0.018 + rand() * 0.024);
+    if (Math.sin(x * 2.1 + y * 9) + Math.sin(x * 0.7 + phase) < rand() * 1.6 - 0.9) continue;
+    c.fillStyle = woods[0];
+    c.fillRect(sx(x) - s, sy(COAST + y) - s, s * 2, s * 1.8);
+    c.fillStyle = woods[1];
+    c.fillRect(sx(x) - s, sy(COAST + y) - s, s, s * 0.9);
   }
   c.restore();
 }
@@ -339,8 +376,8 @@ export function paintAlps(c, o) {
   haze.addColorStop(1, 'rgba(178,212,238,0.85)');
   c.fillStyle = haze;
   c.fillRect(0, sy(COAST + 1.1), w, unit * 1.1);
-  foothills(c, o, { seed: 3, tall: 1.05, step: 0.42, top: '#4f8bbd', foot: '#79aeca', patches: ['#467fa238', '#6fa8a03a', '#9ccaa82c'] });
-  foothills(c, o, { seed: 14, tall: 0.66, step: 0.61, top: '#3f7f8c', foot: '#5f9f93', patches: ['#2f6c784a', '#86b9804c', '#a9cc802e', '#37788050'] });
+  foothills(c, o, { seed: 3, tall: 1.05, step: 0.42, top: '#4f8bbd', foot: '#79aeca', patches: ['#467fa238', '#6fa8a03a', '#9ccaa82c'], woods: ['#3d78a02e', '#9cc8d026'] });
+  foothills(c, o, { seed: 14, tall: 0.66, step: 0.61, top: '#3f7f8c', foot: '#5f9f93', patches: ['#2f6c784a', '#86b9804c', '#a9cc802e', '#37788050'], woods: ['#1f5f5e52', '#a6d08a4c'] });
   // villages among the trees
   for (let i = 0; i < 900; i++) {
     const x = -44 + rand() * 102,

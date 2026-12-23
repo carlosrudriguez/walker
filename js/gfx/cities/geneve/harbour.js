@@ -1,12 +1,15 @@
 /**
  * The little harbour beside the hotels: a basin of still water between stone
- * quays, the mole that shelters it, bollards, and the yachts at their moorings.
+ * quays, the mole that shelters it, bollards, and the yachts at their moorings;
+ * and lakeWater(), which paints the open lake beyond on the sheet of water().
  * Positions are in skyline coordinates; the ground is y = 0. The quays climb
  * gently towards the mole so that the basin reads as sunk below them.
- * Uses kit.js geometry and loft() from ../shared/shapes.js.
+ * Uses kit.js geometry, loft() from ../shared/shapes.js, and the skins of
+ * ../shared/skins.js with the `molasse` that ./cathedral.js adds to them.
  */
 import { THREE, Bake, G, canvasTex, mulberry } from '../../kit.js';
 import { loft } from '../shared/shapes.js';
+import { clad } from '../shared/skins.js';
 
 const STONE = '#e0c595',
   LIGHT = '#fdeac4',
@@ -21,13 +24,14 @@ const LEFT = [12.4, 12.9], // x of the west wall at the front and the back
 const rise = (z) => 0.05 + ((TOP - 0.05) * (FRONT - z)) / (FRONT - BACK);
 
 // Flat-shaded faces through lists of corners, each given anticlockwise.
-function faces(b, c, quads, to) {
+function faces(b, c, quads, skin) {
   const pos = [];
   for (const [p, q, r, s] of quads) pos.push(...p, ...q, ...r, ...p, ...r, ...s);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.computeVertexNormals();
-  b.add(g, c, { to });
+  if (skin) clad(b, skin, g, c);
+  else b.add(g, c);
 }
 
 function bollard(b, x, y, z) {
@@ -50,10 +54,11 @@ function quay(b, s, [x0, x1], w) {
     const foot = (v) => [v[0], 0, v[2]];
     const turn = (list) => (s > 0 ? list : list.slice().reverse());
     // walk, coping and wall face
-    faces(b, PAVING, [turn([out(p, 0.13), out(p, w), out(q, w), out(q, 0.13)])]);
-    faces(b, i % 2 ? LIGHT : '#efdfc1', [turn([out(p, -0.03, 0.05), out(p, 0.15, 0.05), out(q, 0.15, 0.05), out(q, -0.03, 0.05)]), turn([out(foot(p), 0), out(p, -0.03, 0.05), out(q, -0.03, 0.05), out(foot(q), 0)])]);
+    faces(b, PAVING, [turn([out(p, 0.13), out(p, w), out(q, w), out(q, 0.13)])], 'setts');
+    faces(b, i % 2 ? LIGHT : '#efdfc1', [turn([out(p, -0.03, 0.05), out(p, 0.15, 0.05), out(q, 0.15, 0.05), out(q, -0.03, 0.05)])]);
+    faces(b, LIGHT, [turn([out(foot(p), 0), out(p, -0.03, 0.05), out(q, -0.03, 0.05), out(foot(q), 0)])], 'molasse');
     faces(b, JOINT, [turn([out(p, -0.004, -0.02), out(p, -0.034, 0.0), out(q, -0.034, 0.0), out(q, -0.004, -0.02)])]);
-    faces(b, STONE, [turn([out(p, w), out(foot(p), w), out(foot(q), w), out(q, w)])]);
+    faces(b, STONE, [turn([out(p, w), out(foot(p), w), out(foot(q), w), out(q, w)])], 'molasse');
     if (i % 3 === 1) bollard(b, p[0] + s * 0.06, p[1] + 0.05, p[2]);
   }
 }
@@ -63,19 +68,58 @@ function mole(b) {
     x1 = RIGHT[1] + 1.3,
     mid = (x0 + x1) / 2,
     w = x1 - x0;
-  b.add(G.box(w, TOP, 0.72), STONE, { at: [mid, TOP / 2, BACK - 0.36], to: LIGHT });
+  clad(b, 'molasse', G.box(w, TOP, 0.72), STONE, { at: [mid, TOP / 2, BACK - 0.36], to: LIGHT });
+  clad(b, 'setts', G.box(w, 0.012, 0.5), PAVING, { at: [mid, TOP + 0.006, BACK - 0.36] });
   b.add(G.box(w + 0.04, 0.05, 0.12), LIGHT, { at: [mid, TOP + 0.02, BACK - 0.05] });
   b.add(G.box(w + 0.04, 0.05, 0.12), LIGHT, { at: [mid, TOP + 0.02, BACK - 0.68] });
-  // courses of masonry
-  for (let r = 1; r < 4; r++) {
-    b.add(G.box(w, 0.01, 0.01), JOINT, { at: [mid, r * 0.09, BACK + 0.002] });
-    for (let i = 0; i < 16; i++) b.add(G.box(0.01, 0.085, 0.01), JOINT, { at: [x0 + ((i + (r % 2) / 2) * w) / 16, r * 0.09 - 0.045, BACK + 0.002] });
-  }
+  // weed and damp at the water line
+  b.add(G.box(w, 0.05, 0.01), '#5d6a4a', { at: [mid, 0.025, BACK + 0.002], to: '#a59a70' });
   for (let i = 0; i < 8; i++) {
     const x = x0 + 0.5 + (i * (w - 1)) / 7;
     bollard(b, x, TOP + 0.04, BACK - 0.64);
     if (x > LEFT[1] && x < RIGHT[1]) b.add(G.cyl(0.032, 0.032, 0.36, 7, { base: true }), '#54636a', { at: [x + 0.2, 0.0, BACK + 0.05] });
   }
+}
+
+// Ripples, each a light crest over a dark trough, larger towards the viewer.
+// They wrap round the sides, as the lake's sheet repeats.
+function ripples(c, w, h, rand, n) {
+  for (let i = 0; i < n; i++) {
+    const x = rand() * w,
+      y = h * Math.pow(rand(), 0.8),
+      l = 3 + rand() * (8 + (y / h) * 20),
+      t = 0.7 + (y / h) * 1.3;
+    c.globalAlpha = 0.18 + rand() * 0.3;
+    for (const u of [x - w, x]) {
+      c.fillStyle = i % 7 ? '#9fdcfb' : '#ffffff';
+      c.fillRect(u, y, l, t);
+      c.fillStyle = '#0b5c9c';
+      c.fillRect(u + 1, y + t, l, t);
+    }
+  }
+  c.globalAlpha = 1;
+}
+
+// The open lake: slow currents, and the green shore upside down at the far edge.
+export function lakeWater(c, w, h, rand) {
+  for (let i = 0; i < 70; i++) {
+    const x = rand() * w,
+      y = rand() * h,
+      l = 30 + rand() * 100;
+    c.fillStyle = i % 2 ? 'rgba(190,232,255,0.13)' : 'rgba(6,74,140,0.13)';
+    for (const u of [x - w, x, x + w]) {
+      c.beginPath();
+      c.ellipse(u, y, l, 2 + (y / h) * 9, 0, 0, 7);
+      c.fill();
+    }
+  }
+  for (let i = 0; i < 2600; i++) {
+    const k = Math.pow(rand(), 1.6);
+    c.globalAlpha = 0.4 * (1 - k);
+    c.fillStyle = ['#3f8f94', '#5fa894', '#2f7ca4', '#8fc0b0'][i % 4];
+    c.fillRect(rand() * w, k * h * 0.2, 3 + rand() * 12, 1.2 + k);
+  }
+  ripples(c, w, h, rand, 5200);
 }
 
 // `boats` lists the moorings as [x, z, ...]; each lays its light on the water.
@@ -92,6 +136,7 @@ function stillWater(boats) {
       c.fillStyle = ['#9fe0f238', '#0b4f7838', '#ffffff1f', '#0f5f8a30'][i % 4];
       c.fillRect(rand() * w, rand() * h, 8 + rand() * 46, 1 + rand() * 2.6);
     }
+    ripples(c, w, h, rand, 900);
     for (const [x, z] of boats) {
       const u = (w * (x - LEFT[0])) / 5.1,
         v = (h * (z - BACK)) / (FRONT - BACK);

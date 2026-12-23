@@ -104,8 +104,9 @@ export function buildSkyline() {
   const rand = mulberry(1535),
     near = new Bake(), // casts shadows
     lit = new Bake(), // stands under floodlights
-    old = new Bake(), // the same, far off
-    far = new Bake();
+    old = new Bake(), // the same, far off: only its plaster casts shadows
+    far = new Bake(), // likewise
+    bakes = [near, lit, old, far];
   miraflores(near, far);
   terrace(near, rand);
   shoulder(near, rand);
@@ -123,15 +124,19 @@ export function buildSkyline() {
   lowTown(far, rand);
   const masts = cerro(far);
 
+  bakes.forEach((b) => skim(b, b === far || b === old ? 0.0007 : 0.0004)); // first, as it leaves less to do
   veil(near, (z) => 0.5 * smooth((-z - 5.5) / 13));
   veil(old, () => 0.3);
   veil(far, (z) => 0.05 + 0.62 * smooth((-z - 4.5) / 13));
-  const bakes = [near, lit, old, far],
-    prints = hang(bakes),
-    halos = lightMesh(bakes);
-  bakes.forEach((b) => skim(b, b === far || b === old ? 0.0007 : 0.0004));
+  const prints = hang(bakes),
+    halos = lightMesh(bakes),
+    maps = {}; // three Bakes wear the same plaster
   gather(bakes);
-  const solid = [...peel(near), ...near.build().children, ...clear(lit.build(), '0.42, 0.3, 0.16').children, ...clear(old.build({ castShadow: false }), '0.34, 0.25, 0.15').children, ...peel(far), ...far.build({ castShadow: false }).children];
+  const flooded = (b, light, o) => {
+    const skins = peel(b, maps); // before the rest is built
+    return clear(b.build(o).add(...skins), light).children;
+  };
+  const solid = [...peel(near, maps), ...near.build().children, ...flooded(lit, '0.42, 0.3, 0.16'), ...flooded(old, '0.34, 0.25, 0.15', { castShadow: false }), ...far.build({ castShadow: false }).children];
   for (const mesh of [...solid, prints]) hideBacks(mesh);
 
   halos.name = 'lima-halos';

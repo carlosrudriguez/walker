@@ -2,11 +2,11 @@
  * Cerro San Cristobal: a bare brown hill over the old city, covered to the
  * shoulders with small painted houses, with yellow stairways and their lamps, a
  * few masts, and on the summit the lookout and the cross that shines through the
- * mist. Far off, so it casts no shadow. Uses kit.js and ./land.js.
+ * mist. Far off, so only its slopes cast a shadow. Uses kit.js and ./land.js.
  */
 import { THREE, Bake, G, mulberry } from '../../kit.js';
-import { addRaw, mix } from '../shared/shapes.js';
-import { WARM, halo, lerp, pick, pool, rod, smooth } from './forms.js';
+import { mix } from '../shared/shapes.js';
+import { WARM, halo, lerp, pick, plaster, pool, rod, smooth } from './forms.js';
 import { ground } from './land.js';
 
 const X = [9.6, 47],
@@ -49,7 +49,7 @@ function slopes(b, rand) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
   g.computeVertexNormals();
-  addRaw(b, g);
+  plaster(b, g, null, { painted: true, seed: 0 }); // the same stains, for scree and gullies
 }
 
 const TINTS = ['#f6cc4c', '#ec7c54', '#5cb0dc', '#fbecd0', '#a4d470', '#f49484', '#c094e4', '#50c0a8', '#f8a838', '#ec5848', '#7c9ce8', '#f0b8c8'];

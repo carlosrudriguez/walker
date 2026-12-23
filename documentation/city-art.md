@@ -16,10 +16,19 @@ Each city sets two values on its default export:
 - `wallZ` moves the sky wall further back (all fifteen use -20 instead of the stage's own -7.5) for a deeper scene.
 - `span` is the width in units that must stay on screen. On narrower screens the band shrinks as one piece to fit it.
 
-Rio's skyline lives in `js/gfx/cities/rio/`: `skyline.js` holds the composition and animation, `buildings.js` the street fronts, `lapa.js` the aqueduct, `tram.js` the Bondinho, `cathedral.js` the cathedral, `redeemer.js` the Christ statue, `hills.js` the high ground and cable car, `bay.js` the island and painted far shore, and `museum.js` Niterói's museum across the bay. Its coordinates start at the pavement (`y = 0`). The leaning band faces the sun squarely, which bleaches colours, so `grade()` in `shared/front.js` deepens every vertex colour once after baking.
+Rio's skyline lives in `js/gfx/cities/rio/`: `skyline.js` holds the composition and animation, `buildings.js` the street fronts, `lapa.js` the aqueduct, `tram.js` the Bondinho, `cathedral.js` the cathedral, `redeemer.js` the Christ statue, `hills.js` the high ground and cable car, `bay.js` the island and painted far shore, and `museum.js` Niterói's museum across the bay. Its coordinates start at the pavement (`y = 0`). The leaning band faces the sun squarely, which bleaches colours, so `grade()` in `shared/front.js` deepens every vertex colour once after baking. Points to keep:
+
+- Surfaces come from `clad()`: plaster on the town blocks and the hillside houses, concrete on the towers, the cathedral and the statue's terrace, clay tiles, leaves, setts, and `rioRock`, the streaked granite painted in `hills.js`. `rocky()` lays it over a hill as seen from the street, so that streaks run on across the facets.
+- `tenants()` in `buildings.js` gives curtains, plants, washing and air conditioners random numbers of their own. The numbers passed in as `rand` place things; never draw extra ones from them. `range()` in `bay.js` keeps `grain` apart for the same reason.
+- `bayWater()` in `bay.js` paints the ripples and the reflected shore. The sailing boats are one instanced mesh.
+- Rio sits just under the triangle budget at 844 × 390. Paint new detail, or draw it as flat panes.
 
 Geneve's skyline lives in `js/gfx/cities/geneve/`: `skyline.js` holds the composition and animation, `hotels.js` the hotel blocks and corner towers, `signs.js` the watchmakers' rooftop signs, `cathedral.js` Saint-Pierre, `garden.js` the flower clock, `harbour.js` the basin, quays and yachts, `lake.js` the Jet d'Eau and the painted Alps, `swans.js` the swan family. Points to keep:
 
+- Surfaces come from `clad()`: `geneveStone` (dressed blocks, painted in `hotels.js`) on the hotels, `molasse` (the shared masonry in larger blocks, added in `cathedral.js`) on Saint-Pierre, the terrace and the harbour walls, and the shared slate, tile, copper, paving and leaves elsewhere. `buildSkyline()` peels them before `build()`.
+- The strip of darker wall under each cornice repeats the wall's own pattern. Keep its offset equal to the wall's, or the joints no longer meet.
+- The paving leaves out the harbour basin, whose water lies almost at pavement level.
+- `lakeWater()` in `harbour.js` paints the ripples and the reflected shore of the lake.
 - Saint-Pierre stands on a terrace (`HILL` in `skyline.js`) so that its portal clears the garden's balustrade.
 - The ground plane is opaque, so the harbour water lies at pavement level and the quays rise around it.
 - The jet is two veils and a rising core: transparent sheets whose streak textures scroll under fixed masks, with 150 drops along the crest.
@@ -29,7 +38,9 @@ Geneve's skyline lives in `js/gfx/cities/geneve/`: `skyline.js` holds the compos
 
 Berlin's skyline lives in `js/gfx/cities/berlin/`: `skyline.js` holds the composition and animation, `reichstag.js` the parliament and its glass dome, `gate.js` the Brandenburg Gate, `quadriga.js` the bronze group on top, `tower.js` the Fernsehturm, `victory.js` the Siegessäule, `wall.js` the East Side Gallery and the lettering, `club.js` the brick works with its neon door, `houses.js` the town houses, `dusk.js` the painted sky, the plaza and the lamplight, and `shapes.js` the helpers for floodlit stone, lit windows and swept figures. Points to keep:
 
-- `uplit()` paints floodlight into the vertex colours of the unlit `glow` material, so a column is bright at its foot at no lighting cost. It does not cast or receive shadows.
+- `uplit()` paints floodlight into the vertex colours, so a column is bright at its foot at no lighting cost. The stone wears `berlinLit`, a skin that shines by itself; gold and paint pass `skin: null` and go into the unlit `glow` material.
+- Other surfaces come from `clad()`: `berlinStone` (sandstone, through `masonry()`) on the Reichstag and the gate, `berlinBrick` on the club, and the shared slate, plaster, leaves and setts. The painted surfaces are deepened for sunlit cities, so `EVENING_AIR` in `skyline.js` gives them their blue back.
+- `farCity()` in `dusk.js` paints the distant city on two panels: terraces with lit windows, the cathedral dome, the town hall, twin spires, towers and cranes.
 - The evening sun is pink. Stone has to be mixed yellower, and leaves greener, than they should look.
 - Distance is a colour: `houses.js` has near, mid and far palettes that sink into the violet haze.
 - The murals and the Reichstag's dedication share one canvas texture and one draw call. The kissing profiles are invented faces in the style of the picture.
@@ -353,12 +364,13 @@ Lima's skyline and field art live in `js/gfx/cities/lima/`:
 | `cathedral.js`, `palace.js`, `plaza.js`, `cerro.js` | The old city in the haze: the Cathedral, the Archbishop's Palace, the Plaza Mayor and the low roofs; Cerro San Cristóbal and its cross |
 | `horizon.js` | The evening sky, the towers round the bay and the foothills |
 | `prints.js`, `murals.js`, `oldtown-prints.js` | The atlas of everything painted; the murals; carved portals and lattices |
-| `forms.js`, `skim.js` | Rods, arches, balustrades, lamplight and haze; what leaves out facets too small to see and joins meshes |
+| `forms.js`, `skim.js` | Rods, arches, balustrades, the limewashed plaster, lamplight and haze; what leaves out facets too small to see and joins meshes |
 | `bridge.js` | The Puente de la Paz |
 | `avenue.js`, `flats.js`, `verge.js` | The playing field: lamps, light pools, puddles and the localised bus stop; its atlas; the beds along both pavements |
 
 Points to keep:
 
+- Every wall wears one skin, `limewash`, added with `plaster()` in `forms.js`: houses, churches, the library, the Miraflores towers, the lighthouse, the promenade's paving and the bare slopes of the Cerro. Its `seed` moves the stains along, so that neighbours differ. Reuse it before adding a skin: each one costs a draw call for every group it is in. `gather()` puts the skins of the far group into the near one to save them, and `clear()` floodlights skins too.
 - The Puente de la Paz stands on the left (`at: -0.8` in `js/cities.js`) and has **no tunnels** at its end. The owner rejected an earlier version that had them. The cyclists follow a red path that bends out of sight behind a planted bank.
 - The bridge has a different place on every screen, so `ravine()` is built to fit it by `escort()` in `cycleway.js`, before the first frame and again only when the field's shape changes. `settle()` frees the old one. Check 768 × 1024 as well as the seven sizes: there the path has to stop short of Barranco (`EAST`).
 - The bank must stay tall enough to hide a rider (`BANK`), and `LAST` far enough along the path to hide the headlight too.
@@ -368,7 +380,7 @@ Points to keep:
 - `col()` in `kit.js` returns shared colours. Clone one before changing it, or every vehicle changes tint.
 - People and plants keep their small facets through `fine()`; without it `skim()` takes off their faces. Small plants cast no shadow.
 - The paragliders cross from beyond one edge of the widest screen to beyond the other. The sea, beams, flag, boats, mist and mast lights also move.
-- In the running game a phone on its side takes about 267,000 triangles in 234 draw calls. Measure before you add anything.
+- In the running game a phone on its side takes about 267,000 triangles in 235 draw calls. Measure before you add anything.
 
 ## The fifteen cities
 

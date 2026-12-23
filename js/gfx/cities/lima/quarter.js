@@ -6,7 +6,7 @@
  */
 import { G } from '../../kit.js';
 import { farTree, FRESH, MID } from '../shared/plants.js';
-import { CREAM, archPts, halo, lerp } from './forms.js';
+import { CREAM, archPts, halo, lerp, plaster } from './forms.js';
 import { house } from './casona.js';
 import { print } from './prints.js';
 import { TOP, ground } from './land.js';
@@ -89,12 +89,12 @@ function churchTower(b, x, y, z, s) {
     high = '#f8b4a0',
     trim = '#fff0d8';
   b.sub({ at: [x, y, z], scale: s }, (p) => {
-    p.add(G.box(0.78, 1.5, 0.78, { base: true }), wall, { to: high });
+    plaster(p, G.box(0.78, 1.5, 0.78, { base: true }), wall, { to: high });
     for (const a of [-1, 1]) for (const c of [-1, 1]) p.add(G.box(0.12, 1.5, 0.12, { base: true }), trim, { at: [a * 0.36, 0, c * 0.36] });
     for (const v of [0.8, 1.5]) p.add(G.box(0.94, 0.06, 0.94), trim, { at: [0, v, 0] });
     p.add(G.extrude(archPts(0, 0, 0.24, 0.26, 7), 0.02), trim, { at: [0, 0.95, 0.395] });
     p.add(G.extrude(archPts(0, 0, 0.16, 0.25, 7), 0.02), '#ffb04c', { at: [0, 0.98, 0.402], to: '#ffdf9c', mat: 'glow' });
-    p.add(G.cyl(0.34, 0.37, 0.62, 8, { base: true }), wall, { at: [0, 1.53, 0], rot: [0, Math.PI / 8, 0], to: high, mat: 'flat' });
+    plaster(p, G.cyl(0.34, 0.37, 0.62, 8, { base: true }), wall, { at: [0, 1.53, 0], rot: [0, Math.PI / 8, 0], to: high, facets: true });
     for (let k = -1; k <= 1; k++) {
       const a = (k * Math.PI) / 4;
       p.add(G.extrude(archPts(0, 0, 0.13, 0.26, 6), 0.02), '#ffb04c', { at: [0.335 * Math.sin(a), 1.65, 0.335 * Math.cos(a)], rot: [0, a, 0], to: '#ffdf9c', mat: 'glow' });

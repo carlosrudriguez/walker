@@ -1,10 +1,11 @@
 /**
  * Two more street trees for the 3D skylines: elms with forked boughs and full
  * crowns, and round trees with a clear trunk and a faceted crown. Uses kit.js
- * and the foliage of ./plants.js; everything is added to a Bake.
+ * and the foliage of ./plants.js and ./skins.js; everything is added to a Bake.
  */
 import { G } from '../../kit.js';
 import { bough, clump, loose } from './plants.js';
+import { clad } from './skins.js';
 
 export const SPRING = [['#5f9a26', '#c2e052'], ['#6aa62a', '#cce85c'], ['#54902a', '#b2d64a']],
   SUMMER = [['#45842c', '#96c848'], ['#4e8e2e', '#a2d04e'], ['#3e7a2c', '#88bc44']];
@@ -34,6 +35,7 @@ export function elm(b, x, z, s, rand, { crown = SPRING, full = true } = {}) {
 }
 
 // A round lime tree about `s` units tall: a clear trunk and a faceted crown.
+// `leafy` clads the crown in leaves and frays its edge; the city must then peel().
 const facets = [3, 8, 14].map((seed) => {
   const g = G.ico(1, 1),
     p = g.attributes.position;
@@ -48,18 +50,30 @@ const facets = [3, 8, 14].map((seed) => {
   return g;
 });
 const CROWN = [['#4f8a1c', '#b2d63c'], ['#5b981f', '#c0de48'], ['#437f1c', '#9fca34']];
-export function roundTree(b, x, y, z, s, rand, { crown = CROWN, bed = true } = {}) {
+export function roundTree(b, x, y, z, s, rand, { crown = CROWN, bed = true, leafy = false } = {}) {
   if (bed) b.add(G.cyl(0.24 * s, 0.26 * s, 0.03, 14, { base: true }), '#4f9030', { at: [x, y, z], to: '#7fbb3c' });
   b.add(G.cyl(0.036 * s, 0.06 * s, 0.46 * s, 7, { base: true }), '#5d3a20', { at: [x, y, z], to: '#8d6038' });
   for (const e of [-1, 1]) b.add(G.cyl(0.02 * s, 0.032 * s, 0.26 * s, 5), '#6f4a2b', { at: [x + e * 0.09 * s, y + 0.46 * s, z], rot: [0, 0, -e * 0.75] });
   const turn = rand() * 6;
+  const spots = [];
   const lump = (u, v, w, r) => {
-    const [dark, light] = crown[Math.floor(rand() * 3)];
-    b.add(facets[Math.floor(rand() * 3)], dark, { at: [x + u * s, y + v * s, z + w * s], rot: [0, rand() * 6, 0], scale: [r * s, r * s * 0.92, r * s], to: light });
+    const [dark, light] = crown[Math.floor(rand() * 3)],
+      shape = facets[Math.floor(rand() * 3)],
+      o = { at: [x + u * s, y + v * s, z + w * s], rot: [0, rand() * 6, 0], scale: [r * s, r * s * 0.92, r * s], to: light };
+    if (leafy) clad(b, 'leaf', shape, dark, o);
+    else b.add(shape, dark, o);
+    spots.push([...o.at, r * s, 0.92]);
   };
   lump(0, 0.86, 0, 0.27);
   for (let i = 0; i < 5; i++) {
     const a = turn + i * 1.257;
     lump(0.27 * Math.cos(a), 0.68 + 0.035 * Math.sin(i * 2.4), 0.22 * Math.sin(a), 0.225);
   }
+  if (!leafy) return;
+  // smaller sprays between the great lumps
+  for (let i = 0; i < 4; i++) {
+    const a = turn + 0.6 + i * 1.57;
+    lump(0.2 * Math.cos(a), 0.84 + 0.06 * Math.sin(i * 2.1), 0.17 + 0.06 * Math.sin(a), 0.125);
+  }
+  loose(b, spots, 90, 0.012 * s + 0.01, crown, rand);
 }

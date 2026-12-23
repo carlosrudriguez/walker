@@ -2,9 +2,12 @@
  * Planting for warm cities: coconut palms, round almond trees and wooded
  * slopes, with the soft clumps of leaves they share. Near palms are full; a
  * lighter one serves the distance. Built from kit.js geometry; everything is
- * added to a Bake.
+ * added to a Bake. `leafy` clumps wear the leaf skin of ./skins.js, and the city
+ * must then peel().
  */
-import { THREE, G } from '../../kit.js';
+import { THREE, G, mulberry } from '../../kit.js';
+import { loose } from './plants.js';
+import { clad } from './skins.js';
 
 // Four lumpy balls, each used at many sizes.
 const lumps = [1, 2, 3, 4].map((seed) => {
@@ -31,14 +34,17 @@ const LEAVES = {
   mid: [['#22591f', '#6fa92f'], ['#2a6424', '#84b838'], ['#1d5222', '#5b9a33']],
   deep: [['#123f22', '#3f7f33'], ['#174a27', '#4e8d38'], ['#0f3a22', '#357338']],
 };
-export function leaves(b, x, y, z, r, rand, tone = 'mid') {
-  const [dark, light] = LEAVES[tone][Math.floor(rand() * 3)];
-  b.add(lumps[Math.floor(rand() * 4)], dark, {
+export function leaves(b, x, y, z, r, rand, tone = 'mid', leafy = false) {
+  const [dark, light] = LEAVES[tone][Math.floor(rand() * 3)],
+    lump = lumps[Math.floor(rand() * 4)];
+  const o = {
     at: [x, y, z],
     rot: [0, rand() * 6.28, 0],
     scale: [r * (0.9 + rand() * 0.35), r * (0.8 + rand() * 0.3), r],
     to: light,
-  });
+  };
+  if (leafy) clad(b, 'leaf', lump, dark, o);
+  else b.add(lump, dark, o);
 }
 
 // Fold each frond about a curved midrib. The two faces catch different
@@ -103,26 +109,28 @@ export function palm(b, x, y, z, size, lean, rand, height = 1.23, { light = fals
   if (lush) for (let j = 0; j < 7; j++) b.add(G.cone(0.03 * size, 0.17 * size, 4), '#3b7a22', { at: [x + (j - 3) * 0.035 * size, y + 0.06 * size, z + 0.05 * size], rot: [0, 0, (3 - j) * 0.2], to: '#a5cf35' });
 }
 
-export function almond(b, x, z, size, rand) {
+export function almond(b, x, z, size, rand, leafy = false) {
   b.add(G.cyl(0.035 * size, 0.06 * size, 0.42 * size, 7, { base: true }), '#5b3a22', { at: [x, 0, z], to: '#8a5f38' });
   for (const s of [-1, 1])
     b.add(G.cyl(0.02 * size, 0.032 * size, 0.3 * size, 5), '#6f4a2b', { at: [x + s * 0.09 * size, 0.45 * size, z], rot: [0, 0, -s * 0.72] });
-  leaves(b, x, 0.72 * size, z, 0.36 * size, rand, 'lime');
+  const spots = [[x, 0.72 * size, z, 0.36 * size, 0.9]];
   for (let i = 0; i < 6; i++) {
     const a = i * 1.047 + 0.3;
-    leaves(b, x + 0.27 * size * Math.cos(a), (0.62 + 0.05 * (i % 3)) * size, z + 0.2 * size * Math.sin(a), 0.23 * size, rand, 'lime');
+    spots.push([x + 0.27 * size * Math.cos(a), (0.62 + 0.05 * (i % 3)) * size, z + 0.2 * size * Math.sin(a), 0.23 * size, 0.9]);
   }
+  for (const [u, v, w, r] of spots) leaves(b, u, v, w, r, rand, 'lime', leafy);
+  if (leafy) loose(b, spots, 90, 0.02 * size, LEAVES.lime, mulberry(Math.round(Math.abs(x) * 50) + 1));
 }
 
 // Clothe part of a hill. `surface` comes from hill(); angles run from the
 // left (negative) to the right, heights from the foot to the top.
 export function woods(b, surface, o, rand) {
-  const { n, a0 = -1.5, a1 = 1.5, v0 = 0, v1 = 1, r = 0.3, tones = ['mid', 'deep', 'mid', 'lime'], keep } = o;
+  const { n, a0 = -1.5, a1 = 1.5, v0 = 0, v1 = 1, r = 0.3, tones = ['mid', 'deep', 'mid', 'lime'], keep, leafy } = o;
   for (let i = 0; i < n; i++) {
     const v = v0 + (v1 - v0) * ((i + 0.5) / n),
       a = a0 + (a1 - a0) * ((i * 0.618034 + rand() * 0.12) % 1);
     if (keep && !keep(a, v)) continue;
     const [x, y, z] = surface(a, v);
-    leaves(b, x, y + 0.05, z, r * (0.72 + rand() * 0.6), rand, tones[i % tones.length]);
+    leaves(b, x, y + 0.05, z, r * (0.72 + rand() * 0.6), rand, tones[i % tones.length], leafy);
   }
 }

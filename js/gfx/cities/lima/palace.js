@@ -5,7 +5,7 @@
  * front on z = 0, centred on x. Uses kit.js, ./forms.js and ./prints.js.
  */
 import { G } from '../../kit.js';
-import { halo, pool } from './forms.js';
+import { halo, plaster, pool } from './forms.js';
 import { print } from './prints.js';
 
 export function palace(b) {
@@ -16,7 +16,7 @@ export function palace(b) {
   const cream = '#f6ecd0', creamLo = '#d9cba6';
   const wood = '#3f2417';
   b.add(G.box(w + 0.08, 0.08, d + 0.08, { base: true }), '#c9bda2', { at: [cx, 0, zf - d / 2] });
-  b.add(G.box(w, h + 0.02, d, { base: true }), '#f3b62a', { at: [cx, 0, zf - d / 2], to: '#c78c20' });
+  plaster(b, G.box(w, h + 0.02, d, { base: true }), '#f3b62a', { at: [cx, 0, zf - d / 2], to: '#c78c20' });
   print(b, 'palace', cx, 0.02, zf + 0.006, w, h);
   // raised stone portal
   b.add(G.box(0.66, h + 0.02, 0.07, { base: true }), '#d8c8a0', { at: [cx, 0, zf + 0.035] });
@@ -48,13 +48,13 @@ export function palace(b) {
     crest.push([Math.cos(a) * 0.26, 0.2 + Math.sin(a) * 0.3]);
   }
   crest.push([-0.3, 0.16], [-0.42, 0.12]);
-  b.add(G.extrude(crest, 0.1), '#e2d2aa', { at: [cx, h + 0.09, zf + 0.03], to: '#c9b790' });
+  plaster(b, G.extrude(crest, 0.1), '#e2d2aa', { at: [cx, h + 0.09, zf + 0.03], to: '#c9b790' });
   b.add(G.cyl(0.08, 0.08, 0.02, 12), '#ffd27a', { at: [cx, h + 0.31, zf + 0.085], rot: [Math.PI / 2, 0, 0], mat: 'glow' });
   b.add(G.torus(0.09, 0.02, 4, 12), cream, { at: [cx, h + 0.31, zf + 0.085] });
   // roof with a glazed patio
   b.add(G.box(w - 0.1, 0.03, d - 0.1, { base: true }), '#9a7f70', { at: [cx, h + 0.09, zf - d / 2] });
   b.add(G.box(1.2, 0.07, 0.9, { base: true }), cream, { at: [cx, h + 0.12, zf - 1.25] });
-  b.add(G.pyramid(1.1, 0.22, 0.8), '#9fc0c4', { at: [cx, h + 0.19, zf - 1.25], mat: 'glass' });
+  b.add(G.pyramid(1.1, 0.22, 0.8), '#7c98a4', { at: [cx, h + 0.19, zf - 1.25], to: '#c4d8dc' });
   b.add(G.box(0.3, 0.16, 0.3, { base: true }), '#f3b62a', { at: [x0 + 0.4, h + 0.12, zf - 1.9] });
   b.add(G.pyramid(0.36, 0.12), '#a3604a', { at: [x0 + 0.4, h + 0.28, zf - 1.9] });
 

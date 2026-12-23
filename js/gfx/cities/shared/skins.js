@@ -8,7 +8,8 @@ import { THREE, canvasTex, col } from '../../kit.js';
 import { mergeGeometries } from '../../../../vendor/BufferGeometryUtils.js';
 import { ashlar, brick, concrete, copper, leaf, marble, plaster, setts, slate, tile } from './surfaces.js';
 
-// [painter, pixels, scene units across one tile, brightness, casts a shadow].
+// [painter, pixels, scene units across one tile, brightness, casts a shadow, and
+// whether it shines by itself, as floodlit stone does at night].
 // A city adds a surface of its own with Object.assign, as belgrade/signs.js does.
 export const SKINS = {
   stone: [ashlar, 1024, 3.4, 1.16, false],
@@ -22,70 +23,129 @@ export const SKINS = {
   slate: [slate, 512, 0.95, 1.3, true],
   setts: [setts, 1024, 2.6, 1.08, false],
 };
-const WARMTH = [0.97, 0.89, 0.81]; // as grade() in ./front.js, which leaves textured parts alone
-const deepen = (c) => WARMTH.map((k, i) => k * Math.pow([c.r, c.g, c.b][i], 1.32));
+const DEPTH = 1.32,
+  WARMTH = [0.97, 0.89, 0.81]; // as grade() in ./front.js, which leaves textured parts alone
+export const deepen = (c) => WARMTH.map((k, i) => k * Math.pow([c.r, c.g, c.b][i], DEPTH));
 
 /**
  * Add `geometry` with a skin. The pattern follows the scene's own units;
  * `wrap: [across, up]` repeats it along the geometry's own uv instead, for
- * domes and shafts. `to` is the colour at the top, as in Bake.add().
+ * domes and shafts. `to` is the colour at the top, as in Bake.add(). `painted`
+ * keeps the colours the geometry already carries, as the facets of a hill do.
  */
-export function clad(b, skin, geometry, colour, { at = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], to = colour, wrap } = {}) {
-  const g = geometry.index ? geometry.toNonIndexed() : new THREE.BufferGeometry().copy(geometry);
-  if (!g.attributes.normal) g.computeVertexNormals();
-  const s = typeof scale === 'number' ? [scale, scale, scale] : scale;
-  g.scale(...s);
-  const p = g.attributes.position,
-    uv = new Float32Array(p.count * 2),
-    own = g.attributes.uv,
-    size = SKINS[skin][2];
-  const e = new THREE.Vector3(),
-    f = new THREE.Vector3(),
-    q = new THREE.Vector3();
-  for (let i = 0; i < p.count; i += 3) {
-    q.fromBufferAttribute(p, i);
-    e.fromBufferAttribute(p, i + 1).sub(q);
-    f.fromBufferAttribute(p, i + 2).sub(q);
-    // each face takes the pattern along its own level line and up its slope
-    const n = e.cross(f).normalize(),
-      across = Math.abs(n.y) > 0.98 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(n.z, 0, -n.x).normalize(),
-      up = n.cross(across);
-    for (let k = i; k < i + 3; k++) {
-      q.fromBufferAttribute(p, k);
-      uv.set(wrap && own ? [own.getX(k) * wrap[0], own.getY(k) * wrap[1]] : [q.dot(across) / size, q.dot(up) / size], k * 2);
-    }
-  }
-  const m = new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), new THREE.Vector3(1, 1, 1));
-  g.applyMatrix4(m);
-  g.computeBoundingBox();
-  const y0 = g.boundingBox.min.y,
-    span = Math.max(1e-6, g.boundingBox.max.y - y0),
-    low = deepen(col(colour)),
-    high = deepen(col(to)),
-    colours = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) {
-    const k = (p.getY(i) - y0) / span;
-    for (let j = 0; j < 3; j++) colours[i * 3 + j] = low[j] + (high[j] - low[j]) * k;
-  }
-  for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
+export function clad(b, skin, geometry, colour, { at = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], to = colour, wrap, painted = false } = {}) {
+  const { position, normal, uv: own, color } = geometry.attributes;
+  let g = new THREE.BufferGeometry();
+  // take only what is used below; the rest would be copied and thrown away
+  const take = (name, a) => a && g.setAttribute(name, geometry.index ? a : a.clone());
+  take('position', position);
+  take('normal', normal);
+  if (wrap) take('uv', own);
+  if (painted) take('color', color);
+  if (geometry.index) g = g.setIndex(geometry.index).toNonIndexed();
+  if (!normal) g.computeVertexNormals();
+  g.scale(...(typeof scale === 'number' ? [scale, scale, scale] : scale));
+  const p = g.attributes.position.array,
+    uv = wrap && own ? repeat(g.attributes.uv.array, wrap) : unroll(p, SKINS[skin][2]);
+  g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), new THREE.Vector3(1, 1, 1)));
+  const colours = painted && color ? deepenAll(g.attributes.color.array) : gradient(p, deepen(col(colour)), deepen(col(to)));
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   g.setAttribute('color', new THREE.BufferAttribute(colours, 3));
   (b.parts[skin] || (b.parts[skin] = [])).push(g);
 }
 
-// Take every clad part out of the Bake and return one mesh per skin.
-export function peel(b) {
+// The steps of clad(), in plain numbers: a city asks them of some hundred
+// thousand corners.
+function repeat(own, [across, up]) {
+  const uv = new Float32Array(own.length);
+  for (let i = 0; i < uv.length; i += 2) {
+    uv[i] = own[i] * across;
+    uv[i + 1] = own[i + 1] * up;
+  }
+  return uv;
+}
+
+// Each face takes the pattern along its own level line and up its slope.
+function unroll(p, size) {
+  const uv = new Float32Array((p.length / 3) * 2);
+  for (let i = 0, k = 0; i < p.length; i += 9) {
+    const x = p[i],
+      y = p[i + 1],
+      z = p[i + 2],
+      ex = p[i + 3] - x,
+      ey = p[i + 4] - y,
+      ez = p[i + 5] - z,
+      fx = p[i + 6] - x,
+      fy = p[i + 7] - y,
+      fz = p[i + 8] - z;
+    let nx = ey * fz - ez * fy,
+      ny = ez * fx - ex * fz,
+      nz = ex * fy - ey * fx;
+    const long = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
+    nx *= long;
+    ny *= long;
+    nz *= long;
+    // (ax, 0, az) runs along the level line, (ux, uy, uz) up the slope
+    let ax = 1,
+      az = 0;
+    if (Math.abs(ny) <= 0.98) {
+      const level = 1 / (Math.sqrt(nz * nz + nx * nx) || 1);
+      ax = nz * level;
+      az = -nx * level;
+    }
+    const ux = ny * az,
+      uy = nz * ax - nx * az,
+      uz = -ny * ax;
+    for (let j = i; j < i + 9; j += 3) {
+      uv[k++] = (p[j] * ax + p[j + 2] * az) / size;
+      uv[k++] = (p[j] * ux + p[j + 1] * uy + p[j + 2] * uz) / size;
+    }
+  }
+  return uv;
+}
+
+function gradient(p, low, high) {
+  const colours = new Float32Array(p.length);
+  let y0 = Infinity,
+    y1 = -Infinity;
+  for (let i = 1; i < p.length; i += 3) {
+    if (p[i] < y0) y0 = p[i];
+    if (p[i] > y1) y1 = p[i];
+  }
+  const span = Math.max(1e-6, y1 - y0);
+  for (let i = 0; i < p.length; i += 3) {
+    const k = (p[i + 1] - y0) / span;
+    for (let j = 0; j < 3; j++) colours[i + j] = low[j] + (high[j] - low[j]) * k;
+  }
+  return colours;
+}
+
+// Corners of one facet mostly share a colour: work each out once.
+function deepenAll(tint) {
+  const colours = new Float32Array(tint.length);
+  for (let j = 0; j < 3; j++)
+    for (let i = j, was = -1, now = 0; i < tint.length; i += 3) {
+      if (tint[i] !== was) now = WARMTH[j] * Math.pow((was = tint[i]), DEPTH);
+      colours[i] = now;
+    }
+  return colours;
+}
+
+// Take every clad part out of the Bake and return one mesh per skin. A city that
+// peels several Bakes passes them the same `maps`, to paint each skin only once.
+export function peel(b, maps = {}) {
   const meshes = [];
-  for (const [skin, [paint, px, , bright, casts]] of Object.entries(SKINS)) {
+  for (const [skin, [paint, px, , bright, casts, shines]] of Object.entries(SKINS)) {
     const list = b.parts[skin];
     delete b.parts[skin];
     if (!list) continue;
-    const material = new THREE.MeshStandardMaterial({ map: canvasTex(px, px, paint, { repeat: [1, 1] }), vertexColors: true, roughness: 0.92 });
+    const map = (maps[skin] ||= canvasTex(px, px, paint, { repeat: [1, 1] }));
+    const material = shines ? new THREE.MeshBasicMaterial({ map, vertexColors: true, toneMapped: false, fog: false }) : new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: 0.92 });
     material.color.setScalar(bright);
     const mesh = new THREE.Mesh(mergeGeometries(list, false), material);
     for (const g of list) g.dispose();
     mesh.castShadow = casts;
-    mesh.receiveShadow = true;
+    mesh.receiveShadow = !shines;
     meshes.push(mesh);
   }
   return meshes;

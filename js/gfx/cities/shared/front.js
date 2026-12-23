@@ -34,11 +34,11 @@ export function grade(object, warmth = [0.97, 0.89, 0.81]) {
 // Corners of the space the camera keeps to, in the skyline's own frame: from
 // the widest screens (nearest) to the tallest phones (farthest).
 const EYES = [];
-for (const x of [5, 8]) for (const [y, z] of [[6, 31], [13, 31], [38, 195], [66, 195]]) EYES.push([x, y, z]);
+for (const x of [5, 8]) for (const [y, z] of [[6, 31], [13, 31], [38, 195], [66, 195]]) EYES.push(x, y, z);
 
-// Does the triangle starting at p[i] turn its back on every eye? Plain numbers,
+// Does the triangle starting at p[i] turn its back on all `eyes`? Plain numbers,
 // as a city asks this of some hundred thousand triangles.
-function facesAway(p, i) {
+function facesAway(p, i, eyes) {
   const x = p[i],
     y = p[i + 1],
     z = p[i + 2],
@@ -51,17 +51,24 @@ function facesAway(p, i) {
     nx = ey * fz - ez * fy,
     ny = ez * fx - ex * fz,
     nz = ex * fy - ey * fx;
-  for (const [u, v, w] of EYES) if (!((u - x) * nx + (v - y) * ny + (w - z) * nz <= 0)) return false;
+  for (let e = 0; e < eyes.length; e += 3) if (!((eyes[e] - x) * nx + (eyes[e + 1] - y) * ny + (eyes[e + 2] - z) * nz <= 0)) return false;
   return true;
 }
 
 // `mesh` must be unindexed, stand unmoved in the skyline and have a one-sided material.
-export function hideBacks(mesh) {
+export const hideBacks = (mesh) => sortBacks(mesh, EYES);
+
+// The same for a mesh that moves, or stands in a group: `places` are the points
+// [x, y, z] it passes, with a fourth number of -1 where it is mirrored along x.
+export const hideBacksAt = (mesh, places) =>
+  sortBacks(mesh, places.flatMap(([x, y, z, side = 1]) => EYES.map((v, i) => [(v - x) * side, v - y, v - z][i % 3])));
+
+function sortBacks(mesh, eyes) {
   const g = mesh.geometry,
     p = g.attributes.position,
     seen = [],
     hidden = [];
-  for (let i = 0; i < p.count; i += 3) (facesAway(p.array, i * 3) ? hidden : seen).push(i);
+  for (let i = 0; i < p.count; i += 3) (facesAway(p.array, i * 3, eyes) ? hidden : seen).push(i);
   const order = seen.concat(hidden);
   for (const { array, itemSize } of Object.values(g.attributes)) {
     const from = array.slice();
