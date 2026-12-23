@@ -11,6 +11,7 @@ import { paintAlps } from './geneve/lake.js';
 export default {
   wallZ: SHORE_Z,
   span: 27,
+  upright: { x: 1.95, width: 13.2 }, // from the cathedral to the Jet d’Eau
   env: { skyTop: '#5cabe5', skyBottom: '#f1f7ff', ground: '#d3c9b7' },
   backdrop: paintAlps,
   field: tracks,

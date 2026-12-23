@@ -49,8 +49,11 @@ const FRONT_TILT = (30 * Math.PI) / 180;
 export const TOP_Y = 5.4;
 export const TOP_Z = -2.6;
 const CX = 6.5; // scene x of the middle of the field
-const BAND_MAX = 0.36; // on tall screens the landmark band takes at most this much of the height
-const ROW_D_MAX = 1.7; // and rows are stretched at most this much to fill the rest
+const ROW_D_MAX = 1.7; // on tall screens rows are stretched at most this much
+// On upright screens the skyline is as large as fits below the HUD: this height
+// and depth in the landmark band is that of its tallest landmarks.
+const TALLEST = { y: 5.75, z: -3 };
+const SKYLINE_MAX = 1.2;
 
 // The model modules are loaded defensively: if one fails to load, or one of its
 // factories throws, the plain stand-in from fallback.js is used instead.
@@ -168,7 +171,9 @@ export class Stage {
     // The sky, the light and the landmark band belong to the city, not to the
     // shape of the field, so they are built once and kept while the city stays,
     // unless its art had failed to load and is here now.
-    const newCity = this.bandCity !== game.city.id || this.gfx !== gfx;
+    // Some cities also stand differently on upright screens.
+    const turned = gfx.upright?.rearranged && this.bandUpright !== this.upright;
+    const newCity = this.bandCity !== game.city.id || this.gfx !== gfx || turned;
     this.gfx = gfx;
     // Only the field has translated words, so a change of language keeps the band.
     if (newCity) this.buildBand(game, gfx);
@@ -332,6 +337,7 @@ export class Stage {
   buildBand(game, gfx) {
     this.retire(this.band);
     this.bandCity = game.city.id;
+    this.bandUpright = this.upright;
     const env = (this.env = mergeEnv(DEFAULT_ENV, gfx.env || {}));
     this.scene.background = new THREE.Color(env.skyTop);
     const skyTex = canvasTex(SKY_PX_W, SKY_PX_H, (c, w, h) => {
@@ -377,7 +383,7 @@ export class Stage {
     this.cityPart = null;
     if (gfx.build) {
       try {
-        this.cityPart = gfx.build({ game, env, city: game.city, theme: game.city.theme });
+        this.cityPart = gfx.build({ game, env, city: game.city, theme: game.city.theme, upright: this.upright });
         if (this.cityPart && this.cityPart.object) this.band.add(this.cityPart.object);
       } catch (err) {
         console.error(`Building ${game.city.id} failed`, err);
@@ -419,6 +425,10 @@ export class Stage {
   }
 
   // ---------- camera ----------
+
+  get upright() {
+    return this.height > this.width;
+  }
 
   resize(width, height, insets) {
     this.width = Math.max(1, width);
@@ -466,10 +476,15 @@ export class Stage {
     this.place(dist, (lo + hi) / 2);
   }
 
+  // The lower edge of the HUD and `gap` pixels more, in the units of ndc().
+  hudLine(gap) {
+    return 1 - (2 * (this.insets.top + gap)) / this.height;
+  }
+
   // Closest camera at which the field reaches the bottom of the screen and the
   // landmarks still fit under the HUD.
   distToFill(zNear) {
-    const topLim = 1 - (2 * (this.insets.top + 8)) / this.height;
+    const topLim = this.hudLine(8);
     let lo = 6;
     let hi = 240;
     for (let i = 0; i < 28; i++) {
@@ -508,23 +523,23 @@ export class Stage {
     this.anchor(dist, R * d);
     if (this.halfWidthAt(R * d) < need) {
       // A tall screen: fix the width at the narrowest field, then deepen the rows
-      // until the landmark band is no more than BAND_MAX of the height.
-      const band = (dd) => {
+      // for as long as a landmark at full size still fits under the HUD.
+      const fits = (dd) => {
         dist = this.distForWidth(R * dd, need);
         this.anchor(dist, R * dd);
-        return (1 - this.ndc(CX, 0, 0).y) / 2;
+        return this.ndc(CX, TOP_Y, TOP_Z).y <= this.hudLine(8);
       };
-      if (band(1) > BAND_MAX) {
+      if (fits(1)) {
         let lo = 1;
         let hi = ROW_D_MAX;
         for (let i = 0; i < 18; i++) {
           const mid = (lo + hi) / 2;
-          if (band(mid) > BAND_MAX) lo = mid;
+          if (fits(mid)) lo = mid;
           else hi = mid;
         }
-        d = hi;
+        d = lo;
       }
-      band(d);
+      fits(d);
     }
     const half = [];
     for (let r = 0; r < R; r++) {
@@ -558,10 +573,7 @@ export class Stage {
     this.dist = dist;
     this.anchor(dist, zNear);
     this.camBase.copy(cam.position);
-    // A city that names its `span` is scaled down as one piece on narrow screens,
-    // so that its landmarks stay in the picture.
-    const span = this.gfx?.span;
-    this.frameBand(span ? Math.min(1, (2 * this.halfWidthAt(0)) / span) : 1);
+    this.frameSkyline();
     const fog = this.env.fog;
     this.scene.fog = new THREE.Fog(fog.color, dist * (1.25 - fog.amount * 0.5), dist * (4.2 - fog.amount * 2.6));
     // the stretch of ground on screen, for drawing traffic and fitting the shadows
@@ -570,13 +582,40 @@ export class Stage {
     this.fitShadow();
   }
 
-  // Lean and scale the landmark band about the middle of the far kerb.
-  frameBand(scale) {
+  // Size the skyline for this screen. A city names the `span` that shows all its
+  // landmarks. Where that is too wide, the skyline is scaled down as one piece to
+  // fit it; but on an upright screen that would leave it tiny under a tall sky.
+  // There it fills the height below the HUD instead, and `upright` says which
+  // part to show: `x` to the right of the middle, and at least `width` of it.
+  frameSkyline() {
+    const { span, upright } = this.gfx || PLAIN;
+    const wide = 2 * this.halfWidthAt(0);
+    if (!span || !upright || !this.upright || wide >= span) {
+      this.frameBand(span ? Math.min(1, wide / span) : 1);
+      return;
+    }
+    const line = this.hudLine(6);
+    let lo = 0.3;
+    let hi = Math.min(SKYLINE_MAX, wide / upright.width);
+    for (let i = 0; i < 18; i++) {
+      const mid = (lo + hi) / 2;
+      this.frameBand(mid);
+      this._v.set(CX, TALLEST.y, TALLEST.z).applyMatrix4(this.band.matrixWorld).project(this.camera);
+      if (this._v.y <= line) lo = mid;
+      else hi = mid;
+    }
+    this.frameBand(lo, upright.x);
+  }
+
+  // Lean and scale the landmark band about the middle of the far kerb, and slide
+  // it so that the point `x` to the right of its middle is centred.
+  frameBand(scale, x = 0) {
     const band = this.band;
     band.rotation.x = -FRONT_TILT;
     band.scale.setScalar(scale);
     const pivot = this._v.set(CX, PAVE_H, 0);
     band.position.copy(pivot).sub(pivot.multiplyScalar(scale).applyEuler(band.rotation));
+    band.position.x -= x * scale;
     band.updateMatrixWorld(true);
   }
 

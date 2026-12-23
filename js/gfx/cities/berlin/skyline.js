@@ -21,12 +21,20 @@ import { club, equaliser } from './club.js';
 import { block, terrace } from './houses.js';
 import { plaza, lamplight, farCity } from './dusk.js';
 
-const REICHSTAG = [-3.1, 0, -3.2],
-  GATE = [6.5, 0, -2.75],
+const GATE = [6.5, 0, -2.75],
   TOWER = [13.4, 0, -8],
-  COLUMN = [1.63, 0, -8.5],
   MURAL = [13.55, 0, -2.25],
   CLUB = [17.85, 0, -2.75];
+
+// On an upright screen the Reichstag stands behind the gate, so that its dome
+// still shows; the houses and trees in its place are left out.
+const WIDE = { reichstag: [-3.1, 0, -3.2], column: [1.63, 0, -8.5], house: () => true, tree: () => true };
+const UPRIGHT = {
+  reichstag: [1.0, 0, -6.4],
+  column: [3.6, 0, -9.5],
+  house: ({ x, z }) => x > 4 || z < -11,
+  tree: ([x, z]) => x <= -4 || x >= 2.9 || z >= -1.9,
+};
 
 const SCALE = 0.94; // of the Reichstag and the gate
 
@@ -90,8 +98,8 @@ function planter(b, x, z, s) {
   box(b, '#4a3a3c', x, 0.02, z, 0.26 * s, 0.02, 0.26 * s);
 }
 
-function plazaLife(b, rand) {
-  for (const [x, z, s, crown] of TREES) {
+function plazaLife(b, rand, trees) {
+  for (const [x, z, s, crown] of trees) {
     if (z > -3.5) planter(b, x, z, s);
     roundTree(b, x, 0, z, s, rand, { crown, bed: false, leafy: true });
   }
@@ -106,7 +114,7 @@ function plazaLife(b, rand) {
 
 const EVENING_AIR = [1.01, 1.045, 1.185];
 
-function lights() {
+function lights({ reichstag: REICHSTAG, column: COLUMN }) {
   const list = [];
   const warm = '#ffb052',
     pool = (x, z, w, d, c) => list.push([x, 0.02, z, w, d, c, true]),
@@ -137,13 +145,15 @@ function tricolour(c, w, h) {
   });
 }
 
-export function buildSkyline() {
+export function buildSkyline({ upright }) {
+  const places = upright ? UPRIGHT : WIDE,
+    { reichstag: REICHSTAG, column: COLUMN } = places;
   const object = new THREE.Group();
   object.position.y = PAVE_H;
   const b = new Bake(),
     rand = mulberry(454);
   plaza(b);
-  for (const { x, z, ...o } of HOUSES) b.sub({ at: [x, 0, z] }, (p) => block(p, o, rand));
+  for (const { x, z, ...o } of HOUSES.filter(places.house)) b.sub({ at: [x, 0, z] }, (p) => block(p, o, rand));
   terrace(b, { from: -11.4, dir: -1, n: 6, z: -4.6, haze: 'mid', seed: 3 });
   terrace(b, { from: 23.4, dir: 1, n: 6, z: -3.9, haze: 'near', seed: 5 });
   b.sub({ at: REICHSTAG, scale: SCALE }, reichstag);
@@ -152,7 +162,7 @@ export function buildSkyline() {
   b.sub({ at: COLUMN }, victoryColumn);
   b.sub({ at: MURAL }, wall);
   b.sub({ at: CLUB }, club);
-  plazaLife(b, rand);
+  plazaLife(b, rand, TREES.filter(places.tree));
   // lamps on the way through the gate
   for (const x of [-1.3, 1.3]) for (const z of [-5.2, -7.2]) b.sub({ at: [6.5 + x * (z < -6 ? 1.1 : 1), 0, z], scale: 0.72 }, (p) => lantern(p, 0, 0));
 
@@ -174,7 +184,7 @@ export function buildSkyline() {
   for (const { material } of painted) EVENING_AIR.forEach((k, i) => (material.color['rgb'[i]] *= k));
   const models = [...painted, ...b.build().children];
   models.forEach(hideBacks);
-  object.add(...farCity(SHORE_Z + 0.3), ...models, ...flags, pictures, bars, light, lights());
+  object.add(...farCity(SHORE_Z + 0.3), ...models, ...flags, pictures, bars, light, lights(places));
   grade(object, [0.98, 0.93, 0.96]);
   return {
     object,

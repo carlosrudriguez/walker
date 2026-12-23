@@ -236,6 +236,7 @@ function mosaic(ctx) {
 export default {
   wallZ: SHORE_Z,
   span: 26,
+  upright: { x: 0.3, width: 12.3, rearranged: true }, // from the Redeemer to Sugarloaf
   env: { skyTop: '#318fda', skyBottom: '#b2e6f4', ground: '#eedbb6' },
   backdrop: paintBay,
   plain: { paving: false },

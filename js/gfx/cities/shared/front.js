@@ -32,9 +32,10 @@ export function grade(object, warmth = [0.97, 0.89, 0.81]) {
 }
 
 // Corners of the space the camera keeps to, in the skyline's own frame: from
-// the widest screens (nearest) to the tallest phones (farthest).
+// the widest screens (nearest) to the tallest phones (farthest), and sideways as
+// far as `upright.x` slides a skyline: x - 6.5 must stay between -1.9 and 3.1.
 const EYES = [];
-for (const x of [5, 8]) for (const [y, z] of [[6, 31], [13, 31], [38, 195], [66, 195]]) EYES.push(x, y, z);
+for (const x of [4.6, 9.6]) for (const [y, z] of [[6, 31], [13, 31], [38, 195], [66, 195]]) EYES.push(x, y, z);
 
 // Does the triangle starting at p[i] turn its back on all `eyes`? Plain numbers,
 // as a city asks this of some hundred thousand triangles.

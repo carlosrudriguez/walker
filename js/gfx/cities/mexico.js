@@ -15,6 +15,7 @@ export default {
   localisedSigns: true,
   wallZ: SHORE_Z,
   span: 24,
+  upright: { x: 1.75, width: 12.9 }, // from the towers of Reforma to the flag of the Zócalo
   env: {
     skyTop: '#2a2a6c',
     skyBottom: '#ffb070',

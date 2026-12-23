@@ -117,6 +117,7 @@ function platform(ctx) {
 export default {
   wallZ: SHORE_Z,
   span: 29,
+  upright: { x: 0.95, width: 12.6, rearranged: true }, // from the Reichstag’s dome to the Fernsehturm
   env: {
     skyTop: '#473694',
     skyBottom: '#ffab9c',

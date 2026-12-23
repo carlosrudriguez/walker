@@ -13,6 +13,7 @@ import { buildSkyline } from './paris/skyline.js';
 export default {
   wallZ: SHORE_Z,
   span: 22,
+  upright: { x: 2.75, width: 12.8 }, // from the Arc de Triomphe to the Moulin Rouge and the Sacré-Cœur
   env: {
     skyTop: '#7ea2d4',
     skyBottom: '#ffd3a8',

@@ -13,6 +13,7 @@ import { buildSkyline } from './lima/skyline.js';
 export default {
   wallZ: SHORE_Z,
   span: 20,
+  upright: { x: 0, width: 12 },
   localisedSigns: true,
   env: {
     skyTop: '#6f6988',

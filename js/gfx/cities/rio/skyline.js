@@ -90,7 +90,16 @@ function promenade(b) {
   for (let i = 0; i < 6; i++) palm(b, 3.68 + i * 0.665, 0, -4.25, 0.5, 0.02, rand, 1.05, { light: true, trunk: 0.7, lush: true });
 }
 
-export function buildSkyline() {
+// On an upright screen Corcovado and Sugarloaf stand closer together, so that
+// both show: how far each moves along the street.
+const CLOSER = { west: 7.1, slope: -2.5, east: -5 };
+
+export function buildSkyline({ upright }) {
+  const { west, slope, east } = upright ? CLOSER : { west: 0, slope: 0, east: 0 };
+  const rope = (k, side) => {
+    const [x, y, z] = cablePoint(k, side);
+    return [x + east, y, z];
+  };
   const object = new THREE.Group();
   object.position.y = PAVE_H;
   const b = new Bake();
@@ -98,10 +107,10 @@ export function buildSkyline() {
   promenade(b);
   aqueduct(b);
   cathedral(b);
-  corcovado(b);
+  b.sub({ at: [west, 0, 0] }, corcovado);
   santaTeresa(b);
-  shoulder(b);
-  sugarloaf(b);
+  b.sub({ at: [slope, 0, 0] }, shoulder);
+  b.sub({ at: [east, 0, 0] }, sugarloaf);
   island(b);
   museum(b);
   const models = [...peel(b), ...b.build().children];
@@ -117,7 +126,7 @@ export function buildSkyline() {
   for (const cabin of cabins) cabin.name = 'cabin';
   // what moves is seen from anywhere along its line; the tram turns round at each end
   hideBacksAt(bondinho.children[0], RIDE.flatMap((x) => [1, -1].map((side) => [x, TRACK.y, TRACK.z, side])));
-  const stops = Array.from({ length: 9 }, (_, i) => [1, -1].map((rope) => cablePoint(i / 8, rope))).flat();
+  const stops = Array.from({ length: 9 }, (_, i) => [1, -1].map((side) => rope(i / 8, side))).flat();
   for (const cabin of cabins) hideBacksAt(cabin.children[0], stops);
   // the boats share one mesh
   const { geometry, material } = sailboat().children[0],
@@ -136,8 +145,8 @@ export function buildSkyline() {
       bondinho.scale.x = tramRide.back ? -1 : 1; // the trolley pole trails behind
       // one cabin climbs while the other comes down
       const { at } = shuttle(t + 5, 17, 2);
-      cabins[0].position.set(...cablePoint(at, 1));
-      cabins[1].position.set(...cablePoint(1 - at, -1));
+      cabins[0].position.set(...rope(at, 1));
+      cabins[1].position.set(...rope(1 - at, -1));
       HARBOUR.forEach(([x, z], i) => {
         boat.position.set(x + 0.7 * Math.sin(0.09 * t + i * 1.7), seaLevel(z), z);
         boat.rotation.z = 0.05 * Math.sin(1.1 * t + i);

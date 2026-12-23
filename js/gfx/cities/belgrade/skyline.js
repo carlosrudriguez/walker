@@ -20,7 +20,8 @@ import { COAST, farBank } from './shore.js';
 import { peel } from '../shared/skins.js';
 
 const TEMPLE = [6.5, 0, -2.95],
-  GENEX = [18.75, 0, -3.7];
+  GENEX = [18.75, 0, -3.7],
+  GENEX_UPRIGHT = [11.3, 0, -6.6]; // behind the old town, where an upright screen still shows it
 
 // x is the middle of each front; turn swings a wing back from the street.
 const FRONTS = [
@@ -134,7 +135,7 @@ function tricolour(c, w, h) {
   });
 }
 
-export function buildSkyline() {
+export function buildSkyline({ upright }) {
   const object = new THREE.Group();
   object.position.y = PAVE_H;
   const b = new Bake(),
@@ -145,7 +146,7 @@ export function buildSkyline() {
   for (const { x, z, turn = 0, ...o } of FRONTS) b.sub({ at: [x, 0, z], rot: [0, turn, 0] }, (p) => townhouse(p, o, rand));
   BACK.forEach(([x, z, w, h, bays, floors, turn = 0], i) => b.sub({ at: [x, 0, z], rot: [0, turn, 0] }, (p) => hipHouse(p, { w, h, bays, floors, tint: i, wall: ['#f3e0c6', '#ead2b8', '#f6ead6', '#e6cbb0'][i % 4] }, rand)));
   for (const [x, z, o] of SLABS) b.sub({ at: [x, 0, z] }, (p) => slab(p, o));
-  b.sub({ at: GENEX, scale: 0.95 }, genex);
+  b.sub({ at: upright ? GENEX_UPRIGHT : GENEX, scale: 0.95 }, genex);
   b.sub({ at: [19.0, 0, -2.0] }, kiosk);
   planting(b, rand);
   people(b, rand);

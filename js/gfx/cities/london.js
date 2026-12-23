@@ -13,6 +13,7 @@ import { buildSkyline } from './london/skyline.js';
 export default {
   wallZ: SHORE_Z,
   span: 23.5,
+  upright: { x: 1.2, width: 12 }, // from the Victoria Tower to Saint Paul’s
   localisedSigns: true,
   env: {
     skyTop: '#76879b',

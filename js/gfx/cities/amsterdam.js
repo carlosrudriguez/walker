@@ -11,6 +11,7 @@ import { buildSkyline } from './amsterdam/skyline.js';
 export default {
   wallZ: SHORE_Z,
   span: 20,
+  upright: { x: 0.3, width: 11 },
   env: { skyTop: '#6cb1eb', skyBottom: '#ffedd1', water: '#287c88', ground: '#c7b5a5' },
   backdrop: paintSky,
   feature: crossing,

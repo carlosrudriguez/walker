@@ -64,6 +64,8 @@ Collected from the owner's requests so far. Treat these as the brief.
   - [x] Rio and Berlin, with a detailed far city for Berlin: approved by the owner (2026-12-23).
   - [x] Lima's houses, churches and Miraflores towers: approved by the owner (2026-12-23).
 - [x] Repeating painted surfaces stored at 512 pixels, in all fifteen cities: approved by the owner (2026-12-23).
+- [x] Skylines too small on upright screens (reported by the owner from an iPhone): they fill the height below the HUD now, each city with a framing of its own. Proposal approved by the owner (2026-12-23).
+- [ ] Check the upright skylines on a physical iPhone, in Safari and in the installed app, and turn the phone in Rio, Berlin and Belgrade.
 - [ ] Over the triangle budget of 270,000 in the running game: Barcelona (281,000), Buenos Aires (278,000), Rome (277,000) and Paris (271,000), all at 844 × 390 (2026-12-23). Rio is under it (265,455 at 844 × 390, 2026-12-23).
 - [ ] Check the frame rate of all fifteen cities on a physical phone, held sideways too. Start with Lima (most draw calls) and Rio (most triangles).
 - [x] README cover refreshed with the new skylines of the same five cities, captured from the 3D viewer (2026-12-22). `dev/cover.mjs` itself could not run without Playwright in the checkout; the page was rendered through the local Herd site with the same settings.
@@ -219,6 +221,13 @@ Tick an item when it is fixed and note the date. Add your label if you take one.
 ---
 
 ## Notes
+
+### 2026-12-23, larger skylines on upright screens
+- Did: the owner found most skylines tiny on an iPhone. Since the 3D rebuild, `fit()` had shrunk each one on upright screens until its whole `span` fitted, down to 37% in Belgrade. A limit of 75% was tried first and refused: too much sky. Upright screens now size the skyline by height, up to the HUD (`frameSkyline()` in `stage.js`), at 90 to 101% in every city. `viewFor()` counts the notch, so the installed app gives the skyline the same room as Safari; its rows are about 10% shallower than before. Each city has its own `upright` framing. Rio, Berlin and Belgrade have a second arrangement, built when the screen is turned. `EYES` in `shared/front.js` is wider, for skylines that slide. Offline version 31.
+- Cost: upright screens no longer show some landmarks, among them the Louvre, the Gherkin, Barcelona's sail-shaped hotel, Castel Sant'Angelo, Tbilisi's cathedral, the Monumento a la Revolución and most of La Boca. On a tall phone one far row of the field loses its outermost column on each side. Up to 2,300 more triangles on wide screens (Belgrade), 300 to 1,600 elsewhere.
+- Left unfinished: nothing. The owner approved the proposal from captures of a prototype.
+- Verified: in headless Chrome, all fifteen cities at eight upright shapes, two of them with a notch, with no errors; the picture the same with and without `hideBacks()`, but for 15 pixels at most at 1024 × 1366; the skylines at 1280 × 800 and 844 × 390 the same as before; turning the screen back and forth with steady counts; the level verifier, the Node tests, play-throughs of five cities sideways and of six at 393 × 852.
+- Not verified: no physical phone or tablet, no Safari, no frame rates.
 
 ### 2026-12-23, smaller painted surfaces in all fifteen cities
 - Did: at the owner's request, `peel()` in `shared/skins.js` stores repeating patterns at 512 pixels at most (`STORED`). They are still painted at full size and then reduced, because painting straight at 512 would double the size of every joint and stain. Sheets of drawings, one unit across, such as shop signs and carved letters, keep their full size. Every city wears at least one of the reduced skins. Offline version 30.

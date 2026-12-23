@@ -12,6 +12,7 @@ import { buildSkyline } from './santiago/skyline.js';
 export default {
   wallZ: SHORE_Z,
   span: 21,
+  upright: { x: 0, width: 12 },
   localisedSigns: true,
   env: {
     skyTop: '#1b62c4',

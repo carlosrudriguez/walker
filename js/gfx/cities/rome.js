@@ -18,6 +18,7 @@ const PIAZZAS = { ...WALLED, ...OPEN };
 export default {
   wallZ: SHORE_Z,
   span: 20,
+  upright: { x: -1.7, width: 13.2 }, // from the Colosseum to Saint Peter’s
   env: {
     skyTop: '#6c98d0',
     skyBottom: '#f7c8a0',

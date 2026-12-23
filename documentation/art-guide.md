@@ -71,7 +71,7 @@ What the approved cities have in common. Not every city needs every line, but a 
 
 1. Create `js/gfx/cities/<id>/` and keep `<id>.js` as a short module: light, backdrop, field art and `build`. Every file stays under 400 lines, has one subject and starts with a header comment. `amsterdam/` is the clearest example. `skyline.js` holds only the composition.
 2. Leave the art of the playing field, its features and the rules as they are, unless the owner asks. Move that code into the folder if the city's file is over 400 lines.
-3. Set `wallZ: SHORE_Z` and a `span`, then place the landmarks for the front view.
+3. Set `wallZ: SHORE_Z`, a `span` and `upright`, then place the landmarks for the front view.
 4. Delete whatever it replaces in the same change, along with helpers that nothing uses any more.
 5. List the new files in `sw.js` and raise its version once per release (see [installation.md](installation.md)).
 6. Describe the folder, and the points a later agent must not break, in [city-art.md](city-art.md).
@@ -94,7 +94,7 @@ What the approved cities have in common. Not every city needs every line, but a 
 
 Every city uses this view. The stage leans the landmark band back 30° about the far kerb, so the camera sees it from about 17° above the horizon instead of 47°. The camera and the field do not change. Model everything upright; the stage does the leaning.
 
-Measured in the running game with `wallZ: -20` and `span: 20`. "Height" is the tallest thing that still clears the HUD on the centre line, in the band's own units:
+Measured in the running game with `wallZ: -20` and `span: 20`. The last two rows are of upright screens, measured in Copenhagen on 2026-12-23. "Height" is the tallest thing that still clears the HUD on the centre line, in the band's own units:
 
 | Screen | Height at z = -1 | at z = -5 | at z = -10 | at z = -20 | Width in x at z = -2.5 |
 | --- | --- | --- | --- | --- | --- |
@@ -102,14 +102,14 @@ Measured in the running game with `wallZ: -20` and `span: 20`. "Height" is the t
 | 1920 × 1080 | 6.2 | 5.9 | 5.6 | 5.0 | -13 to 26 |
 | 2560 × 1080, 3440 × 1440 | 6.1 | 5.9 | 5.6 | 5.0 | -19 to 32 |
 | 844 × 390 | 6.5 | 6.1 | 5.6 | 4.6 | -20 to 33 |
-| 820 × 1180 | 8.4 | 8.1 | 7.9 | 7.3 | -3.6 to 16.6 |
-| 390 × 844 | 10.7 | 10.4 | 9.9 | 9.1 | -3.5 to 16.5 |
+| 820 × 1180 | 5.8 | 5.6 | 5.3 | 4.7 | 14.4 units |
+| 390 × 844 | 5.9 | 5.5 | 5.0 | 4.1 | 14.2 units |
 
 What follows from it:
 
 - **Fronts matter most.** Walls, columns and gables are seen almost straight on; roofs are seen at a shallow angle. Tops that looked large from 47° nearly vanish.
 - **Things hide what stands behind them.** The sight line drops only about 0.15 units for each unit of depth, so a house 3 units tall hides anything lower than that for a long way back. Stagger heights: street furniture, then the row of buildings, then taller or raised landmarks, then hills and the far city. Leave a gap in front of a distant landmark, or stand it on a terrace.
-- **Plan for the phone.** Put the main landmarks within `x` -3 to 16, and check that both ends still look complete on wide screens, to about `x` -20 and 33 at the front and further out behind.
+- **Plan for the phone.** An upright screen shows the skyline about as large as a wide one does, so it sees only 12 to 14 units of it. Group the main landmarks within that width and choose the part to show with `upright`. If two that belong together stand further apart, give the city a second arrangement (`rearranged`), as Rio, Berlin and Belgrade have. Never shrink a skyline to fit an upright screen: it looks tiny under an empty sky, and check that both ends still look complete on wide screens, to about `x` -20 and 33 at the front and further out behind.
 - **The sky wall is coarse.** Paint sky, haze and mountains on it. Windows, trees and spires in the distance need their own painted panels (`shared/far-city.js`) or models (`belgrade/shore.js`).
 - **The leaning band faces the sun squarely**, which bleaches and warms colours. `grade()` deepens them once after baking. Mix greys, copper and water bluer than they should look, and give black walls a neutral light end.
 - **The ground plane is opaque.** Water lies at pavement level, with its banks raised round it.
@@ -135,7 +135,12 @@ import { PAVE_H, WATER_H, DECK_H, deckY } from '../ground.js';
 export default {
   // The front view.
   wallZ: -20,    // depth of the sky wall (SHORE_Z in shared/front.js); -7.5 without it
-  span: 20,      // units that must stay on screen; narrower screens shrink the band to fit
+  span: 20,      // units that show every landmark; other narrow screens shrink the band to fit
+  // Upright screens fill the height below the HUD instead: `x` is the middle of
+  // what they show, right of the field's own, and `width` the least they show.
+  // `rearranged: true` builds the city again when the screen is turned, with
+  // `upright` true or false among the arguments of build().
+  upright: { x: 0.6, width: 11 },
 
   // Light, sky and weather. Every field is optional; see DEFAULT_ENV in stage.js.
   env: {

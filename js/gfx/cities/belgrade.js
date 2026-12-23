@@ -54,6 +54,7 @@ function savaBridge(f, bounds, ctx) {
 export default {
   wallZ: SHORE_Z,
   span: 32,
+  upright: { x: 0, width: 11, rearranged: true },
   env: {
     skyTop: '#f29781',
     skyBottom: '#ffe6b9',

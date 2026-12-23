@@ -14,6 +14,7 @@ import { buildSkyline } from './buenosaires/skyline.js';
 export default {
   wallZ: SHORE_Z,
   span: 23.5,
+  upright: { x: -0.6, width: 12.3 },
   env: {
     skyTop: '#3d96e4',
     skyBottom: '#c2e1f7',

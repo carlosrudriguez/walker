@@ -11,10 +11,14 @@ One module per city holds everything that makes it that city (its models live in
 The owner wants one skyline per city, in real 3D, seen from the front (Linear PER-281). All fifteen have it, each approved in the running game. Rio, Geneve, Berlin, Belgrade and Amsterdam came first and are the reference: follow [the skyline standard](art-guide.md#the-skyline-standard).
 
 The stage leans the whole landmark band back 30° about the far kerb, so the camera sees it from 17° above the horizon. The road, camera and rules do not change. What it shows and hides is measured in [the art guide](art-guide.md#the-front-view).
-Each city sets two values on its default export:
+Each city sets three values on its default export:
 
 - `wallZ` moves the sky wall further back (all fifteen use -20 instead of the stage's own -7.5) for a deeper scene.
-- `span` is the width in units that must stay on screen. On narrower screens the band shrinks as one piece to fit it.
+- `span` is the width in units that shows every landmark. A narrow screen that is not upright shrinks the band as one piece to fit it.
+- `upright` frames the skyline on upright screens, where it is not shrunk to `span` but fills the height below the HUD: `x` is the middle of the part to show and `width` the least to show. With `rearranged: true` the city is built again when the screen is turned, and `buildSkyline({ upright })` places some landmarks differently:
+  - Rio brings Corcovado and Sugarloaf closer together (`CLOSER`).
+  - Berlin puts the Reichstag behind the gate, on the left, and moves the Victory Column (`UPRIGHT`).
+  - Belgrade puts the Genex Tower behind the old town (`GENEX_UPRIGHT`).
 
 Rio's skyline lives in `js/gfx/cities/rio/`: `skyline.js` holds the composition and animation, `buildings.js` the street fronts, `lapa.js` the aqueduct, `tram.js` the Bondinho, `cathedral.js` the cathedral, `redeemer.js` the Christ statue, `hills.js` the high ground and cable car, `bay.js` the island and painted far shore, and `museum.js` Niterói's museum across the bay. Its coordinates start at the pavement (`y = 0`). The leaning band faces the sun squarely, which bleaches colours, so `grade()` in `shared/front.js` deepens every vertex colour once after baking. Points to keep:
 
@@ -142,7 +146,7 @@ Points to keep:
 - The Biblioteca stands on a terrace so that it shows above the Casa Rosada. Floralis, the Obelisco and the water palace each have their own gap.
 - The Casa Rosada is drawn 1.15 times larger, and its arch stands between two jacarandas of the field's hedge at 1280 × 800. Check that gap if you move either.
 - Jacarandas are trees with boughs and crowns in several violets, never loose spots, and stand only where they hide nothing. `hedge.js` holds the lighter ones of the field.
-- `span` is 23.5 so that an upright phone still shows the portrait block and the first crane.
+- `span` is 23.5, to show the portrait block and the first crane. An upright screen shows neither.
 - The Obelisco is plain white, without a stone skin, so that it stands out from the haze.
 - Shop signs and stalls carry no real brands.
 - The flags ripple, the birds circle the Obelisco and the couple dances. Everything else stands still, so `hideBacks()` applies to it.

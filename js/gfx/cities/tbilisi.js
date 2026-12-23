@@ -11,6 +11,7 @@ import { buildSkyline } from './tbilisi/skyline.js';
 export default {
   wallZ: SHORE_Z,
   span: 29,
+  upright: { x: 1.3, width: 12 }, // from Freedom Square to the Bridge of Peace
   env: {
     skyTop: '#1b2152',
     skyBottom: '#f09a6c',

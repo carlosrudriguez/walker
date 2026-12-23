@@ -29,10 +29,12 @@ A fixed perspective camera, 30° field of view, looking down at 47° (`CAM_PITCH
 **The playing field fills the screen below the landmark band.** `stage.viewFor(rows)` works out the field for the current window and returns a `view`, which `main.js` passes to `new Game(...)`:
 
 - `view.half[row]`: how many columns either side of the centre are fully on screen in that row. They are playable; the walker can go wherever the player can see. Far rows get more columns than near ones because of perspective.
-- `view.d`: the depth of one row in scene units. 1 on wide screens. On a tall screen the camera is set by width instead (nine columns at the near row), and rows are deepened, up to 1.7, until the landmark band takes no more than 36 % of the height.
+- `view.d`: the depth of one row in scene units. 1 on wide screens. On a tall screen the camera is set by width instead (nine columns at the near row), and rows are deepened, up to 1.7, for as long as a landmark at full size still fits between them and the HUD, so that a notch does not squeeze the skyline.
 - `view.dist`: the camera distance chosen for this screen (by the landmark band on wide screens, by the width on tall ones); `fit()` reuses it.
 
-`fit()` then places the camera for the current game's view: the near edge of the last row sits on the bottom of the screen, and on wide screens a reference landmark top (`TOP_Y = 5.4` at `TOP_Z = -2.6`) sits just under the HUD. It also records the stretch of ground on screen (`stage.span`), used to draw traffic far enough either side and to fit the sun's shadow box (`fitShadow`).
+`frameSkyline()` then sizes the landmark band. On upright screens the band grows until its tallest landmarks (`TALLEST`) sit just under the HUD; elsewhere it is full size, or as large as the city's `span` allows. See [city-art.md](city-art.md).
+
+`fit()` places the camera for the current game's view: the near edge of the last row sits on the bottom of the screen, and on wide screens a reference landmark top (`TOP_Y = 5.4` at `TOP_Z = -2.6`) sits just under the HUD. It also records the stretch of ground on screen (`stage.span`), used to draw traffic far enough either side and to fit the sun's shadow box (`fitShadow`).
 
 Game positions convert to the scene with `sceneX(x)` and `z * d` (`ground.js`); `stage.cellToScreen(x, z, y)` goes on to CSS pixels for the effects layer.
 

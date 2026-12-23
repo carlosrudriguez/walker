@@ -12,6 +12,7 @@ import { buildSkyline } from './copenhagen/skyline.js';
 export default {
   wallZ: SHORE_Z,
   span: 20,
+  upright: { x: 0.6, width: 11 },
   localisedSigns: true,
   env: {
     skyTop: '#3c8ede',

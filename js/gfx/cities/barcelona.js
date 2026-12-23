@@ -12,6 +12,7 @@ import { buildSkyline } from './barcelona/skyline.js';
 export default {
   wallZ: SHORE_Z,
   span: 20,
+  upright: { x: 0.5, width: 12 },
   localisedSigns: true,
   env: {
     skyTop: '#2478d6',
